@@ -50,6 +50,9 @@ a key of the role in .claude/roleopt.json; with no key a role behaves as before:
     With `"words": "2.10"` at the top of .claude/roleopt.json (any other value counts as absent) gate 1 asks for
     something else (ticket T-5; gate1_words): a turn does not end while a file this role wrote with a file tool is
     not committed, and the state file is asked for only above STATE_ASKED_OVER tokens, after a commit of the role's own.
+    The same key changes the hand-over and the boot (ticket T-7): the hand-over line names the state file and its
+    headings, which are then the five of STATE_HEADINGS_210 (gate 3 still takes a file with all of STATE_HEADINGS);
+    the drain asks a sub-agent for a commit, not for a push; and gate 6 asks for no check-in.
   - gate 2, the pre-compact hook run with --may-hold: an automatic compaction during a turn, past the short-step line
     and before `handed-off`, is held (exit HOLD_EXIT, which the entry maps to the harness's exit 2) at most
     GATE2_HOLDS times; then each try of that cycle is let through and logged as `gate miss`, until the count clears
@@ -154,6 +157,7 @@ import subprocess
 import sys
 import time
 import unicodedata
+from collections.abc import Iterable
 from typing import Any, cast
 
 Json = dict[str, Any]
@@ -237,6 +241,7 @@ DRAIN = ('Drain your sub-agents now: start no new sub-agent; send each running o
          'resumed. Hand over when all have ended, or at the hand-over line, or '
          f'{DRAIN_MINUTES} minutes after this warning, whichever comes first. Write each '
          "sub-agent's id, branch and phase in your state file: ids, not names.")
+DRAIN_210 = DRAIN.replace('phase, push, put', 'phase, commit, put')  # with the words of 2.10 (WORDS_KEY)
 # The cycle's states, and the changes the consult's table lists (atrio-20261218-1, part 1). Any state may go to
 # compacting. A change the table does not list is logged as `unexpected`, and the state still follows.
 CYCLE = ('working', 'warned', 'at the line', 'handed off', 'compacting', 'booting')
@@ -274,6 +279,9 @@ FAR_OVER = (3, 2)
 STATE_HEADINGS = ('Decisions', 'Work in flight', 'Messages received', 'Messages sent', 'Message ids handled',
                   'Messages drafted', 'Files outside the repo', 'Honest misses', 'Lessons', 'Local procedures',
                   'Checklist')
+# The five parts with the words of 2.10 (ticket T-7). A file that still has all of today's headings passes too, so that
+# no role is held at its first hand-over after the change.
+STATE_HEADINGS_210 = ('In work', 'Waiting for', 'Decided, and where', 'Known and written nowhere', 'Lessons')
 # The session-start hook's whole output stays within this (probe P4: 9,000 characters arrived whole; the harness
 # replaces an output over 10,000 with a preview, docs/harness-facts.md). LOG_ROOM is kept for a fault line.
 TEXT_MAX = 9000
@@ -313,14 +321,15 @@ SHELL_GIT_TIMEOUT_S = 3  # each git call around a shell call; one takes a few te
 SHELL_KEEP_S = 6 * 3600  # a pre-tool snapshot whose post-tool hook never came (a refused call) is dropped after this
 SHELL_KEEP_N = 32  # and only the newest this many snapshots are kept
 SHELL_LOG_MAX = 50  # the most commits one shell call's range is read for
-# Gate 1 with the words of 2.10 (ticket T-5): the project's switch, a key at the top of .claude/roleopt.json. Without it,
-# or with another value, gate 1 is the one above.
+# The words of 2.10 (tickets T-5 and T-7): the project's switch, a key at the top of .claude/roleopt.json. Without it
+# or with another value, gate 1 is the one above, and the hand-over and the boot are as they were.
 WORDS_KEY, WORDS = 'words', '2.10'
 # Over this reading the state file is asked for at a turn's end: from 200,000 tokens an idle window is compacted by
 # itself (the harness's default threshold, docs/harness-facts.md), and the state file is what it boots from.
 STATE_ASKED_OVER = 200_000
 CHECKOUTS_MAX = 3  # the checkouts asked at one turn's end, one git call each: 9 s at most, inside the hook's 15
 OPEN_NAMED = 5  # the files a refusal names; the rest are counted
+UNREAD_CHARS = 120  # the checkouts a fault line names, before its reasons: the whole line is cut at WHY_MAX
 PATHSPEC_CHARS = 20_000  # over this git is asked for the whole checkout: a Windows command line ends at 32,767
 # Gate 5 sizes a read before it runs from the bytes of the lines it asks for, and LINE_BYTES for each line, the number
 # the Read tool puts before it. Two bytes a token is on the safe side for most text, not all: of 362 large requests
@@ -1310,18 +1319,41 @@ def heading_key(line: str) -> str:
     return t[2:] if t.startswith('a ') else t[4:] if t.startswith('the ') else t
 
 
-def gate_fault(st: Json, sid: str, role: str, gate: int, e: BaseException, going_on: str = '') -> str | None:
-    """A fault inside a gate: logged, kept in the state, and its line returned once per fault per session. The gate
-    then lets the call through (every gate fails open), or goes on as `going_on` says."""
+def gate_fault(st: Json, sid: str, role: str, gate: int, e: BaseException, going_on: str = '',
+               say: bool | None = None) -> str | None:
+    """A fault inside a gate: logged, kept in the state, and its line returned once per fault per session, or as `say`
+    decides for a caller that remembers itself what was said. The gate then lets the call through (every gate fails
+    open), or goes on as `going_on` says."""
     why = f'gate {gate} failed ({type(e).__name__}: {e})'[:WHY_MAX]
     st['last_fault'] = {'at': time.time(), 'why': why}
     said = log_event(st, sid, role, 'gate fault', {'gate': gate, 'why': why})
     sig = f'gate{gate}:{type(e).__name__}'
-    if st.get('gate_fault_said') == sig:
+    if say is None:
+        say = st.get('gate_fault_said') != sig
+        st['gate_fault_said'] = sig
+    if not say:
         return said
-    st['gate_fault_said'] = sig
     return '\n'.join(x for x in (fault_line(role or 'gauge', why, going_on or f'Gate {gate} let the call through.'),
                                  said) if x)
+
+
+def wanted_headings(spec: Json, root: str) -> tuple[list[str], tuple[str, ...]]:
+    """The headings a role's state file must have, and the older set that passes in their place when it is there whole.
+    The role's own `state_headings` wins; else the five with the words of 2.10; else today's. Gate 3 and the hand-over
+    line both take them from here, so the line never asks for something else than the gate checks."""
+    own: Any = spec.get('state_headings')
+    if isinstance(own, list) and own:
+        return [h for h in cast(list[Any], own) if isinstance(h, str) and h.strip()], ()
+    return (list(STATE_HEADINGS_210), STATE_HEADINGS) if words_on(root) else (list(STATE_HEADINGS), ())
+
+
+def what_to_write(spec: Json, root: str) -> str:
+    """The hand-over line's sentence with the words of 2.10: the state file and its headings. '' where the path still
+    holds `{seat}` (the window holds no seat, seat_spec) and where no heading is asked for."""
+    rel, want = str(spec['state_file']), wanted_headings(spec, root)[0]
+    if '{seat}' in rel or not want:
+        return ''
+    return f' Write {rel} in place under these headings: ' + ', '.join(f'"{h}"' for h in want) + '.'
 
 
 def gate3(st: Json, role: str) -> tuple[str, list[str]]:
@@ -1341,13 +1373,15 @@ def gate3(st: Json, role: str) -> tuple[str, list[str]]:
         why.append(f'it was last written before {NAMES["warning"]}: bring it up to date in place')
     lines = text_lines(path)
     heads = [heading_key(x) for x in lines if x.lstrip().startswith('#')]
-    want: Any = spec.get('state_headings')
-    want = [str(h) for h in cast(list[Any], want) if isinstance(h, str) and h.strip()] \
-        if isinstance(want, list) and want else list(STATE_HEADINGS)
-    lacking = [h for h in want if not any(x.startswith(heading_key(h)) for x in heads)]
-    if lacking:
-        why.append("it lacks the template's headings " + ', '.join(f'"{h}"' for h in lacking[:4])
-                   + (f' and {len(lacking) - 4} more' if len(lacking) > 4 else '') + ': add them')
+    want, older = wanted_headings(spec, root)
+
+    def lacks(wanted: Iterable[str]) -> list[str]:
+        return [h for h in wanted if not any(x.startswith(heading_key(h)) for x in heads)]
+    lacking = lacks(want)
+    if lacking and not (older and not lacks(older)):
+        n = len(want) if older else 4  # the five are all named; of a longer list the first four
+        why.append("it lacks the template's headings " + ', '.join(f'"{h}"' for h in lacking[:n])
+                   + (f' and {len(lacking) - n} more' if len(lacking) > n else '') + ': add them')
     cap: Any = spec.get('state_cap_lines')
     cap = cap if _posint(cap) else STATE_CAP_LINES
     if len(lines) * FAR_OVER[1] > cap * FAR_OVER[0]:
@@ -1443,7 +1477,8 @@ def boot_missing(st: Json, sid: str, role: str, counts: Json | None = None) -> l
     says which other role's window is open, so a short count is missing only until a `booted` of this boot has been
     refused by gate 6; that refusal is the record that it was asked. A later `booted` passes whatever the count.
     A named limit: the log sees a message's recipient, not its role, so the check-in is counted as one recipient for
-    each other role in the project's config."""
+    each other role in the project's config.
+    With the words of 2.10 no check-in is asked for, and `counts` stays empty."""
     root = shell_root(st)
     spec = seat_spec(role_spec(root, role), st, role)
     miss: list[str] = []
@@ -1467,6 +1502,8 @@ def boot_missing(st: Json, sid: str, role: str, counts: Json | None = None) -> l
                             'the Read tool')
     if os.path.isfile(profile_path()) and not any(d.get('file') == 'profile' for d in steps):  # only one that exists
         miss.append(f'the installation profile has not been read: read {profile_path()} with the Read tool')
+    if words_on(root):
+        return miss
     roles: Any = read_json(os.path.join(root, '.claude', 'roleopt.json')).get('roles') if root else None
     others = len([k for k in cast(Json, roles) if k != role]) if isinstance(roles, dict) else 0
     sent = {str(cast(Json, e.get('detail') or {}).get('to')) for e in since if e.get('event') == 'boot message'}
@@ -1495,7 +1532,7 @@ def inside(root: str, path: str) -> bool:
 
 
 def words_on(root: str) -> bool:
-    """Whether the project has switched gate 1 to the words of 2.10."""
+    """Whether the project has switched to the words of 2.10."""
     return bool(root) and read_json(os.path.join(root, '.claude', 'roleopt.json')).get(WORDS_KEY) == WORDS
 
 
@@ -1538,7 +1575,7 @@ def note_record(st: Json, hook: Json, root: str, sfile: str) -> None:
         old_at: Any = cast(Json, old).get('at') if isinstance(old, dict) else None
         if rec and not (isinstance(old_at, (int, float)) and old_at > rec['at']):
             st['record'] = rec
-        if rec and words_on(root) and rec['at'] >= times(st.get('own_commit')).get('at', 0.0):
+        if rec and words_on(root) and rec['at'] >= times(own_commit(st)).get('at', 0.0):
             st['own_commit'] = rec
     if what:
         st['record'] = {'at': time.time(), 'what': what[:WHY_MAX]}
@@ -1718,8 +1755,19 @@ def times(v: Any) -> dict[str, float]:
             and abs(t) <= sys.float_info.max} if isinstance(v, dict) else {}
 
 
+def own_commit(st: Json) -> Json | None:
+    """The newest commit of the role's own (note_record). One whose time no clock can show is a damaged entry and counts
+    as none: it would make every later stop fault, and no newer commit would take its place."""
+    rec: Any = st.get('own_commit')
+    try:
+        clock(cast(Json, rec)['at'])
+    except (TypeError, KeyError, ValueError, OverflowError, OSError):
+        return None
+    return cast(Json, rec)
+
+
 class UnreadCheckout(Exception):
-    """A checkout that could not be looked at. One kind for every cause, so that it is said once (gate_fault)."""
+    """Checkouts that could not be looked at: their folders, then the reasons."""
 
 
 Work = tuple[list[tuple[str, float, list[str]]], dict[str, float], int, dict[str, str]]
@@ -1810,7 +1858,7 @@ def gate1_words(st: Json, sid: str, role: str, spec: Json, root: str, sfile: str
     """Gate 1's reasons with the words of 2.10, added to `why`: the open work (open_work), and the state file when the
     last reading is over STATE_ASKED_OVER and a commit of the role's own is newer than it. Each is said once for each
     newest write, or commit; after that, or under `again`, it lets the turn end and is logged as a miss, once.
-    A checkout that could not be read counts as having nothing open, and is said once."""
+    A checkout that could not be read counts as having nothing open, and is said once (`open_unread_said`)."""
     found, st['wrote'], more, unread = work
     asked, missed = times(st.get('open_asked')), times(st.get('open_missed'))
     if more:
@@ -1819,9 +1867,20 @@ def gate1_words(st: Json, sid: str, role: str, spec: Json, root: str, sfile: str
     held = [x for x in found if x not in new]
     top = os.path.realpath(root)
     if unread:
-        names = '; '.join(f'{os.path.relpath(t, top)}: {e}'.replace(os.sep, '/') for t, e in unread.items())
-        say_later(st, gate_fault(st, sid, role, 1, UnreadCheckout(names),
-                                 'Gate 1 took that checkout as having nothing open.'))
+        told = times(st.get('open_unread_said'))
+        order = sorted(unread, key=lambda t: t in told)  # the ones not said yet first
+        names: list[str] = []
+        for t in order:  # the folders before the reasons, whole; one with no room here is said at a later stop
+            name = os.path.relpath(t, top).replace(os.sep, '/')
+            if names and len(', '.join([*names, name])) > UNREAD_CHARS:
+                break
+            names.append(name)
+        more_s = f' and {len(order) - len(names)} more' if len(order) > len(names) else ''
+        fault = UnreadCheckout(f'{", ".join(names)}{more_s}: ' + '; '.join(dict.fromkeys(unread[t] for t in order)))
+        say_later(st, gate_fault(st, sid, role, 1, fault, 'Gate 1 took '
+                                 + ('that checkout' if len(order) == 1 else 'those checkouts')
+                                 + ' as having nothing open.', say=order[0] not in told))
+        st['open_unread_said'] = {**told, **dict.fromkeys(order[:len(names)], time.time())}
 
     def named(some: list[tuple[str, float, list[str]]]) -> tuple[list[str], int]:
         files = [f for x in some for f in x[2]]
@@ -1831,7 +1890,7 @@ def gate1_words(st: Json, sid: str, role: str, spec: Json, root: str, sfile: str
         why.append('work of yours is not committed: ' + ', '.join(files)
                    + (f' and {n - len(files)} more' if n > len(files) else '')
                    + ': commit it on its branch, or take it back, but leave a file an agent is still working on')
-    rec = record_after({'record': st.get('own_commit')}, sfile) if (saved_reading(st) or 0) > STATE_ASKED_OVER else None
+    rec = record_after({'record': own_commit(st)}, sfile) if (saved_reading(st) or 0) > STATE_ASKED_OVER else None
     done = times({'at': st.get('blocked_for')}).get('at', 0.0)
     ask = rec is not None and not again and rec['at'] > done
     if rec and ask:
@@ -2740,6 +2799,8 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
             logs.append(gate_fault(st, sid, role, 5, e) or '')
     text = None
     ftext = None
+    words_210 = cfg.get(WORDS_KEY) == WORDS
+    drain = DRAIN_210 if words_210 else DRAIN
     if why:
         ftext = note_fault(st, role, f'cap:{why}', why,
                            f'It is using the setting the project\'s own keys or the built-in defaults give '
@@ -2771,8 +2832,13 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
         text = (f'{head} context {used} tokens used, past {NAMES["hand_over"]} ({hand_at} tokens): at the next '
                 f'safe step run /{oldtonew} in place. It ends by running: {handed_off_cmd(sid)}. The compaction '
                 f'follows, and this window boots again as /{role}.')
+        if sfile and words_210:
+            try:
+                text += what_to_write(spec, root)
+            except Exception as e:  # noqa: BLE001 - the line itself is said whatever happens here
+                logs.append(gate_fault(st, sid, role, 3, e, 'The line is said without the headings.') or '')
         if jumped and seat_of(role) == 'tl':
-            text += ' ' + DRAIN
+            text += ' ' + drain
     elif used >= warn_at and 'soon' not in fired:
         st['fired'] = ['soon']
         text = (f'{head} context {used} tokens used, past {NAMES["warning"]}: {NAMES["hand_over"]} is at '
@@ -2780,7 +2846,7 @@ def _run_core(mode: str, hook: Json, sid: str, seat: str | None = None, refused:
                 f'{NAMES["step"]}, {S_TOKENS} tokens of context, before its next record (a commit, a push or a sent '
                 'message), and no big parallel reads, which can jump past the line before it is read.')
         if seat_of(role) == 'tl':
-            text += ' ' + DRAIN
+            text += ' ' + drain
     ftext2 = None
     if below_floor(setting) and not st.get('floor_said'):
         st['floor_said'] = True
@@ -2997,8 +3063,8 @@ def booted(args: list[str]) -> int:
     """The end of a role's boot: booting -> the state a resume left, else working. Outside a boot the state is kept
     (an implied boot already ended it). Where the role's boot gate is on, it ends the boot only when the boot's checks
     are in the records (gate 6, boot_missing); else it refuses, logs the refusal and the window stays booting. A
-    short check-in count is refused once per boot; the `booted` line carries the count (`sent`, of `others`).
-    Refused, writing nothing, in a window that holds no role."""
+    short check-in count is refused once per boot; the `booted` line carries the count (`sent`, of `others`), but not
+    with the words of 2.10, which ask for no check-in. Refused, writing nothing, in a window that holds no role."""
     sid = os.environ.get('CLAUDE_CODE_SESSION_ID') or ''
     given = next((a for a in args if not a.startswith('--')), '')
     if not sid or given != sid[:8]:
