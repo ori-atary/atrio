@@ -104,6 +104,11 @@ for an unlisted tool the `session` hook is what judges a role window.
 
 - A role's Write, Edit, MultiEdit and NotebookEdit only on its `write_allowlist` (exact case), never on a governing or
   CEO-gated path. Held: I1, I2, I6. Strength: enforced for the file tools.
+- Where the config holds `final_word_from` (`docs/tasks.md`, "The CEO's final word"), no role and no sub-agent
+  writes by hand a file `<records folder>/decisions/<date>-directive-<name>.md`, new or old, in the main checkout or a
+  worktree: `tools/final_word.py` writes it from what the CEO typed, and the refusal names that command. A directive is
+  told by its name; the other records there (a waiver, a go, a stop, an answer) are written as before. A value that is
+  no day refuses such a write. Strength: enforced for the file tools only; a shell can still write the file.
 - A Team Lead's role that the config's `worktree_code` names also writes code, tests and docs off its allowlist, with
   the same tools, inside a worktree of the project (`.worktrees/<slug>/`) and never in the main checkout. Governing
   and CEO-gated paths stay refused there. The records' folder (`records.path`, else `board/`) is judged by the
@@ -233,7 +238,7 @@ UNC, a stray colon) is refused with "give a full drive path".
 
 ## Config fields the guard reads (`.claude/atrio.json`)
 
-`paths`, `write_allowlist`, `worktree_code` (below), `records` (its `path`),
+`paths`, `write_allowlist`, `worktree_code` (below), `records` (its `path`), `final_word_from` (a day, above),
 `spawn_agent_types` (a table of seat kind to list; absent, the v2.6 reading),
 `readonly_agent_types`, `integration_branch` (default `main`), and under `sub_agents.<type>` (the type matched with
 its ASCII letters case-folded since v2.7.1, so `Pj-Helper` judges `pj-helper`; two keys that differ only in

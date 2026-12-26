@@ -1,0 +1,430 @@
+"""Record the CEO's final word, read from what the CEO typed (ticket T-29; docs/consults/T-29.md).
+
+Usage, in the main checkout, by the CTO's window:
+
+    final_word.py directive <summary file>                          the word is in this window
+    final_word.py directive <summary file> --meeting [--folder DIR] [--session ID]   ... in the meeting window
+    final_word.py answer "<the question>"                           the CEO's clear answer to one clear question
+
+`directive` writes `<records folder>/decisions/<date>-directive-<name>.md`: the summary unchanged, under a header with
+the word as typed, its time, the prompt's id and a hash of the summary. It wants all of this, read from the window's
+own transcript, and in doubt it writes nothing, because a wrong no costs the CEO one line and a wrong yes starts work
+that nobody wanted:
+  - the summary stands whole in one answer in the chat, equal but for blanks, and no other summary was shown since. A
+    summary is told by a title `Executive summary` or by its part `Now what`;
+  - the word is a message marked as typed by a person, not marked as suggested or not typed, and where the mark cannot
+    tell a taken-over suggestion apart, the project's .claude/settings.json switches suggestions off;
+  - the whole message is `ship it`, `do it`, `do this`, `do that`, or `ship`/`do` and the summary's name, with
+    "ok", "yes", "please" and a full stop or comma; what the editor adds by itself is left out;
+  - it was typed after the summary's answer was finished; `do it`, `do this`, `do that` as the next message.
+
+`answer` records the CEO's next message after the question, unchanged, as `<date>-answer-<question>.md`. It shows that
+the message came from the CEO, not that it was clear.
+
+Only this window's own file is read, so after `/clear` the summary is shown again. It commits nothing. The marks it
+reads are Claude Code's own and not in its docs (docs/harness-facts.md).
+
+Exit codes: 0 written, 1 a git or file fault, 2 refused. Only a written record leaves anything on disk.
+"""
+import argparse
+import collections
+import datetime
+import glob
+import json
+import os
+import re
+import sys
+
+sys.dont_write_bytecode = True  # leaves no __pycache__ in the checkout
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import atrio_asks  # noqa: E402 - the whole-file write that never replaces, and the records folder
+import atrio_meeting  # noqa: E402
+import atrio_paths  # noqa: E402
+import atrio_spend  # noqa: E402
+import atrio_tasks  # noqa: E402 - the one reader of a record, the seat rules
+import record_review  # noqa: E402 - the one check of what may become public
+
+EXIT_OK, EXIT_ERROR, EXIT_REFUSED = 0, 1, 2
+
+# marks of a prompt that the person did not type; the first was seen in the terminal, the others are read by name
+NOT_TYPED = ("textNotTyped", "mayNotBeTyped", "hostSaysNotTyped", "mayBeFromLink")
+TERMINAL = "cli"  # the `entrypoint` of the terminal, which names a suggestion that was taken over
+SUGGESTIONS = "promptSuggestionEnabled"
+# a text block that the editor or the browser tool added, whole
+_ADDED = re.compile(r"\s*<(ide_[a-z_]+|browser_instruction)>.*</\1>\s*\Z", re.S)
+_SESSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]*\Z")
+_MARKED_UP = r"(?:#{1,6}[ \t]*|\*\*|__)(?:[0-9]+[.)][ \t]*)?"
+# what tells that a text is, or holds, an executive summary: its title, or its last part
+_SUMMARY = re.compile(r"(?im)^[ \t>]*(?:[-*+][ \t]+)?(?:%(m)sexecutive summary\b|executive summary[ \t]*:|"
+                      r"(?:%(m)s)?now what(?:\*\*|__)?[ \t]*(?::|\r?$))" % {"m": _MARKED_UP})
+_SMALL = r"(?:ok|yes|please)\b"
+
+# done: when the answer's last block was written; typed: when the CEO typed; None where the transcript does not say
+Answer = collections.namedtuple("Answer", "text done")
+Message = collections.namedtuple("Message", "text extra typed recorded ident marks terminal")
+
+
+class Refusal(Exception):
+    """Nothing is written; the message says why, and what to do."""
+
+
+# ------------------------------------------------------------------------------------------ the transcript
+
+
+def _sent(millis):
+    if isinstance(millis, bool) or not isinstance(millis, (int, float)):
+        return None
+    try:
+        return datetime.datetime.fromtimestamp(millis / 1000, datetime.timezone.utc)
+    except (ValueError, OverflowError, OSError):
+        return None
+
+
+def _message(record):
+    """The Message of a record that a person sent, or None. A message taken in during a turn is an attachment."""
+    if record.get("type") == "user":
+        holder, body = record, record.get("message")
+        content = body.get("content") if isinstance(body, dict) else None
+    elif record.get("type") == "attachment" and isinstance(record.get("attachment"), dict):
+        holder = record["attachment"]
+        if holder.get("type") != "queued_command" or holder.get("commandMode") != "prompt":
+            return None
+        content = holder.get("prompt")
+    else:
+        return None
+    origin = holder.get("origin")
+    if not isinstance(origin, dict) or origin.get("kind") != "human" or record.get("isMeta"):
+        return None
+    recorded = atrio_spend.parse_time(record.get("timestamp"))
+    if holder is record:
+        typed = _sent(record.get("sentAtMs"))
+        # the terminal writes a prompt that did not wait without `sentAtMs`, at the time it was typed
+        if typed is None and record.get("promptSource") in ("typed", "suggestion_accepted"):
+            typed = recorded
+        ident = record.get("promptId") or record.get("uuid")
+    else:
+        typed = atrio_spend.parse_time(holder.get("timestamp"))
+        ident = holder.get("source_uuid") or record.get("uuid")
+    blocks = [{"type": "text", "text": content}] if isinstance(content, str) else content
+    if not isinstance(blocks, list) or not all(isinstance(b, dict) for b in blocks):
+        raise Refusal("a message of the CEO's has a form this program does not know")
+    texts = [b.get("text") for b in blocks if b.get("type") == "text"]
+    if not all(isinstance(t, str) for t in texts):
+        raise Refusal("a message of the CEO's has a form this program does not know")
+    marks = [m for m in NOT_TYPED if any(h.get(m) not in (None, False) for h in (record, holder))]
+    if "suggestion_accepted" in (record.get("promptSource"), holder.get("promptSource")):
+        marks.append("suggestion_accepted")
+    return Message("\n".join(t for t in texts if not _ADDED.match(t)), any(b.get("type") != "text" for b in blocks),
+                   typed, recorded, str(ident or ""), marks, record.get("entrypoint") == TERMINAL)
+
+
+def read_session(path):
+    """(the role's answers, the messages a person sent), each in the file's order."""
+    answers, messages = collections.OrderedDict(), []
+    try:
+        for n, record in atrio_spend.read_records(path, strict=True):
+            if record.get("isSidechain"):
+                continue
+            if record.get("type") != "assistant":
+                message = _message(record)
+                if message is not None:
+                    messages.append(message)
+                continue
+            body = record.get("message")
+            if not isinstance(body, dict):
+                continue
+            blocks = body.get("content")
+            answer = answers.setdefault(body.get("id") or n, {"texts": [], "times": []})
+            answer["times"].append(atrio_spend.parse_time(record.get("timestamp")))
+            for block in blocks if isinstance(blocks, list) else []:
+                if isinstance(block, dict) and block.get("type") == "text" and isinstance(block.get("text"), str):
+                    answer["texts"].append(block["text"])
+    except (OSError, ValueError, MemoryError):
+        raise Refusal("the transcript %s cannot be read to its end: run this again" % os.path.basename(path)) from None
+    said = [Answer("\n".join(a["texts"]).replace("\r\n", "\n"), None if None in a["times"] else max(a["times"]))
+            for a in answers.values() if a["texts"]]
+    return said, messages
+
+
+def own_transcript():
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
+    if not _SESSION.match(session):
+        raise Refusal("which session this window is cannot be told: run this from the CTO's window")
+    root = glob.escape(os.path.join(atrio_spend.config_dir(), "projects"))
+    found = glob.glob(os.path.join(root, "*", session + ".jsonl"))
+    if len(found) != 1:
+        raise Refusal("%s transcript of this session was found, so what the CEO typed cannot be read"
+                      % ("no" if not found else "more than one"))
+    return found[0]
+
+
+def meeting_transcripts(project, folder, session):
+    """The transcripts of the meeting window's folder: all of them, or the one `session` names."""
+    folder = os.path.realpath(folder or os.path.join(os.path.expanduser("~"), "atrio-meetings",
+                                                     os.path.basename(os.path.realpath(project))))
+    mark = atrio_meeting._mark(folder)
+    if not mark or os.path.normcase(os.path.realpath(mark[0])) != os.path.normcase(os.path.realpath(project)):
+        raise Refusal("%s is no meeting folder of this project: name it with --folder" % folder)
+    transcripts = atrio_spend.project_folder(folder)
+    found = sorted(glob.glob(os.path.join(glob.escape(transcripts), "*.jsonl"))) if transcripts else []
+    if session:
+        found = [p for p in found if os.path.basename(p) == session + ".jsonl"]
+    if not found:
+        raise Refusal("no transcript of %s is there" % ("the session %s" % session if session else "a meeting"))
+    return found
+
+
+# ------------------------------------------------------------------------------------------ the summary and the word
+
+
+def _plain_words(text):
+    return " ".join(text.split()).casefold().rstrip(" .,")
+
+
+def summary_name(summary):
+    first = next((line for line in summary.split("\n") if line.strip()), "")
+    first = first.strip().lstrip("#>*_- \t").rstrip("*_ \t.")
+    return re.sub(r"(?i)\Aexecutive summary\b[*_ :\-]*", "", first).strip()
+
+
+def whole(summary):
+    """The pattern of the summary standing whole in an answer: from the start of a line to the end of one."""
+    return re.compile(r"(?:\A|(?<=\n))[ \t]*" + r"\s+".join(map(re.escape, summary.split())) + r"[ \t]*(?=\n|\Z)")
+
+
+def said_word(message, name):
+    """"any" (counts while no other summary is shown), "next" (only as the next message), "more" (the word and
+    something besides), or None."""
+    text = _plain_words(message.text)
+    text = text[re.match(r"(?:%s[ .,]*)*" % _SMALL, text).end():]
+    core = re.sub(r"(?:[ .,]*\b%s)*[ .,]*\Z" % _SMALL, "", text)
+    name = _plain_words(name)
+    named = ["ship " + name, "do " + name] if name else []
+    words = {w: "any" for w in ["ship it"] + named}
+    words.update({w: "next" for w in ("do it", "do this", "do that")})
+    if core in words:
+        return "more" if message.extra else words[core]
+    return "more" if any(re.match(re.escape(w) + r"(?!\w)", text) for w in words) else None
+
+
+def suggestions_off(project):
+    try:
+        with open(os.path.join(project, ".claude", "settings.json"), encoding="utf-8-sig") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError, RecursionError):
+        return False
+    return isinstance(data, dict) and data.get(SUGGESTIONS) is False
+
+
+def _none_typed():
+    return Refusal("no message marked as typed by a person is in this window. If the CEO did type one, Claude Code "
+                   "may have changed its mark: then the CEO takes `%s` out of .claude/atrio.json in an /atrio window, "
+                   "and the rule alone holds" % atrio_tasks.WORD_KEY)
+
+
+def open_showings(answers, summary):
+    """The answers that showed the summary whole, with no other summary in them or after them."""
+    pattern = whole(summary)
+    shown = [n for n, a in enumerate(answers) if pattern.search(a.text)]
+    if not shown:
+        raise Refusal("the summary's text stands whole in no answer in the chat: show it whole there, then ask for "
+                      "the final word")
+    last_other = max((n for n, a in enumerate(answers) if _SUMMARY.search(pattern.sub("", a.text))), default=-1)
+    still = [answers[n] for n in shown if n > last_other and answers[n].done]
+    if not still:
+        raise Refusal("another summary was shown after this one, or in the same answer: show this one again, alone, "
+                      "and ask for the final word")
+    return still
+
+
+def the_word(answers, messages, summary, project):
+    """The message that is the CEO's final word on `summary`, or a Refusal that says what is missing."""
+    showings = open_showings(answers, summary)
+    if not messages:
+        raise _none_typed()
+    name = summary_name(summary)
+    why = None
+    for message in sorted(messages, key=lambda m: m.typed or m.recorded or datetime.datetime.min.replace(
+            tzinfo=datetime.timezone.utc), reverse=True):
+        kind = said_word(message, name)
+        if kind is None:
+            continue
+        fault = None
+        before = [a.done for a in showings if message.typed and a.done < message.typed]
+        if kind == "more":
+            fault = ("there is more in the message than the word, so it is no final word for the summary as it "
+                     "stands: mend the summary and show it, or ask once for the word alone")
+        elif message.typed is None:
+            fault = "the transcript does not say when it was typed: ask for the word once more"
+        elif not before:
+            fault = "it was typed before the summary's answer was finished: ask for the word once more"
+        elif kind == "next" and any(
+                other is not message and (other.typed or other.recorded) is not None
+                and (other.typed or other.recorded) > max(before)
+                and (other.typed is None or other.typed < message.typed) for other in messages):
+            fault = ("`do it`, `do this` and `do that` count only as the CEO's next message after the summary: ask "
+                     "for `ship it`")
+        elif message.marks:
+            fault = "it is marked as not typed (%s): ask the CEO to type the word" % ", ".join(message.marks)
+        elif not message.terminal and not suggestions_off(project):
+            fault = ('outside the terminal a suggestion that was taken over cannot be told from typed text, unless '
+                     '.claude/settings.json holds "%s": false; that line is set in an /atrio window, on the CEO\'s '
+                     'yes' % SUGGESTIONS)
+        if fault is None:
+            return message
+        why = why or fault
+    raise Refusal(why or "no message of the CEO's is the final word (ship it, do it, do this, do that, or ship or do "
+                         "and the summary's name): ask once for it")
+
+
+def the_answer(answers, messages, question):
+    """The CEO's next message after the question in the role's last answer."""
+    if not messages:
+        raise _none_typed()
+    if any(m.typed is None and m.recorded is None for m in messages):
+        raise Refusal("the transcript does not say when a message was typed")
+    latest = max(messages, key=lambda m: m.typed or m.recorded)
+    if latest.typed is None:
+        raise Refusal("the transcript does not say when it was typed: ask once more")
+    before = [a for a in answers if a.done and a.done < latest.typed]
+    if not before:
+        raise Refusal("there is no answer of yours before the CEO's message: ask the question, then wait")
+    asked = max(before, key=lambda a: a.done)
+    if not atrio_tasks._stands_in(question, asked.text.replace("**", "")):
+        raise Refusal("the question does not stand word for word, as a whole sentence, in your last answer before the "
+                      "CEO's message: ask it again on a line of its own")
+    after = [m for m in messages if (m.typed or m.recorded) > asked.done]
+    if any(m.typed is None for m in after):
+        raise Refusal("the transcript does not say when it was typed: ask once more")
+    first = min(after, key=lambda m: m.typed)
+    if first.extra or not first.text.strip():
+        raise Refusal("the message holds no text, or more than text, so it cannot be recorded unchanged")
+    if first.text.lstrip().startswith("<command-"):
+        raise Refusal("the message is a command and no answer: ask once more")
+    return first
+
+
+# ------------------------------------------------------------------------------------------ the record
+
+
+def _slug(text, fallback):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:60].rstrip("-") or fallback
+
+
+def write_record(project, kind, name, body, message, marked=()):
+    """Write the record; return its path. Nothing is replaced."""
+    today = datetime.date.today().isoformat()
+    head = ["---", "date: %s" % today, "by: %s" % atrio_tasks.RECORD_BY, "kind: %s" % kind]
+    if kind == "directive":
+        head.append("word: %s" % json.dumps(message.text, ensure_ascii=False))
+    head += ["typed: %s" % message.typed.isoformat().replace("+00:00", "Z"), "prompt: %s" % message.ident]
+    if marked:
+        head.append("marked: not typed (%s)" % ", ".join(marked))
+    head += ["sha256: %s" % atrio_tasks.record_hash(body), "---"]
+    text = "\n".join(head) + "\n" + body
+    file = "%s-%s-%s.md" % (today, kind, _slug(name, "summary" if kind == "directive" else "question"))
+    named = [n for n, line in enumerate([file] + text.split("\n")) if record_review.names_a_user(line)]
+    if named:
+        raise Refusal("the record would hold this machine's user name, or what may be a path into a user's folder "
+                      "(line %s of it; 0 is its name), and the board is public: take it out, show it again and ask "
+                      "once more" % ", ".join(map(str, named)))
+    path = os.path.join(project, *atrio_asks.records_folder(project).split("/"), "decisions", file)
+    try:
+        atrio_asks._write(path, text.encode("utf-8"), new=True)
+    except FileExistsError:
+        raise Refusal("there is a file of that name already, and no record is replaced: %s" % file) from None
+    except UnicodeEncodeError:
+        raise Refusal("the text holds a character that cannot be written as UTF-8") from None
+    return path
+
+
+def window(project):
+    """Refuse unless this is the CTO's window, in the main checkout of a project that keeps its records there."""
+    try:
+        place = atrio_tasks.main_checkout(project, project)
+        atrio_tasks.may_make(place.top)
+    except atrio_tasks.Stop as why:
+        raise Refusal("only the CTO's window records the CEO's word: %s" % why) from None
+    branch = atrio_paths.records_place(atrio_asks._config(project) or {})[0]
+    if branch is not None:
+        raise Refusal("this project keeps its records on the branch %s; this program writes only records kept on the "
+                      "integration branch" % branch)
+
+
+def directive(project, summary_file, meeting=False, folder=None, session=None):
+    window(project)
+    with open(summary_file, "rb") as handle:
+        try:
+            summary = handle.read().decode("utf-8-sig").replace("\r\n", "\n")
+        except UnicodeError:
+            raise Refusal("the summary file is not UTF-8 text") from None
+    if not _SUMMARY.search(summary):
+        raise Refusal("the file is no executive summary: it has a title `Executive summary: <name>` or a part "
+                      "`Now what`, so that a later one is known as another")
+    if not meeting:
+        message = the_word(*read_session(own_transcript()), summary, project)
+    else:
+        fit = []
+        for path in meeting_transcripts(project, folder, session):
+            read = read_session(path)
+            if any(whole(summary).search(a.text) for a in read[0]):
+                fit.append((os.path.basename(path)[:-len(".jsonl")], read))
+        if not fit:
+            raise Refusal("the summary's text stands whole in no answer of a meeting window: show it whole there")
+        if len(fit) > 1:
+            raise Refusal("more than one meeting showed this summary: name one with --session, of %s"
+                          % ", ".join(n for n, _ in fit))
+        message = the_word(*fit[0][1], summary, project)
+    return write_record(project, "directive", summary_name(summary), summary, message)
+
+
+def answer(project, question):
+    window(project)
+    question = " ".join(question.split())
+    if not question:
+        raise Refusal("the question is empty")
+    message = the_answer(*read_session(own_transcript()), question)
+    body = "## The question\n\n%s\n\n## The CEO's answer\n\n%s\n" % (question, message.text.replace("\r\n", "\n"))
+    return write_record(project, "answer", question, body, message, message.marks)
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--project", help="the project root (default: the git root above the current folder)")
+    parser = argparse.ArgumentParser(prog="final_word.py", description="Record the CEO's final word, or clear "
+                                     "answer, from what the CEO typed.")
+    subs = parser.add_subparsers(dest="command", required=True)
+    one = subs.add_parser("directive", parents=[common], help="the final word on a summary")
+    one.add_argument("summary", help="the file whose text was shown whole in the chat")
+    one.add_argument("--meeting", action="store_true", help="the word was typed in the meeting window")
+    one.add_argument("--folder", help="with --meeting: the meeting's folder")
+    one.add_argument("--session", help="with --meeting: which of its sessions")
+    one = subs.add_parser("answer", parents=[common], help="the answer to one clear question")
+    one.add_argument("question")
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as exc:
+        return EXIT_OK if exc.code == 0 else EXIT_REFUSED
+    project = os.path.abspath(args.project) if args.project else atrio_asks._find_project(os.getcwd())
+    try:
+        if not project or not os.path.isdir(project):
+            raise Refusal("no project folder found")
+        if args.command == "answer":
+            path = answer(project, args.question)
+        else:
+            path = directive(project, args.summary, args.meeting, args.folder, args.session)
+    except (Refusal, atrio_tasks.Stop) as refusal:
+        print("REFUSED: %s" % refusal, file=sys.stderr)
+        return EXIT_REFUSED
+    except (OSError, atrio_paths.ConfigError) as exc:
+        print("ERROR: %s" % exc, file=sys.stderr)
+        return EXIT_ERROR
+    print("written, not committed: %s" % path)
+    return EXIT_OK
+
+
+if __name__ == "__main__":
+    sys.exit(main())

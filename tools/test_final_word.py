@@ -1,0 +1,474 @@
+"""final_word.py (ticket T-29) over made-up transcripts: each refusal stands beside the near miss that passes."""
+import json
+import shutil
+from datetime import datetime, timedelta, timezone
+
+import pytest
+
+import atrio_meeting
+import atrio_paths
+import atrio_spend
+import atrio_tasks as at
+import final_word as fw
+
+SID = "aaaa-1111"
+START = datetime(2026, 1, 5, 10, 0, 0, tzinfo=timezone.utc)
+SUMMARY = """# Executive summary: Label the shelves
+
+## What
+**Objective:** Make the shelves easy to find.
+
+**Key results:** (1) Every shelf has a label. (2) A visitor finds a book in a minute.
+
+## So what
+Visitors stop asking.
+
+## Now what
+The work starts with the floor plan.
+"""
+PATHS = {name: ["%s/**" % name] for name in atrio_paths.CLASSES}
+OTHER = "# Executive summary: Paint the walls\n\n## Now what\nBuy paint.\n"
+
+
+def stamp(seconds):
+    return (START + timedelta(seconds=seconds)).isoformat().replace("+00:00", "Z")
+
+
+def ms(seconds):
+    return int((START + timedelta(seconds=seconds)).timestamp() * 1000)
+
+
+# -- the records of a transcript, each at a time in seconds --------------------------------------------------------
+
+def said(at_, text, ident=None, **more):
+    """One block of an answer of the role."""
+    return dict({"type": "assistant", "timestamp": stamp(at_), "message": {
+        "id": ident or "msg_%s" % at_, "content": [{"type": "text", "text": text}]}}, **more)
+
+
+def typed(at_, text, blocks=None, kind="human", entry="claude-vscode", **more):
+    """A message as the panel writes it: sent at `at_`."""
+    content = blocks if blocks is not None else [{"type": "text", "text": text}]
+    record = {"type": "user", "timestamp": stamp(at_ + 1), "sentAtMs": ms(at_), "promptSource": "sdk",
+              "entrypoint": entry, "promptId": "p%s" % at_, "origin": {"kind": kind},
+              "message": {"role": "user", "content": content}}
+    record.update(more)
+    return {k: v for k, v in record.items() if v is not None}
+
+
+def queued(at_, text, delivered, kind="human", **more):
+    """A message that was typed at `at_` while the role worked, and taken into the turn at `delivered`."""
+    attachment = {"type": "queued_command", "commandMode": "prompt", "origin": {"kind": kind},
+                  "timestamp": stamp(at_), "source_uuid": "q%s" % at_, "prompt": [{"type": "text", "text": text}]}
+    attachment.update(more)
+    return {"type": "attachment", "timestamp": stamp(delivered), "entrypoint": "claude-vscode",
+            "attachment": attachment}
+
+
+SHOWN = said(10, "I believe I understand.\n\n" + SUMMARY + "\nShall we do this?")
+
+
+# -- the project ---------------------------------------------------------------------------------------------------
+
+@pytest.fixture(scope="session")
+def made(tmp_path_factory):
+    root = tmp_path_factory.mktemp("made-word") / "project"
+    root.mkdir()
+    for args in (["init", "-q"], ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q",
+                                  "--allow-empty", "-m", "x"]):
+        assert atrio_paths.run_git(args, cwd=str(root), capture_output=True, timeout=30).returncode == 0
+    return root
+
+
+class World:
+    def __init__(self, tmp_path, made):
+        self.root = tmp_path / "project"
+        shutil.copytree(made / ".git", self.root / ".git")
+        self.config = tmp_path / "cfg"
+        self.put("papers/summary.md", SUMMARY)
+        self.settings({"promptSuggestionEnabled": False})
+
+    def put(self, where, text):
+        path = self.root.joinpath(*where.split("/"))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+        return path
+
+    def settings(self, value):
+        self.put(".claude/settings.json", json.dumps(value))
+
+    def transcript(self, records, session=SID, cwd=None):
+        folder = self.config / "projects" / atrio_spend.folder_name(str(cwd or self.root))
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / (session + ".jsonl")).write_bytes(
+            "".join(json.dumps(r) + "\n" for r in records).encode("utf-8"))
+
+    def records(self):
+        folder = self.root / "board" / "decisions"
+        return sorted(folder.iterdir()) if folder.is_dir() else []
+
+    def run(self, capsys, *args):
+        code = fw.main(list(args) + ["--project", str(self.root)])
+        got = capsys.readouterr()
+        return code, got.out + got.err
+
+
+@pytest.fixture
+def world(tmp_path, monkeypatch, made):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "cfg"))
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", SID)
+    return World(tmp_path, made)
+
+
+def directive(world, capsys, *records, **kw):
+    world.transcript(list(records), **kw)
+    return world.run(capsys, "directive", str(world.root / "papers" / "summary.md"))
+
+
+def written(world, capsys, *records, **kw):
+    code, out = directive(world, capsys, *records, **kw)
+    assert code == 0, out
+    [path] = world.records()
+    return path.read_bytes().decode("utf-8")
+
+
+def refused(world, capsys, why, *records, **kw):
+    code, out = directive(world, capsys, *records, **kw)
+    assert code == 2 and why in out, out
+    assert world.records() == []
+    return out
+
+
+# -- the word ------------------------------------------------------------------------------------------------------
+
+def test_the_record_holds_the_summary_unchanged_and_the_word_as_typed(world, capsys):
+    text = written(world, capsys, SHOWN, typed(20, "Ship it."))
+    [path] = world.records()
+    assert path.name.endswith("-directive-label-the-shelves.md")
+    fields, body = at.read_record(text)
+    assert body == SUMMARY
+    assert (fields["kind"], fields["word"], fields["prompt"], fields["typed"]) == (
+        "directive", '"Ship it."', "p20", stamp(20))
+    assert at.record_of(str(world.root), path.name) == (SUMMARY, None)
+
+
+@pytest.mark.parametrize("words", ["ship it", "SHIP IT", "Ship it.", "ok, ship it", "Yes. Ship it, please.",
+                                   "please do it", "do this", "Do that.", "ship Label the shelves",
+                                   "do label the shelves", "ok ship it\n"])
+def test_the_contract_words_pass(world, capsys, words):
+    written(world, capsys, SHOWN, typed(20, words))
+
+
+@pytest.mark.parametrize("words", ["maybe we should do this", "do not ship it", "sounds good", "yes", "ok",
+                                   "ship this", "ship Label the floor", "lets ship it", "shipit",
+                                   "<pasted_content>ship it</pasted_content>", "/ship it"])
+def test_talk_is_no_word(world, capsys, words):
+    refused(world, capsys, "no message of the CEO's", SHOWN, typed(20, words))
+
+
+@pytest.mark.parametrize("words", ["Ship it. But leave out the second point.", "ship it?", "do it, and paint too",
+                                   "ship it\n<pasted_content>and the walls</pasted_content>"])
+def test_more_in_the_message_is_no_word_for_the_summary_as_it_stands(world, capsys, words):
+    refused(world, capsys, "there is more in the message", SHOWN, typed(20, words))
+
+
+def test_what_the_editor_adds_is_no_part_of_the_message_and_a_picture_is(world, capsys):
+    editor = [{"type": "text", "text": "<ide_opened_file>a.py was opened</ide_opened_file>"},
+              {"type": "text", "text": "ship it"},
+              {"type": "text", "text": "<browser_instruction>x</browser_instruction>"}]
+    refused(world, capsys, "there is more in the message", SHOWN,
+            typed(20, None, blocks=editor + [{"type": "image", "source": {}}]))
+    written(world, capsys, SHOWN, typed(20, None, blocks=editor))
+
+
+@pytest.mark.parametrize("record", [
+    typed(20, "ship it", kind="peer"),
+    typed(20, "ship it", kind="task-notification"),
+    typed(20, "ship it", origin=None),
+    queued(20, "ship it", 21, kind="peer"),
+    said(20, "ship it"),
+    typed(20, "ship it", isSidechain=True),
+    {"type": "user", "timestamp": stamp(20), "message": {"content": [
+        {"type": "tool_result", "tool_use_id": "t", "content": "ship it"}]}},
+])
+def test_the_word_of_another_is_none(world, capsys, record):
+    refused(world, capsys, "no message of the CEO's", SHOWN, typed(5, "What about the shelves?"), record)
+
+
+def test_without_any_mark_the_refusal_names_the_way_out(world, capsys):
+    out = refused(world, capsys, "no message marked as typed", SHOWN, typed(20, "ship it", origin=None))
+    assert at.WORD_KEY in out and "/atrio" in out
+    written(world, capsys, SHOWN, typed(20, "ship it"))
+
+
+# -- the summary ---------------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("shown", [
+    SUMMARY.replace("in a minute", "in an hour"),
+    SUMMARY.replace("with the floor plan.", ""),
+    "The summary is in papers/summary.md. Shall we do this?",
+    SUMMARY.replace("with the floor plan.", "with the floor plan. And the roof."),
+])
+def test_the_summary_was_not_shown_whole(world, capsys, shown):
+    refused(world, capsys, "stands whole in no answer", said(10, shown), typed(20, "ship it"))
+
+
+def test_a_summary_in_a_tool_call_was_not_shown(world, capsys):
+    call = {"type": "assistant", "timestamp": stamp(10), "message": {"id": "m", "content": [
+        {"type": "tool_use", "id": "t", "name": "Write", "input": {"content": SUMMARY}}]}}
+    refused(world, capsys, "stands whole in no answer", call, typed(20, "ship it"))
+
+
+def test_blanks_do_not_matter(world, capsys):
+    shown = SUMMARY.replace("Objective:** Make", "Objective:**\n  Make").replace("\n\n", "\n\n\n")
+    written(world, capsys, said(10, shown.replace("\n", "\r\n")), typed(20, "ship it"))
+
+
+@pytest.mark.parametrize("second", [OTHER, "## Now what\nBuy paint instead.", "**Now what:** buy paint.",
+                                    SUMMARY + "\n" + OTHER])
+def test_another_summary_in_between(world, capsys, second):
+    refused(world, capsys, "another summary was shown", SHOWN, typed(15, "and the walls?"), said(17, second),
+            typed(20, "ship it"))
+
+
+def test_an_answer_that_is_no_summary_and_the_same_one_again(world, capsys):
+    written(world, capsys, SHOWN, typed(12, "and the walls?"), said(14, "Now what? The walls wait."),
+            said(16, SUMMARY), typed(20, "ship it"))
+
+
+def test_a_file_that_is_no_summary_is_refused(world, capsys):
+    world.put("papers/summary.md", "Label the shelves.\n")
+    refused(world, capsys, "is no executive summary", said(10, "Label the shelves."), typed(20, "ship it"))
+
+
+def test_ship_it_counts_after_a_question_and_do_it_does_not(world, capsys):
+    between = (SHOWN, typed(15, "who labels them?"), said(17, "The Team Lead."))
+    refused(world, capsys, "only as the CEO's next message", *between, typed(20, "do it"))
+    written(world, capsys, *between, typed(20, "ship it"))
+
+
+def test_do_it_counts_as_the_next_message_of_the_ceo(world, capsys):
+    written(world, capsys, SHOWN, typed(13, "a report", kind="task-notification"), said(15, "Noted."),
+            typed(20, "do it"))
+
+
+def test_the_name_counts_after_a_question(world, capsys):
+    written(world, capsys, SHOWN, typed(15, "who?"), said(17, "The Team Lead."), typed(20, "do label the shelves"))
+
+
+# -- the time of typing --------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("record", [queued(8, "do it", 12), typed(8, "do it", timestamp=stamp(12))])
+def test_a_word_typed_before_the_summary_was_finished(world, capsys, record):
+    """It stands behind the summary in the file, and was typed before it."""
+    refused(world, capsys, "typed before the summary", said(6, "Let me think.", ident="s"), SHOWN, record)
+
+
+def test_the_summary_is_finished_with_its_last_block(world, capsys):
+    later = dict(said(30, "Shall we?", ident="msg_10"))
+    refused(world, capsys, "typed before the summary", SHOWN, later, queued(20, "ship it", 31))
+
+
+def test_a_word_taken_in_during_a_turn_counts_by_its_own_time(world, capsys):
+    assert "typed: %s\n" % stamp(20) in written(world, capsys, SHOWN, queued(20, "ship it", 40))
+
+
+def test_no_time_of_typing_is_no(world, capsys):
+    refused(world, capsys, "when it was typed", SHOWN, typed(20, "ship it", sentAtMs=None))
+
+
+def test_a_prompt_typed_in_the_terminal_needs_no_sentatms(world, capsys):
+    written(world, capsys, SHOWN, typed(20, "ship it", sentAtMs=None, promptSource="typed", entry="cli"))
+
+
+# -- a message that was not typed ----------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("mark", [{"promptSource": "suggestion_accepted"}, {"textNotTyped": True},
+                                  {"mayNotBeTyped": True}, {"hostSaysNotTyped": True}, {"mayBeFromLink": True}])
+def test_each_mark_of_a_message_not_typed(world, capsys, mark):
+    refused(world, capsys, "not typed", SHOWN, typed(20, "ship it", **mark))
+
+
+def test_a_mark_that_says_typed_passes(world, capsys):
+    written(world, capsys, SHOWN, typed(20, "ship it", textNotTyped=False, mayNotBeTyped=False))
+
+
+@pytest.mark.parametrize("settings", [{}, {"promptSuggestionEnabled": True}, {"promptSuggestionEnabled": "false"},
+                                      {"promptSuggestionEnabled": 0}, []])
+def test_the_panel_without_the_setting_cannot_tell(world, capsys, settings):
+    world.settings(settings)
+    refused(world, capsys, "promptSuggestionEnabled", SHOWN, typed(20, "ship it"))
+
+
+def test_the_terminal_names_a_suggestion_and_needs_no_setting(world, capsys):
+    world.settings({})
+    written(world, capsys, SHOWN, typed(20, "ship it", entry="cli", promptSource="typed"))
+
+
+# -- one window's own file -----------------------------------------------------------------------------------------
+
+def test_after_a_compaction_the_summary_is_still_found(world, capsys):
+    written(world, capsys, SHOWN, {"type": "system", "subtype": "compact_boundary", "timestamp": stamp(12)},
+            {"type": "user", "isCompactSummary": True, "timestamp": stamp(13),
+             "message": {"content": "Earlier: the CEO said ship it."}}, typed(20, "ship it"))
+
+
+def test_after_a_clear_the_summary_is_shown_again(world, capsys):
+    world.transcript([SHOWN, typed(20, "ship it")], session="bbbb-2222")
+    refused(world, capsys, "stands whole in no answer", said(30, "Hello."), typed(40, "ship it"))
+
+
+def test_without_a_transcript_it_is_no(world, capsys, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "cccc")
+    code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"))
+    assert code == 2 and "no transcript" in out, out
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID")
+    code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"))
+    assert code == 2 and "which session" in out, out
+
+
+def test_a_transcript_that_cannot_be_read_to_its_end_is_no(world, capsys):
+    world.transcript([SHOWN, typed(20, "ship it")])
+    [path] = (world.config / "projects").glob("*/*.jsonl")
+    path.write_bytes(path.read_bytes() + b"{half a li")
+    code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"))
+    assert code == 2 and "cannot be read to its end" in out and world.records() == [], out
+
+
+# -- where and by whom ---------------------------------------------------------------------------------------------
+
+def test_only_the_ctos_window_writes_it(world, capsys):
+    world.put(".claude/atrio/seats/tl.json", json.dumps({"session_id": SID}))
+    refused(world, capsys, "the CTO's", SHOWN, typed(20, "ship it"))
+    (world.root / ".claude" / "atrio" / "seats" / "tl.json").unlink()
+    world.put(".claude/atrio/seats/cto.json", json.dumps({"session_id": SID}))
+    written(world, capsys, SHOWN, typed(20, "ship it"))
+
+
+def test_the_projects_own_records_folder(world, capsys):
+    world.put(".claude/atrio.json", json.dumps({"records": {"path": "journal"}, "paths": PATHS}))
+    code, out = directive(world, capsys, SHOWN, typed(20, "ship it"))
+    assert code == 0 and world.records() == [], out
+    assert len(list((world.root / "journal" / "decisions").iterdir())) == 1
+
+
+def test_records_on_another_branch_are_refused(world, capsys):
+    world.put(".claude/atrio.json", json.dumps({"records": {"path": "board", "branch": "records"}, "paths": PATHS}))
+    refused(world, capsys, "on the branch", SHOWN, typed(20, "ship it"))
+
+
+@pytest.mark.parametrize("line", ["See /home/somebody/notes.", "See C:\\Users\\somebody\\x."])
+def test_what_would_be_public_is_refused(world, capsys, line):
+    body = SUMMARY + line + "\n"
+    world.put("papers/summary.md", body)
+    refused(world, capsys, "the board is public", said(10, body), typed(20, "ship it"))
+
+
+def test_a_directive_is_never_replaced(world, capsys):
+    text = written(world, capsys, SHOWN, typed(20, "ship it"))
+    code, out = directive(world, capsys, SHOWN, typed(20, "ship it"), typed(30, "ship it"))
+    assert code == 2 and "there is a file of that name" in out, out
+    assert world.records()[0].read_bytes().decode("utf-8") == text
+
+
+# -- the meeting window --------------------------------------------------------------------------------------------
+
+@pytest.fixture
+def meeting(world, tmp_path):
+    folder = tmp_path / "meeting"
+    atrio_meeting.open_folder(str(world.root), str(folder))
+    return folder
+
+
+def in_meeting(world, capsys, folder, *more):
+    world.transcript([said(1, "Hello."), typed(2, "ship it")])  # the CTO's own window: not looked at
+    return world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting",
+                     "--folder", str(folder), *more)
+
+
+def test_the_word_of_the_meeting_window(world, capsys, meeting):
+    world.transcript([said(1, "Hello.")], session="m1", cwd=meeting)
+    world.transcript([SHOWN, typed(20, "ship it")], session="m2", cwd=meeting)
+    code, out = in_meeting(world, capsys, meeting)
+    assert code == 0 and len(world.records()) == 1, out
+
+
+def test_two_meetings_that_could_fit_are_named_and_one_is_chosen(world, capsys, meeting):
+    world.transcript([SHOWN, typed(20, "ship it")], session="m1", cwd=meeting)
+    world.transcript([SHOWN, typed(30, "maybe")], session="m2", cwd=meeting)
+    code, out = in_meeting(world, capsys, meeting)
+    assert code == 2 and "m1, m2" in out and "--session" in out and world.records() == [], out
+    code, out = in_meeting(world, capsys, meeting, "--session", "m2")
+    assert code == 2 and world.records() == [], out
+    code, out = in_meeting(world, capsys, meeting, "--session", "m1")
+    assert code == 0, out
+
+
+def test_a_folder_that_is_not_this_projects_meeting(world, capsys, tmp_path):
+    other = tmp_path / "elsewhere"
+    other.mkdir()
+    world.transcript([SHOWN, typed(20, "ship it")], session="m1", cwd=other)
+    code, out = in_meeting(world, capsys, other)
+    assert code == 2 and "no meeting folder of this project" in out and world.records() == [], out
+
+
+def test_the_meetings_folder_by_default(world, capsys, monkeypatch, tmp_path):
+    for name in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(tmp_path / "home"))
+    folder = tmp_path / "home" / "atrio-meetings" / "project"
+    atrio_meeting.open_folder(str(world.root))
+    world.transcript([SHOWN, typed(20, "ship it")], session="m1", cwd=folder.resolve())
+    code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting")
+    assert code == 0, out
+
+
+# -- an answer to one question -------------------------------------------------------------------------------------
+
+QUESTION = "Shall the labels be blue?"
+
+
+def answer(world, capsys, *records, question=QUESTION):
+    world.transcript(list(records))
+    return world.run(capsys, "answer", question)
+
+
+ASKED = said(10, "One thing is open.\n\n" + QUESTION)
+
+
+def test_the_ceos_next_message_is_recorded_unchanged(world, capsys):
+    code, out = answer(world, capsys, ASKED, typed(20, "Blue is fine, the darker one."), said(22, "Noted."))
+    assert code == 0, out
+    [path] = world.records()
+    assert path.name.endswith("-answer-shall-the-labels-be-blue.md")
+    body, why = at.record_of(str(world.root), path.name)
+    assert why is None and QUESTION in body and "\nBlue is fine, the darker one.\n" in body
+    assert "marked:" not in path.read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("mark", [{"promptSource": "suggestion_accepted"}, {"mayNotBeTyped": True}])
+def test_an_answer_that_was_not_typed_counts_and_says_so(world, capsys, mark):
+    world.settings({})
+    code, out = answer(world, capsys, ASKED, typed(20, "Blue.", **mark))
+    assert code == 0, out
+    assert "marked: not typed" in world.records()[0].read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("records, why", [
+    ((said(10, "Shall the labels be red?"), typed(20, "yes")), "does not stand"),
+    ((said(10, "I will not ask whether: " + QUESTION[:-1] + " or red?"), typed(20, "yes")), "does not stand"),
+    ((ASKED, said(15, "And the floor?"), typed(20, "yes")), "does not stand"),
+    ((ASKED,), "no message marked as typed"),
+    ((ASKED, typed(20, "yes", kind="peer")), "no message marked as typed"),
+    ((typed(5, "yes"), ASKED), "no answer of yours before"),
+    ((ASKED, typed(20, "yes", sentAtMs=None)), "when it was typed"),
+    ((ASKED, typed(20, "<command-message>atrio-status</command-message>")), "a command"),
+])
+def test_what_is_no_clear_answer(world, capsys, records, why):
+    code, out = answer(world, capsys, *records)
+    assert code == 2 and why in out and world.records() == [], out
+
+
+def test_the_first_message_after_the_question_is_the_answer(world, capsys):
+    code, out = answer(world, capsys, ASKED, queued(20, "Blue.", 21), queued(25, "And hurry.", 26))
+    assert code == 0, out
+    assert "Blue." in world.records()[0].read_text(encoding="utf-8")

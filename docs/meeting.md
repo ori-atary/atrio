@@ -109,6 +109,13 @@ What could change the folder, the rules, the mode, the tools or the session, and
 What the CEO types is the CEO's own and is not held; so no tool call and no word of the talk unties the window, but a
 command the CEO types can. What follows from a meeting is done in another window.
 
+**The word from a meeting.** Where the project asks for the CEO's final word (`docs/tasks.md`), the CTO records it
+from this window's transcript, from their own window: `python tools/final_word.py directive <the summary's file>
+--meeting` (`--folder` for another meeting folder, `--session` when more than one session showed the summary). The
+summary is shown whole in this window's chat, with a title `Executive summary: <name>` or a part `Now what`. Outside
+the terminal it is the project's `.claude/settings.json` that must switch suggestions off; this folder's own settings
+are not looked at, a named limit.
+
 **The papers** lie in `papers/` on this computer only. No program copies them into a repository, and nobody backs
 them up.
 

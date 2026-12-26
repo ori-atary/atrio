@@ -59,6 +59,7 @@ A header between two `---` lines, its field names in small letters, a title `# T
 | `risky` | yes or no | worked out |
 | `needs` | `[]` or `[T-1, T-2]`: tasks only, never an epic | |
 | `tasks`, `approved` | | the tasks in order; the decision file or files |
+| `from` | only outside an epic, where the CEO's final word is asked: below | |
 
 `private: yes` is for a ticket whose text is held privately: a neutral title, and the parts may be left out.
 
@@ -69,6 +70,53 @@ unless it holds only a web address. A **full** ticket, ready to build, also has 
 as lists `[tools/a.py, docs/]`. A path in `area` starts at the project's root, with `/` between its parts, and has no
 space, quotation mark or other sign that could be read two ways. A folder covers all that lies in it, and a wildcard
 counts as the whole folder before it.
+
+## The CEO's final word
+
+A project asks for it with one key in `.claude/atrio.json`, `"final_word_from": "YYYY-MM-DD"`, a day. Without the key
+all is as above. A value that is no day is refused, never read as absent. What was made before that day, by its
+`made:`, stays as it was; a ticket without a readable `made:` is asked. From that day on:
+
+- an epic's `approved:` names a record that `tools/final_word.py` wrote into `<board>/decisions/`, with a right hash,
+  and its objective and key results stand word for word in such a record (other files may be listed beside it);
+- a task without an epic says what it comes from, in `from:`: such a record (its file name), or
+  `repair: <what was promised>`. `queue` shows a repair in brackets after the title, so that the CEO sees what came in
+  without their word. No program can judge whether it is one;
+- `check` names what is missing, `take`, `next` and `queue` pass the ticket or the epic's tasks over, and
+  `new epic --approved` takes no other file. Work already in work goes on: `wait`, `built`, `pause` and `go` do not
+  look at it.
+
+```
+python tools/final_word.py directive <summary file>
+python tools/final_word.py directive <summary file> --meeting [--folder DIR] [--session ID]
+python tools/final_word.py answer "<the question>"
+```
+
+The CTO runs it in their own window, right after the word. It reads what the CEO typed from that window's own
+transcript, or with `--meeting` from the meeting window's (`docs/meeting.md`), and writes nothing when in doubt.
+
+**A summary** is a text with a title `Executive summary: <name>` or a part `Now what` (a heading, a bold line or
+`Now what:`). The file's text must stand whole in one answer in the chat, equal but for blanks, from the start of a
+line to the end of one, and no other summary may have been shown after it. `directive` writes
+`<date>-directive-<name>.md`: a header (the word as typed, when, the prompt's id, a hash) and the summary unchanged.
+
+**The word** is the whole message: `ship it`, `do it`, `do this`, `do that`, or `ship` or `do` and the summary's name.
+Capitals, a full stop, a comma, "ok", "yes" and "please" do not matter. It is typed after the summary's answer was
+finished. `ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only
+as the CEO's next message. A message marked as suggested or not typed is refused. Outside the terminal it also wants
+`"promptSuggestionEnabled": false` in the project's `.claude/settings.json`, because there a suggestion that was taken
+over is not marked.
+
+**An answer** is the CEO's next message after a question that stands word for word, as a whole sentence, in the last
+answer before it. It is recorded unchanged as `<date>-answer-<question>.md`, with no contract word; a message marked
+as not typed counts, and the record says so.
+
+Named limits. After `/clear` the summary is shown again. The hash shows a changed record, not one that was made up
+whole, and a shell can write any file: this stops slips. A `made:` written by hand into the past is believed. A later
+version of a summary is known only by its title or its `Now what`, and one that only adds lines around the old text
+still holds the old one. A word stays good although a later message takes it back. The marks of a transcript are not
+in Claude Code's docs (`docs/harness-facts.md`): when they change, every word is refused, and the way back is to take
+the key out. `final_word.py` is not among the files that `/atrio` copies into another project.
 
 ## Check and show
 
