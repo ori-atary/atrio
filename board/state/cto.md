@@ -3,12 +3,12 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 15:55 local: T-29 is full on the Architect's design; T-31 is in work; all three windows have started anew.
+Last event covered: 2026-12-26 16:37 local: T-31 and T-9 are accepted; the Team Lead has T-21 in work, then T-29.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself, today; then a faster road to the release.
 
 ## In work
-1. **T-9 is `built`,** set by hand so that `next` does not hand it out. Under its Result stands what is awaited before I accept it: three fresh role windows that have started, one small task that went the whole way.
+1. **T-9 is achieved.** The CEO is asked whether it is what they meant; the answer goes into the ticket.
 2. **The public check on 4524bfb1 is GREEN in every job** (run 51953221573, read at 15:34); it stands in T-9. The way back, if the words fail in use: private `team-engine/window-210/page.md`, part 5.
 3. **THE QUEUE:** T-31 (small, code: the proof that T-9 waits for), then T-21 (the regular cleanup); both are full since 15:45. T-10, "the three bugs", is NOT a repair, as this file said until then: it is the benchmark's run of three bugs with the new trio, a check of 2.10 that the CEO said yes to (`2026-12-25-go-for-2-10-as-a-whole.md`), and by the directive it comes after T-17. T-17 waits for the talk on the status command; T-29 is full and is taken before it as long as T-17 is blocked. **T-32 is full but for `## Design`, left out on purpose until CEO-62 is answered;** on a yes add `docs/consults/T-18.md`, part A, there, and tell the Team Lead. No release before T-35. Before T-33 is full: ask the CEO once whether its templates need a go.
 4. **THE SUMMARY OF THE ROAD TO THE RELEASE,** which is on hold on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`; about 3 or 4 January, a guess; he said that two weeks is far too long. Write it in his form (title, background, what, so what, now what), have a helper read it for gaps, show it whole, ask for "ship it". Nothing of it starts before.
