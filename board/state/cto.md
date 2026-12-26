@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 16:51 local: T-29 waits for the Architect's mend after its four trials; its point 2 (a word that the panel suggested) becomes a question to the CEO, CEO-65, once the Architect has answered; the Team Lead goes on with T-32.
+Last event covered: 2026-12-26 16:55 local: CEO-64 is yes (T-38); T-29 waits for the Architect's mend, its point 2 becomes the question CEO-68 to the CEO; the Team Lead is on T-32. The CEO wants to walk the install manual as a new user in the other two projects: a wish, in the notes, not shipped.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself, today; then a faster road to the release.
 
@@ -17,7 +17,7 @@ Last event covered: 2026-12-26 16:51 local: T-29 waits for the Architect's mend 
 
 ## Waiting for
 - **The CEO, asked at 15:20:** do his other projects sit in the same VS Code window (the restart closes all in it)? Which of them gets 2.10 first (my advice: the smaller one)? Is the bar right: as correct as a lone session, clearly faster than the old ATRIO, 9 of 10 tasks what he meant?
-- **The CEO, when it suits him:** the order of the status of 07:50 (for T-17; private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`); CEO-52 (the key) and CEO-53, both on the private page "One key for GitHub"; CEO-53 is named only there, never here. The hand-over question waits in his other project's CTO window. CEO-64 (`/atrio` fetches the newest release itself?): on a yes a task beside T-35, the Architect first. The next number is CEO-65.
+- **The CEO, when it suits him:** the order of the status of 07:50 (for T-17; private `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`); CEO-52 (the key) and CEO-53, both on the private page "One key for GitHub"; CEO-53 is named only there, never here. The hand-over question waits in his other project's CTO window. CEO-65 (status order), CEO-66 (the bar), CEO-67 (which project first), and whether the switch (T-9) is what was meant. The next number is CEO-68.
 - **His other project's CTO:** a line on step 1 of the two savings, and a measurement after three working days.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 
