@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
 
-**T-29, "Talk becomes work only on the CEO's own final word": the design is written and with the CTO, 2026-12-26** (`docs/consults/T-29.md`). Nothing built. **Next for me:** the CTO's answer on its three points; the row on `origin.kind` in `docs/harness-facts.md` (below, "Known"), which is mine and not written yet; the four things to be tried first, if the CTO wants them from me.
+**T-29 is designed and accepted by the CTO** (`docs/consults/T-29.md`, brought in line with the ticket on 2026-12-26: the word is the whole message, and strictly the next one until CEO-63 is answered). The Team Lead begins with its four trials; if one fails, the design comes back to me. On a yes to CEO-63 nothing changes in the design but the word "strictly": the text holds both. Nothing else is asked of me now.
 
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 stays closed until the CEO answers CEO-62.
 - When T-32 is merged: convention 11 and finding A21. Before T-33 is taken: the list of lines in our role pages that are true only here. When T-34 is near: its area with the names of the tests.
@@ -26,7 +26,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - The look at the whole after every ten merges, and before a release: none was done since the cut-over.
 
 ## Waiting for
-- **The CTO:** the three points of T-29's design; whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
+- **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
 - **The CEO,** through the CTO: the trust page, part 3; the guard's place among git's hooks.
 - **A person:** delete the folder `helper-use-20261223`. Never work around its refused removal.
@@ -43,7 +43,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - No co-author or attribution line in any commit. The standard, the manual, README and vision are the CEO's. Leave `docs/proposals/` alone.
 
 ## Known and written nowhere
-- **Who typed a prompt** stands in the transcript as `origin.kind`: `human`, `peer`, `task-notification` (counted 2026-12-26 over 12 transcripts, 2.1.348 to 2.1.354; private `architect-scripts/origins.py` and `human_kinds.py`). In the middle of a turn it is an `attachment` of type `queued_command` with the same mark. Pasted text and what the editor adds are `human` too. No mark: compaction summaries, local commands, interruptions.
+- **Who typed a prompt:** `origin.kind`, now a row in `docs/harness-facts.md`; my counting scripts are private, `architect-scripts/origins.py` and `human_kinds.py`.
 - **A task taken off a seat by hand** (`state: planned`, `seat:` and `waits:` out) is handed out again by `next` at once while it stands first in its list, and a stopped one loses the lock of `--go`. Tried on a copy, 2026-12-26.
 - **Before 2.10's last sentences** the whole suite was green (9,276 passed); on the final text the public check of `4524bfb1` is green in every job (`4ffaccc3`).
 - **My check scripts** are in private `architect-scripts/`: `doccheck.py` on each path before a commit of docs, `linkcheck.py` on a page with links. A consult also goes through `tools/atrio_check.py --record`, `docs/architecture.md` through `skills/atrio/test_atrio_templates.py`.
