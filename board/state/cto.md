@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-26 22:10 local: the CEO's nine answers are recorded (`board/decisions/2026-12-26-answers-the-nine-open-decisions.md`); T-29 is on `main`, switched on nowhere.
+Last event covered: 2026-12-26 23:38 local: T-44 is written and placed before T-43, T-10 and T-33; the bench TL builds the set-up for T-10 and waits for my word; the CEO was asked four things again (below).
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
@@ -18,7 +18,7 @@ Last event covered: 2026-12-26 22:10 local: the CEO's nine answers are recorded 
 8. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (his yes: CEO-6); three old briefs end or get a ticket before T-34: `atrio-20261224-3`, `atrio-20261225-1`, `atrio-20261225-2`.
 
 ## Waiting for
-- **The CEO:** CEO-71 (the number for "clearly faster"), the bare "ship it" for the status command (he wrote it together with "I don't understand the so what", so it was explained and asked once more), CEO-52 (he makes the key at his PC), CEO-53 (on "One key for GitHub"). The page "Your open decisions" is answered; the next one is a new version. The next number is CEO-72. On an answer: a record, `BOARD.md`, the ticket.
+- **The CEO, asked last at the end of the evening of 2026-12-26:** CEO-71 (the number for "clearly faster": half of the old time; then I tell the bench TL); the bare "ship it" for the status command (they wrote it together with "I dont understand the so what", so it was explained and asked once more); CEO-52 (they make the key at the PC and write "key done"; then I look only whether `~/.claude/atrio/github-read-token.txt` is there, never into it, and T-24 can be seen); CEO-53 (the old key file). The next number is CEO-72. On an answer: a record, `BOARD.md`, the ticket.
 - **The Architect:** nothing owed. On "ship it" for T-17: its design. T-41 and T-42 when they come near.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
