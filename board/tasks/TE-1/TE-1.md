@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-43, T-10, T-32, T-33, T-40, T-34, T-18, T-36, T-41, T-42, T-38]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-43, T-10, T-32, T-33, T-40, T-34, T-36, T-18, T-41, T-42, T-38]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -41,5 +41,5 @@ T-35 (moving a project from old ATRIO words) left 2.10 on 2026-12-26; T-41 and T
 T-40 was cut from T-34 on 2026-12-26: first the new pages come, then the old forms go.
 T-38 was added on 2026-12-26 on the CEO's yes to CEO-64.
 T-18 was cut on 2026-12-26, on the Architect's design (`docs/consults/T-18.md`): T-32, T-33, T-40, T-34, then T-18, T-41, T-42, T-36, T-38. No release before T-42. T-32 begins now, before the status command (CEO-62, yes).
-T-43 was added on 2026-12-26 on the CEO's answer to CEO-68, and T-36 moved before T-41 on the one to CEO-67: the larger project comes first and takes pull requests only.
+T-43 was added on 2026-12-26 on the CEO's answer to CEO-68, and T-36 moved before T-18: on the answer to CEO-67 the larger project comes first and takes pull requests only, and `/atrio`'s text (T-18) is then written once.
 T-29 was added on 2026-12-26 on the CEO's word; its place after T-17 is the CTO's proposal, and the Architect's design comes first.

@@ -34,7 +34,7 @@ Done items are in `board/decisions/` and this file's history.
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `T-29` | Only your own final word turns talk into work | On `main`, switched on nowhere. A tapped word counts (CEO-68), so T-43 changes it first; then an `/atrio` window of yours and one real talk |
-| `T-32`, `T-33`, `T-40`, `T-34`, `T-18`, `T-41`, `T-42`, `T-36`, `T-38` | Other projects get 2.10 | T-32 is achieved: programs and standard go into a project together, tried in a made-up one; T-33, T-40 and T-34 are full; T-42 is new: a project with roles of its own. T-35, for projects on old ATRIO words, left 2.10 |
+| `T-32`, `T-33`, `T-40`, `T-34`, `T-18`, `T-41`, `T-42`, `T-36`, `T-38` | Other projects get 2.10 | T-32 is achieved: programs and standard go into a project together, tried in a made-up one; T-33, T-40, T-34 and T-36 are full; T-42 is new: a project with roles of its own. T-35, for projects on old ATRIO words, left 2.10 |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
 

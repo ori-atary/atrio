@@ -8,7 +8,7 @@ Last event covered: 2026-12-26 22:10 local: the CEO's nine answers are recorded 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
 ## In work
-1. **T-39** (private, full) is at the Team Lead. Then T-43 (a tapped word counts; full), T-33 (full, CEO-69 yes), T-40, T-34, and T-37, the regular cleanup. Order for other projects: T-33, T-40, T-34, T-18, T-36, T-41, T-42, T-38 (`TE-1.md`); no release before T-42.
+1. **T-39** (private, full) is at the Team Lead. Then T-43 (a tapped word counts; full), T-33 (full, CEO-69 yes), T-40, T-34, and T-37, the regular cleanup. Order for other projects: T-33, T-40, T-34, T-36 (full), T-18, T-41, T-42, T-38 (`TE-1.md`); no release before T-42.
 2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the larger first, after T-36 (CEO-67), then the smaller. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
 3. **T-29** (only his own final word starts work) is `built`. After T-43 come the lines for his `/atrio` window (the ticket, without the one on suggestions; the standard's "No approval by one button" in section 1 no longer fits CEO-68: show him that line there), then one real talk.
 4. **T-17, the status command:** CEO-65 is answered (the big picture first). Its summary was shown whole on 2026-12-26 after a helper's reading (`~/atrio-meetings/atrio/papers/Executive summary The status command.md`): **it waits for his "ship it".** Then the directive into `board/decisions/`, the ticket, the Architect's design. Wanted by him besides: the open decisions in it with pick, note and copy, usable on the phone. Private: `team-engine/status-meeting-notes.md`, `designs-210/10-status-sources.md`.
@@ -19,7 +19,7 @@ Last event covered: 2026-12-26 22:10 local: the CEO's nine answers are recorded 
 
 ## Waiting for
 - **The CEO:** CEO-70 (the test on the three bugs now), CEO-52 (he makes the key at his PC), CEO-53 (on "One key for GitHub"). The page "Your open decisions" is answered; the next one is a new version. The next number is CEO-71. On an answer: a record, `BOARD.md`, the ticket.
-- **The Architect:** T-36, now before T-41: does it fit, and what makes its ticket full. T-41 and T-42 when they come near.
+- **The Architect:** nothing owed. On "ship it" for T-17: its design. T-41 and T-42 when they come near.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 
