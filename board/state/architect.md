@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. Nothing is half done.
 
-**The CTO's two orders of 2026-12-26, evening, are answered.** The helper's output: one env value, a window size, no secret. T-39 (private): tasks-private/T-39-answer-2.md, which replaces the proposal of the first answer; the trial scripts are in private architect-scripts/ (t39_rule.py, t39_bs.py). Whether it becomes a task is the CTO's. Nothing else is in work here.
+**The CTO's two orders of 2026-12-26, evening, are answered.** The helper's output: one env value, a window size, no secret. T-39 (private): tasks-private/T-39-answer-2.md, which replaces the proposal of the first answer; the trial scripts are in private architect-scripts/ (t39_rule.py, t39_bs.py). Accepted by the CTO, all three parts; it is built next after T-32. Nothing is in work here.
 
 **A rule from now on:** no helper gets a shell command to run on the CEO's two other projects or on the user's settings: file tools only, or I look myself.
 
@@ -16,7 +16,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 **T-29 and T-33 are accepted,** design and full ticket. With the CEO: CEO-68 (suggestions off in this project), CEO-69 (six sentences of T-33). On a no to CEO-68, point 8 at the end of docs/consults/T-29.md says what goes out. Dictation is not what sets the mark for a message that was not typed (the CTO looked); a tapped suggestion fits, unproven. Later T-38 (after T-35) needs a design; it changes nothing in T-32.
 
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and was going to a worker of the Team Lead's.
-- When T-32 is merged: convention 11 and finding A21.
+- When T-32 is merged: **look whether T-33 still fits what was built, and tell the CTO** (order of 2026-12-26, evening); then convention 11 and finding A21.
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 - What the week of real use shows may change it (CEO-54). **No release before T-41 and T-42,** and the release note tells projects on 2.8 to stay there until they can be moved.
 
