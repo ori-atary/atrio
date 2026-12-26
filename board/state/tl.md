@@ -3,16 +3,16 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-26 15:05 UTC: T-32 is taken, its facts are checked, nothing of it is built. Hand-over in place at the short-step line; no agent runs. Seat generation 4.
+Last event covered: 2026-12-26, the Architect: T-29's design is mended (516d1911). Handed over in place once at the short-step line; the window works on. Seat generation 4.
 
 ## In work
-- **T-32** (`board/tasks/TE-1/T-32.md`; designs `docs/consults/T-18.md` part A and `docs/consults/atrio-20261222-22-3.md`, without its `--rules-only`), on `issue/T-32` in `.worktrees/T-32`, cut from `main` at 0594d260, no commit yet. **Next step:** it is too large for this window's rest, so it goes whole to one fresh `atrio-worker`, with the ticket, the worktree, the machine's rules, how the tests run (below) and these findings:
+- **T-32** (`board/tasks/TE-1/T-32.md`; designs `docs/consults/T-18.md` part A and `docs/consults/atrio-20261222-22-3.md`, without its `--rules-only`), on `issue/T-32` in `.worktrees/T-32`, cut from `main` at 0594d260. **Step 1 stands at 59681be7:** `copy`, `drift` and `profile` with their tests, and the four new copies. **Left:** the board's folder in the two programs (and their copies), the setup check's list held equal by a test, `tools/plugin_check.py`, the docs, the proofs. After this window's compaction the rest goes whole to one fresh `atrio-worker` (before it no new agent may start), with the ticket, the worktree, the machine's rules, how the tests run (below) and these findings:
   - The ticket's facts hold. `UNIT` has seven files in `skills/atrio/atrio_adopt.py` and five in `tools/atrio_check.py` (104). The four new programs also need their copies in `skills/atrio/tools/`, which `tools/test_skill_copy.py` holds equal.
   - `profile` writes the standard into the config folder through `standard_copy` (231). Two tests hold that: `skills/atrio/test_atrio_adopt.py` (434) and `tools/plugin_check.py` (210).
   - The board's folder is fixed text in `tools/atrio_tasks.py` (`FOLDER`, 47, and the help) and in `tools/atrio_meeting.py` (56, 86, 101, 993, 1025 to 1035). The reader for `records.path` is there: `atrio_paths.records_place`.
   - Untrue after the change: `docs/adopting.md` (148, in the area); `plugins/claude-code/README.md` (48) and `skills/atrio/SKILL.md` (46, 47), which are not: say it in the result, they belong to T-18.
   - Then: two readers, the second on the model that `LOCAL.md` names, and what each found that the other did not goes under `## Result` (the trial over five risky tasks).
-- **T-29 waits for the Architect** (`board/tasks/TE-1/T-29.md`, "The four trials"). On `issue/T-29` in `.worktrees/T-29` only the facts rows are committed (ce4f8350), not pushed. When the design is mended: `take T-29`, then build. It changes `tools/atrio_tasks.py` too: whichever of T-29 and T-32 comes second runs its tests on top of the first. Risky: two readers.
+- **T-29 can be taken up again once T-32 is built or waits** (`board/tasks/TE-1/T-29.md`; the mended design `docs/consults/T-29.md`, 516d1911). First try one thing live: does `"promptSuggestionEnabled": false` in a scratch project's settings stop the suggestions in the panel? That key waits for the CEO's yes, through the CTO; the rest can be built. On `issue/T-29` in `.worktrees/T-29` only the facts rows are committed (ce4f8350), not pushed. It changes `tools/atrio_tasks.py` too: whichever of the two comes second runs its tests on top of the first. Risky: two readers.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
@@ -21,7 +21,7 @@ Last event covered: 2026-12-26 15:05 UTC: T-32 is taken, its facts are checked, 
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 
 ## Waiting for
-- From the Architect: T-29's mended design. A question for the CEO may come of it (suggested prompts in the panel); the CTO knows.
+- From the CEO, through the CTO: the key that switches suggested prompts off (T-29).
 - T-24's key result 1 on the real address needs the CEO's token.
 - From the CEO, through the CTO: the go for Retro.
 
