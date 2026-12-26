@@ -1,16 +1,18 @@
 # The architecture's standing rules
 
-The rules of this repository's architecture that outlast a brief, in one place. STANDARD §2 and §3 give them
+The rules of this repository's architecture that outlast a task, in one place. STANDARD sections 3 and 4 give them
 to the Architect to decide and record, and say that a rule binds once it is in the docs. This page is where they are
-recorded. A change that departs from a rule here without citing it is a review finding (§13 rule 3).
+recorded. A change that departs from a rule here without citing it is a finding of its reader.
 
 **How to read it.** Each rule names where it was decided: a decision of the CEO, a ruling of the CTO, a consult,
 the standard, or "the Architect" with a date for a rule decided here. A rule held by a mechanism names it. The last
 section lists habits that are not rules yet.
 
-**How a rule changes** (§2). A brief that needs to depart from a rule asks before building. The Architect then
-changes the rule here with a dated line, records an exception, or says no. A change that moves scope, cost or order
-goes to the CTO first; a new design or a major commitment is the CEO's.
+**How a rule changes.** A task that needs to depart from a rule asks before building. The Architect then
+changes the rule here with a dated line, records an exception, or says no. A change that costs more than the directive
+says, or means something else, goes to the CTO first and needs a new final word of the CEO.
+**Section signs:** where a rule's record names a section of the standard with the sign §, it means the standard before
+2.10.
 
 First written on 2026-12-14, from the pages and records it cites. The detail of each mechanism stays in its own
 page; this page states the rule and points there.
@@ -31,8 +33,8 @@ here changes only together with the template, on a branch, and never in a docs-o
 | `install.py`, `install.ps1` | the installer | `adopting.md`, `releases.md` |
 | `plugins/`, with `tools/build_plugin.py` and `tools/plugin_check.py` | the tracked sources of the plugins (a manifest, a README, the licence), the builder that adds the skills, the check | `adopting.md`, `releases.md` |
 | `.github/workflows/check.yml` | the public check: the suite, in parts that a last job holds against the whole (`tools/check_parts.py`), and the plugins, on Ubuntu, Windows and macOS runners | `adopting.md`, "Status" |
-| `docs/`, `board/` | the architecture's record; the organisation's records | `INDEX.md`; STANDARD §13 |
-| `.claude/` | this repository's own trio: role skills, agent definitions, the guard's config, the profile | STANDARD §12 |
+| `docs/`, `board/` | the architecture's record; the organisation's records | `INDEX.md`; STANDARD sections 2 and 8 |
+| `.claude/` | this repository's own trio: role skills, agent definitions, the guard's config, the profile | STANDARD section 3; `atrio-guard.md` |
 
 The boundaries:
 
@@ -126,8 +128,10 @@ The boundaries:
    `board/decisions/2026-12-11-invisible-text.md`, `2026-12-11-lane-c-import-check.md`.
 9. **The repository is public:** no personal data, machine paths, secrets or another project's internals in a
    tracked file or a commit. Commits are written for an outside reader. Decided: `CLAUDE.md`.
-10. **Estimates and spend are in tokens,** as a central and a buffered figure. Decided: the CEO,
-    `board/decisions/2026-12-12-tokens-and-org-shape.md`.
+10. **No task gets an estimate beforehand; its size takes that place.** What a task used is read from the records
+    afterwards, in tokens, and is not shown to the CEO. Decided: the CEO,
+    `board/decisions/2026-12-25-yes-the-additions-and-no-estimate-beforehand.md`; before it
+    `2026-12-12-tokens-and-org-shape.md`.
 11. **Work happens on `issue/<slug>` branches in worktrees; a branch stays linear** (it is never updated by
     merging `main` into it). Held by: the merge tool. Decided: the project profile; `merge-tool.md`.
     **A lane's worktree is disposable once its head is merged:** what must survive is committed, on the board, or outside
@@ -151,8 +155,8 @@ The boundaries:
     by itself: a copy that differs stops it (replacing it is an upgrade, asked for by name), an existing hook is
     left as it is, and the board step writes only what is absent. Held by: its tests. Decided: `board/decisions/2026-12-12-guard-delivery-road.md`; briefs
     `atrio-20261214-1` and `atrio-20261214-8`.
-16. **The context plan has one vocabulary, and it lives in one place:** the table in STANDARD §8, "The context
-    plan". Every tracked text, every line the gauge prints and every page here uses those names: the boot load,
+16. **The context plan has one vocabulary, and it lives in two pages:** the lines a role works by in `gauge.md`, the
+    amounts between them in `gauge-failures.md`, "The lines, by the rule" (until 2.10 in STANDARD §8). Every tracked text, every line the gauge prints and every page here uses those names: the boot load,
     the working room, the short-step line, the step limit, the hand-over line, the hand-over room, the reserve,
     the compaction point, the harness gap, the auto-compact setting; the effective range for zero to the
     hand-over line; the context plan for the whole. The earlier working names (the warning, M, S, C) stay only in
@@ -188,8 +192,8 @@ The boundaries:
 
 ## 3. The interfaces between modules
 
-A change to any of these is a change to a public interface: the Architect is consulted before it is built
-(STANDARD §4, the classes).
+A change to any of these is a change to a public interface: the Architect is consulted before it is built:
+such a task is risky (STANDARD section 2).
 
 | Interface | Written by | Read by | Its page |
 |---|---|---|---|
@@ -209,7 +213,7 @@ A change to any of these is a change to a public interface: the Architect is con
 | `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio` | `releases.md`, `adopting.md` |
 | The installer's command line | - | the README, adopters | `adopting.md`, `releases.md` |
 | The roadmap page's plan | a CTO | the fill and check scripts | `skills/roadmap-page/references/data.md` |
-| A message's id, `<brief-id>/<role>/<n>`; since v2.8 a named Team Lead seat writes its seat's name in the role's place | each sender | every role | STANDARD §7, §13 rule 2 |
+| A message's id, `<brief-id>/<role>/<n>`; since v2.8 a named Team Lead seat writes its seat's name in the role's place | each sender | every role | the standard before 2.10 (§7); since 2.10 a message is one line with a path and needs no id |
 
 Five rules about them (the fifth is at the end of this list):
 1. **A record's header is the merge tool's; its body is the setup check's.** The merge tool reads the header of a
@@ -219,8 +223,9 @@ Five rules about them (the fifth is at the end of this list):
    what"); built in brief `atrio-20261214-11`, lane R.
 2. **One mode for a record's form.** A new form is one function and one entry in the check's table of forms, with
    its tests, never a new mode or a new script. Decided: the Architect, 2026-12-15 (the same consult).
-3. **The merge tool takes three settings from a project and no more:** the integration branch, the required
-   check, and where the records live. Decided: the CTO, brief `atrio-20261214-1`, ruling `cto/2`.
+3. **The merge tool takes four settings from a project and no more:** the integration branch, the required
+   check, where the records live, and since 2026-12-26 the list `risky`, whose change needs two readers. Decided: the
+   CTO, brief `atrio-20261214-1`, ruling `cto/2`; the fourth: the Architect, ticket T-6.
 4. **A hook's command is written by a tool from one canon, never by hand,** and an existing hook is never
    rewritten. Decided: `consults/ceo-trio-20261211-2-29.md`; `board/decisions/2026-12-12-guard-delivery-road.md`.
 5. **No template sits in a folder the merge tool reads.** The tool parses every `.md` file directly inside the
@@ -254,6 +259,7 @@ kept in its record, not here.
 
 | Decided | By | Record |
 |---|---|---|
+| Standard v2.10, in force in this repository and not released: every piece of work is a task with a ticket, one queue, the Team Lead builds, reading by size and risk, two readers for risky work. It replaces what the two rows below say of briefs and lanes | the CEO, 2026-12-25 | `board/decisions/2026-12-25-directive-atrio-2-10.md`, `2026-12-25-directive-everything-is-a-task.md`, `2026-12-25-yes-the-words-of-2-10.md` |
 | Standard v2.8, in force since its release tag of 2026-12-22: the Team Lead runs its brief alone and reports at milestones; each lane has a contract of what it requires and ensures; a further Team Lead is a named seat, opened only on the CEO's word | the CEO, 2026-12-22 | `board/decisions/2026-12-22-go-v2-8-wording.md`, `2026-12-22-go-v2-8-several-team-leads-wording.md`; `consults/atrio-20261222-6.md`, `atrio-20261222-9.md`; briefs `atrio-20261222-6` and `atrio-20261222-12` |
 | Standard v2.6: a brief in two halves (the CTO's file, the TL's lane file), the full form by the size of the work, a protocol at every handoff, three habits as rules. In force since 2026-12-15, with its four templates and the check's record mode | the CEO, 2026-12-14 | `board/decisions/2026-12-14-brief-building-for-the-release.md`; `consults/atrio-20261214-10.md`, `atrio-20261214-12.md`, `atrio-20261214-11-tl-1.md`; brief `atrio-20261214-11` |
 | Each role has the last word by scope: the Architect on these rules, the TL inside its brief, the CTO on spend and order | the CEO, 2026-12-14 | `board/decisions/2026-12-14-standard-v2-5.md`; `consults/atrio-20261214-4.md` |
@@ -267,7 +273,7 @@ kept in its record, not here.
 | A project's guard is a tracked copy in that project, armed by `/atrio`; an installer or a plugin only carries the files | the CEO, 2026-12-12 | `board/decisions/2026-12-12-guard-delivery-road.md` |
 | The setup check compares hooks with a canon, by equality | the CEO, 2026-12-12 | `consults/ceo-trio-20261211-2-29.md` |
 | A guard's bypass that needs a crafted input is a named limit, not a defect | the CEO, 2026-12-11 | `board/decisions/2026-12-11-guard-review-bar.md` |
-| The board contract: one writer per record | the CEO, 2026-12-11 | `board/decisions/2026-12-11-board-contract.md`; STANDARD §13 |
+| The board contract: one writer per record | the CEO, 2026-12-11 | `board/decisions/2026-12-11-board-contract.md`; STANDARD sections 3 and 8 |
 
 ## Practice, not yet decided
 
@@ -275,13 +281,10 @@ Habits of this repository that no record makes a rule. A brief may depart from o
 one worth keeping says so.
 
 - The checkout's files have CRLF line endings.
-- Docs and code pushes are held by message while a merge run is on (finding A11). Since v2.6 a hold is a kind of
-  message of the standard (§7); when a run needs one is still this repository's practice.
+- Docs and code pushes are held by message while a merge run is on (finding A11).
 - The Architect keeps one index of the docs (`INDEX.md`).
 
-Two habits that stood here until 2026-12-15 are rules of the standard since v2.6, and so are no longer this
-page's: the TL names the docs each merge made untrue (§4 step 5), and a state file is kept current between
-hand-overs (§8).
+A state file is kept current between hand-overs: that is the standard's rule (its opening), not this page's.
 
 ## Not covered
 

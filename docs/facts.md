@@ -15,7 +15,8 @@ ATRIO is an operating standard ([`skills/atrio/STANDARD.md`](../skills/atrio/STA
 
 ## Version
 
-- **The standard:** v2.8, in force since its release tag of 2026-12-22. v2.7 was in force from its release tag of
+- **The standard:** v2.10, in force in this repository only, and not released yet. The newest release holds v2.8, in force
+  since its release tag of 2026-12-22. v2.7 was in force from its release tag of
   2026-12-19 until then, and v2.6 from 2026-12-15 until v2.7. Releases v2.7.1 and v2.7.2 leave v2.7's text unchanged.
 - **Releases:**
   - `v2.6`, the first, tagged on 2026-12-15;
@@ -52,7 +53,7 @@ ATRIO is an operating standard ([`skills/atrio/STANDARD.md`](../skills/atrio/STA
   - **The floor:** a role's start (123,000 tokens, from measured boots) and two 50,000-token steps must fit under
     the hand-over line, which gives 223,000 there and 293,000 for the setting. The gauge says when a setting is
     below it.
-  - **Sources:** STANDARD §8, "The context plan"; [`docs/gauge-failures.md`](gauge-failures.md#the-lines-by-the-rule), "The lines, by the rule"; consult
+  - **Sources:** [`docs/gauge.md`](gauge.md); [`docs/gauge-failures.md`](gauge-failures.md#the-lines-by-the-rule), "The lines, by the rule"; consult
     [`atrio-20261218-3`](consults/atrio-20261218-3.md). The numbers are this repository's measurements on one model, not a claim about another.
 - **Git.** On Windows, Git for Windows: the hooks run in its Git Bash.
 - **Python 3.13 or later.** The tools use the standard library only and are tested on Python 3.14. Many systems
@@ -152,7 +153,7 @@ Evidence: [`docs/adopting.md`](adopting.md#status), "Status"; [`docs/status-reco
 ## Limitations
 
 - **The guards are not a security boundary.** They stop drift and accidents, not a determined agent. A shell
-  command can do anything the operating system's user can ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md), section 2;
+  command can do anything the operating system's user can ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md), section 7;
   [`docs/atrio-guard.md`](atrio-guard.md#named-limits), "Named limits").
 - **The machine's forbidden command forms are a drift guard, kept in a file the roles can write.** Since lane G2
   merged (`e212cc8`), the guard refuses the shell forms the installation profile's `forbidden_commands` entry lists.
@@ -170,8 +171,8 @@ Evidence: [`docs/adopting.md`](adopting.md#status), "Status"; [`docs/status-reco
   moment between the tool's last read and its push is not seen, and who may write the records there is a rule the
   roles follow, not a mechanism. A project that keeps its records on the branch it merges into, as this
   repository does, has neither ([`docs/merge-tool.md`](merge-tool.md#the-three-keys-for-an-adopting-project), "The three keys for an adopting project").
-- **There is no spend ceiling.** Claude Code has none for interactive sessions; ATRIO measures spend and does not
-  cap it ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md), sections 2 and 10).
+- **There is no spend ceiling.** Claude Code has none for interactive sessions; ATRIO can measure spend and does
+  not cap it.
 - **A context line can come one request late.** The gauge takes its reading from Claude Code's transcript, which
   gets a reply only when the whole reply is complete, so a hook can find it one request behind (seen on Windows and
   Linux, 2026-12-22). In `v2.7.1` the line is then said at the next reading, and the check on a large read uses the

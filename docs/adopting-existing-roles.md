@@ -58,7 +58,7 @@ It checks the project against every section of the standard and writes the diffe
 says, the fix, its size and the risk of skipping it. They are grouped: names and seats; authority and guards;
 roles and flow; models; hand-over; review and integration; hygiene and size.
 
-From v2.7, where your project has no charter (its one page of intent, STANDARD §13 rule 8), a sub-agent also
+From v2.7, where your project has no charter (its one page of intent), a sub-agent also
 studies the project for the charter's fields, so that the questions skip what your files already say.
 
 Five things in the audit are specific to a project with history:

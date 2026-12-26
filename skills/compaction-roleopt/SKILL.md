@@ -11,8 +11,8 @@ description: >
 
 # /compaction-roleopt
 
-The rules are in `../atrio/STANDARD.md` §8: the context plan, the cycle, its gates and the boot. Read it first. This
-skill installs them. Read `~/.claude/atrio/LOCAL.md` for the machine's interpreter (`<PY>` below) and launch lines.
+The rules are in `docs/gauge.md` of the ATRIO repository: the lines, the cycle and what the gauge holds. Read it first.
+This skill installs them. Read `~/.claude/atrio/LOCAL.md` for the machine's interpreter (`<PY>` below) and launch lines.
 Work from the project's main checkout; `<p>` is its folder name in lower case.
 
 ## 1. Find the roles
@@ -21,7 +21,7 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
 
 ## 2. The gauge: one per project, never two
 - **The project already has its own context gauge** with in-place support (an `in_place_roles` style config):
-  - put each role in it with the lines of STANDARD §8's context plan;
+  - put each role in it with the lines of `docs/gauge.md`;
   - check that its PreCompact hook is installed;
   - make the change through the project's own PR road.
 - **Otherwise, install the shared gauge** (`roleopt_gauge.py` beside this file):
@@ -80,18 +80,17 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
      writing.
 
 ## 3. The skills
-Each role skill gets, by citation of STANDARD §8 and never a copy of it:
+Each role skill gets, by citation of `docs/gauge.md` and never a copy of it:
 - **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`. The setting
   is the seat's `autocompact`: the effective range the CEO chose for the seat's model, plus the hand-over room, the
-  reserve and the harness gap of 34,000 tokens (STANDARD §8). This skill holds no setting of its own, and the gauge
+  reserve and the harness gap of 34,000 tokens (STANDARD §8) as that section stood until 2.10, now `docs/gauge.md`. This skill holds no setting of its own, and the gauge
   learns no gap. Show the CEO the value, and write it to the seat's entry only on his word.
   A new project's starting point is 400,000, this repository's reference measurement on a
-  1,000,000-token model, which puts the hand-over line at 330,000 (STANDARD §8);
+  1,000,000-token model, which puts the hand-over line at 330,000 (`docs/gauge.md`);
 - **an in-place re-boot in its boot:**
   - the gauge's session-start text says this window was compacted or resumed, so run the boot again;
   - this window and its running sub-agents are its own;
   - the state file and reality win over the summary: read the file on from the line the text names;
-  - check in with one line to each other role;
   - last, run the gauge's `booted` command: `"<PY>" -I <the gauge> booted <first 8 of $CLAUDE_CODE_SESSION_ID>`,
     in Bash, where `<the gauge>` is the shared gauge from the home folder,
     `~/.claude/skills/compaction-roleopt/roleopt_gauge.py` (on a plugin install,
@@ -99,7 +98,7 @@ Each role skill gets, by citation of STANDARD §8 and never a copy of it:
     gauge by its path in the project, and never a machine path. On a refusal, do what it names and run it again.
 
 Each `-oldtonew` skill, under about 30 lines, gets:
-- the in-place steps of STANDARD §8, ending with the `handed-off` command its gauge line gives. On a refusal, fix
+- the in-place steps, as in `.claude/skills/atrio-tl-oldtonew/SKILL.md` of the ATRIO repository, ending with the `handed-off` command its gauge line gives. On a refusal, fix
   what it names and run it again;
 - after `handed-off`: work on from the state file in steps no longer than the step limit, and do not wait for the
   compaction;

@@ -1,7 +1,7 @@
 # The merge tool
 
-`tools/merge.py` accepts a branch into the integration branch only on STANDARD §6's four acceptance conditions, at
-the branch's exact head. It is the standard-library implementation of §6's "merge tool", for a repository whose
+`tools/merge.py` accepts a branch into the integration branch only on the conditions of STANDARD section 5 ("The merge
+tool"), at the branch's exact head. It uses the standard library alone, and is for a repository whose
 merges go through no pull-request host and no CI gate. This repository has a public check since 2026-12-20
 (`.github/workflows/check.yml`); the tool reads it only with `--on-github` ("The check on GitHub").
 
@@ -248,8 +248,8 @@ reviewed, since a fold changes the head.
   and pushes that; after any other move the run ends with exit 3 and the next run does the whole check on the new
   base ("When `main` moves during a run"). Either way no merge is pushed onto a base its checks did not see. The
   one thing carried over a board move is the suite's result, on the CEO's decision
-  (`board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 3), which relaxes STANDARD §6's third
-  condition for main-only paths and for nothing else.
+  (`board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 3), which relaxes "all tests green on the
+  joined code" for main-only paths and for nothing else.
 
 ## What the tool trusts
 
@@ -263,7 +263,7 @@ built-in `board/**` plus the top-level `main_only` list in `.claude/atrio.json` 
 (`MAIN_ONLY_DEFAULT` in `tools/merge.py`). A config can add patterns but never remove the built-in one: an absent or
 empty `main_only` still refuses `board/**`, and a malformed one refuses every merge, checked next to the config
 gate. Records reach `main` only as their owner's own commit.
-That is a drift guard, not a lock: all seats share one Git credential (STANDARD §2).
+That is a drift guard, not a lock: all seats share one Git credential.
 
 ## Record formats
 
@@ -943,7 +943,7 @@ Two limits come with that choice, accepted by the brief for an adopter who makes
 
 ## What it does not do
 
-It is a drift guard, not a security boundary (STANDARD §2). It does not run a hook as Claude Code does (it runs the
+It is a drift guard, not a security boundary. It does not run a hook as Claude Code does (it runs the
 guard script alone, in a probe folder), keep two runs apart across two machines or two main checkouts (the run lock
 is one checkout's), run the whole suite again after a board-only move (the marked tests only), tie a merge to
 records kept on another branch for longer than up to the last fetch before its push, or check who wrote a record.

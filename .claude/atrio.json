@@ -36,6 +36,22 @@
   "main_only": [
     "board/**"
   ],
+  "risky": [
+    ".github/**",
+    "install.py",
+    "install.ps1",
+    "skills/atrio/atrio_adopt.py",
+    "skills/atrio/tools/**",
+    "skills/compaction-roleopt/roleopt_gauge.py",
+    "tools/atrio_guard.py",
+    "tools/atrio_meeting.py",
+    "tools/atrio_paths.py",
+    "tools/merge.py",
+    "tools/merge_github.py",
+    "tools/premerge.py",
+    "tools/record_review.py",
+    "tools/signing/**"
+  ],
   "allowed_text": {
     "ranges": [["0020", "007E"]],
     "chars": ["0009", "000A", "00A7", "2026", "2260", "2192", "00B7", "2500", "2502", "2514", "251C"],
@@ -109,5 +125,5 @@
       "no_commit_or_push": true
     }
   },
-  "merge_road": "STANDARD section 6 acceptance conditions, applied by tools/merge.py (docs/merge-tool.md)."
+  "merge_road": "What STANDARD section 5 asks for before a merge, applied by tools/merge.py (docs/merge-tool.md)."
 }

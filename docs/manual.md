@@ -1,13 +1,14 @@
 # Working with a trio
 
 This is the manual for a person who runs one project with ATRIO and will be its CEO. Read it once from start to
-end. Each part says what you do and what you will see, and ends with where to read more. It describes v2.8. The
+end. Each part says what you do and what you will see, and ends with where to read more. It describes v2.10. The
 rules themselves are in the standard ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)): where this page and the standard differ, the
 standard is right.
 
 > **How far this has been tried.** ATRIO is experimental. Nobody outside its author's own work has adopted it, its real
 > use is on Windows 11, and `/atrio` has set up practice projects so far, no real project yet. This page describes each
 > step as it is built, and [`docs/facts.md`](facts.md) says on which system each part has been seen to work.
+> **2.10 is not released yet.** The parts on setting up a project (3, 4 and 11) still show v2.8.
 
 ## 1. What you get
 
@@ -15,14 +16,15 @@ Three Claude Code windows that stay open on your project. One of them is yours t
 
 | Window | What it does for you | You talk to it |
 |---|---|---|
-| The CTO | drives the work: keeps the backlog, writes the briefs, tells you what matters | always |
+| The CTO | thinks with you, turns what you decided into tasks, looks at what was built, tells you what matters | always |
 | The Architect | keeps the architecture sound and the docs true; advises when asked | only when you ask for a deep view |
-| The team lead (TL) | runs each brief: starts the builders and the reviewers, merges, reports | never |
+| The team lead (TL) | takes the next task, builds it, has it read, merges, reports | only to name a task or to say "stop" |
 
-The TL starts workers, which build, and reviewers, which read each change before it merges. Each role also has a
-helper for lookups (part 9). You never talk to any of these: they belong to the roles.
+Each change of code is read by a fresh reader before it merges, a risky one by two. A task too large for the TL's window
+goes whole to a worker. Each role also has a helper for lookups (part 9). You never talk to any of these: they belong to
+the roles. To think something through, you talk with the CTO, in the CTO's window (part 6).
 
-More: STANDARD §1 (the seats), §3 (the roles).
+More: STANDARD section 3 (who does what).
 
 ## 2. Before you start
 
@@ -147,68 +149,78 @@ panel starts in. Then, in each new window, type `/model <the seat's model>`, set
 and type the role command.
 
 **What a role does when it starts.** Where `/atrio` armed the guard, the role tests it with one write that must be
-refused; where none is armed, it says so in its check-in. It reads the profile
-and its state file, compares them with git, and sends each other role one line, the check-in, which names the last
-message it handled from that role. Then it runs the gauge's `booted` command, which ends the boot only when the
-records show those steps. You will see the check-ins arrive in the other windows.
+refused. It reads the standard, the profile
+and its state file, and compares them with git. Then it runs the gauge's `booted` command, which ends the boot only when the
+records show those steps. It sends nobody a message about it.
 
-**If a window says its guard did not refuse the test write,** it works read-only and says so: the Architect and
+**If a window says its guard did not refuse the test write,** it writes nothing more and says so: the Architect and
 the TL tell the CTO, and the CTO tells you. Let nothing be built in that window. Open an `/atrio` window: it audits
 the guard and says what is missing.
 
-**A second team lead.** Ask for one only when two pieces of work share no code.
+**A further team lead,** three at most. The CTO asks you when tasks share no files, and says what for and for how long.
 
-- **Open:** in an `/atrio` window, ask for a second team lead. It shows you three settings and the changes to the
-  TL's two skills, and waits for your yes. Then open a new window with the TL's launch line, name it after the new
-  seat, and type `/<p>-tl <name>`, for example `/<p>-tl backend`. The first TL keeps working as before.
-- **Close:** when its brief is accepted and its state file is committed, tell the CTO and close that window. Keep the
-  first TL's window. The changes may stay.
+- **Open:** a project must be set up for it once: in an `/atrio` window, ask for a second team lead. It shows you three
+  settings and the changes to the TL's two skills, and waits for your yes. From then on open a new window with the TL's
+  launch line and type `/<p>-tl second`, later `/<p>-tl third`, and nothing else behind the command. The first TL keeps
+  working as before; all take from one queue.
+- **Close:** when the CTO says so. Keep the first TL's window. The changes may stay.
 - **Know:** no signing run has seen a second, named team lead. Merges still run one at a time, so one team lead may
   wait for the other's. If `/compaction-roleopt` or an `/atrio` audit has run since you opened it, ask `/atrio` to open
   it again at once, before anyone types the command.
 
-More: STANDARD §8 ("The boot"), §1 and §14; [`docs/adopting.md`](adopting.md) (the windows, the panel); [`docs/seat-files.md`](seat-files.md).
+More: [`docs/gauge.md`](gauge.md) (the start); STANDARD section 3; [`docs/adopting.md`](adopting.md) (the windows, the panel); [`docs/seat-files.md`](seat-files.md).
 
 ## 6. Your day as CEO
 
-- **You talk to the CTO only.** You never carry a message from one window to another. If something must be
-  pasted, the CTO says which window it goes to.
-- **What the CTO brings you:** the verdict first, then what you get, the cost and one number to watch. A routine
-  summary is at most two pages and three decisions, each with a recommendation. A decision that weighs more gets
-  the room it needs: the reasoning, the alternatives, the trade-offs and what is not known, so that you can
-  challenge it. Each milestone, and each slip with its cause, reaches you within the hour.
-- **What it asks of you:** direction, new designs and policy; a release or a deploy; anything that cannot be
-  undone; credentials; spend past what you granted; and a go on each change to a file that is yours (part 7).
-- **What you never do:** run a test, check a result by hand, or type into the Architect's or the TL's window
-  beyond launching it. The CTO may invite you to try the product or to make a call of taste. It never asks you to
+- **You talk to the CTO only.** You never carry a message from one window to another.
+- **Tell the CTO all that you think and want,** in the CTO's window, a wild idea too. It needs no opening, and nothing you
+  say is an order: until your final word the CTO changes and starts nothing new because of it, but may stop work. What
+  you shipped before goes on meanwhile. That is a rule the CTO keeps; no program holds it. If you want a program to tie
+  the CTO's hands, there is a separate window for that ([`docs/meeting.md`](meeting.md)).
+- **The CTO brings it to a point, not you.** When the CTO believes that it has understood, it shows you a summary of what
+  is decided and what is open, and asks for your final word. You answer `ship it` or `do it`, or you go
+  on talking. A yes or "sounds good" is not enough: the CTO then asks once for these words, and starts nothing.
+- **"Ship it" or "do it" is your final word.** You read the summary, mend it, or argue. Once you type one of the two in the
+  CTO's window it is the directive: the CTO makes an epic with its tasks from it, and they are built one after the
+  other. Before it nothing of it starts.
+- **"Stop" always counts, at once.** Type it in any of the three windows; only the separate meeting window cannot pass it
+  on. The CTO may stop work too, and tells you at once what and why. The CTO may lift their own stop; yours only you
+  lift. What else you say in passing changes nothing.
+- **The CTO may ask one clear question** at any time. The questions wait on your page (part 7) until it suits you, and
+  your clear answer counts for that question only.
+- **What the CTO brings you:** a page you open, with one or two lines in the chat. The result first, what it means for
+  you, what is not done; and one question: is it what you meant? After the last task of an epic the whole is tried as one,
+  and you get one report on it.
+- **What it asks of you:** the direction and which epic comes next; a release; anything that cannot be
+  undone; a login or a key; money; and a go on each change to a file that is yours (part 7).
+- **What you never do:** run a test or check a result by hand. Into the Architect's and the TL's window you type their
+  command, and "stop" if you want it; the TL also takes a task that you name there. The CTO may invite you to try the product or to make a call of taste. It never asks you to
   verify anything.
 - **The CTO disagrees with you when it has reason to.** That is its job, not a fault.
 
-More: STANDARD §2 (who decides what), §3 (the CTO).
+More: STANDARD sections 1 (the final word), 2 (tasks) and 4 (who decides).
 
-## 7. Decisions, gos and budgets
+## 7. Decisions, gos and your page
 
-- **Where a decision is recorded.** You have no file of your own. The CTO writes your words, with their time,
-  into a decision file in the board's `decisions/` folder, before any role acts on them. What is not recorded
+- **Where a decision is recorded.** You write nothing by hand. The CTO puts each directive, and each of your answers to a
+  clear question, unchanged into the board's `decisions/` folder before any role acts on it. What is not recorded
   there does not bind anyone.
 - **A go** is your recorded yes to one change of a CEO-gated file. In every project that means `CLAUDE.md`,
-  `CLAUDE.local.md` and `AGENTS.md`; your project's config may name more. A go names the brief, the branch, the exact commit and the
+  `CLAUDE.local.md` and `AGENTS.md`; your project's config may name more. A go names the task, the branch, the exact commit and the
   paths. The merge tool refuses the merge without it, and a later commit on such a file needs a new go. So you
   are asked again when the change changes: that is the design.
 - **Governing files** (the standard, the role skills, the guard's config, the settings) never merge from a
   branch. They change only in an `/atrio` window that you open.
-- **Budgets.** Every estimate is a central figure and a buffered one, in tokens unless your profile names another
-  unit. Spend is read from the harness, never from an agent's guess. A part at 1.5 times its estimate is a
-  dated line in its record; the alarm goes to the CTO when the whole forecast passes the grant.
-  You set the milestones.
-- **What the CTO grants alone.** It may raise a lane's grant once per milestone, by at most half. Any other raise
-  comes to you in one line, unless you have set a standing envelope: so many tokens per item and per period.
-  Inside the envelope the CTO grants without asking, records each grant and reports each period. The project
-  profile says where the envelope's figures live.
-- **Your page** is `<board>/BOARD.md`, about 60 lines, kept by the CTO: the milestone and what remains to it, what
-  is blocked, the decisions waiting for you with recommendations, the risks, and spend against grant.
+- **No estimates and no budgets.** A task has a size: how complex it is, times how far it reaches, each from 1 to 3. It is
+  no promise of time. The CTO tells you about a delay when it knows of one, and warns you once, when your plan's weekly
+  use reaches its last tenth, so that you can say what goes first. Money beyond your plan needs your yes.
+- **What runs without you:** the queue. The CTO keeps the next ten tasks in it, and adds repairs of what was promised to
+  you without asking. You may pause it with a word.
+- **Your page** is `<board>/BOARD.md`, about 60 lines, kept by the CTO: which epic you are in, what is in work, what is
+  stuck and why, what is next, what is done, the greatest risk, and the decisions that wait for you, each with a number,
+  its options and a recommendation.
 
-More: STANDARD §2, §6 (path classes, the go), §10 (spend), §13 (the board); [`docs/merge-tool.md`](merge-tool.md).
+More: STANDARD sections 1, 2 and 4; [`docs/path-classes.md`](path-classes.md); [`docs/merge-tool.md`](merge-tool.md).
 
 ## 8. Hand-over and compaction, seen from outside
 
@@ -225,14 +237,13 @@ window's auto-compact setting. With the reference setting of 400,000:
 | The hand-over line | 330,000 | stops, writes its state file, and hands over |
 | The compaction point | near 366,000 | nothing: Claude Code compacts the window |
 
-**What you see.** The gauge's notice appears in the window at each line. At the hand-over line the role tells the
-other two "handed over in place; working on", rewrites its state file and works on in short steps. Then comes a
+**What you see.** The gauge's notice appears in the window at each line. At the hand-over line the role
+rewrites its state file and works on in short steps. Then comes a
 pause while Claude Code compacts. The window then boots again as in part 5: it tests its guard where one is armed, reads its state
-file, and its check-in names the last message it handled, so nothing sent in between is lost. No window is closed
-and you type nothing. The gauge's gates hold the steps. A turn's end is blocked
-once while the state file is older than the turn's newest record (a message it sent, a sub-agent it started, a
-file it wrote or a commit it made in a shell); a second end for the same record is let through and logged. A boot's
-end is refused until its steps are on record, and the check-in is asked for once. A gate that hits a fault of its
+file, and looks at git and the board. A message only points to a file, so one that got lost costs time and never the
+content. No window is closed and you type nothing. The gauge's gates hold the steps. A turn's end is held
+once while a file that the role wrote is not committed; above 200,000 tokens it is also asked for its state file, if
+it committed since. A boot's end is refused until its steps are on record. A gate that hits a fault of its
 own lets the call through and logs it: the gates stop drift, and they are not a lock.
 
 **A smaller window moves the lines earlier.** The lines follow the setting. Under a setting of 293,000 tokens a role's
@@ -247,7 +258,7 @@ message, and then boots again before it answers.
 **When you act: almost never.** The exceptions: a window that was closed or has crashed, where you launch it
 again and type its role command (part 5); and the cases of part 10.
 
-More: STANDARD §8; [`docs/gauge-failures.md`](gauge-failures.md) (what the gauge does, line by line); [`docs/harness-facts.md`](harness-facts.md) (the idle
+More: [`docs/gauge.md`](gauge.md); [`docs/gauge-failures.md`](gauge-failures.md) (what the gauge does, line by line); [`docs/harness-facts.md`](harness-facts.md) (the idle
 compaction: its threshold and the waits measured).
 
 ## 9. Helpers
@@ -260,16 +271,16 @@ file, so that the role's own window stays small.
   helper points to. A helper never reviews a change, and its answer is never the evidence for accepting one.
 - It runs on the economical tier, so a lookup costs less than the role reading the same files itself.
 
-More: STANDARD §1 (a helper), §2 (invariant I9).
+More: STANDARD section 3; [`docs/atrio-guard.md`](atrio-guard.md) (rule I9).
 
 ## 10. When something goes wrong
 
 | What you see | What it means | Who moves |
 |---|---|---|
 | A role says a write was refused, with a reason that begins `atrio guard:` | the guard did its job: the role tried something its seat may not do | the role: it says what was refused and takes the allowed road, or asks. Nobody works around a refusal |
-| A refusal that says "no seat file" or "this window no longer holds the ... seat" | the window lost its seat, or a newer window took it | you: type the role command again in the window that should hold the seat, with its name for a second team lead |
+| A refusal that says "no seat file" or "this window no longer holds the ... seat" | the window lost its seat, or a newer window took it | you: type the role command again in the window that should hold the seat, with `second` or `third` for a further team lead |
 | A window has been quiet for hours | it was compacted while idle (part 8) and waits for a message | the CTO messages the other two; you message the CTO. It boots again, then answers |
-| The TL reports a merge `REFUSED` or a red suite | the merge tool found a condition unmet, and names it | the TL. It reaches you only as a go you owe, or when a lane's next round needs more than its brief allows and the CTO brings you options |
+| The TL reports a merge `REFUSED` or a red suite | the merge tool found a condition unmet, and names it | the TL. It reaches you only as a go you owe, or as a fault of safety or lost data that somebody wants to leave open |
 | Every shell command is refused, and the reason names the installation profile | the profile's values block does not parse | you: mend the file in any editor. No guard stands in the way |
 | No gauge notice ever appears, or a line says "context monitoring failed" | the gauge is not running or hit a fault. Work continues: the gauge fails open | the role runs the gauge's `status` and tells the CTO; [`docs/gauge-failures.md`](gauge-failures.md#failure-channels), "Failure channels" |
 | Every tool call in every window of the project is refused, with a failed hook as the reason | the guard itself cannot start | you: [`docs/atrio-guard.md`](atrio-guard.md#locked-out), "Locked out". The repair is made from a window one folder up |
@@ -295,9 +306,12 @@ More: [`docs/releases.md`](releases.md).
 
 - **Seat:** a role's place, held by one window at a time: the CTO's, the Architect's, the TL's, and one more for
   each further team lead.
-- **Brief:** the CTO's written order for a piece of work, with its outcome, its budget and what is out of scope.
-- **Lane:** one part of a brief, built by one worker on its own branch.
-- **Consult:** a question to the Architect, answered as a page in the docs.
+- **Directive:** what you want, in the words you shipped.
+- **Task:** any piece of work, a feature, a bug, a cleanup, docs or research. **Epic:** a task that holds others, in order,
+  for one objective.
+- **Ticket:** the card with everything about a task: its objective, its key results, its definition of done.
+- **Queue:** the next ten tasks.
+- **Design:** the Architect's page before a task that is risky or hard.
 - **Go:** your recorded yes to one change, tied to the exact commit you saw.
 - **CEO-gated:** a file that changes only with your go.
 - **Governing:** the files that hold the rules themselves. They change only in an `/atrio` window that you open.
@@ -310,13 +324,10 @@ More: [`docs/releases.md`](releases.md).
   model for each seat.
 - **Effort:** Claude Code's setting for how much a model reasons before it answers.
 - **Permission mode:** Claude Code's setting for which tool calls a window makes without asking you.
-- **`<board>`:** the folder `/atrio` makes for the project's working record: the backlog, the briefs, the
-  decisions, the reviews and the state files.
-- **P0 to P3:** the backlog's four levels, from "nothing else starts before it" to "kept, not planned". Your
-  project says what puts an item at each.
-- **Milestone:** a named set of backlog items, set by you. When the last is accepted, the CTO brings it to you.
-- **Class:** how much process a piece of work gets: fast, standard or high-assurance.
-- **Worktree:** a second working copy of the repository on a branch of its own. Each worker builds in one.
+- **`<board>`:** the folder `/atrio` makes for the project's working record: the tickets, the decisions, the reviews and
+  the state files.
+- **Risky:** a mark on a task where a fault would reach far. It gets a design first and two readers.
+- **Worktree:** a second working copy of the repository on a branch of its own. Each task is built in one.
 - **Integration branch:** the branch that finished work merges into, usually `main`.
 - **Drift guard:** a check that stops an agent sliding off its rules by accident. It does not claim to stop a
   determined one.

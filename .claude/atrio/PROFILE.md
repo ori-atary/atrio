@@ -14,14 +14,17 @@ live test. Live
 tests are the TL's alone: workers and reviewers never start `claude`. The TL starts it only in the capped form,
 `claude -p` with `--max-budget-usd` set, the working folder inside a scratch fixture outside the project and its
 parent, and each run announced to the CTO (`board/decisions/2026-12-11-guard-claude-starts.md`). A live test costs
-real money: keep it under $1 unless the brief grants more.
+real money: keep it under $1 unless the ticket allows more.
+**What must not run on this machine:** a test that starts a program and leaves it running, or that ends programs it did
+not start itself. It runs in a container or on the public check. **The one exception:** a private task may not go to
+GitHub, so its whole suite runs here, only while no merge and no live test is on, and after one line to the other roles.
 
 **Branches and merges:**
 - `main` is the integration branch, and the main checkout stays on it, because `install.ps1` links `skills/` into
   `~/.claude/skills` and a branch checked out there would change every project on the machine.
 - Work happens in worktrees: `git worktree add .worktrees/<slug> -b issue/<slug> main`.
 - There is no `gh` CLI. The TL merges through `tools/merge.py` (`docs/merge-tool.md`), at the branch's exact head, on
-  STANDARD §6's acceptance conditions. It is the only merge road, and nothing merges in the live main checkout. The
+  the conditions of STANDARD section 5. It is the only merge road, and nothing merges in the live main checkout. The
   tool refuses to run unless the config on `origin/main` lists its seven required patterns (they are in
   `.claude/atrio.json`, since `393f487`).
 
@@ -38,7 +41,7 @@ says how a path gets its class. What each class means here:
 - docs: the notice, `docs/` (but for `docs/vision.md`) and `board/`.
 - CEO-gated: the standard, each skill's `SKILL.md`, the README and `docs/vision.md` (the CEO's own text), the
   instruction files at any depth, `.github/` and the licence. Workers may
-  edit them on a branch under a brief; the merge needs the CEO's go recorded in `board/decisions/`, because once
+  edit them on a branch under a ticket; the merge needs the CEO's go recorded in `board/decisions/`, because once
   merged they govern every project on the machine.
 - governing: any `.claude/` folder, the `.git` and `.worktrees` folders, and the files that configure a session or a
   checkout. Changed only in an
@@ -47,27 +50,23 @@ says how a path gets its class. What each class means here:
   branch that touches it.
 
 **Board:**
-- `board/BACKLOG.md`: the one backlog, written by the CTO alone.
-- `board/briefs/<id>.md`: one file per brief; `board/briefs/<id>/lanes.md`: its lane file, written by the TL.
-- `board/decisions/`: the CEO's recorded decisions, one dated file each.
-- Each role's state file: `board/state/<role>.md`, written only by its role. The seat files are
-  `.claude/atrio/seats/<role>.json`, written only by the gauge hook and ignored by git.
+- `board/tasks/`: the tickets, a folder for each epic; `board/tasks/BACKLOG.md` is their order (`docs/tasks.md`).
+- `board/BACKLOG.md`: the CTO's list of finds, one line each until it becomes a ticket. Its older items stand there too.
+- `board/briefs/`: the briefs from before 2.10. One still in work ends as it began; no new one is written.
+- `board/decisions/`: directives and the CEO's recorded answers, one dated file each.
+- Each role's state file: `board/state/<seat>.md`, written only by its role. The seat files are
+  `.claude/atrio/seats/<seat>.json`, written only by the gauge hook and ignored by git.
 
 **Sub-projects:** ATRIO has two sub-projects, each in its own repository with its own TL under this repository's
 CTO: the benchmark (`atrio-bench`, its TL `bench-tl`) and the VS Code extension (`atrio-vscode`, its TL
 `atrio-vscode-tl`).
-- Their briefs live on this board (`board/briefs/`, ids `atrio-<date>-<n>`). The CTO sends them messages, and they
+- Their tasks live on this board (until 2.10: briefs, `board/briefs/`). The CTO sends them messages, and they
   report to the CTO.
 - They are not seats here. They may consult this repository's Architect directly; its TL they reach through the CTO.
 - They are named only in this project's own records, never in `skills/**`, the templates, the installer or the docs
   written for adopters. The gate for that is backlog item 112: a test on what ATRIO ships.
 - Source: `board/decisions/2026-12-18-sub-project-tls-under-the-cto.md`,
   `board/decisions/2026-12-22-sub-project-tls-consult-the-architect.md`.
-
-**Token envelope:** the CEO lets the CTO grant and raise tokens without asking, inside a standing envelope with one
-limit per item and one per week. The current figures, how they step down, what still needs the CEO's word, and the
-weekly line to the CEO are in `board/decisions/2026-12-17-standing-token-envelope.md`, their one home; no figure is
-copied here.
 
 **Hard rules:**
 - Public repository: no personal data, machine paths, secrets or other projects' internals in tracked files or
@@ -85,11 +84,13 @@ the tree: the gauge note, the README's class and the P0 to P3 meanings (2026-12-
 "Token envelope" paragraph (2026-12-17); the "Sub-projects" paragraph (2026-12-18); the gauge note's seven hooks and
 the "Token envelope" paragraph's last sentence (2026-12-19, the CEO's `/atrio` window); that sentence taken out
 again, `.github/` added under "Paths" and the public check named under "Tests" (2026-12-22, the CEO's `/atrio` window).
+With the words of 2.10 the "Token envelope" paragraph went, and "Board", "Tests" and the levels below were brought up
+to date (the CEO's `/atrio` window).
 
 ## What P0 to P3 mean
 
-STANDARD §14 rule 1 says the project profile holds what puts an item at each level. The CTO ranks by these words; the
-backlog points here and repeats nothing. The words are those of the backlog's header on 2026-12-16.
+The older items in `board/BACKLOG.md` carry these levels. A ticket has none: its place in `board/tasks/BACKLOG.md` is
+its rank. The words are those of the backlog's header on 2026-12-16.
 
 - P0: nothing else starts before it. In this project, an item is P0 when it is about authority, safety or integrity.
 - P1: next. In this project, an item is P1 when it is about scrutiny, recovery or adoption.

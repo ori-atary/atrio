@@ -1,6 +1,6 @@
 # The guards
 
-`tools/atrio_guard.py` holds the invariants of STANDARD section 2 at the tool-call boundary. It is built and tested,
+`tools/atrio_guard.py` holds the hard rules I1 to I9 ("The hard rules", below) at the tool-call boundary. It is built and tested,
 and **armed in this repository since 2026-12-12** (`393f487`): the governing patch that arms it was applied in the
 CEO's governance window at the cut-over to ATRIO (`docs/migrating-to-atrio.md`), and its live tests passed there
 (`board/briefs/ceo-trio-20261211-4/cutover-record.md`; "At the cut-over" below). It is armed in no other real
@@ -21,6 +21,27 @@ read every spelling a shell accepts. That is a limit by decision, not a fault to
   anything looser than before. It has two rounds at most.
 - What a branch changes is judged once more at the merge, by its files and not by the command that wrote them
   (`docs/merge-tool.md`). A direct push and an untracked file have no such second look.
+
+## The hard rules
+
+A refusal that holds one of these rules ends with its sign. Until version 2.10 this table stood in the standard; there each rule
+now stands in plain words (its sections 3 to 5 and 7).
+
+| # | The rule | Held by | How firmly |
+|---|---|---|---|
+| I1 | The CTO and the Architect write no code and start nobody who does | the guard: file writes only on their list; sub-agents only from the role's list `spawn_agent_types` | the file tools and the Agent tool |
+| I2 | The Team Lead writes code in a worktree only, never in the main checkout | the guard: its list, and `worktree_code` | the file tools |
+| I3 | A worker never merges, never pushes to the integration branch, never edits a governing file | the guard's rules for sub-agents | the file tools; commands: a drift guard |
+| I4 | A reader never changes what it reads | the guard's rules for sub-agents | the file tools; commands: a drift guard |
+| I5 | Code comes in only on the conditions of the standard's section 5 | the merge tool | a drift guard |
+| I6 | No role and no sub-agent edits the files that hold the rules (`.claude/`, the settings) or the CEO's own files outside their roads | the guard; the merge tool, which asks for the CEO's recorded go | the file tools; the rest: a drift guard |
+| I7 | No longer a rule. Until 2.10: spend stays inside the grant | - | - |
+| I8 | Only the present holder of a seat acts for it | the guard compares the session with the seat file | calls made after the claim |
+| I9 | A helper talks only to the role it serves, and changes nothing | its own list of tools, and the guard | every tool but the shell; the shell: a drift guard |
+
+**What no guard covers.** A shell command can do anything the operating system's user can, and a hook reads only the
+command's text. All seats share one user and one Git credential. A skill's own hook ends at `/clear`, so each start
+tests the guard.
 
 ## The entry points
 
@@ -376,7 +397,7 @@ block (`docs/gauge-failures.md`), and the two suites test its grammar from both 
     list stands behind it.
 
   Found for consult `atrio-20261217-7`, part 1 and its addendum (A1).
-- A seat is judged at the call; a call already admitted completes (STANDARD section 2, I8).
+- A seat is judged at the call; a call already admitted completes (I8).
 - A worktree made by the harness (`isolation: worktree`) sits under `.claude/worktrees/`, so its paths class governing
   and a worker there is refused every write. The trio's workers use `.worktrees/<slug>`, made by the TL.
 - The merge tool is flagged where it runs: as the program, or as the script an interpreter or a variable

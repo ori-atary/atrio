@@ -1,0 +1,31 @@
+# What makes code trustworthy here
+
+This code runs in the user's own sessions. A fault in the guard lets harm through or locks every window; a fault in the gauge loses a role's memory. Hence the three steps, each with the one who looks. A line that a tool can hold moves into the tool.
+
+## 1. Testable: the builder
+- **Each refusal has two tests:** what must be refused, and its harmless neighbour that must pass. *`tools/test_atrio_guard_forms.py`, "near miss".*
+- **Git is never faked.** Tests build a real remote and real clones. *`Fixture` in `tools/test_merge.py`.*
+- **The fault is tried too:** git missing, a file that cannot be read. *`test_roleopt_gate1_shell.py`.*
+- **Three systems.** Green on this machine is not enough: the public check runs all tests on Linux, Windows and macOS.
+- **What Claude Code does is not guessed:** a test or its docs stand in `docs/harness-facts.md`.
+
+## 2. Mergeable: the reader's second stage
+- **In doubt the guard and the merge tool refuse; the gauge lets go and says so once.** *`gate_fault`.*
+- **A broken setting refuses.** It is never read as the default. *`merge_settings`.*
+- **A new setting that is absent changes nothing.** *`records_place`.*
+- **A refusal says what, why and the way out,** in one sentence. *`drain_refusal`.*
+- **A file that others read is written beside its place, then moved there.** *`write_json`.*
+- **Git is called in one way,** through `run_git`. *`tools/atrio_paths.py`.*
+- **Each thing has one home.** Where a copy must be, a test holds it equal. *`tools/test_skill_copy.py`.*
+- **A comment says why,** with the day or the case that taught it. *`GIT_DROPPED_ENV`.*
+- **Python's standard library only.**
+- **Written for a stranger,** commits too: nothing personal, no path of a machine, nothing of other projects.
+
+The borders between the parts stand in `docs/architecture.md`.
+
+## 3. Trustworthy: the CTO, before he accepts
+- **Seen live once,** in a real session in a scratch project: the refusal and the pass. A change of the hand-over: the whole cycle, as `docs/releases.md` says.
+- **Used here first.** Our own three windows live with it before a release carries it to others.
+- **Watched:** the gauge's log of the next days is read for faults and for refusals that hit the wrong one.
+- **The way back is known before the merge:** a setting taken out, the merge taken back, the earlier release.
+- **What nobody has seen is said,** in the result and in the release note.

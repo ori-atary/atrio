@@ -56,7 +56,7 @@ before the tag.
      (consult `atrio-20261217-8`, part 4) come before the line is given for that release.
 
    **The hand-over cycle is signed for it,** when the release changes the mechanism: the gauge, its hooks or their
-   setup text, or §8 of the standard. The CEO made it a step of every such release
+   setup text, or `docs/gauge.md`. The CEO made it a step of every such release
    (`board/decisions/2026-12-18-persistence-full-build-and-grant.md`; consult `atrio-20261218-1`, "The signature").
    A release that changes none of these says so in its note and stands on the last signature. It is also run again
    when a Claude Code version changes how compaction behaves.

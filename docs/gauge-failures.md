@@ -1,11 +1,12 @@
 # The gauge: capacity and failures
 
 `skills/compaction-roleopt/roleopt_gauge.py` watches the context of a role window. The design record is
-`docs/consults/ceo-trio-20261211-2-2.md` §1 to §3. This page says what the code does.
+`docs/consults/ceo-trio-20261211-2-2.md` §1 to §3. This page says what the code does; what a role does at each line is in
+`docs/gauge.md`.
 
 ## The lines, by the rule
 
-Since `6d5dff9` (brief `atrio-20261216-2`, Lane Lines; the plan is STANDARD §8, "The context plan", from consults
+Since `6d5dff9` (brief `atrio-20261216-2`, Lane Lines; the plan stood in the standard's §8 until 2.10, from consults
 `atrio-20261218-3` and `atrio-20261218-4` and the CEO's `board/decisions/2026-12-18-named-context-lines.md`) the
 gauge places three lines in tokens, down from the auto-compact setting, with no percent:
 - **The compaction point:** the setting less the harness gap, 34,000 (`GAP_DEFAULT`).
@@ -31,7 +32,7 @@ merge; not read in the code by the Architect).
 **The gap is fixed, and is not learned** in v2.7 (the CTO's ruling `atrio-20261216-2/cto/16`). Learning the real gap
 from each compaction is backlog item 101, because the harness writes a compaction's record after the SessionStart
 hook (`docs/harness-facts.md`). 34,000 was the largest measured in role windows, rounded up, when the value was
-set. A real gap larger than that eats into the reserve, which is what the reserve is for (STANDARD §8). One has been
+set. A real gap larger than that eats into the reserve, which is what the reserve is for. One has been
 measured since: a role window's compaction at the setting 400,000 came 35,308 below it, 1,308 into the reserve of
 20,000 (2026-12-19; `docs/harness-facts.md`).
 
@@ -313,7 +314,7 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
   release that is signed.
 - **The words of 2.10** (tickets T-5 and T-7). A project switches them on with `"words": "2.10"` at the top of
   `.claude/roleopt.json`. Without the key everything is as in the table; any other value counts as absent, and `status`
-  says so. No project has the key yet. A headless session has gone through one whole cycle with it and passed all 24 checks, on
+  says so. This repository has the key since the words came into force. Before that a headless session has gone through one whole cycle with it and passed all 24 checks, on
   Linux in WSL 2 on 2026-12-26, with Claude Code 2.1.354 (`board/reviews/signing-words-2.10-linux-20261226-run2.md`).
   The run before it failed one check, which ticket T-27 mended. Not seen with the key: an interactive window, a named
   seat, Windows and macOS. The key changes gate 1, the hand-over
@@ -385,8 +386,8 @@ warning, and the gauge's state and event for it are still spelled `warned` and `
     `/atrio` window of the CEO's (`roleopt_gauge.py hooks`, read at 18:48 local that day: all eight entries present).
     A window opened before the entry was written may still run without it. Not yet read from an event log: this
     part of the gate acting in a role window.
-  - **The standard says the same** since `f8d0edd` (2026-12-19): STANDARD §8, gate 1, names a commit of the
-    role's own made in a shell, and says a shell write that is not committed, and a push, are not seen
+  - **The standard said the same** from `f8d0edd` (2026-12-19) until 2.10: its §8, gate 1, named a commit of the
+    role's own made in a shell, and said that a shell write that is not committed, and a push, are not seen
     (`docs/architect-findings.md`, A19, closed).
 - **A block asks; it cannot make.** Gate 1, and gate 6 through it, act at the Stop hook, whose block keeps the turn
   going and gives the role the reason. What the role then does is its own. Seen once, in the second signing run of

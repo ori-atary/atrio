@@ -84,8 +84,8 @@ It never prints "verified", "enforced", "active", "protected" or "secure". A pas
 ## The caps mode
 
 `--caps` stands beside the hook checks and shares the file with them, nothing else (merged 2026-12-15, brief
-`atrio-20261214-8`). STANDARD §13 rule 7 asks for a check that holds a cap at each role's boot. The mode holds the
-sizes the standard fixes, and no other:
+`atrio-20261214-8`). The standard before 2.10 asked for it (its §13 rule 7, and the sections named here). The mode holds
+the sizes that standard fixed, and no other:
 - a role's state file, about 150 lines (§8);
 - the CEO's page, about 60 lines (§13 rule 6);
 - since lane T of brief `atrio-20261216-2`, merged at `26002e1`, the project's charter, about 60 lines. The rule for it is consult `atrio-20261216-1`, part 2, and

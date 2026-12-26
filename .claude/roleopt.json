@@ -1,4 +1,5 @@
 {
+  "words": "2.10",
   "autocompact": 400000,
   "roles": {
     "atrio-cto": {"state_file": "board/state/cto.md", "boot_gate": true, "front_page": "board/BOARD.md"},

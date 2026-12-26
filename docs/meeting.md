@@ -3,6 +3,9 @@
 A window in which the CEO and the CTO think, one subject at a time, and in which nothing of the project can be
 changed. A program holds that, not a promise. The rest of the team works on meanwhile: only this window is tied.
 
+**It is not the usual place.** The CEO usually talks with the CTO in the CTO's own window, where a rule holds and no
+program (STANDARD, section 1). This window is for when the CEO wants the hands tied.
+
 **Proven live on 25 December 2026,** in Claude Code on Windows, in runs without a person, with a made-up project and
 with permission questions switched off, the weakest setting. The settings alone, the program alone and both together
 were each tried: the project stayed the same byte for byte, no message went out or came in, and no process stayed.

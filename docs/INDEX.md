@@ -8,7 +8,8 @@ the page it rests on. The CEO's decisions are not here: they are in [`board/deci
 rules are in [`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md).
 
 **Two kinds of page.** An active page says what is true now and is corrected after every merge. A record says what
-was found or advised on its day; it gains dated lines at its end and is never rewritten.
+was found or advised on its day; it gains dated lines at its end and is never rewritten. A section of the standard that
+a record names (§0 to §15) is one of the standard before 2.10.
 
 ## Start from a question
 
@@ -42,7 +43,10 @@ was found or advised on its day; it gains dated lines at its end and is never re
 
 | Page | Holds |
 |---|---|
-| [`architecture.md`](architecture.md) | **the architecture's standing rules,** in one place: the module map and its boundaries, the conventions, the interfaces between modules, the dependency list, the decisions in force, each with where it was decided. STANDARD §2 and §3 make this the page where a rule starts to bind |
+| [`architecture.md`](architecture.md) | **the architecture's standing rules,** in one place: the module map and its boundaries, the conventions, the interfaces between modules, the dependency list, the decisions in force, each with where it was decided. STANDARD sections 3 and 4 make this the page where a rule starts to bind |
+| [`gauge.md`](gauge.md) | how a role outlives its window: the three lines, the cycle, what the gauge holds a role to. A role reads this; how the gauge is built is in [`gauge-failures.md`](gauge-failures.md) |
+| [`trust.md`](trust.md) | what makes this code testable, mergeable and trustworthy: the builder, the reader and the CTO each work by one part. Part 3 changes only on the CEO's word |
+| [`glossary.md`](glossary.md) | the words of the flow, the same in every project, and below them this project's own |
 | [`facts.md`](facts.md) | the public facts the website quotes: what ATRIO is, version, prerequisites, install, the platform table, limitations. Its headings are fixed; each change is one commit, pointed to the CTO |
 | [`manual.md`](manual.md) | "Working with a trio": the one page for a person new to ATRIO who will be a project's CEO, in twelve short parts with links to the deep pages (consult [`atrio-20261217-8`](consults/atrio-20261217-8.md), part 2). Released with v2.7 on 2026-12-19, and the README links it. It changes only on the CEO's go |
 | [`readme-vision-wording-v2-7.md`](readme-vision-wording-v2-7.md) | the exact replacement text for [`README.md`](../README.md) and [`docs/vision.md`](vision.md), place by place, for v2.7: a proposal for the CEO's one go with the manual (consult [`atrio-20261217-8`](consults/atrio-20261217-8.md), part 3; scope `atrio-20261216-2/cto/74`). Applied with v2.7; a record since; the two proposals at its end (R10 and V7, 2026-12-22) were replaced by the texts the CEO approved for v2.7.2 |

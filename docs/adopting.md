@@ -187,7 +187,7 @@ Two words this page uses:
 
 | Part | Where it stands today |
 |---|---|
-| The standard, v2.8 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | Published, and in force since 2026-12-22. |
+| The standard, v2.10 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | In force in this repository only, and not released: `/atrio` and its templates do not know its words yet. The newest release holds v2.8, in force since 2026-12-22. |
 | `/atrio`: set up or audit a project's trio | Works in trials: one audit in this repository, setups in scratch and practice projects. No real project has been set up by it yet. |
 | The board `/atrio` writes, and the cap check | Built; tried in scratch projects. This repository's own board is older than its templates. |
 | `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows, which run `main`'s version. The version of `v2.8` is signed on Linux only; on Windows 11 two runs did not pass every check. `main`'s newer version has passed one such run, on Linux with the words of 2.10 switched on ([the record](../board/reviews/signing-words-2.10-linux-20261226-run2.md)); no release stands on it yet. |
@@ -217,7 +217,7 @@ held 9,333 tests on 2026-12-26, at `24c08254`. The Architect records the count h
 
 ### Enforcement, said plainly
 
-The standard's invariants I1 to I8 are meant to be held by the guards. In this
+The hard rules I1 to I9 ([`docs/atrio-guard.md`](atrio-guard.md#the-hard-rules), "The hard rules") are meant to be held by the guards. In this
 repository the guards are armed since 2026-12-12. "Armed" means the hooks are in place and the script answers; how
 far each invariant has been seen to hold differs:
 - **Seen live in this repository's own windows:** a role's Write to a governing path refused, in each of the three
@@ -247,9 +247,9 @@ far each invariant has been seen to hold differs:
 the worker.
 
 Shell commands get a drift guard that reads the command's text, never more. I5 rests on the merge tool, the only merge road here since 2026-12-12 ([`docs/merge-tool.md`](merge-tool.md) counts its merges); the
-standard calls that a drift guard. I7 is policy only. In another project all of this is in place only once `/atrio`
+guard's page calls that a drift guard. I7 is no longer a rule. In another project all of this is in place only once `/atrio`
 has copied and armed it there, and no real project has been through that yet. And armed guards stop drift and accidents; they are not a security boundary
-(STANDARD §2).
+(STANDARD section 7).
 
 **The harness behaviours all of this rests on** are in [`docs/harness-facts.md`](harness-facts.md), each with its source, and with a list
 of the questions still open.
@@ -353,7 +353,7 @@ board/                       the working record of this repository's own trio
   decisions/                 the CEO's recorded decisions
   reviews/                   the reviewers' verdicts, one per branch head
   state/                     each role's state file, rewritten at every hand-over
-.claude/                     this repository's own trio, in the shape of STANDARD §12
+.claude/                     this repository's own trio
   skills/                    the three role skills and their hand-over skills
   agents/                    the worker, reviewer and helper definitions
   atrio.json                 path classes and write allowlists, for the guards and the merge tool
@@ -366,5 +366,5 @@ pytest.ini                   one test marker, for the tests that read this check
 NOTICE, LICENSE              Apache-2.0, and the notice for the ideas adapted from Ponytail
 ```
 
-A project that adopts the standard gets its own [`.claude/`](../.claude) and board from `/atrio`, shaped like the ones above
-(STANDARD §12). It does not copy `skills/`: those stay here and reach it through the link.
+A project that adopts the standard gets its own [`.claude/`](../.claude) and board from `/atrio`, shaped like the ones above.
+It does not copy `skills/`: those stay here and reach it through the link.
