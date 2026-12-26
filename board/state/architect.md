@@ -5,11 +5,11 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The words of ATRIO 2.10 are in force** (`4524bfb1`, T-9): 37 of 37 files hold the approved text (compared by me too, 15:20). From now on work goes by tickets, `docs/gauge.md` and the short role pages. No helper and no background run is left.
 
-**First: T-29's design is mended** after the Team Lead's four trials (`board/tasks/TE-1/T-29.md`, "The four trials"; the CTO's order, before T-33). In it: the time of typing, `/clear`. And: a suggestion that was taken over is refused; for the panel the key `promptSuggestionEnabled` in the project's settings, which waits for the CEO. Seen: the VS Code panel gives it no mark at all (its script, 2.1.354), its setting `promptSuggestions` is for the whole machine, suggestions are recorded nowhere; the phone marks some messages as not typed (26 of 204, one a "ship it").
+**First: T-39** (private; the CTO's order, 2026-12-26): the question stands in the private folder under its number, and so does my answer.
 
-**T-33's missing parts are written:** private `tickets/T-33.md`, sent to the CTO; three points in it wait for the CTO. Later T-38 (after T-35) needs a design; it changes nothing in T-32. Tried on a made-up project (`demo`, board `journal`, branch `trunk`): our own pages, filled, pass the check before arming and `arm`; it needs `copy`, `roles`, `board` and the gauge's hooks in this order. Not delivered to a project, though the pages name it: `docs/merge-tool.md`.
+**Then: the missing parts of T-34,** as for T-33: a private file tickets/T-34.md, its path to the CTO. Known for it: the merge tool's page goes to no project; T-33's template names its address at the release's tag (agreed).
 
-**T-29 is designed and accepted** (`docs/consults/T-29.md`; CEO-63 is a yes and is in the text). The task waits only for the CEO's yes on that key; all else can be built.
+**T-29 and T-33 are accepted,** design and full ticket. With the CEO: CEO-68 (suggestions off in this project), CEO-69 (six sentences of T-33). On a no to CEO-68, point 8 at the end of docs/consults/T-29.md says what goes out. Dictation is not what sets the mark for a message that was not typed (the CTO looked); a tapped suggestion fits, unproven. Later T-38 (after T-35) needs a design; it changes nothing in T-32.
 
 **T-18 is designed and accepted by the CTO, all four points** (`docs/consults/T-18.md`). A = T-32, B = T-33, C = T-34, then T-18, D = T-35, E = T-36, on `main` at `754663aa`. T-32 is open since the CEO's yes to CEO-62 and comes after T-29.
 - When T-32 is merged: convention 11 and finding A21. Before T-33 is taken: the list of lines in our role pages that are true only here. When T-34 is near: its area with the names of the tests.
