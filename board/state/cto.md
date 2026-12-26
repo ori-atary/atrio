@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 00:01 local: the summary "Live decisions" is mended after the helper's reading and shown whole to the CEO; it waits for "ship it".
+Last event covered: 2026-12-27 00:07 local: "Live decisions" is shipped (`2026-12-27-directive-live-decisions.md`); T-45 (`reopen`, here) and T-46 (panel 0.9.0, the vscode TL) are written.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
@@ -12,7 +12,7 @@ Last event covered: 2026-12-27 00:01 local: the summary "Live decisions" is mend
 2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the larger first, after T-36 (CEO-67), then the smaller. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
 3. **T-29** (only his own final word starts work) is `built`. After T-43 come the lines for his `/atrio` window (the ticket, without the one on suggestions; the standard's "No approval by one button" in section 1 no longer fits CEO-68: show him that line there), then one real talk.
 4. **T-17, the status command,** is shipped and full (`docs/consults/T-17.md`).
-   **Live decisions in VS Code:** summary in `~/atrio-meetings/atrio/papers/Executive summary Live decisions.md`: the command `reopen` (designed at the end of the T-17 page, ready for a ticket), three small repairs and "what changed since you looked" in the panel, one sentence for my page. It was shown whole and **waits for the "ship it"**; before that nobody builds. Then: the directive, a ticket for `reopen` after T-17, one for the panel (its Team Lead). Whoever brings a decision back by hand raises `rev`, else the panel hides it.
+   **Live decisions** are shipped: T-45 (full, after T-17 and T-44) and T-46 (the vscode TL, told to begin; published only on his yes; installed at a quiet moment, since it can end open Claude windows). Until T-45 is built: whoever brings a decision back by hand raises `rev`. **From now on I go through the open decisions at each acceptance and each answer** and drop or update what no longer fits; the sentence for my page goes into the next `/atrio` window.
 5. **The summary of the road to the release** (on hold on his word, `2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`. In his form; a helper reads it for gaps; shown whole; "ship it". The bar stands (CEO-66: a number for "clearly faster" is mine, before anything is measured); it waits for 2 above. The guess of 3 or 4 January is void, he knows; a new date comes with it; two weeks is far too long for him. The new-user test in a clean copy is out on his word ("Guide": both projects have roles already): the real projects by T-42 are the test. That is my reading; the summary shows it to him.
 6. **T-10, the test on the three bugs with 2.10** (CEO-70 yes; ticket written): the bench TL prepares it; their plan is private in the benchmark's folder, `personal/three-bugs-2-10.md`. **I tell them to start only when** T-39 and T-44 are merged (the practice, with the full commit id of `main`) and CEO-71, the number, is answered (the measured runs). The Architect reads the set-up once.
 7. **Built, one proof missing:** T-1 (clicked choices), T-22 (false alarms, more days).
@@ -21,7 +21,7 @@ Last event covered: 2026-12-27 00:01 local: the summary "Live decisions" is mend
 ## Waiting for
 - **The CEO:** CEO-71 (the number for "clearly faster": half of the old time; then I tell the bench TL) and CEO-53 (the old key file). On an answer: `atrio_asks.py take` or `close`, the record, the ticket.
 - **The Architect:** nothing owed. T-41 and T-42 when they come near.
-- **The vscode TL:** nothing owed; they build nothing before the CEO's "ship it".
+- **The vscode TL:** T-46.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 

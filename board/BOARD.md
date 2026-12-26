@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-26 23:52 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
+Refreshed: 2026-12-27 00:07 local. Last status: 2026-12-25 16:00 (the meeting in the CTO's window).
 
 ## Decisions waiting
 
@@ -11,6 +11,8 @@ Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-n
 - CEO-53 r1 (no request): A private question: see the CTO's window. So what: private.
 
 Whether the extensions were restarted, and the panel 0.8.0 is in, the CTO has not seen.
+
+Answered on 2026-12-27: the final word on live decisions (`2026-12-27-directive-live-decisions.md`).
 
 Answered on 2026-12-26: the final word on the status command (`2026-12-26-directive-the-status-command.md`); CEO-52, the key is made; CEO-70 (`2026-12-26-yes-the-test-on-the-three-bugs-now.md`); CEO-65 to CEO-69, and yes to CEO-52 (`2026-12-26-answers-the-nine-open-decisions.md`); CEO-64 (`2026-12-26-yes-atrio-fetches-the-newest-release.md`); CEO-62 and CEO-63 (`2026-12-26-yes-other-projects-now-and-ship-it-after-questions.md`); CEO-58, by "ship it" in the `/atrio` window (`.claude/atrio_record_2026-12-26.md`); CEO-56, CEO-57, CEO-59, CEO-60 (`2026-12-26-yes-the-switch-to-2-10-and-two-more.md`). Answered on 2026-12-25: CEO-54 and CEO-55 (`2026-12-25-yes-adoption-work-during-the-week-and-a-look-at-the-windows.md`); CEO-50 and CEO-51 (`2026-12-25-yes-the-additions-and-no-estimate-beforehand.md`); CEO-47 to CEO-49 (`2026-12-25-yes-the-words-of-2-10.md`); CEO-46 (`2026-12-25-directive-everything-is-a-task.md`); CEO-44 and CEO-45 (`2026-12-25-answers-risk-mark-and-one-paper.md`); CEO-42 and CEO-43 (`2026-12-25-answers-queue-and-next-task.md`); CEO-41 (`2026-12-25-yes-ceo-41-sign-in-for-the-proof.md`); CEO-35 to CEO-40 (`2026-12-25-answers-on-2-10-relayed-not-yet-confirmed.md`).
 
@@ -29,7 +31,8 @@ Done items are in `board/decisions/` and this file's history.
 |---|---|---|
 | `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-7, T-11, T-12, T-20, T-22 and T-25 are on `main`; T-8 ran live and passed 23 of 24 checks: the hand-over line came one request late, T-27 mended it, and the second run is signed, 24 of 24; T-9 is achieved: the new words are in force, all three windows work by them, and T-31 went the whole way; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
 | `T-24` | The merge tool uses the key of CEO-52 | Achieved: the key is there, and GitHub answers with 5,000 questions an hour in place of 60 |
-| `T-17` | The status command (`2026-12-26-directive-the-status-command.md`) | Shipped by the CEO on 26 December; the Architect designs it, then the Team Lead builds it |
+| `T-17` | The status command (`2026-12-26-directive-the-status-command.md`) | Designed and full; the Team Lead takes it next, after two small repairs |
+| `T-45`, `T-46` | Live decisions: brought back by a command, and the VS Code extension 0.9.0 (`2026-12-27-directive-live-decisions.md`) | Shipped by the CEO on 27 December; the extension's Team Lead begins, the command follows the status command |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `T-29` | Only your own final word turns talk into work | On `main`, switched on nowhere. A tapped word counts (CEO-68), so T-43 changes it first; then an `/atrio` window of yours and one real talk |
