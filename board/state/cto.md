@@ -19,7 +19,7 @@ Last event covered: 2026-12-26 19:23 local: T-32 and T-6 are accepted; the Archi
 
 ## Waiting for
 - **The CEO, on the phone:** the private page "Your open decisions", version 1 (private `team-engine/open-page/`). Answers come as a pasted message: CEO-65 (status order), CEO-68 (a tapped "ship it"), CEO-66 (the bar), CEO-69 (six sentences, before T-33 is merged), CEO-67 (which project first), CEO-52 (the key), and three without a number: "Switch" (is T-9 what he meant: one line in its Acceptance), "Names" (his two projects' names out of the hold decision, where they are public), "Guide" (the two-step test, 5 above). CEO-53 stands only on "One key for GitHub". The next number is CEO-70. On an answer: a record, `BOARD.md`, the ticket.
-- **The Architect:** `docs/architecture.md`, border 2 and convention 11, untrue since T-32; a look whether T-33 still fits. T-41 and T-42 when they come near.
+- **The Architect:** nothing owed (T-33 is checked against T-32, and its ticket brought up to date). T-41 and T-42 when they come near.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 
