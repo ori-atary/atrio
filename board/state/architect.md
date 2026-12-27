@@ -5,9 +5,9 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **The three designs of the CTO's order of 2026-12-27 are written, pushed and sent:** T-41 (`8ecf9dab`), T-42 (`9e3ad764`), T-38 (`95a3d385`), each in `docs/consults/`. The CTO fills the tickets. T-38 and T-42 share `skills/atrio/SKILL.md`: not at the same time. Their trials are private, `architect-scripts/`: `bring_trial.py`, `bring_back.py` (the move and the way back), `fetch_trial.py` (needs the network), `gauge_swap.py` (the gauge changes under an open window; try it again before each release).
 
-**In work now: the look at the whole.** 11 merges since the new words: T-31, T-32, T-29, T-39, T-44, T-17, T-45, T-48, T-43, T-17's docs, T-33. My page says what belongs to it. T-48 I have not seen at all.
+**Nothing is in work.** The look at the whole over 11 merges is done: `docs/architect-findings.md`, A23 (`3d21c05c`), sent to the CTO. The next one counts from `d12ab6f0` (T-33): due after ten more merges, and before the release. What was owed in `docs/architecture.md` for T-17 and T-33 is in (`f890b4de`), and two new lines in `docs/trust.md`, part 1.
 
-**Owed in `docs/architecture.md`, small:** T-17 is merged (the module `tools/atrio_status.py`, the plan's short form in the interfaces, the file `atrio/status/<project>.json` in the config folder), and T-33 (the command `roles`, the file `.claude/atrio/roles.json`, the templates of the role pages). First look whether somebody wrote it already.
+**Next, when asked:** T-40 is in work at the Team Lead. After T-40, T-34 and T-18 the made-up project runs again (below).
 
 **Answered, nothing owed:** T-10's set-up; the points left by T-39 (private `tasks-private/T-39-architect.md`); the way of risky tasks (private `tickets/T-10-speed.md`: nothing is built from it before the CEO has seen the road to the release; if yes, a design for the tests that start with the readers).
 
