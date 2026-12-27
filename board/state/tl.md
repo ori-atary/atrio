@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, 12:35, T-33 is built. Seat generation 4.
+Last event covered: 2026-12-27, 12:40, T-40 is taken. Seat generation 4.
 
 ## In work
-- **Nothing is in work.** T-33 is built: on `main` at d12ab6f0, result written, worktree gone. No agent, no merge and no background command runs.
-- **Next by the program: T-40** (`board/tasks/TE-1/T-40.md`, 1 x 2, risky, two readers), not taken yet. Begin with `take T-40`, then its ticket, the design it names and `docs/notes/project-copy.md`. What T-33 left for it and for T-34 and T-18 stands in T-33's result ("For T-18"). T-46 is passed over: not full, and the extension's.
+- **T-40** (`board/tasks/TE-1/T-40.md`, 1 x 2, risky, two readers; design: its own part "Decided by the Architect" and `docs/consults/T-18.md`, part C) is taken. Worktree `.worktrees/T-40`, branch `issue/T-40` from c34c30f4. Nothing is built yet; what is committed on the branch counts. No agent, no merge and no background command runs.
+- T-33 is built: on `main` at d12ab6f0. What it left for T-40, T-34 and T-18 stands in its result ("For T-18") and in `docs/notes/project-copy.md`. T-46 is passed over: not full, and the extension's.
 - T-48 (4892c5f3), T-43 (f8e3adc0) and T-17 (its docs at d0e63b7f) are built; results in their tickets. T-17 waits for the CEO's one use on the phone, at the CTO's acceptance. T-43 is switched on nowhere; its result holds the lines for the window.
 - From the CTO, 2026-12-26: after T-33 what `next` gives; T-46 belongs to the extension's Team Lead.
 - T-29 (8aa80402) is switched on nowhere: the key comes in an `/atrio` window; what is open stands in its ticket.
