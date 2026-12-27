@@ -1128,12 +1128,20 @@ SHELL_COMMAND_FLAGS = ("/c", "/k", "-c", "-lc", "-ic", "-command", "-cmd")
 # on the way to a file, and the package `@anthropic-ai/claude-code` as published. Lowercase only: the commit trailer
 # "Co-Authored-By: Claude ..." and "Claude Code" in prose are not starts. Windows resolves program names without
 # regard to case, so a deliberately capitalised `Claude -p` passes (a named limit, a crafted input).
+# Since T-39 (2026-12-26) the text is searched a second time with its quotes and escape characters taken out, because
+# the shell joins what they part: until then such a spelling was judged otherwise than the plain one.
 _CLAUDE_RAW = re.compile(r"(?<![A-Za-z0-9_.\-])claude(?:\.exe|\.cmd|\.bat|\.ps1)?(?![A-Za-z0-9_.\-/\\])")
 _CLAUDE_PACKAGE_RAW = re.compile(r"@anthropic-ai/claude-code")
+_ESCAPES = r"[\\`^]*"  # Bash's, PowerShell's and cmd's escape characters
+_QUOTE = re.compile(r"\$?['\"]")
+_CLAUDE_SPLIT = re.compile(r"(?<![A-Za-z0-9_.\-])%s(?:%s)?(?![A-Za-z0-9_.\-/\\])" % (_ESCAPES.join("claude"), "|".join(
+    _ESCAPES + _ESCAPES.join(map(re.escape, suffix)) for suffix in CLAUDE_SUFFIXES)))
+_CLAUDE_PACKAGE_SPLIT = re.compile(_ESCAPES.join(map(re.escape, "@anthropic-ai/claude-code")))
 CLAUDE_RULE = ("the CEO's ruling on Claude starts: workers and reviewers never start claude; the TL starts it only "
                "as `claude -p ... --max-budget-usd <number>` in a scratch fixture; the CTO and the Architect never "
-               "start it. Any raw match of the word claude counts, even in a command that only mentions it: "
-               "rephrase such a command so that the word claude does not appear")
+               "start it. The word counts even in a command that only mentions it: use another word there, or the "
+               "search tool, and never split the word or build it from parts. The .claude folder, typed plainly in a "
+               "path, does not count")
 
 
 def _is_claude_word(word):
@@ -1175,9 +1183,34 @@ def _flat_commands(command, depth=0):
 
 
 def _claude_matches(command):
-    """Every place the raw command text names claude, as match objects in the order they appear."""
-    found = list(_CLAUDE_RAW.finditer(command)) + list(_CLAUDE_PACKAGE_RAW.finditer(command))
-    return sorted(found, key=lambda m: m.start())
+    """Every place the command text names claude, as (start, end) in the order they appear: as written, and as the
+    shell reads it."""
+    found = [m.span() for rule in (_CLAUDE_RAW, _CLAUDE_PACKAGE_RAW) for m in rule.finditer(command)]
+    plain = _QUOTE.sub("", command)
+    split = [m.span() for rule in (_CLAUDE_SPLIT, _CLAUDE_PACKAGE_SPLIT) for m in rule.finditer(plain)]
+    if split:
+        kept, last = [], 0  # the place in `command` of each character of `plain`
+        for quote in _QUOTE.finditer(command):
+            kept.extend(range(last, quote.start()))
+            last = quote.end()
+        kept.extend(range(last, len(command)))
+        written = {i for start, end in found for i in range(start, end)}
+        for start, end in split:
+            start, end = kept[start], kept[end - 1] + 1
+            if written.isdisjoint(range(start, end)):
+                found.append((start, end))
+    return sorted(found)
+
+
+def _claude_refusal(why, command, matches):
+    """The Refuse for a command that names claude. It shows the places, so that nobody takes another word of the
+    command for the cause."""
+    places = []
+    for start, end in matches[:3]:
+        a, b = max(0, start - 20), end + 20
+        text = " ".join(command[a:b].split())
+        places.append("`%s%s%s`" % ("..." if a else "", text, "..." if b < len(command) else ""))
+    return Refuse("%s, here: %s: %s" % (why, ", ".join(places), CLAUDE_RULE))
 
 
 def _claude_starts(command):
@@ -1261,36 +1294,38 @@ def _capped(args):
 
 def refuse_claude_starts(command, hook, root, who):
     """Raise Refuse when `command` names claude where `who` may not start it. `who` is "subagent", or a role's seat
-    (cto, architect, tl). Anyone but the TL is refused on any raw match. The TL passes only when the parser finds
-    exactly the one allowed form and the raw text names claude nowhere else."""
+    (cto, architect, tl). Anyone but the TL is refused on any match (_claude_matches). The TL passes only when
+    the parser finds exactly the one allowed form and that is the only match."""
     matches = _claude_matches(command)
     if not matches:
         return
     if who != "tl":
-        raise Refuse("a shell command may not name claude: %s" % CLAUDE_RULE)
+        raise _claude_refusal("a shell command may not name claude", command, matches)
     starts = _claude_starts(command)
     if len(starts) != 1 or len(matches) != 1:
-        raise Refuse("the TL's command names claude %d time(s) and the scanner places %d start(s); the TL may start "
-                     "it only as one plain `claude -p ... --max-budget-usd <number>` and may name it nowhere else, "
-                     "not even in its prompt: %s" % (len(matches), len(starts), CLAUDE_RULE))
+        raise _claude_refusal(
+            "the TL's command names claude %d time(s) and the scanner places %d start(s); the TL may start it only as "
+            "one plain `claude -p ... --max-budget-usd <number>` and may name it nowhere else, not even in its prompt"
+            % (len(matches), len(starts)), command, matches)
     args, moves = starts[0]
     cwd = hook.get("cwd")
     if not _capped(args):
-        raise Refuse("the TL starts claude only as `-p` with `--max-budget-usd <number>` (a positive number); "
-                     "this start is not that form: %s" % CLAUDE_RULE)
+        raise _claude_refusal("the TL starts claude only as `-p` with `--max-budget-usd <number>` (a positive number); "
+                              "this start is not that form", command, matches)
     folder = os.path.normpath(cwd) if isinstance(cwd, str) and os.path.isabs(cwd) else None
     for _kind, target in moves:
         folder = _move_to(folder, target)
     if folder is None or not is_scratch(folder, root):
-        raise Refuse("the TL starts claude only in a scratch fixture, a folder that is not the project's parent, "
-                     "not inside it and not above it; the working folder here (the hook's cwd, then each literal "
-                     "cd) is %s: %s" % (folder if folder else "not a literal folder", CLAUDE_RULE))
+        raise _claude_refusal(
+            "the TL starts claude only in a scratch fixture, a folder that is not the project's parent, not inside it "
+            "and not above it; the working folder (the hook's cwd, then each literal cd) is %s"
+            % (folder if folder else "not a literal folder"), command, matches)
     for value in _option_values(args, "--add-dir"):
         target = _move_to(folder, value)
         real_root = _real(root)
         if target is None or _inside(_real(target), real_root) or _inside(real_root, _real(target)):
-            raise Refuse("the TL's claude may not take --add-dir %s: it is not a literal folder, or it is the "
-                         "project, inside it or above it: %s" % (value, CLAUDE_RULE))
+            raise _claude_refusal("the TL's claude may not take --add-dir %s: it is not a literal folder, or it is "
+                                  "the project, inside it or above it" % value, command, matches)
 
 
 # -- the machine's forbidden command forms (a drift guard) ----------------------------------------------------------
@@ -1842,12 +1877,17 @@ def _command(tool_input):
 #
 # The command as typed is read as it always was, each line as its own command. The guard also reads it as the shell
 # does: its continued lines joined, its comments, here-document and here-string bodies taken out, a variable it
-# assigns read as its value, the commands it runs in a substitution, a script block or another shell. Each reading
+# assigns read as its value, the commands it runs in a substitution, a script block or another shell. Since T-39
+# (2026-12-26) also, in Bash, without the backslashes that Bash drops; the readings that keep them stay, because a
+# Windows path in a command is judged by them. Each reading
 # is judged by every rule, and the call is refused when any reading refuses: a further reading can only add a
 # refusal, so nothing the typed reading refuses is let through (consult atrio-20261217-7, the forward line on the
 # guard lane's third FAIL; ruling atrio-20261216-2/cto/26).
 
 _BASH_WORD_START = " \t\r\n;&|()"  # a `#` after one of these, or at the start, opens a comment
+# what means nothing to Bash, so that a backslash before it does nothing; before any other sign it is what makes that
+# sign plain, and without it the text would say something else (T-39, 2026-12-27: `python\3` is `python3`)
+_BASH_PLAIN = re.compile(r"[\w./:@%+-]")
 _PS_TOKEN_START = " \t\r\n;&|(){}"
 _PS_JOIN_AFTER = _PS_TOKEN_START + "'\""  # a backtick after one of these starts a token: a closed quote included
 HINT = ("[the command continues a line (a backslash, or in PowerShell a backtick, before its newline): the guard "
@@ -1866,12 +1906,13 @@ def _line_break(text, i):
     return 1 if text.startswith("\n", i) else 2 if text.startswith("\r\n", i) else 0
 
 
-def _bash_reading(text, join, depth=0):
+def _bash_reading(text, join, depth=0, bare=False):
     """(the Bash text as the shell reads it, the continuations joined). Comments are taken out. A here-document's
     operator and body are taken out; a body fed to a shell is put back as that shell's commands, read the same way.
     A `<<` inside quotes is broken, so the line scanner does not take it for a here-document. With `join`, a
     backslash-newline outside single quotes is removed as Bash removes it, a backslash-CR-LF too (Git Bash does),
-    and so is one in the body of a here-document whose delimiter is not quoted, before its end line is looked for."""
+    and so is one in the body of a here-document whose delimiter is not quoted, before its end line is looked for.
+    With `bare`, a backslash outside quotes before a character of _BASH_PLAIN is removed too, as Bash removes it."""
     out, joins, pending = [], 0, []
     stack = [["cmd", 0]]  # contexts: cmd (with its open parentheses), dq, sq, ansi ($'...'), bq (`...`), arith
     # an arith frame opens at depth 0 on `$(`: the second `(` is counted as an open parenthesis, so `))` closes the
@@ -1897,7 +1938,8 @@ def _bash_reading(text, join, depth=0):
                 out.append(ch)
                 i += 1
             else:
-                out.append(text[i:i + 2])
+                drop = bare and kind != "dq" and _BASH_PLAIN.match(text, i + 1)
+                out.append(text[i + 1 if drop else i:i + 2])
                 i += 2
             continue
         if kind == "dq":
@@ -1957,7 +1999,7 @@ def _bash_reading(text, join, depth=0):
                 body, i, more = _heredoc_body(text, i, word, strip_tabs, join and not quoted)
                 joins += more
                 if fed:  # the shell it feeds reads the body as commands
-                    inner, more = _bash_reading(body, join, depth + 1) if depth < 3 else (body, 0)
+                    inner, more = _bash_reading(body, join, depth + 1, bare) if depth < 3 else (body, 0)
                     out.append(inner + "\n")
                     joins += more
             pending = []
@@ -2262,15 +2304,17 @@ def _readings(command, tool):
             return 0
         bash = rtool == "Bash"
         normal, joins = _bash_reading(text, join) if bash else _powershell_reading(text, join)
-        assigned = _follow_assignments(normal, bash)
-        for reading in (normal, assigned):
-            found.append((reading, rtool, join, "inner" if depth else "normal"))
-        commands, inner = _commands_reading(assigned, bash)
-        if commands:
-            found.append((commands, rtool, join, "commands"))
-        if depth < 3:
-            for text_, tool_ in inner:
-                joins += walk(text_, tool_, join, depth + 1, found)
+        plain = _bash_reading(text, join, bare=True)[0] if bash and "\\" in normal else normal
+        for start in (normal,) if plain == normal else (normal, plain):
+            assigned = _follow_assignments(start, bash)
+            for reading in (start, assigned):
+                found.append((reading, rtool, join, "inner" if depth else "normal"))
+            commands, inner = _commands_reading(assigned, bash)
+            if commands:
+                found.append((commands, rtool, join, "commands"))
+            if depth < 3:
+                for text_, tool_ in inner:
+                    joins += walk(text_, tool_, join, depth + 1, found)
         return joins
 
     joined = []
@@ -2308,8 +2352,8 @@ def _refuse_claude(reading, kind, command, hook, root, who):
     if who != "tl" or kind in ("typed", "normal"):
         refuse_claude_starts(reading, hook, root, who)
     elif len(_claude_matches(reading)) > len(_claude_matches(command)):
-        raise Refuse("the command names claude in a form its typed text hides (a split word, or text another "
-                     "shell runs): %s" % CLAUDE_RULE)
+        raise _claude_refusal("the command names claude in a form its typed text hides (a split word, or text another "
+                              "shell runs)", reading, _claude_matches(reading))
 
 
 # -- the role guard ------------------------------------------------------------------------------------------

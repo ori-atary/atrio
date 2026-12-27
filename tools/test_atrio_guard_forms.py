@@ -774,3 +774,13 @@ def test_monitor_and_bash_get_the_same_answer(seated, cfg, interp, command):
     for caller in PARITY_CALLERS:
         bash = monitor_run(seated, cfg, caller, "Bash", command=command)
         assert monitor_run(seated, cfg, caller, "Monitor", command=command) == bash, caller
+
+
+@pytest.mark.parametrize("caller", CALLERS, ids=CALLER_IDS)
+def test_a_program_is_read_as_bash_reads_it(root, interp, cfg, caller):
+    put_profile(cfg, profile_text(machine_entry(interp)))
+    for command in ("pyth\\on3 x.py", "\\python x.py", "ls && \\p\\y x.py", "x=$(pyth\\on -V)",
+                    "python\\3 x.py", "bash -c 'python\\3 x.py'"):
+        assert_form_refused(hook_run(env_for(root, cfg), caller, "Bash", command), caller)
+    code, out, err = hook_run(env_for(root, cfg), caller, "Bash", "grep 'pyth\\on3 x' docs/a.md")
+    assert (code, out, err) == (0, "", "")
