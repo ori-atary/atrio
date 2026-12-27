@@ -3,18 +3,19 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, T-36 is merged. Seat generation 4.
+Last event covered: 2026-12-27, T-36 merged, T-18 taken, hand-over in place. Seat generation 4.
 
 ## In work
-- T-36 is on `main` at 76f1bd77 (from da43c8a1), built; its departures from the design are accepted (the CTO, 27 December).
-- **Next: T-18,** first, on the CTO's word of 27 December. Its merge needs the CEO's go for both `SKILL.md` files and the CTO's word.
+- **T-18** (`board/tasks/TE-1/T-18.md`, 2 x 2, risky, design `docs/consults/T-18.md`) is taken. Worktree `.worktrees/T-18`, branch `issue/T-18` from 8cf77fbc, nothing in it yet, **no agent started**.
+  - *Next step:* give it whole to one fresh `atrio-worker` (ticket, worktree, the machine's rules, how the tests run). It starts nothing live and does not push.
+  - *Into its brief:* rewrite `/atrio`'s text (535 lines; sections 2, 3 and 4 describe what is gone) for the order `copy`, `roles`, `board`, the gauge's hooks, `arm`; ask first whether the branch takes a push (T-36: `protected_branch`, `docs/merge-tool.md`); say before the setup that a project's own `PreToolUse` hook cannot be armed; first commit and `paths` before the first ticket; the page before the first write names every file; the section on a further Team Lead stays. The intake fills the project file and asks the four questions of the trust page. The points "For T-18" in the results of T-32, T-33, T-40. Old tests that hold sentences of the text: `test_atrio_charter.py`, `test_atrio_startload.py`, and those in `tools/` that read `SKILL.md`, which is under `not`: one that must change comes back to me.
+  - *`area` widened by me* with `atrio_adopt.py`, `skills/atrio/templates/`, `test_atrio_templates.py`, `docs/notes/project-copy.md`: no program writes `.claude/atrio/PROFILE.md` today, and `NOT_WRITTEN` in `test_atrio_adopt.py` must lose it. Name it in the result.
+  - *Mine:* the two live starts (capped, announced to the CTO), the whole run, two readers. The merge needs the CEO's go for both `SKILL.md` files at the exact head, and the CTO's word.
 - **T-37** (`board/tasks/single/T-37.md`): 80 merged branches and the copies `T-31` and `t-27` are gone. It waits for the CTO's yes to four proposals on open files. *Then:* `take T-37`, look at each copy again, do what was answered, `built T-37 --went 1x1`.
-- T-34 is on `main` at 95257eb0 (from 3d4f1ed0), built; its result names every test that went and what is left. **From now until T-18 no project is set up from this checkout.**
-- T-40 is on `main` at 2fdd7695 (from 2b5324f5), built; its result says what it left for T-18, T-34, the Architect and the list of finds.
+- **From now until T-18 is merged no project is set up from this checkout** (T-34).
 - **The CTO's order, 27 December:** no merge without the CTO's word. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window). After that window: `skills/atrio/test_words_210.py` on `main`.
-- T-33 is built: on `main` at d12ab6f0. What it left for T-18 stands in its result ("For T-18") and in `docs/notes/project-copy.md`. T-46 is passed over: not full, and the extension's.
-- T-17 is built and waits for the CEO's one use on the phone, at the CTO's acceptance. T-43 (f8e3adc0) is switched on nowhere; its result holds the lines for the window.
-- T-29 (8aa80402) is switched on nowhere either.
+- T-46 is passed over: not full, and the extension's.
+- T-17 waits for the CEO's one use on the phone, at the CTO's acceptance. T-29 (8aa80402) and T-43 (f8e3adc0) are switched on nowhere; T-43's result holds the lines for the window.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
@@ -47,15 +48,11 @@ Last event covered: 2026-12-27, T-36 is merged. Seat generation 4.
 ## Lessons
 - Never put a write and the step that rests on it into one batch.
 - No shell command here may start or merely name the Claude program without need, nor run the interpreter with `-`: the guard refuses the whole call, and nothing in it runs (twice on 2026-12-26).
-- A search for a text inside another finds too much ("yes" in a long message): match whole texts or ids before a number is told.
 - The merge tool wants the verdict at the last commit that changes code: a docs commit may lie on top, but a verdict on its head is not read.
 - A new skip in a test needs its line in `tools/test_known_skips.py`; a worker is told so.
-- Never cut or join a branch by a merge commit: the merge tool wants a straight line on `main`.
 - While a merge run puts a commit on the newest base, do not push `main`, not even the board.
 - A branch that may not go to GitHub is tested on Windows alone: run it on Linux first, and tell the CTO that price.
-- After a second FAIL on one place: a stricter rule, not one more case.
 - A private task's branch: neutral words from the first line on, in comments, test names, docs and commit messages; rewriting them later cost a round (T-39).
-- A page about a rule says how the program judges, never what comes of single cases: that was untrue twice (T-39).
 - Tell a reader in the brief: begin with the header itself, no code fence, no machine path; the recording program refused an answer for that (T-44).
 - After a guard's refusal never the same end by another command, not even for a plain mistake.
 - `[skip ci]` only on pushes that change `board/` alone. Name the head that a search or a reader read, always.
@@ -65,6 +62,5 @@ Last event covered: 2026-12-27, T-36 is merged. Seat generation 4.
 - A value or a rule that another page defines is never described anew, only named with that page: one line in my own words on `autocompact` cost T-33 a failed round.
 - Of two readers' findings on one head make one commit: each new head costs both readers and the whole run. A small should-fix after the last PASS goes into the result.
 - A page that goes into a project is tried with other values than ours: another board, branch and setting. Both readers of T-40 found our own values left on one.
-- Where tests are taken out by a list, ask of each what else it held: break the rules that stay and see a test turn red. Both readers of T-34 found five that nothing held any more.
 - Start the whole run only when no mend is due any more, and after the last edit once.
 - Two readers at once share one scratch folder: each is told to use folder names of its own. In T-36 one altered the other's copy, and the runs had to be repeated.
