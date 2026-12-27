@@ -13,8 +13,8 @@ repository only: `/atrio` does not copy it into a project.
   `atrio/status/<project>.json` in the machine's config folder. The next page begins there and goes to the same link. A
   page that nobody saw does not count. Without `--link` the link from before stays.
 
-The command `/atrio-status` that runs both is not in yet: its text stands in
-[`consults/T-17.md`](consults/T-17.md) and needs the CEO's yes.
+In the CTO's window the CEO types `/atrio-status`: the CTO runs both and answers with two lines and the link. Its text is
+`.claude/skills/atrio-status/SKILL.md`, and the design is [`consults/T-17.md`](consults/T-17.md).
 
 ## What stands on it, and what it rests on
 

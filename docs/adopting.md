@@ -200,7 +200,7 @@ Two words this page uses:
 | Releases ([`docs/releases.md`](releases.md), [`skills/atrio/RELEASE.md`](../skills/atrio/RELEASE.md)) | Six are out, from `v2.6` on 2026-12-15 to `v2.8` on 2026-12-22. |
 | The merge tool ([`tools/merge.py`](../tools/merge.py)) | The only road into `main` for code here since 2026-12-12. |
 | Task tickets ([`tools/atrio_tasks.py`](../tools/atrio_tasks.py)) | On `main`, in use here since 2026-12-25 ([`docs/tasks.md`](tasks.md)). `main`'s `/atrio` copies it into a project; no release delivers it. |
-| The status page ([`tools/atrio_status.py`](../tools/atrio_status.py)) | Built and tested, for this repository only ([`docs/status.md`](status.md)). The command that shows it to the CEO is not in yet. |
+| The status page ([`tools/atrio_status.py`](../tools/atrio_status.py)) | Built and tested, for this repository only ([`docs/status.md`](status.md)). The CEO opens it with `/atrio-status`. |
 | The meeting window ([`tools/atrio_meeting.py`](../tools/atrio_meeting.py)) | On `main`; proven live on Windows, in runs without a person ([`docs/meeting.md`](meeting.md)). `main`'s `/atrio` copies it into a project; no release delivers it. |
 | The CEO's asks and the log of decisions ([`tools/atrio_asks.py`](../tools/atrio_asks.py), [`tools/atrio_log.py`](../tools/atrio_log.py)) | On `main` since 2026-12-25; `main`'s `/atrio` copies both into a project. |
 | Measurement and the spend gate | A token report exists, made for this repository ([`tools/atrio_spend.py`](../tools/atrio_spend.py)). `main`'s `/atrio` copies it too, because the program that records a review needs it. Nothing caps spend. |
