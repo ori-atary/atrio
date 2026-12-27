@@ -138,6 +138,14 @@ for a link the installer made while the clone or the config folder was reached u
 
 The table, part by part, is in [`docs/facts.md`](facts.md#platforms), "Platforms".
 
+### If your branch takes pull requests only
+
+ATRIO's merge tool pushes, so it needs a branch that takes a push. Where yours takes pull requests only, the roles work
+on a branch of their own beside it, and a person brings that one over with a pull request, merged as a merge commit.
+The steps, and the limit where several people change the protected branch, are in
+[`docs/merge-tool.md`](merge-tool.md#a-branch-that-takes-pull-requests-only), "A branch that takes pull requests only".
+On `main`, tried on made-up projects; `/atrio` does not ask about it yet, and no release delivers it.
+
 ### As a Claude Code plugin
 
 **Built, not released.** [`tools/build_plugin.py`](../tools/build_plugin.py) builds a plugin from `skills/` and [`plugins/claude-code/`](../plugins/claude-code); no release

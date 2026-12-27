@@ -21,8 +21,8 @@ Exit codes
   0  merged and the main checkout advanced, or already merged and nothing left to advance
   1  usage error or an unexpected failure (nothing was pushed)
   2  refused; the reason is printed and nothing was changed except the fetched remote-tracking refs
-  3  the push was rejected: the base moved, and not on the board only (or kept moving). Re-run; nothing was
-     changed on origin
+  3  the push was rejected: the base moved, and not on the board only (or kept moving): re-run. Or origin takes no
+     push to that branch: the message names the way out. Nothing was changed on origin
   4  merged on origin, but the main checkout was not advanced. Re-run to retry only the fast-forward
   5  busy: another merge run holds the lock; its seat and start time are printed. Nothing was changed. Run again
      when it ends
@@ -89,8 +89,8 @@ _READER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 _FOLD = atrio_paths._FOLD
 _REGULAR_MODES = ("100644", "100755")
 _ABSENT = "000000"
-# Names a branch may never touch: the roles write them directly on main. The config key `main_only` adds patterns;
-# no config can remove these.
+# Names a branch may never touch: the roles write them directly on the integration branch. The config key
+# `main_only` adds patterns; no config can remove these.
 MAIN_ONLY_DEFAULT = ("board/**",)
 # The merge result's guard must start: its path in the result tree (one constant, so the rename can change it),
 # the sub-agent entry the hook runs, and how long each harmless call may take.
@@ -1066,7 +1066,8 @@ def check_paths(entries, config, ignored):
                            "window, never through the tool" % show(name))
         if main_only_hit(name, config):
             reasons.append("%s is main-only (board/** and the config's main_only patterns): the roles write it "
-                           "directly on main (briefs, state, reviews, decisions), never through a branch"
+                           "directly on the integration branch (briefs, state, reviews, decisions), never through "
+                           "an issue/ branch"
                            % show(name))
     for name in sorted(ignored):
         reasons.append("%s is covered by the base's ignore rules: git would overwrite a local file there without "
@@ -1601,8 +1602,8 @@ def run_marked_tests(scratch_path, base_sha, base=BASE):
     if not _passed(code, result):
         tail = "\n".join(lines[-15:])
         raise Refusal("the tests marked %s failed on the merge result on the new base %s (exit %d): %s. They read "
-                      "the board, which moved: if they fail on %s/%s alone, main needs a fix first\n%s" % (
-                          CHECKOUT_MARKER, base_sha[:8], code, result or "no output", REMOTE, base, tail))
+                      "the board, which moved: if they fail on %s/%s alone, %s needs a fix first\n%s" % (
+                          CHECKOUT_MARKER, base_sha[:8], code, result or "no output", REMOTE, base, base, tail))
     return result
 
 
@@ -1936,8 +1937,6 @@ def board_only_move(repo, tested, new, config, base=BASE):
         return None, "the tested base %s is not an ancestor of the new one %s (history was rewritten)" % (
             tested[:8], new[:8])
     lines = git_text(["rev-list", "--parents", "%s..%s" % (tested, new)], repo).splitlines()
-    if not lines:
-        return None, "%s/%s did not move, so origin refused the push for another reason" % (REMOTE, base)
     for line in lines:
         commit, *parents = line.split()
         if not parents:
@@ -1969,14 +1968,11 @@ def compare_results(repo, tested_base, new_base, tested_tree, new_tree):
 def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
     """After a rejected push: when the base moved on the board only, merge again on the new base, run every check
     but the suite again there (the same `build`), compare the two results exactly, run the marked tests on the new
-    tree and push, naming both bases. Any other move returns exit 3, as before. A refusal on the new base (a verdict
-    withdrawn, say) is a refusal (exit 2). With a project's own required check there is no re-merge: the marked
-    tests are a pytest marker of the built-in suite, so the tool cannot run only the tests that read the board."""
-    base = tested.settings.integration
-    if tested.settings.check != DEFAULT_CHECK:
-        say("not merged again on a new base: the required check is the project's own command, so the tool cannot "
-            "rerun only the tests that read the board. Re-run the same command; it runs the full check.")
-        return EXIT_PUSH_REJECTED
+    tree and push, naming both bases. Any other move returns exit 3, and so does a push that was refused though the
+    base did not move. A refusal on the new base (a verdict withdrawn, say) is a refusal (exit 2). With a project's
+    own required check there is no re-merge: the marked tests are a pytest marker of the built-in suite, so the tool
+    cannot run only the tests that read the board."""
+    base, onto = tested.settings.integration, tested.base  # onto: the base of the push that was refused last
     for attempt in range(1, REMERGE_LIMIT + 1):
         fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
         if fetched.returncode != 0:
@@ -1984,6 +1980,16 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
                 REMOTE, base, fetched.stderr.decode("utf-8", "replace").strip()))
             return EXIT_PUSH_REJECTED
         new_base = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
+        if new_base == onto:
+            say("not merged: %s/%s did not move, so origin refused the push itself, and a re-run is refused too until "
+                "the reason is gone. If this branch takes pull requests only, name another one in integration_branch "
+                "(.claude/atrio.json); ATRIO's docs/merge-tool.md says how." % (REMOTE, base))
+            return EXIT_PUSH_REJECTED
+        onto = new_base
+        if tested.settings.check != DEFAULT_CHECK:
+            say("not merged again on a new base: the required check is the project's own command, so the tool cannot "
+                "rerun only the tests that read the board. Re-run the same command; it runs the full check.")
+            return EXIT_PUSH_REJECTED
         count, why = board_only_move(repo, tested.base, new_base, tested.config, base)
         if why:
             say("not merged again on the new base: %s. Re-run the same command; it runs the full check." % why)
@@ -2011,7 +2017,7 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
             if pushed:
                 say("tested base %s, merged onto %s; marked tests: %s" % (tested.base, new_base, marked))
                 return _landed(repo, branch, merged, result, base)
-            say("push rejected again, so the base moved again: %s" % err)
+            say("push rejected again: %s" % err)
         finally:
             again.close()
     say("the base kept moving: %d rebuilds in this run, and the last push was rejected too. Nothing changed on "
