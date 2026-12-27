@@ -278,7 +278,7 @@ def test_the_project_has_the_key_a_second_role_and_a_linked_worktree(built):
 
 
 def test_no_text_of_the_project_names_the_new_headings(built):
-    """The run shows that the role has them from the gauge's line. "Lessons" is in today's template too, so the state
+    """The run shows that the role has them from the gauge's line. "Lessons" is in the older template too, so the state
     file has it by right; no other text does."""
     fx = Path(built['fixture'])
     five = sc.GAUGE.STATE_HEADINGS_210

@@ -58,7 +58,8 @@ import atrio_paths  # noqa: E402
 
 Json = dict[str, Any]
 REPO = os.path.dirname(os.path.dirname(HERE))
-STATE_TEMPLATE = os.path.join(REPO, 'skills', 'atrio', 'templates', 'state.md')
+# with the headings from before 2.10 on purpose: the run shows that the role takes the new ones from the gauge's line
+STATE_TEMPLATE = os.path.join(REPO, 'tools', 'signing', 'state_before_210.md')
 FIXTURE_AUTHOR = ('Signing fixture', 'fixture@example.invalid')
 EXE = 'claude'
 STREAM, STDERR, TURNS = 'run.stream.jsonl', 'run.err.txt', 'turns.jsonl'
