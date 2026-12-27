@@ -7,6 +7,7 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 - **Git is never faked.** Tests build a real remote and real clones. *`Fixture` in `tools/test_merge.py`.*
 - **The fault is tried too:** git missing, a file that cannot be read. *`test_roleopt_gate1_shell.py`.*
 - **Three systems.** Green on this machine is not enough: the public check runs all tests on Linux, Windows and macOS.
+- **A change to what the guard reads is run over the commands that really ran here,** before and after: nothing honest is newly refused, and nothing that was refused passes unseen. *Ticket T-39: about 64,000 commands, 6 newly refused.*
 - **What Claude Code does is not guessed:** a test or its docs stand in `docs/harness-facts.md`.
 
 ## 2. Mergeable: the reader's second stage
