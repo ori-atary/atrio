@@ -189,6 +189,7 @@ Two words this page uses:
 |---|---|
 | The standard, v2.10 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | In force in this repository only, and not released: `/atrio` and its templates do not know its words yet. The newest release holds v2.8, in force since 2026-12-22. |
 | `/atrio`: set up or audit a project's trio | Works in trials: one audit in this repository, setups in scratch and practice projects. No real project has been set up by it yet. |
+| Role pages from templates (`atrio_adopt.py roles`) | On `main`: writes the six role pages, the five agents and the two settings files from `.claude/atrio/roles.json`, after `copy`. Built and tested with no model; `/atrio` does not run it yet, and no release delivers it. |
 | The board `/atrio` writes, and the cap check | Built; tried in scratch projects. This repository's own board is older than its templates. |
 | `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows, which run `main`'s version. The version of `v2.8` is signed on Linux only; on Windows 11 two runs did not pass every check. `main`'s newer version has passed one such run, on Linux with the words of 2.10 switched on ([the record](../board/reviews/signing-words-2.10-linux-20261226-run2.md)); no release stands on it yet. |
 | Seat files, written by the gauge | In daily use here. A second, named Team Lead seat has run one cycle alone, in a scratch project; two Team Leads at once have not been tried. |
@@ -266,12 +267,14 @@ skills/                      what a release delivers: install.py links every ski
     LOCAL.example.md         the public example of the installation profile
     SKILL.md                 /atrio: sets a project up to the standard, or audits it
     atrio_adopt.py           what /atrio runs in a project: copies the programs and the standard into it, records
-                             them, arms, and writes the board from the templates
+                             them, arms, and writes the board from the templates; its step `roles`, which /atrio does
+                             not take yet, writes the role pages and the two settings files
     templates/               the board's files as /atrio writes them: backlog, the CEO's page, a state file,
                              the standing-rules page, the profile's section on the levels, the four forms
                              of the handoffs (brief, lane file, consult's answer, review record), and the
                              charter, the intake, the decision record's form, the helper's definition and its
                              note, which the /atrio window reads and the board step never copies
+      roles/                 this repository's role pages and agents with gaps, which the step `roles` fills
     atrio_startload.py       measures what a session loads before its first word; /atrio runs it
     standard_version.py      says which words of the standard this checkout holds, for the tests only
     test_atrio_templates.py  ties each template to the standard's wording; tests the board step

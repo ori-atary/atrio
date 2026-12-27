@@ -1,6 +1,7 @@
 """The mechanical part of /atrio's guard step: copy, record, compare, arm (brief atrio-20261214-1, lane 1b).
 
     python -I <this skill's folder>/atrio_adopt.py copy  [--project DIR] [--replace]
+    python -I <this skill's folder>/atrio_adopt.py roles [--project DIR] [--replace]
     python -I <this skill's folder>/atrio_adopt.py drift [--project DIR]
     python -I <this skill's folder>/atrio_adopt.py arm   [--project DIR]
     python -I <this skill's folder>/atrio_adopt.py board [--project DIR] [--board DIR]
@@ -13,6 +14,26 @@
          move together or not at all: a write that fails puts every file back. A copy already there and equal is left
          as it is; one that differs is refused unless `--replace` (an upgrade, on the CEO's word). It refuses when git
          ignores any of them: the copy is tracked.
+  roles  writes the six role pages, the five agents, `.claude/atrio.json` and `.claude/roleopt.json` from the
+         templates in `templates/roles/` and the values in `.claude/atrio/roles.json`, which the window writes and
+         which stays, so that a later release can fill the pages again. It comes after `copy`, whose files the pages
+         name. All is written or nothing. A page that is there and differs stops it, unless `--replace`, which renews
+         pages and agents and takes over their hook lines and a role page's part "This project" as they are. A
+         settings file that is there is never changed; a key that it lacks, or holds with another value, is named. It
+         refuses when git ignores a file. The values, all ten keys; a value that goes
+         into a settings file as it is means what the page named here says:
+           name                what the commands begin with: lower-case letters, digits, single hyphens, at most 40
+           title               the project's name as the pages write it, one line
+           board               the board's folder, from the project's root
+           integration_branch  a branch's name (docs/merge-tool.md)
+           required_check      a list of words (docs/merge-tool.md)
+           risky               a list of patterns, may be empty (docs/merge-tool.md)
+           paths               {class: [patterns]}, only what is added to the fixed lists; may be {}
+                               (docs/path-classes.md)
+           autocompact         the auto-compact setting, a whole number of tokens (docs/gauge-failures.md)
+           models              {"worker": id, "reviewer": id, "helper": id}
+           this_project        {"cto": [lines], "architect": [lines], "tl": [lines]}, for the part "This project" of
+                               a page that is written anew; each may be left out
   drift  compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
          equals the record. A file that the record does not name, because the project was set up before it was copied,
          is named and is no fail.
@@ -90,6 +111,16 @@ TEMPLATES = (
     ("helper-note.md", None, None, False),  # read for the "Your helper" paragraph, never copied
 )
 BOARD_FOLDERS = ("briefs", "reviews", "decisions")
+VALUES_FILE = ".claude/atrio/roles.json"
+VALUE_KEYS = ("name", "title", "board", "integration_branch", "required_check", "autocompact", "models", "paths",
+              "risky", "this_project")
+MODELS = ("worker", "reviewer", "helper")
+# (template in templates/roles/ without .md, its place in the project, a role page with a part "This project"?)
+ROLE_PAGES = tuple((role + end, ".claude/skills/{name}-%s%s/SKILL.md" % (role, end), not end)
+                   for role in ROLES for end in ("", "-oldtonew")) + tuple(
+    (agent, ".claude/agents/{name}-%s.md" % agent, False)
+    for agent in ("worker", "reviewer") + tuple(role + "-helper" for role in ROLES))
+MERGE_TOOL_PAGE = "/blob/%s/docs/merge-tool.md"  # under UPSTREAM: no project gets this page
 GIT_TIMEOUT = 30
 CHECK_TIMEOUT = 600
 
@@ -279,12 +310,12 @@ def copy(project, replace=False, skill=HERE, out=print):
         % (RECORD, new["version"], new["installed_from"], new["commit"]))
 
 
-def refuse_ignored(project):
-    """Stop when git would ignore any file of the copy or its record: the copy must be tracked."""
-    ignored = [rel for rel in [p[3] for p in parts()] + ["/".join(COPY_DIR + (RECORD,))]
-               if _git(["check-ignore", "-q", rel], project) is not None]
+def refuse_ignored(project, rels=None):
+    """Stop when git would ignore one of `rels` (default: the copy and its record): each must be tracked."""
+    rels = rels or [p[3] for p in parts()] + ["/".join(COPY_DIR + (RECORD,))]
+    ignored = [rel for rel in rels if _git(["check-ignore", "-q", rel], project) is not None]
     if ignored:
-        raise Stop("git ignores %s: the copy must be tracked. Narrow the ignore rule so it names "
+        raise Stop("git ignores %s: what is written here must be tracked. Narrow the ignore rule so it names "
                    ".claude/atrio/seats/ only, on the CEO's word" % ", ".join(ignored))
 
 
@@ -430,6 +461,287 @@ def _ignore_seats(project, written, kept, out):
         handle.write((lead + SEATS_RULE + eol).encode("ascii"))
     written.append(".gitignore")
     out("written   .gitignore (added %s)" % SEATS_RULE)
+
+
+# ------------------------------------------------------------------------------------------------------- the roles
+
+def _one_line(value):
+    return isinstance(value, str) and value == value.strip() != "" and len(value.splitlines()) == 1 \
+        and "{{" not in value
+
+
+def _bytes(path, rel):
+    """What the file holds, or None when nothing is there."""
+    if not os.path.lexists(path):
+        return None
+    try:
+        with open(path, "rb") as handle:
+            return handle.read()
+    except OSError as exc:  # a folder of that name, or a file this user may not read
+        raise Stop("%s could not be read (%s); nothing was written" % (rel, exc)) from None
+
+
+def _refuse_characters(rel, text):
+    """In a project these files lie under `.claude/`, where the merge tool takes only its default allowed text."""
+    merge = _unit("merge")
+    found = merge.disallowed_characters(text, merge.allowed_text({}))
+    if found:
+        raise Stop("%s would hold the character U+%04X, which the merge tool refuses there: write %s without it; "
+                   "nothing was written" % (rel, ord(found[0][2]), VALUES_FILE))
+
+
+def role_settings(values):
+    """(atrio.json, roleopt.json) as dicts, for values whose shapes role_values has seen."""
+    name, board, branch = values["name"], values["board"], values["integration_branch"]
+    cto, architect, tl = ("%s-%s" % (name, role) for role in ROLES)
+    fixed = {"code": [], "docs": ["README.md", "docs/**", board + "/**"],
+             "ceo_gated": ["**/CLAUDE.md", "**/CLAUDE.local.md", "**/AGENTS.md"],
+             "governing": ["**/.claude/**", "**/.mcp.json", "**/.worktreeinclude", "**/.gitattributes", ".git/**",
+                           ".worktrees/**"]}
+    reader = {"no_merge": True, "write_only_outside_repo": True, "no_commit_or_push": True}
+    agents = {name + "-worker": {"no_merge": True, "no_push_to": [branch], "no_write": "governing"},
+              name + "-reviewer": reader}
+    for role in ROLES:
+        tools = ["Read", "Grep", "Glob", "Bash"] + (["WebFetch", "WebSearch"] if role == "architect" else [])
+        agents["%s-%s-helper" % (name, role)] = dict({"tools": tools}, **reader)
+    builtin = ["claude-code-guide", "web-fetch"]
+    spawn = {role: ["%s-%s-helper" % (name, role)] + builtin for role in ROLES}
+    spawn["tl"] = [name + "-worker", name + "-reviewer", tl + "-helper"] + builtin
+    records = board + "/"
+    config = {
+        "integration_branch": branch,
+        "required_check": values["required_check"],
+        "records": {"path": board},
+        "paths": {k: v + [p for p in values["paths"].get(k, []) if p not in v] for k, v in fixed.items()},
+        "main_only": [records + "**"],
+        "risky": values["risky"],
+        "write_allowlist": {
+            cto: [records + p for p in ("BACKLOG.md", "BOARD.md", "CHARTER.md", "PROJECT.md", "briefs/**",
+                                        "decisions/**", "state/cto.md", "tasks/**")] + ["docs/**"],
+            architect: [records + "state/architect.md", "docs/**"],
+            tl: [records + p for p in ("briefs/**", "reviews/**", "state/{seat}.md", "tasks/**")] + ["docs/**"],
+        },
+        "worktree_code": [tl],
+        "readonly_agent_types": ["Explore", "Plan"] + builtin,
+        "spawn_agent_types": spawn,
+        "sub_agents": agents,
+    }
+    seats = {cto: {"state_file": records + "state/cto.md", "boot_gate": True, "front_page": records + "BOARD.md"},
+             architect: {"state_file": records + "state/architect.md", "boot_gate": True},
+             # named: without it `/<name>-tl second` takes the first Team Lead's seat
+             tl: {"state_file": records + "state/{seat}.md", "boot_gate": True, "named": True}}
+    return config, {"words": "2.10", "autocompact": values["autocompact"], "roles": seats}
+
+
+def role_values(project):
+    """The values of VALUES_FILE; Stop on a key that is missing, unknown or malformed. The branch, the board's
+    folder, the patterns and the check's command are judged by the unit's own rules, on the config they make."""
+    atrio_paths, merge = _paths(), _unit("merge")
+    raw = _bytes(os.path.join(project, *VALUES_FILE.split("/")), VALUES_FILE)
+    if raw is None:
+        raise Stop("%s is not there: write the project's values into it first" % VALUES_FILE)
+
+    def bad(why):
+        raise Stop("%s: %s; nothing was written" % (VALUES_FILE, why))
+    try:
+        text = raw.decode("utf-8-sig")
+        values = json.loads(text)
+    except ValueError as exc:
+        bad("not valid JSON in UTF-8 (%s)" % exc)
+    _refuse_characters(VALUES_FILE, text)
+    if not isinstance(values, dict):
+        bad("not a JSON object")
+    missing = [k for k in VALUE_KEYS if k not in values]
+    unknown = sorted(set(values) - set(VALUE_KEYS))
+    if missing or unknown:
+        bad("; ".join("%s key %s" % (word, ", ".join(keys))
+                      for word, keys in (("missing", missing), ("unknown", unknown)) if keys))
+    name, models, added, said = (values[k] for k in ("name", "models", "paths", "this_project"))
+    if not (_one_line(name) and len(name) <= 40 and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name)):
+        bad("name must be lower-case letters, digits and single hyphens, at most 40")
+    if not _one_line(values["title"]):
+        bad("title must be one line of text")
+    if type(values["autocompact"]) is not int or values["autocompact"] <= 0:
+        bad("autocompact must be a whole number of tokens")
+    if not (isinstance(models, dict) and set(models) == set(MODELS) and all(
+            isinstance(m, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/\[\]-]*", m) for m in models.values())):
+        bad("models must give a model id for %s, and nothing else" % ", ".join(MODELS))
+    if not (isinstance(added, dict) and set(added) <= set(atrio_paths.CLASSES)):
+        bad("paths must be an object with no other keys than %s" % ", ".join(atrio_paths.CLASSES))
+    if not (isinstance(said, dict) and set(said) <= set(ROLES) and all(
+            isinstance(lines, list) and all(map(_one_line, lines)) for lines in said.values())):
+        bad("this_project must give lists of lines for %s, and nothing else" % ", ".join(ROLES))
+    try:
+        atrio_paths.records_place({"records": {"path": values["board"]}})
+    except atrio_paths.ConfigError as exc:
+        bad("board must be a plain folder below the project's root (%s)" % exc)
+    try:
+        for klass, patterns in added.items():
+            atrio_paths.check_patterns("paths." + klass, patterns)
+        config = role_settings(values)[0]
+        atrio_paths.parse_config(json.dumps(config))
+        merge.merge_settings(config)
+    except atrio_paths.ConfigError as exc:
+        bad(str(exc))
+    except merge.Refusal as refusal:
+        bad("; ".join(refusal.reasons))
+    return values
+
+
+def role_gaps(values, skill=HERE):
+    """What fills each `{{gap}}` of a template in a project. No path of this machine is among them."""
+    how, version = origin(skill)[0], installed_version(skill)
+    plugin = how.startswith("plugin ")
+    if how.startswith("release ") and how != "release None":
+        ref = how.split()[1]
+    else:  # a checkout has no installed release: the page on the default branch
+        ref = "v" + version if plugin and version else "main"
+    gaps = {key: values[key] for key in ("name", "title", "board")}
+    gaps.update({"%s_model" % k: v for k, v in values["models"].items()})
+    gaps.update(branch=values["integration_branch"], standard="/".join(COPY_DIR[:-1] + (STANDARD,)),
+                tools="/".join(COPY_DIR), merge_tool_page=UPSTREAM + MERGE_TOOL_PAGE % ref,
+                gauge="~/.claude/%s/roleopt_gauge.py" % ("atrio/gauge" if plugin else "skills/compaction-roleopt"))
+    return gaps
+
+
+def fill(template, gaps):
+    """The template with each `{{gap}}` filled, its line endings as LF."""
+    def value(found):
+        if found.group(1) not in gaps:
+            raise Stop("a template holds the unknown gap %s: reinstall ATRIO" % found.group())
+        return gaps[found.group(1)]
+    return re.sub(r"\{\{(\w+)\}\}", value, template.replace("\r\n", "\n"))
+
+
+_BOM = b"\xef\xbb\xbf"
+_FRONT = re.compile(r"---\r?\n(.*?\n)---[ \t]*(?:\r?\n|\Z)", re.S)
+# the key `hooks` and every line that belongs to it: up to the next key of the frontmatter's top level
+_HOOKS = re.compile(r"^[\"']?hooks[\"']?[ \t]*:.*\n(?:(?:[ \t#-].*)?\r?\n)*", re.M)
+_PART = re.compile(r"^## This project[ \t]*\r?$", re.M)
+
+
+def renewed(old, fresh, rel, role_page):
+    """The bytes that replace a page: `fresh`, with the old page's line endings, its hook lines, and for a role page
+    everything from "This project" on, byte for byte."""
+    bom = _BOM if old.startswith(_BOM) else b""
+    try:
+        text = old[len(bom):].decode("utf-8")
+    except UnicodeDecodeError:
+        raise Stop("%s is not UTF-8, so nothing of it can be kept; nothing was written" % rel) from None
+    nl = "\r\n" if "\r\n" in text else "\n"
+    new = fresh.replace("\n", nl)
+    if text.startswith("---"):
+        front = _FRONT.match(text)
+        if not front:
+            raise Stop("%s has a frontmatter that does not end, so its hook lines cannot be kept; nothing was "
+                       "written" % rel)
+        hooks = _HOOKS.search(front.group(1))
+        if hooks:
+            at = re.search("\r?\n---\r?\n", new).start() + len(nl)
+            new = new[:at] + hooks.group() + new[at:]
+    if role_page:
+        kept = _PART.search(text)
+        if not kept:
+            raise Stop('%s has no part "## This project": its own words would be lost, so nothing was written. '
+                       "Moving such a page over is not this command's work" % rel)
+        new = new[:_PART.search(new).start()] + text[kept.start():]
+    return bom + new.encode("utf-8")
+
+
+def _apart(have, want, at=""):
+    """(the keys of `want` that `have` lacks, those it holds with another value), at any depth of the objects."""
+    lacks, differs = [], []
+    for key, value in want.items():
+        if key not in have:
+            lacks.append(at + key)
+        elif isinstance(value, dict) and isinstance(have[key], dict):
+            deeper = _apart(have[key], value, at + key + ".")
+            lacks += deeper[0]
+            differs += deeper[1]
+        elif have[key] != value:
+            differs.append(at + key)
+    return lacks, differs
+
+
+def roles(project, replace=False, skill=HERE, out=print):
+    """Write the role pages, the agents and the two settings files: all of them, or nothing."""
+    for _k, _n, _s, rel in parts(skill):
+        if not os.path.isfile(os.path.join(project, *rel.split("/"))):
+            raise Stop("%s is not there, and the role pages name the copy: run `copy` first" % rel)
+    values = role_values(project)
+    source = os.path.join(skill, TEMPLATES_DIR, "roles")
+    missing = [t for t, _r, _p in ROLE_PAGES if not os.path.isfile(os.path.join(source, t + ".md"))]
+    if missing:
+        raise Stop("this skill's folder lacks templates/roles/%s.md: reinstall ATRIO"
+                   % ".md, templates/roles/".join(missing))
+    gaps, pages = role_gaps(values, skill), []
+    for template, place, role_page in ROLE_PAGES:
+        with open(os.path.join(source, template + ".md"), "rb") as handle:
+            text = fill(handle.read().decode("utf-8"), gaps)
+        if role_page:
+            text += "".join("- %s\n" % line for line in values["this_project"].get(template, []))
+        rel = place.format(name=values["name"])
+        _refuse_characters(rel, text)
+        pages.append((rel, text, role_page))
+    config, roleopt = role_settings(values)
+    settings = ((".claude/atrio.json", config), (".claude/roleopt.json", roleopt))
+    refuse_ignored(project, [VALUES_FILE] + [p[0] for p in pages] + [s[0] for s in settings])
+
+    changes, lines, differ = [], [], []
+    for rel, fresh, role_page in pages:
+        path = os.path.join(project, *rel.split("/"))
+        old = _bytes(path, rel)
+        if old is None:
+            changes.append((path, fresh.encode("utf-8")))
+            lines.append("written    %s" % rel)
+        elif old.replace(b"\r\n", b"\n") == fresh.encode("utf-8"):
+            lines.append("unchanged  %s" % rel)
+        elif not replace:
+            differ.append(rel)
+        else:
+            data = renewed(old, fresh, rel, role_page)
+            if data == old:
+                lines.append("unchanged  %s" % rel)
+                continue
+            changes.append((path, data))
+            lines.append("replaced   %s%s" % (rel, ' (its part "This project" kept as it was)' if role_page else ""))
+    if differ:
+        raise Stop("these pages are there and differ: %s; nothing was written. --replace renews them and keeps "
+                   'their hook lines and the part "This project"' % ", ".join(differ))
+    for rel, wanted in settings:
+        path = os.path.join(project, *rel.split("/"))
+        old = _bytes(path, rel)
+        if old is None:
+            changes.append((path, (json.dumps(wanted, indent=2) + "\n").encode("utf-8")))
+            lines.append("written    %s" % rel)
+            continue
+        have = _read_json(path)
+        if not isinstance(have, dict):
+            raise Stop("%s is not a JSON object: fix it first; nothing was written" % rel)
+        # said each time: after a change in VALUES_FILE the pages follow it, and these files do not
+        lacks, differs = _apart(have, wanted)
+        said = ["it lacks: " + ", ".join(lacks)] if lacks else []
+        if differs:
+            said.append("it differs from what %s gives in: %s" % (VALUES_FILE, ", ".join(differs)))
+        lines.append("kept       %s%s" % (rel, " (%s)" % "; ".join(said) if said else ""))
+
+    made = set()  # the folders this run makes: a failed write takes them away again
+    for path, _data in changes:
+        folder = os.path.dirname(path)
+        while not os.path.exists(folder):
+            made.add(folder)
+            folder = os.path.dirname(folder)
+    try:
+        write_all(changes, "a file of the roles")
+    except Stop:
+        for folder in sorted(made, key=len, reverse=True):
+            try:
+                os.rmdir(folder)
+            except OSError:  # never made, or something else lies in it by now
+                pass
+        raise
+    for line in lines:
+        out(line)
 
 
 # ------------------------------------------------------------------------------------------------------- arming
@@ -632,12 +944,14 @@ def arm(project, out=print):
 
 
 def main(argv):
-    parser = argparse.ArgumentParser(description="Copy, record, compare and arm the ATRIO guard in a project.")
-    parser.add_argument("command", choices=("copy", "drift", "arm", "board", "profile"))
+    parser = argparse.ArgumentParser(description="Set up ATRIO in a project: the copy, the roles, the board and "
+                                                 "the guard.")
+    parser.add_argument("command", choices=("copy", "roles", "drift", "arm", "board", "profile"))
     parser.add_argument("--project", help="the project root (default: the git root above the current folder)")
     parser.add_argument("--board", help="board: the board's folder (default: records.path of .claude/atrio.json, "
                                         "else board)")
-    parser.add_argument("--replace", action="store_true", help="copy: replace a copy that differs (an upgrade)")
+    parser.add_argument("--replace", action="store_true",
+                        help="copy: replace a copy that differs (an upgrade); roles: renew a page that differs")
     try:
         args = parser.parse_args(argv)
     except SystemExit:
@@ -657,6 +971,9 @@ def main(argv):
     try:
         if args.command == "copy":
             copy(project, replace=args.replace)
+            return 0
+        if args.command == "roles":
+            roles(project, replace=args.replace)
             return 0
         if args.command == "board":
             board(project, args.board)

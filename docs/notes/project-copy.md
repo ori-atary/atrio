@@ -7,3 +7,7 @@ What the next one must know and cannot see in the code. An untrue line is delete
 - `atrio_meeting.py` reads `records` by itself, because it must run where nothing else of ours is. If `records_place` in `atrio_paths.py` changes, `_board` changes with it.
 - A project's record from before 2.10 has no `rules` key. That is no fault: `drift` and the check say so in a line.
 - In a project the copy lies under `.claude/`, so the merge tool checks its characters there; in `tools/` here it does not. A program that travels stays inside the tool's default allowed text, and other signs are written as escapes. A test holds it.
+- The templates in `skills/atrio/templates/roles/` are this repository's role pages with gaps: a change of a page under `.claude/` in an `/atrio` window changes its template too, or `skills/atrio/test_role_templates.py` turns red. A line true only here goes into that test's list, with its reason.
+- A new project's order is `copy`, `roles`, `board`, the gauge's hooks, `arm`. Its pages name `docs/gauge.md`, `docs/trust.md` and the board's `PROJECT.md`, which no project gets yet, and `board` makes no tickets folder yet.
+- A filled page names the gauge and the profile under `~/.claude`: where `CLAUDE_CONFIG_DIR` points elsewhere, both are wrong.
+- `roles` never changes a settings file that is there: after a new board folder or branch in `roles.json`, `atrio.json` and `roleopt.json` are changed by hand. It names the keys that no longer fit.
