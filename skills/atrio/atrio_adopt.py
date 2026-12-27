@@ -925,8 +925,8 @@ def main(argv):
     parser.add_argument("--project", help="the project root (default: the git root above the current folder)")
     parser.add_argument("--board", help="board: the board's folder (default: records.path of .claude/atrio.json, "
                                         "else board)")
-    parser.add_argument("--replace", action="store_true", help="copy: replace a copy that differs (an upgrade); roles: renew pages "
-                                                               "and agents that differ")
+    parser.add_argument("--replace", action="store_true",
+                        help="copy: replace a copy that differs (an upgrade); roles: renew pages and agents that differ")
     try:
         args = parser.parse_args(argv)
     except SystemExit:
