@@ -6,6 +6,7 @@ invented names. The arming tests run the copy's own check as a subprocess, as /a
 import collections
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -605,3 +606,390 @@ def test_origin_names_a_portable_plugin_install(tmp_path):
     skill.mkdir(parents=True)
     (tmp_path / "plug" / "plugin.json").write_text(json.dumps({"name": "atrio", "version": "9.9.8"}), encoding="utf-8")
     assert ad.origin(str(skill))[0] == "plugin 9.9.8"
+
+
+# ------------------------------------------------------------------------------------------------------- the roles
+
+GAUGE = HERE.parent / "compaction-roleopt" / "roleopt_gauge.py"
+VALUES = {
+    "name": "demo", "title": "demo", "board": "journal", "integration_branch": "trunk",
+    "required_check": ["{python}", "-m", "unittest", "-q"], "autocompact": 400000,
+    "models": {"worker": "model-w", "reviewer": "model-r", "helper": "model-h"},
+    "paths": {"code": ["src/**"]}, "risky": ["src/pay/**"],
+    "this_project": {"tl": ["The demo's tests need no network."]},
+}
+SEATS = ("cto", "architect", "tl")
+SKILL_PAGES = [".claude/skills/demo-%s%s/SKILL.md" % (s, end) for s in SEATS for end in ("", "-oldtonew")]
+AGENT_PAGES = [".claude/agents/demo-%s.md" % a for a in
+               ("worker", "reviewer", "cto-helper", "architect-helper", "tl-helper")]
+SETTINGS = [".claude/atrio.json", ".claude/roleopt.json"]
+TL_PAGE, CTO_PAGE = ".claude/skills/demo-tl/SKILL.md", ".claude/skills/demo-cto/SKILL.md"
+
+
+def quiet(_line):
+    pass
+
+
+def commit(root, message="work"):
+    for args in (["add", "-A"], ["-c", "user.name=h", "-c", "user.email=h@example.com", "commit", "-q", "--allow-empty",
+                                 "-m", message]):
+        atrio_paths.run_git(args, cwd=str(root), check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+
+
+def tree(root):
+    """Every file with its bytes, and every folder."""
+    return snapshot(root), sorted(os.path.relpath(base, str(root)) for base, _d, _f in os.walk(str(root))
+                                  if ".git" not in Path(base).parts)
+
+
+def values(root, **changes):
+    put(root, ".claude/atrio/roles.json", json.dumps(dict(VALUES, **changes), indent=2))
+
+
+def read(root, rel):
+    return (root / rel).read_bytes().decode("utf-8")
+
+
+@pytest.fixture
+def demo(tmp_path, monkeypatch):
+    """A new project as `/atrio` finds it, copied, with its values written."""
+    monkeypatch.setenv("ATRIO_PY", sys.executable)
+    root = tmp_path / "demo"
+    root.mkdir()
+    atrio_paths.run_git(["init", "-q", "-b", "trunk"], cwd=str(root), check=True, capture_output=True)
+    put(root, "README.md", "demo\n")
+    put(root, ".gitignore", ".claude/settings.local.json\n")
+    ad.copy(str(root), out=quiet)
+    values(root)
+    return root
+
+
+def roles(root, **more):
+    out = []
+    ad.roles(str(root), out=out.append, **more)
+    return out
+
+
+def arm_it(root):
+    """The steps after `roles`: the board, the gauge's prompt hook, the check before arming and arming."""
+    ad.board(str(root), out=quiet)
+    put(root, ".claude/settings.local.json", json.dumps({"hooks": {"UserPromptSubmit": [{"hooks": [
+        {"type": "command", "command": "gauge"}]}]}}))
+    out = []
+    code = ad.arm(str(root), out=out.append)
+    return code, out
+
+
+def check_after(root):
+    return subprocess.run([sys.executable, "-I", str(root / COPY / "atrio_check.py"), "--project", str(root)],
+                          capture_output=True, text=True, check=False)
+
+
+def test_roles_writes_the_pages_and_settings_of_a_made_up_project(demo):
+    out = roles(demo)
+    written = SKILL_PAGES + AGENT_PAGES + SETTINGS
+    assert sorted(line.split()[1] for line in out) == sorted(written)
+    assert all(line.startswith("written") for line in out), out
+    for rel in written:
+        text = read(demo, rel)
+        assert "{{" not in text, rel
+        assert not re.search(r"(?<![\w-])atrio-(cto|architect|tl|worker|reviewer)", text), rel
+        assert not re.search(r"(?<![\w./-])(board|tools|skills/atrio)/", text), rel
+        assert "`main`" not in text and "origin/main" not in text, rel
+    agents = read(demo, ".claude/agents/demo-worker.md")
+    assert "model: model-w\n" in agents and "model: model-r\n" in read(demo, ".claude/agents/demo-reviewer.md")
+    assert "model: model-h\n" in read(demo, ".claude/agents/demo-tl-helper.md")
+    tl = read(demo, TL_PAGE)
+    assert tl.endswith("- The demo's tests need no network.\n") and "## This project\n" in tl
+    assert "origin/trunk" in tl and "`.claude/atrio/STANDARD.md`" in tl
+    assert "<PY> .claude/atrio/tools/merge.py issue/<TID>" in tl and "--on-github" not in tl
+    assert "journal/state/cto.md" in read(demo, CTO_PAGE)
+    for seat in SEATS:  # the guard's test says in its own sentence that it holds only where a guard is armed
+        assert "\n1. Only where `.claude/settings.json` names the guard: with the Write tool" in read(
+            demo, ".claude/skills/demo-%s/SKILL.md" % seat)
+    config, roleopt = (json.loads(read(demo, rel)) for rel in SETTINGS)
+    assert config["integration_branch"] == "trunk" and config["records"] == {"path": "journal"}
+    assert config["paths"]["code"] == ["src/**"] and "journal/**" in config["paths"]["docs"]
+    assert config["risky"] == ["src/pay/**"] and config["worktree_code"] == ["demo-tl"]
+    assert config["sub_agents"]["demo-worker"]["no_push_to"] == ["trunk"]
+    assert {"journal/tasks/**", "journal/PROJECT.md"} <= set(config["write_allowlist"]["demo-cto"])
+    assert roleopt["words"] == "2.10" and roleopt["autocompact"] == 400000
+    assert roleopt["roles"]["demo-tl"] == {"state_file": "journal/state/{seat}.md", "boot_gate": True, "named": True}
+
+
+def test_a_made_up_project_passes_the_check_before_arming_and_is_armed(demo):
+    roles(demo)
+    code, out = arm_it(demo)
+    assert code == 0 and out[-1] == "installed", "\n".join(out)
+    assert "role demo-tl || exit 2" in read(demo, TL_PAGE)
+
+
+def test_a_ticket_in_a_made_up_project_lands_on_its_own_board(demo):
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    put(demo, "journal/tasks/BACKLOG.md", "# The order\n")
+    commit(demo)
+    made, checked = (subprocess.run([sys.executable, "-I", str(demo / COPY / "atrio_tasks.py"), *args], cwd=str(demo),
+                                    capture_output=True, text=True, check=False)
+                     for args in (("new", "task", "Paint the door"), ("check",)))
+    assert made.returncode == 0, made.stdout + made.stderr
+    assert (demo / "journal/tasks/single/T-1.md").is_file() and not (demo / "board").exists()
+    # a ticket that was only just made is not filled in yet: the check reads it, and says so
+    assert checked.stdout.splitlines()[-1].startswith("1 tickets, "), checked.stdout + checked.stderr
+
+
+def test_the_gauge_of_a_made_up_project_works_by_2_10(demo, tmp_path):
+    roles(demo)
+    env = dict(os.environ, CLAUDE_PROJECT_DIR=str(demo), ROLEOPT_STATE_DIR=str(tmp_path / "state"),
+               CLAUDE_CONFIG_DIR=str(tmp_path / "cfg"), PYTHONIOENCODING="utf-8")
+
+    def gauge(mode, sid, *args, prompt=None):
+        hook = None if prompt is None else json.dumps({"session_id": sid, "prompt": prompt, "cwd": str(demo)})
+        return subprocess.run([sys.executable, "-I", str(GAUGE), mode, *args], cwd=str(demo), input=hook or "",
+                              env=dict(env, CLAUDE_CODE_SESSION_ID=sid), capture_output=True, text=True,
+                              encoding="utf-8", check=False, timeout=60)
+    first, second = "FIRSTWIN-1", "OTHERWIN-2"
+    for sid, prompt in ((first, "/demo-tl"), (second, "/demo-tl second")):
+        done = gauge("prompt", sid, prompt=prompt)
+        assert done.returncode == 0 and "no seat was claimed" not in done.stdout, done.stdout + done.stderr
+    seats = {s: json.loads(read(demo, ".claude/atrio/seats/%s.json" % s))["session_id"] for s in ("tl", "tl-second")}
+    assert seats == {"tl": first, "tl-second": second}
+
+    parts_210 = ("In work", "Waiting for", "Decided, and where", "Known and written nowhere", "Lessons")
+    for held, code in ((parts_210[:-1], 1), (parts_210, 0)):
+        put(demo, "journal/state/tl.md", "# TL\n" + "".join("## %s\nnone\n" % p for p in held))
+        commit(demo)
+        done = gauge("handed-off", first, first[:8])
+        assert done.returncode == code, done.stdout + done.stderr
+        assert code == 0 or '"Lessons"' in done.stderr, done.stderr
+
+
+def test_roles_a_second_time_changes_nothing(demo):
+    roles(demo)
+    before = tree(demo)
+    for replace in (False, True):
+        out = roles(demo, replace=replace)
+        assert all(line.startswith(("unchanged", "kept")) for line in out), out
+        assert tree(demo) == before
+
+
+def test_roles_takes_pages_with_crlf_endings_as_they_are(demo):
+    roles(demo)
+    for rel in SKILL_PAGES + AGENT_PAGES:
+        (demo / rel).write_bytes((demo / rel).read_bytes().replace(b"\n", b"\r\n"))
+    before = tree(demo)
+    roles(demo)
+    assert tree(demo) == before
+
+
+@pytest.mark.parametrize("rel", [CTO_PAGE, ".claude/agents/demo-tl-helper.md"])
+def test_roles_replaces_no_page_without_replace(demo, rel):
+    roles(demo)
+    put(demo, rel, read(demo, rel) + "Our own line.\n")
+    (demo / SKILL_PAGES[1]).unlink()  # one that is missing is not written either
+    before = tree(demo)
+    with pytest.raises(ad.Stop, match=re.escape(rel) + ".*nothing was written.*--replace"):
+        roles(demo)
+    assert tree(demo) == before
+
+
+def test_roles_never_changes_a_settings_file_and_names_what_it_lacks(demo):
+    put(demo, ".claude/atrio.json", '{"paths": {"code": []}}')
+    put(demo, ".claude/roleopt.json", '{"roles": {"demo-tl": {}}, "mine": 1}')
+    for replace in (False, True):
+        out = roles(demo, replace=replace)
+        assert read(demo, ".claude/atrio.json") == '{"paths": {"code": []}}'
+        assert read(demo, ".claude/roleopt.json") == '{"roles": {"demo-tl": {}}, "mine": 1}'
+        lines = {line.split()[1]: line for line in out if line.startswith("kept")}
+        assert "integration_branch" in lines[SETTINGS[0]] and "paths.docs" in lines[SETTINGS[0]]
+        assert "words" in lines[SETTINGS[1]] and "roles.demo-tl.named" in lines[SETTINGS[1]]
+        assert "roles.demo-cto" in lines[SETTINGS[1]]
+
+
+def test_roles_stops_on_a_settings_file_that_is_no_json_object(demo):
+    put(demo, ".claude/roleopt.json", "[1]")
+    before = tree(demo)
+    with pytest.raises(ad.Stop, match="roleopt.json is not a JSON object"):
+        roles(demo)
+    assert tree(demo) == before
+
+
+@pytest.mark.parametrize("broken", [OSError("no space"), KeyboardInterrupt()], ids=["no space", "interrupted"])
+def test_roles_that_cannot_write_the_last_file_leaves_every_file_and_folder_as_before(demo, monkeypatch, broken):
+    before, real, hits = tree(demo), os.replace, []
+
+    def breaks_off(source, target):
+        if str(target).endswith("roleopt.json") and not hits:
+            hits.append(target)
+            raise broken
+        return real(source, target)
+    monkeypatch.setattr(os, "replace", breaks_off)
+    with pytest.raises(ad.Stop, match="every file was put back"):
+        roles(demo)
+    assert hits and tree(demo) == before
+
+
+def test_replace_that_cannot_write_the_last_page_puts_the_old_pages_back(demo, monkeypatch):
+    roles(demo)
+    for rel in (CTO_PAGE, ".claude/agents/demo-tl-helper.md"):
+        put(demo, rel, read(demo, rel).replace("You ", "We "))
+    before, real = tree(demo), os.replace
+
+    def refused(source, target):
+        if str(target).endswith("demo-tl-helper.md"):
+            raise PermissionError(13, "Permission denied", str(target))
+        return real(source, target)
+    monkeypatch.setattr(os, "replace", refused)
+    with pytest.raises(ad.Stop, match="every file was put back"):
+        roles(demo, replace=True)
+    assert tree(demo) == before
+
+
+@pytest.mark.parametrize("nl", ["\n", "\r\n"], ids=["lf", "crlf"])
+def test_replace_in_an_armed_project_keeps_the_hooks_and_this_project(demo, nl):
+    roles(demo)
+    code, out = arm_it(demo)
+    assert code == 0, "\n".join(out)
+    armed = read(demo, TL_PAGE)
+    block = armed[armed.index("hooks:\n"):armed.index("---\n# /demo-tl")]
+    part = "## This project\n- Our own line, \u00a7 1.\n\n## And one more\nkept too"
+    changed = armed[:armed.index("## This project")].replace("You build", "You make") + part
+    for rel in SKILL_PAGES + AGENT_PAGES:
+        text = changed if rel == TL_PAGE else read(demo, rel)
+        (demo / rel).write_bytes(text.replace("\n", nl).encode("utf-8"))
+    put(demo, ".claude/atrio.json", read(demo, ".claude/atrio.json").replace('"Plan",', '"Plan", "ours",'))
+    settings = [(demo / rel).read_bytes() for rel in SETTINGS + [".claude/settings.json"]]
+    out = roles(demo, replace=True)
+    after = (demo / TL_PAGE).read_bytes()
+    assert after == (armed[:armed.index("## This project")] + part).replace("\n", nl).encode("utf-8")
+    assert block.replace("\n", nl).encode("utf-8") in after and after.endswith(part.replace("\n", nl).encode("utf-8"))
+    assert [(demo / rel).read_bytes() for rel in SETTINGS + [".claude/settings.json"]] == settings
+    assert [line.split()[1] for line in out if line.startswith("replaced")] == [TL_PAGE]
+    done = check_after(demo)
+    assert done.returncode == 0, done.stdout + done.stderr
+
+
+def test_replace_keeps_a_byte_order_mark_and_renews_an_agent_whole(demo):
+    roles(demo)
+    agent = ".claude/agents/demo-worker.md"
+    (demo / agent).write_bytes(b"\xef\xbb\xbf" + read(demo, agent).replace("model-w", "old").encode("utf-8"))
+    roles(demo, replace=True)
+    assert (demo / agent).read_bytes().startswith(b"\xef\xbb\xbf---\n")
+    assert "model: model-w\n" in read(demo, agent)
+
+
+@pytest.mark.parametrize("old, why", [
+    ("---\nname: demo-cto\n---\nOur own words.\n", "This project"),
+    ("---\nname: demo-cto\nhooks:\n  x: 1\n## This project\n", "frontmatter"),
+])
+def test_replace_stops_on_a_role_page_it_cannot_keep_the_words_of(demo, old, why):
+    roles(demo)
+    put(demo, CTO_PAGE, old)
+    put(demo, ".claude/agents/demo-worker.md", "ours\n")
+    before = tree(demo)
+    with pytest.raises(ad.Stop, match=why + ".*nothing was written"):
+        roles(demo, replace=True)
+    assert tree(demo) == before
+
+
+def test_roles_wants_the_copy_first(demo):
+    (demo / COPY / "atrio_meeting.py").unlink()
+    before = tree(demo)
+    with pytest.raises(ad.Stop, match="atrio_meeting.py is not there.*run `copy` first"):
+        roles(demo)
+    assert tree(demo) == before
+
+
+@pytest.mark.parametrize("rule", [".claude/agents/", ".claude/atrio/roles.json", ".claude/roleopt.json"])
+def test_roles_refuses_a_file_git_ignores(demo, rule):
+    put(demo, ".gitignore", rule + "\n")
+    before = tree(demo)
+    with pytest.raises(ad.Stop, match="git ignores"):
+        roles(demo)
+    assert tree(demo) == before
+
+
+MODEL = VALUES["models"]
+BAD_VALUES = [
+    ({"name": "Demo"}, "name"), ({"name": "a b"}, "name"), ({"name": "../x"}, "name"), ({"name": 7}, "name"),
+    ({"title": ""}, "title"), ({"title": "two\nlines"}, "title"), ({"title": "{{name}}"}, "title"),
+    ({"title": "caf\u00e9"}, "U\\+00E9"),
+    ({"board": "../out"}, "records.path"), ({"board": "a/*"}, "records.path"), ({"board": None}, "records.path"),
+    ({"board": ".claude/board"}, "docs-class"),
+    ({"integration_branch": "a..b"}, "integration_branch"), ({"integration_branch": "issue/x"}, "integration_branch"),
+    ({"required_check": []}, "required_check"), ({"required_check": "pytest"}, "required_check"),
+    ({"autocompact": "400000"}, "autocompact"), ({"autocompact": True}, "autocompact"), ({"autocompact": 0}, "autocompact"),
+    ({"models": {"worker": "m", "reviewer": "m"}}, "models"), ({"models": dict(MODEL, helper="m\nx: 1")}, "models"),
+    ({"paths": {"tests": []}}, "paths"), ({"paths": {"code": "src/**"}}, "paths.code"),
+    ({"paths": {"code": ["src\\x"]}}, "paths.code"), ({"risky": "src/**"}, "risky"),
+    ({"this_project": {"qa": []}}, "this_project"), ({"this_project": {"tl": "a line"}}, "this_project"),
+    ({"this_project": {"tl": ["caf\u00e9"]}}, "U\\+00E9"), ({"extra": 1}, "unknown key extra"),
+]
+
+
+@pytest.mark.parametrize("change, why", BAD_VALUES)
+def test_roles_stops_on_a_malformed_value_before_anything_is_written(demo, change, why):
+    values(demo, **change)
+    before = tree(demo)
+    with pytest.raises(ad.Stop, match=why):
+        roles(demo)
+    assert tree(demo) == before
+
+
+@pytest.mark.parametrize("key", ad.VALUE_KEYS)
+def test_roles_stops_on_a_missing_value(demo, key):
+    put(demo, ".claude/atrio/roles.json", json.dumps({k: v for k, v in VALUES.items() if k != key}))
+    before = tree(demo)
+    with pytest.raises(ad.Stop, match="missing key " + key):
+        roles(demo)
+    assert tree(demo) == before
+
+
+@pytest.mark.parametrize("text, why", [("{", "not valid JSON"), ("[]", "not a JSON object"), (None, "is not there")])
+def test_roles_stops_without_a_readable_values_file(demo, text, why):
+    if text is None:
+        (demo / ".claude/atrio/roles.json").unlink()
+    else:
+        put(demo, ".claude/atrio/roles.json", text)
+    before = tree(demo)
+    with pytest.raises(ad.Stop, match=why):
+        roles(demo)
+    assert tree(demo) == before
+
+
+def test_roles_takes_empty_lists_and_a_crlf_values_file(demo):
+    values(demo, paths={}, risky=[], this_project={})
+    path = demo / ".claude/atrio/roles.json"
+    path.write_bytes(b"\xef\xbb\xbf" + path.read_bytes().replace(b"\n", b"\r\n"))
+    roles(demo)
+    assert json.loads(read(demo, ".claude/atrio.json"))["risky"] == []
+
+
+def test_the_filled_pages_hold_only_what_the_merge_tool_takes(demo):
+    roles(demo)
+    merge = ad._unit("merge")
+    allowed = merge.allowed_text({})
+    for rel in SKILL_PAGES + AGENT_PAGES + SETTINGS:
+        assert merge.disallowed_characters(read(demo, rel), allowed) == [], rel
+
+
+@pytest.mark.parametrize("how, ref, gauge", [
+    ("release v9.4", "v9.4", "~/.claude/skills/compaction-roleopt/roleopt_gauge.py"),
+    ("release None", "main", "~/.claude/skills/compaction-roleopt/roleopt_gauge.py"),
+    ("plugin 9.3", "v9.3", "~/.claude/atrio/gauge/roleopt_gauge.py"),
+    ("checkout", "main", "~/.claude/skills/compaction-roleopt/roleopt_gauge.py"),
+    ("unknown", "main", "~/.claude/skills/compaction-roleopt/roleopt_gauge.py"),
+])
+def test_a_page_names_the_merge_tools_page_and_the_gauge_by_how_the_skill_was_installed(monkeypatch, how, ref, gauge):
+    monkeypatch.setattr(ad, "origin", lambda _skill: (how, None))
+    monkeypatch.setattr(ad, "installed_version", lambda _skill: "9.3")
+    gaps = ad.role_gaps(VALUES)
+    assert gaps["merge_tool_page"] == "https://github.com/ori-atary/atrio/blob/%s/docs/merge-tool.md" % ref
+    assert gaps["gauge"] == gauge
+
+
+def test_the_roles_command_stops_with_a_line(demo, capsys):
+    assert ad.main(["roles", "--project", str(demo)]) == 0
+    put(demo, CTO_PAGE, "ours\n")
+    assert ad.main(["roles", "--project", str(demo)]) == 1
+    assert capsys.readouterr().out.rstrip("\n").splitlines()[-1].startswith("STOP  these pages are there and differ")
