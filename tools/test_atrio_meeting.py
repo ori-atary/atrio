@@ -402,6 +402,7 @@ def test_nothing_is_written_outside_the_papers(world):
     "run.py", "run.bat", "run.cmd", "run.ps1", "run.exe", "run.lnk", "run.sh", "run.js", "run.hta", "noending",
     "settings.json", ".mcp.json", ".claude/settings.json", ".claude/x.md", ".hidden.md", ".git/x.md", "CLAUDE.md",
     "claude.MD", "CLAUDE.local.md", "AGENTS.md", "deep/CLAUDE.md", "AGENT\u017f.md", "CON.md", "nul.md", "com1.txt",
+    "com\u00b9.md", "lpt\u00b2.txt", "COM\u00b3.md",
     "x.md.", "x.md ", "deep./x.md", "a?.md", "a|b.md", "x.md:hidden.md", "x.md::$DATA", "a.md\x00"])
 def test_names_that_are_no_paper(world, name):
     assert world.write(str(world.papers) + "/" + name), name
