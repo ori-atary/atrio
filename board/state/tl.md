@@ -6,7 +6,7 @@ This file is public: name a file outside the repository by a placeholder, never 
 Last event covered: 2026-12-27, 08:35, T-17 is built, T-33 is taken. Seat generation 4.
 
 ## In work
-- **T-33** (`board/tasks/TE-1/T-33.md`, 2 x 2, risky, two readers; design `docs/consults/T-18.md`, part B and "after T-32"; CEO-69 is a yes): taken on 2026-12-27 after 08:32. Branch `issue/T-33`, worktree `.worktrees/T-33`. It goes whole to one fresh worker; its id and step stand here as soon as it runs.
+- **T-33** (`board/tasks/TE-1/T-33.md`, 2 x 2, risky, two readers; design `docs/consults/T-18.md`, part B and "after T-32"; CEO-69 is a yes): taken on 2026-12-27 after 08:32. Branch `issue/T-33`, worktree `.worktrees/T-33`. It is with one fresh worker, `ad3dce07c29e4307a`, since about 08:40, building; it commits in the worktree and pushes nothing. When it ends: read its list of what it did not build against the ticket, look at the diff, `premerge.py private`, push, the first reader, then the second on `fable`.
 - T-48 (4892c5f3), T-43 (f8e3adc0) and T-17 (its docs at d0e63b7f) are built; results in their tickets. T-17 waits for the CEO's one use on the phone, at the CTO's acceptance. T-43 is switched on nowhere; its result holds the lines for the window.
 - **The timed runs are over** (END from the bench TL and the CTO, 04:50 on 27 December): suites, live tests and merges are free.  On the Linux machine the containers `task-...` and `~/trio-2-10` are the bench's.
 - **From the CTO, 2026-12-26, after T-29:** CEO-69 is a yes: T-33 is free up to its merge. After it what `next` gives; T-46 belongs to the extension's Team Lead.
