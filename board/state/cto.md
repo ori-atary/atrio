@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 08:33 local: T-48 is achieved, T-43 and T-17 are built; the page for the next window of the CEO is ready.
+Last event covered: 2026-12-27 09:22 local: CEO-72 is a yes, passed on to the vscode TL; the CEO has run the first window (1cdecfe4), the one in 3 not yet.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
@@ -14,17 +14,17 @@ Last event covered: 2026-12-27 08:33 local: T-48 is achieved, T-43 and T-17 are 
 2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the larger first, after T-36 (CEO-67), then the smaller. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
 3. **T-29 and T-43** (only the CEO's own final word starts work) are `built`. The page for the CEO's `/atrio` window is ready and tried on a copy: private `team-engine/window-final-word/page.md`, with `edits.py` (its `DAY` is the day after the window). After it: look at GitHub's check, then one real talk that ends in a task; the summary of the road can be that talk.
 4. **T-17, the status command,** is switched on since 06:01, 27 December. It is `built` and waits for one try of the CEO on the phone.
-   **Live decisions:** T-46 waits for CEO-72, then a quiet moment to install, since it can end open Claude windows. A decision comes back only by `atrio_asks.py reopen`. **I go through the open decisions at each acceptance and each answer** and drop or update what no longer fits.
+   **Live decisions:** T-46: CEO-72 is a yes; after the publishing a quiet moment to install, since it can end open Claude windows. A decision comes back only by `atrio_asks.py reopen`. **I go through the open decisions at each acceptance and each answer** and drop or update what no longer fits.
 5. **The summary of the road to the release:** the draft is `~/atrio-meetings/atrio/papers/Executive summary The road to 2.10.md`; read twice for gaps, ready. I show it whole once the CEO has read the morning page, with the private sheet beside it (`Beside the road to 2.10 (private).md`: what the test means for it, three questions that get their numbers then). No benchmark result in it, the final text is public. (on hold on his word, `2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`. In his form; a helper reads it for gaps; shown whole; "ship it". The bar stands (CEO-66: a number for "clearly faster" is mine, before anything is measured); it waits for 2 above. The guess of 3 or 4 January is void, he knows; a new date comes with it; two weeks is far too long for him. The new-user test in a clean copy is out on his word ("Guide": both projects have roles already): the real projects by T-42 are the test. That is my reading; the summary shows it to him.
 6. **T-10:** see 1. Whether there is a second round, and when, goes to the CEO with the road.
 7. **Built, one proof missing:** T-1 (clicked choices), T-22 (false alarms, more days).
 8. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (his yes: CEO-6); three old briefs end or get a ticket before T-34: `atrio-20261224-3`, `atrio-20261225-1`, `atrio-20261225-2`.
 
 ## Waiting for
-- **The CEO:** CEO-72, publish panel 0.9.0 (show the pictures with it; the vscode TL pushes only on the CEO's own word typed in their window, so tell the CEO that; then a quiet moment to install).
+- **The CEO:** the `/atrio` window in 3; one try of the status page on the phone; after the publishing a quiet moment to install 0.9.0.
   And CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
 - **The Architect:** nothing owed. T-41 and T-42 when they come near.
-- **The vscode TL:** nothing owed: all checks on e5a9cfe are done; the pictures are in `.claude/reviews/pictures-0.9.0/` of that repository. They wait for the CEO's word on CEO-72, typed in their window. Key result 1 of T-46 is met on a made-up project, 2 and 3 are the CEO's.
+- **The vscode TL:** publishes 0.9.0 on the recorded yes (`asks/CEO-72.md`), once all seven public checks have passed; then says how it is installed.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 

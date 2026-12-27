@@ -4,11 +4,12 @@ id: CEO-72
 rev: 1
 short: publish panel 0.9.0
 type: decision
-state: open
+state: answered
 request: none
 blocks: no
 private: no
 asked: 2026-12-27 02:26
+closed: 2026-12-27 09:22
 ---
 # May version 0.9.0 of the VS Code extension be published on GitHub?
 
@@ -27,3 +28,6 @@ Installing 0.9.0 on your PC, at a quiet moment you choose.
 
 ## Goes on without it
 All other work.
+
+## Answer
+> A: "Yes publish version of vscode" (the CEO, typed in the CTO's window, 2026-12-27, about 09:20)
