@@ -3,13 +3,14 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, the CTO's three points on T-18; its readers read. Seat generation 4.
+Last event covered: 2026-12-27, T-18's first reader says FAIL. Seat generation 4.
 
 ## In work
 - **T-18** (`board/tasks/TE-1/T-18.md`, 2 x 2, risky, design `docs/consults/T-18.md`) is taken. Worktree `.worktrees/T-18`, branch `issue/T-18` from 8cf77fbc, built by a worker.
-  - Built by worker `a8accc08764fe830f` (ended), pushed, head f15ce88cac2a53413a33677746920a1c85d3db94. Its run: all of `skills/` (1376) and the tests in `tools/` that read these texts (1974) pass. **Both readers read that head since 27 December, night:** the first `a5d864e9ecea118bc`, the second, on `fable`, `ac0af5e99feaff462`; each has a scratch folder of its own.
+  - Built by worker `a8accc08764fe830f` (ended), pushed, head f15ce88cac2a53413a33677746920a1c85d3db94. Its run: all of `skills/` (1376) and the tests in `tools/` that read these texts (1974) pass. The first reader (`a5d864e9ecea118bc`) says FAIL there with three must-fixes, recorded in `board/reviews/`; the second, on `fable` (`ac0af5e99feaff462`), still reads. **Do not touch the worktree before its answer.**
   - *Answered by the CTO* (in the ticket, "Decided by the CTO, 2026-12-27"): the audit goes until T-41; the four questions are right; **a must: `/atrio` needs a road for the CEO's own change of the rules,** asked first in step 1, with a test. It goes into the one commit of mends. The readers are told nothing of it before their first answer; if one names it, it may have read it in the ticket, where it stands since 21:09: ask before it counts for the trial of two readers.
-  - *Next:* record both answers, one commit for the mends of both, the same readers on them, the whole run, the two live starts, the result.
+  - *For the mends:* `docs/architecture.md` (lines 103, 222) and `docs/atrio-check.md` (line 111) go into `area`. Ask the first reader whether it found its must-fix 1 before it saw the CTO's lines in the ticket.
+  - *Next:* record the second answer, one commit for the mends of both, the same readers on them, the whole run, the two live starts, the result.
   - *For the result, left by the worker for others:* old wording in `docs/manual.md` (broken link to `charter.md`), `docs/adopting-existing-roles.md`, `docs/releases.md`, `plugins/claude-code/README.md`, `README.md`, `docs/vision.md`; the row in `docs/architecture.md` that says "`roles` not yet"; `tools/atrio_meeting.py` reads only `<board>/BOARD.md`, not a front page at the root. In a new project every merge is refused until its first tests exist. The old tests that went or changed stand in the message of f15ce88c or are read from the diff of `skills/atrio/test_*.py`.
   - *`area` widened by me* with `atrio_adopt.py`, `skills/atrio/templates/`, `test_atrio_templates.py`, `docs/notes/project-copy.md`: no program writes `.claude/atrio/PROFILE.md` today, and `NOT_WRITTEN` in `test_atrio_adopt.py` must lose it. Name it in the result.
   - *Mine:* the two live starts (capped, announced to the CTO), the whole run, two readers. The merge needs the CEO's go for both `SKILL.md` files at the exact head, and the CTO's word.
