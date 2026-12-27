@@ -5,10 +5,10 @@ A window's memory fills up, and Claude Code then compacts it: what was said beco
 ## The lines
 | Line | At | What you do |
 |---|---|---|
-| Short-step line | 280,000 tokens | begin nothing longer than 50,000 tokens. Cut larger work up, with a commit or a record between the parts |
-| Hand-over line | 330,000 | stop, and run `/<project>-<role>-oldtonew` |
-| Compaction | about 366,000 | nothing: the same window begins again as the same role |
-| The setting, `--autocompact` | 400,000 | stands in `LOCAL.md` for each seat |
+| Short-step line | {{short_step_line}} tokens | begin nothing longer than 50,000 tokens. Cut larger work up, with a commit or a record between the parts |
+| Hand-over line | {{hand_over_line}} | stop, and run `/<project>-<role>-oldtonew` |
+| Compaction | about {{compaction}} | nothing: the same window begins again as the same role |
+| The setting, `--autocompact` | {{setting}} | stands in `LOCAL.md` for each seat |
 
 The gauge counts down from the setting: 34,000 to the compaction (measured: Claude Code compacts about that far below it), 36,000 for writing the hand-over and as a reserve, 50,000 for the longest step.
 
@@ -21,7 +21,7 @@ The gauge counts down from the setting: 34,000 to the compaction (measured: Clau
 ## What it holds
 | Moment | What the gauge does |
 |---|---|
-| A turn ends | holds it once while files of yours are not committed, and names them. Above 200,000 tokens it also asks for the state file, if you committed on `main` since. During a start it holds the turn until `booted` |
+| A turn ends | holds it once while files of yours are not committed, and names them. Above 200,000 tokens it also asks for the state file, if you committed on `{{branch}}` since. During a start it holds the turn until `booted` |
 | Claude Code wants to compact in the middle of a turn, past the short-step line, and you have not handed over | holds it back, ten times at most. The compaction of a window that stands idle it never holds |
 | `handed-off` | refuses a state file that is missing, too old, too long, without its parts or not committed |
 | You start an agent past the short-step line | refuses it: for a Team Lead until the hand-over, for the others until the state file is new. Before `booted`: for everyone |

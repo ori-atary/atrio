@@ -121,10 +121,11 @@ governing has changed before this but the variable above, on its own yes.
    line any of them already holds is kept as it is, and none is added here;
 6. the hand-over skills;
 7. the board's missing files, and the rule that keeps seat files out of git. One step writes the board from
-   templates (`skills/atrio/atrio_adopt.py board`): the backlog, your page, a state file per role with the
-   standard's eleven headings, the folders for briefs, reviews and decisions, the page for the architecture's
-   standing rules, and the four forms of the handoffs (a brief, its lane file, a consult's answer, a review
-   record) in the board's `templates/` folder. It writes only what is absent and never replaces a file. It runs
+   templates (`skills/atrio/atrio_adopt.py board`): the project file, your page, the list of finds, the order of
+   the tasks, a state file per role with the five parts of its hand-over, the folders for briefs, reviews and
+   decisions, the four forms of the handoffs (a brief, its lane file, a consult's answer, a review record) in the
+   board's `templates/` folder, and in `docs/` the architecture's standing rules, the trust page, the glossary and
+   the gauge's page. It writes only what is absent and never replaces a file. It runs
    only after you approved the mapping table. Then the new backlog is filled from your queue with its own ids,
    and the old queue file stays, with one line saying where its items went.
 
@@ -135,8 +136,9 @@ governing has changed before this but the variable above, on its own yes.
 
    A front page of your own at the project's root, `BOARD.md`, stays where it is, and no second one is written in
    the board's folder (since 2026-12-15; before, the step stopped there). The step adds the line that keeps seat
-   files out of git when your `.gitignore` lacks it. It stops and writes nothing in one case: a board kept on
-   another branch, whose files are written there by hand, from the templates.
+   files out of git when your `.gitignore` lacks it. It stops and writes nothing where your board is kept on another
+   branch (its files are written there by hand, from the templates), where `.claude/atrio/roles.json` is missing or
+   names another board folder, and where your gauge still has the words from before 2.10.
 
 Files git ignores are copied to `.claude/atrio_backup_<date>/` before they are edited. Tracked files go by your
 project's own road for such changes.

@@ -1,6 +1,6 @@
 # {{title}}: the project file
 
-As of <yyyy-mm-dd>. The meeting starts from this page, and so does each Team Lead. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `{{board}}/BOARD.md`, not here.
+As of <yyyy-mm-dd>. The meeting starts from this page, and so does each Team Lead. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `{{front_page}}`, not here.
 
 ## Background
 What the project is, for whom, and where it stands today.

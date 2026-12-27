@@ -119,9 +119,30 @@ def test_the_ceos_page_has_what_the_programs_read():
     assert len(re.findall(r"^Refreshed: <yyyy-mm-dd> <hh:mm> local$", text, re.M)) == 1
 
 
-OURS = {"name": "atrio", "gauge": "skills/compaction-roleopt/roleopt_gauge.py",
+OURS = {"name": "atrio", "branch": "main", "setting": "400,000", "compaction": "366,000", "hand_over_line": "330,000",
+        "short_step_line": "280,000", "gauge": "skills/compaction-roleopt/roleopt_gauge.py",
         "gauge_failures_page": "docs/gauge-failures.md", "seat_files_page": "docs/seat-files.md",
         "measured_page": "docs/consults/atrio-20261218-3.md"}
+
+
+def test_the_trust_page_has_three_headings_a_line_under_each_and_no_example():
+    text = template("trust.md")
+    assert headings(text) == ["1. Testable: the builder", "2. Mergeable: the reader's second stage",
+                              "3. Trustworthy: the CTO, before accepting"]
+    for part in text.split("\n## ")[1:]:
+        assert len([line for line in part.splitlines()[1:] if line.strip()]) == 1, part
+    assert not re.search(r"^\s*[-*] |\bT-\d", text, re.M)
+
+
+def test_the_project_file_has_the_parts_of_the_ceos_structure_and_the_one_the_team_lead_reads_first():
+    read_first = re.search(r'its part "([^"]+)"', (TEMPLATES / "roles" / "tl.md").read_text(encoding="utf-8")).group(1)
+    assert headings(template("PROJECT.md")) == ["Background", "Assumptions and principles", "What", "So what",
+                                                "Now what", read_first, "Where to look"]
+
+
+def test_the_glossary_ends_with_an_empty_table_for_the_projects_own_words():
+    assert template("glossary.md").split("\n## ")[-1].startswith("The words of this project\n")
+    assert template("glossary.md").endswith("\n\n| Word | Meaning |\n|---|---|\n")
 
 
 def pages_apart(gauge, glossary):
@@ -214,7 +235,7 @@ def make_project(tmp_path, records=None):
     (project / ".git").mkdir(parents=True)
     (project / ".claude" / "atrio").mkdir(parents=True)
     (project / ".claude" / "atrio" / "roles.json").write_text(json.dumps({
-        "name": "harbor", "title": "Harbor", "board": "board", "integration_branch": "main",
+        "name": "harbor", "title": "Harbor", "board": records or "board", "integration_branch": "main",
         "required_check": ["{python}", "-m", "unittest"], "autocompact": 400000, "paths": {}, "risky": [],
         "models": {"worker": "w", "reviewer": "r", "helper": "h"}, "this_project": {}}), encoding="utf-8")
     if records:
@@ -267,11 +288,22 @@ def test_board_step_follows_the_records_path_and_the_board_option(tmp_path):
     project = make_project(tmp_path, records="ops")
     assert run_board(project)[0] == 0
     assert (project / "ops" / "BACKLOG.md").is_file() and not (project / "board").exists()
-    # a page names the folder that was written, whatever the values say
     assert "`ops/tasks/BACKLOG.md`" in (project / "ops" / "BACKLOG.md").read_text(encoding="utf-8")
-    other = make_project(tmp_path / "second", records="ops")
+    other = make_project(tmp_path / "second", records="ledger")
+    (other / ".claude" / "atrio.json").unlink()
     assert run_board(other, "--board", "ledger")[0] == 0
     assert (other / "ledger" / "BOARD.md").is_file()
+
+
+@pytest.mark.parametrize("before_roles", (True, False))
+def test_board_step_never_writes_a_second_board_beside_the_one_the_values_name(tmp_path, before_roles):
+    project = make_project(tmp_path, records="ops")
+    if before_roles:  # `roles` writes atrio.json: without it the folder would be `board`
+        (project / ".claude" / "atrio.json").unlink()
+    before = everything_in(project)
+    code, said = run_board(project, *([] if before_roles else ["--board", "ledger"]))
+    assert code == 1 and "to %s/" % ("board" if before_roles else "ledger") in said and "says ops/" in said, said
+    assert everything_in(project) == before
 
 
 def everything_in(project):
@@ -279,13 +311,15 @@ def everything_in(project):
 
 
 @pytest.mark.parametrize("roleopt, why", [
-    ({"roles": {}}, "old words"), ({"words": "2.8"}, "old words"), ([], "old words"), (None, "roles.json is not there")])
+    ({"roles": {}}, "old words"), ({"words": "2.8"}, "old words"), ([], "not a JSON object"),
+    ("{broken", "not a JSON object"), (None, "roles.json is not there")])
 def test_board_step_writes_nothing_with_the_old_words_or_without_the_values(tmp_path, roleopt, why):
     project = make_project(tmp_path)
     if roleopt is None:
         (project / ".claude" / "atrio" / "roles.json").unlink()
     else:
-        (project / ".claude" / "roleopt.json").write_text(json.dumps(roleopt), encoding="utf-8")
+        (project / ".claude" / "roleopt.json").write_text(
+            roleopt if isinstance(roleopt, str) else json.dumps(roleopt), encoding="utf-8")
     before = everything_in(project)
     code, said = run_board(project)
     assert code == 1 and why in said, said
@@ -350,6 +384,7 @@ def test_board_step_keeps_a_front_page_at_the_project_root_and_writes_no_second_
     assert "kept      BOARD.md (the project's front page, at its root" in said
     assert (project / "BOARD.md").read_text(encoding="utf-8") == "the project's own front page\n"
     assert not (project / "ops" / "BOARD.md").exists()
+    assert "stands on `BOARD.md`" in (project / "ops" / "PROJECT.md").read_text(encoding="utf-8")
     assert (project / "ops" / "BACKLOG.md").is_file() and (project / "docs" / "architecture.md").is_file()
     code, again = run_board(project)
     assert code == 0 and "written" not in again and not (project / "ops" / "BOARD.md").exists()

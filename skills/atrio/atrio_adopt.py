@@ -49,7 +49,8 @@
          page, and the folders `notes/` and `consults/`. The board's folder is `--board`, else the `records` path in
          `.claude/atrio.json`, else `board`. A file already there is kept as it is, never replaced, so a project's own
          board is safe: a front page at the project root stays there and no second one is written. It stops, and
-         writes nothing, where `.claude/roleopt.json` has the words from before 2.10. It copies no profile section, no
+         writes nothing, where that folder is not the one in the values, and where `.claude/roleopt.json` has the
+         words from before 2.10. It copies no profile section, no
          charter, no intake and no helper template: the window reads those (see TEMPLATES below). It also appends the
          seat files' ignore rule to `.gitignore` when that is missing. It lists what it wrote and kept.
   profile writes the installation profile, `atrio/LOCAL.md` in the Claude Code config folder (CLAUDE_CONFIG_DIR, else
@@ -129,6 +130,10 @@ ROLE_PAGES = tuple((role + end, ".claude/skills/{name}-%s%s/SKILL.md" % (role, e
 # under UPSTREAM: pages that a project's own pages name and that no project gets
 UPSTREAM_PAGES = {"merge_tool_page": "docs/merge-tool.md", "gauge_failures_page": "docs/gauge-failures.md",
                   "seat_files_page": "docs/seat-files.md", "measured_page": "docs/consults/atrio-20261218-3.md"}
+# The gauge's context plan, for the numbers on the project's docs/gauge.md: how far below the setting Claude Code
+# compacts, the hand-over line below that, the short-step line below that. The gauge is another skill, which may lie
+# elsewhere, so they stand here too; a test holds them equal to its `place_lines`.
+PLAN_STEPS = (("compaction", 34_000), ("hand_over_line", 36_000), ("short_step_line", 50_000))
 GIT_TIMEOUT = 30
 CHECK_TIMEOUT = 600
 
@@ -391,7 +396,9 @@ def refuse_old_words(project):
     path = os.path.join(project, ".claude", "roleopt.json")
     if os.path.lexists(path):
         config = _read_json(path)
-        if not isinstance(config, dict) or config.get("words") != "2.10":
+        if not isinstance(config, dict):
+            raise Stop(".claude/roleopt.json is not a JSON object: fix it before the board is written")
+        if config.get("words") != "2.10":
             raise Stop('this project has the old words: .claude/roleopt.json does not say "words": "2.10". Nothing '
                        "was written; its pages are moved over as a whole, not one by one")
 
@@ -410,7 +417,12 @@ def board(project, board_dir=None, skill=HERE, out=print):
     # A front page at the project root stays where it is: the board never gets a second front door (the skill's mode A).
     root_page = os.path.isfile(os.path.join(project, "BOARD.md")) and not os.path.exists(
         os.path.join(project, folder, "BOARD.md"))
-    gaps = dict(role_gaps(role_values(project), skill), board=folder)
+    values = role_values(project)
+    named = _paths().records_place({"records": {"path": values["board"]}})[1]
+    if folder != named:  # the role pages and the gauge's settings name that one: this would be a second board
+        raise Stop("the board would be written to %s/, but %s says %s/: run `roles` first, or name one folder in "
+                   "both; nothing was written" % (folder, VALUES_FILE, named))
+    gaps = dict(role_gaps(values, skill), front_page="BOARD.md" if root_page else folder + "/BOARD.md")
     pages = _board_pages(folder, source, gaps)
     written, kept = [], []
     try:
@@ -631,6 +643,11 @@ def role_gaps(values, skill=HERE):
                 tools="/".join(COPY_DIR),
                 gauge="~/.claude/%s/roleopt_gauge.py" % ("atrio/gauge" if plugin else "skills/compaction-roleopt"))
     gaps.update({gap: "%s/blob/%s/%s" % (UPSTREAM, ref, page) for gap, page in UPSTREAM_PAGES.items()})
+    at = values["autocompact"]
+    gaps["setting"] = "{:,}".format(at)
+    for gap, below in PLAN_STEPS:
+        at = max(1, at - below)
+        gaps[gap] = "{:,}".format(at)
     return gaps
 
 

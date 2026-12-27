@@ -4,6 +4,7 @@ Each test builds a small project in a temporary folder, shaped as /atrio leaves 
 invented names. The arming tests run the copy's own check as a subprocess, as /atrio does.
 """
 import collections
+import importlib.util
 import json
 import os
 import re
@@ -745,6 +746,69 @@ def test_every_page_and_folder_that_a_role_page_names_is_there(demo):
     absent = {n for n in named if not n.startswith(("~/", "https://"))
               and not (demo / n.replace("<seat>", "tl")).exists()}
     assert absent == set(NOT_WRITTEN)
+
+
+BOARD_PAGES = ["journal/" + n for n in ("PROJECT.md", "BOARD.md", "BACKLOG.md", "tasks/BACKLOG.md", "state/cto.md",
+                                        "state/architect.md", "state/tl.md")] + [
+    "docs/" + n for n in ("architecture.md", "trust.md", "glossary.md", "gauge.md")]
+
+
+@pytest.mark.real_checkout
+def test_every_path_and_address_on_the_pages_of_the_board_is_there(demo):
+    """A gap that is missing in a template leaves this repository's own value: a path that no project has."""
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    for rel in BOARD_PAGES:
+        text = read(demo, rel)
+        named = set(re.findall(r"`([^`\s]*(?:\.md|\.json|\.py|/))`", text))
+        absent = {n for n in named if not n.startswith(("~/", "https://")) and not (demo / n).exists()}
+        # the machine's, outside the project; the folder that atrio_asks.py makes with the first ask
+        assert absent <= {"LOCAL.md", "journal/decisions/asks/"}, rel
+        assert "`main`" not in text, rel
+        assert not re.search(r"(?<![\w-])atrio-(cto|architect|tl|worker|reviewer)", text), rel
+    here = HERE.parent.parent
+    pages = [found for rel in BOARD_PAGES + SKILL_PAGES + AGENT_PAGES
+             for found in re.findall(re.escape(ad.UPSTREAM) + r"/blob/[^/`\s]+/([^`\s)]+)", read(demo, rel))]
+    assert set(pages) == set(ad.UPSTREAM_PAGES.values())
+    assert [p for p in pages if not (here / p).is_file()] == []
+
+
+def load_gauge():
+    spec = importlib.util.spec_from_file_location("roleopt_gauge_for_adopt_tests", str(GAUGE))
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+@pytest.mark.parametrize("setting", (400000, 650000, 293000, 90000))
+def test_the_gauges_page_has_the_lines_of_the_projects_own_setting(demo, setting):
+    values(demo, autocompact=setting)
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    rows = re.findall(r"^\| (?:Short-step line|Hand-over line|Compaction|The setting, `--autocompact`) "
+                      r"\| (?:about )?([\d,]+)(?: tokens)? \|", read(demo, "docs/gauge.md"), re.M)
+    assert [int(n.replace(",", "")) for n in rows] == [*load_gauge().place_lines(setting), setting]
+
+
+def test_the_programs_that_read_the_pages_of_the_board_take_them(demo):
+    """The gauge reads the state files and the CEO's page, the asks' program writes on that page."""
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    commit(demo)
+    gauge = load_gauge()
+    for seat in SEATS:
+        assert gauge.gate3({"project": str(demo), "seat": seat}, "demo-" + seat) == ("journal/state/%s.md" % seat, [])
+    page = demo / "journal/BOARD.md"
+    page.write_bytes(page.read_bytes().replace(b"## Next for the CEO\n", b"## Next for the CEO\n\nLook at the door.\n"))
+    spec = json.loads(read(demo, ".claude/roleopt.json"))["roles"]["demo-cto"]
+    said, sizes = gauge.boot_body("boot", "demo-cto", spec, str(demo), None, None)
+    assert "Look at the door." in said and "Risks" not in said, sizes
+    made = subprocess.run([sys.executable, "-I", str(demo / COPY / "atrio_asks.py"), "new", "decision", "Paint the door"],
+                          cwd=str(demo), capture_output=True, text=True, check=False)
+    assert made.returncode == 0, made.stdout + made.stderr
+    waiting = read(demo, "journal/BOARD.md").split("## Decisions waiting\n")[1].split("\n## ")[0]
+    assert "CEO-1" in waiting, made.stdout + made.stderr
 
 
 def test_a_ticket_in_a_made_up_project_lands_on_its_own_board(demo):
