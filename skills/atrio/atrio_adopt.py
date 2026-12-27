@@ -15,12 +15,14 @@
          as it is; one that differs is refused unless `--replace` (an upgrade, on the CEO's word). It refuses when git
          ignores any of them: the copy is tracked.
   roles  writes the six role pages, the five agents, `.claude/atrio.json` and `.claude/roleopt.json` from the
-         templates in `templates/roles/` and the values in `.claude/atrio/roles.json`, which the window writes and
+         templates in `templates/roles/`, and the project's profile `.claude/atrio/PROFILE.md` from
+         `templates/profile.md` (a profile that is there is never replaced), and the values in `.claude/atrio/roles.json`, which the window writes and
          which stays, so that a later release can fill the pages again. It comes after `copy`, whose files the pages
          name. All is written or nothing. A page that is there and differs stops it, unless `--replace`, which renews
          pages and agents and takes over their hook lines and a role page's part "This project" as they are. A
          settings file that is there is never changed; a key that it lacks, or holds with another value, is named. It
-         refuses when git ignores a file. The values, all ten keys, and one that may be left out; a value that goes
+         refuses when git ignores a file. Where the project has a front page `BOARD.md` at its root and none in the
+         board's folder, the pages and settings name that one as the CEO's page. The values, all ten keys, and one that may be left out; a value that goes
          into a settings file as it is means what the page named here says:
            name                what the commands begin with: lower-case letters, digits, single hyphens, at most 40
            title               the project's name as the pages write it, one line
@@ -106,12 +108,15 @@ TEMPLATES = (
     ("glossary.md", "project", "docs/glossary.md", False),
     ("gauge.md", "project", "docs/gauge.md", False),
     ("decision.md", None, None, False),
+    ("profile.md", None, None, False),  # written by `roles`, not by `board`
     ("review.md", "board", "templates/review.md", False),
     ("intake.md", None, None, False),
 )
+ROOT_PAGE = "BOARD.md"  # the CEO's page's name, at the root or in the board's folder
 BOARD_FOLDERS = ("reviews", "decisions")
 DOCS_FOLDERS = ("docs/notes", "docs/consults")  # the role pages name them
 VALUES_FILE = ".claude/atrio/roles.json"
+PROFILE_FILE = ".claude/atrio/PROFILE.md"
 VALUE_KEYS = ("name", "title", "board", "integration_branch", "required_check", "autocompact", "models", "paths",
               "risky", "this_project")
 OPTIONAL_KEYS = ("protected_branch",)  # the project's branch that takes pull requests only (docs/merge-tool.md)
@@ -385,6 +390,15 @@ def board_folder(project, board_dir=None):
     return folder
 
 
+def front_page(project, folder):
+    """The CEO's page of this project. One at the project's root stays the only one: the board never gets a second
+    front door, and everything that names the page names that one."""
+    if os.path.isfile(os.path.join(project, ROOT_PAGE)) and not os.path.exists(
+            os.path.join(project, folder, ROOT_PAGE)):
+        return ROOT_PAGE
+    return "%s/%s" % (folder, ROOT_PAGE)
+
+
 def refuse_old_words(project):
     """Stop where the gauge works by the words from before 2.10: it would refuse the state files written here."""
     path = os.path.join(project, ".claude", "roleopt.json")
@@ -408,15 +422,13 @@ def board(project, board_dir=None, skill=HERE, out=print):
         raise Stop("this skill's folder lacks templates/%s: reinstall ATRIO" % ", templates/".join(missing))
     if os.path.exists(os.path.join(project, folder)) and not os.path.isdir(os.path.join(project, folder)):
         raise Stop("%s exists and is a file, not a folder: move it before the board is written" % folder)
-    # A front page at the project root stays where it is: the board never gets a second front door (the skill's mode A).
-    root_page = os.path.isfile(os.path.join(project, "BOARD.md")) and not os.path.exists(
-        os.path.join(project, folder, "BOARD.md"))
+    root_page = front_page(project, folder) == ROOT_PAGE
     values = role_values(project)
     named = _paths().records_place({"records": {"path": values["board"]}})[1]
     if folder != named:  # the role pages and the gauge's settings name that one: this would be a second board
         raise Stop("the board would be written to %s/, but %s says %s/: run `roles` first, or name one folder in "
                    "both; nothing was written" % (folder, VALUES_FILE, named))
-    gaps = dict(role_gaps(values, skill), front_page="BOARD.md" if root_page else folder + "/BOARD.md")
+    gaps = dict(role_gaps(values, skill), front_page=front_page(project, folder))
     pages = _board_pages(folder, source, gaps)
     written, kept = [], []
     try:
@@ -525,8 +537,9 @@ def _refuse_characters(rel, text):
                    "nothing was written" % (rel, ord(found[0][2]), VALUES_FILE))
 
 
-def role_settings(values):
-    """(atrio.json, roleopt.json) as dicts, for values whose shapes role_values has seen."""
+def role_settings(values, front=None):
+    """(atrio.json, roleopt.json) as dicts, for values whose shapes role_values has seen. `front` is the CEO's page,
+    the board's by default."""
     name, board, branch = values["name"], values["board"], values["integration_branch"]
     cto, architect, tl = ("%s-%s" % (name, role) for role in ROLES)
     fixed = {"code": [], "docs": ["README.md", "docs/**", board + "/**"],
@@ -544,16 +557,19 @@ def role_settings(values):
     spawn = {role: ["%s-%s-helper" % (name, role)] + builtin for role in ROLES}
     spawn["tl"] = [name + "-worker", name + "-reviewer", tl + "-helper"] + builtin
     records = board + "/"
+    front = front or records + ROOT_PAGE
+    if front == ROOT_PAGE:  # outside the board's folder, but of the board's kind: documents, on the main branch only
+        fixed["docs"].append(ROOT_PAGE)
     config = {
         "integration_branch": branch,
         "required_check": values["required_check"],
         "records": {"path": board},
         "paths": {k: v + [p for p in values["paths"].get(k, []) if p not in v] for k, v in fixed.items()},
-        "main_only": [records + "**"],
+        "main_only": [records + "**"] + ([ROOT_PAGE] if front == ROOT_PAGE else []),
         "risky": values["risky"],
         "write_allowlist": {
-            cto: [records + p for p in ("BACKLOG.md", "BOARD.md", "CHARTER.md", "PROJECT.md", "briefs/**",
-                                        "decisions/**", "state/cto.md", "tasks/**")] + ["docs/**"],
+            cto: [records + "BACKLOG.md", front] + [records + p for p in (
+                "CHARTER.md", "PROJECT.md", "briefs/**", "decisions/**", "state/cto.md", "tasks/**")] + ["docs/**"],
             architect: [records + "state/architect.md", "docs/**"],
             tl: [records + p for p in ("briefs/**", "reviews/**", "state/{seat}.md", "tasks/**")] + ["docs/**"],
         },
@@ -562,7 +578,7 @@ def role_settings(values):
         "spawn_agent_types": spawn,
         "sub_agents": agents,
     }
-    seats = {cto: {"state_file": records + "state/cto.md", "boot_gate": True, "front_page": records + "BOARD.md"},
+    seats = {cto: {"state_file": records + "state/cto.md", "boot_gate": True, "front_page": front},
              architect: {"state_file": records + "state/architect.md", "boot_gate": True},
              # named: without it `/<name>-tl second` takes the first Team Lead's seat
              tl: {"state_file": records + "state/{seat}.md", "boot_gate": True, "named": True}}
@@ -655,6 +671,15 @@ def role_gaps(values, skill=HERE):
     return gaps
 
 
+def _profile_gaps(values):
+    """The gaps that only the profile has."""
+    protected = values.get("protected_branch")
+    return {"check": " ".join('"%s"' % w if " " in w else w for w in values["required_check"]),
+            "protected": "" if not protected else
+            " `%s` takes pull requests only: nobody pushes to it, and a person brings `%s` over with a pull request, "
+            "merged as a merge commit." % (protected, values["integration_branch"])}
+
+
 def fill(template, gaps):
     """The template with each `{{gap}}` filled, its line endings as LF."""
     def value(found):
@@ -725,18 +750,28 @@ def roles(project, replace=False, skill=HERE, out=print):
     if missing:
         raise Stop("this skill's folder lacks templates/roles/%s.md: reinstall ATRIO"
                    % ".md, templates/roles/".join(missing))
+    profile_template = os.path.join(skill, TEMPLATES_DIR, "profile.md")
+    if not os.path.isfile(profile_template):
+        raise Stop("this skill's folder lacks templates/profile.md: reinstall ATRIO")
     gaps, pages = role_gaps(values, skill), []
+    front = front_page(project, _paths().records_place({"records": {"path": values["board"]}})[1])
     for template, place, role_page in ROLE_PAGES:
         with open(os.path.join(source, template + ".md"), "rb") as handle:
-            text = fill(handle.read().decode("utf-8"), gaps)
+            text = handle.read().decode("utf-8")
+        if front == ROOT_PAGE:  # the templates name the board's page
+            text = text.replace("{{board}}/" + ROOT_PAGE, ROOT_PAGE)
+        text = fill(text, gaps)
         if role_page:
             text += "".join("- %s\n" % line for line in values["this_project"].get(template, []))
         rel = place.format(name=values["name"])
         _refuse_characters(rel, text)
         pages.append((rel, text, role_page))
-    config, roleopt = role_settings(values)
+    with open(profile_template, "rb") as handle:
+        profile_page = fill(handle.read().decode("utf-8"), dict(gaps, **_profile_gaps(values)))
+    _refuse_characters(PROFILE_FILE, profile_page)
+    config, roleopt = role_settings(values, front)
     settings = ((".claude/atrio.json", config), (".claude/roleopt.json", roleopt))
-    refuse_ignored(project, [VALUES_FILE] + [p[0] for p in pages] + [s[0] for s in settings])
+    refuse_ignored(project, [VALUES_FILE, PROFILE_FILE] + [p[0] for p in pages] + [s[0] for s in settings])
 
     changes, lines, differ = [], [], []
     for rel, fresh, role_page in pages:
@@ -759,6 +794,12 @@ def roles(project, replace=False, skill=HERE, out=print):
     if differ:
         raise Stop("these pages are there and differ: %s; nothing was written. --replace renews them and keeps "
                    'their hook lines and the part "This project"' % ", ".join(differ))
+    path = os.path.join(project, *PROFILE_FILE.split("/"))
+    if _bytes(path, PROFILE_FILE) is None:
+        changes.append((path, profile_page.encode("utf-8")))
+        lines.append("written    %s" % PROFILE_FILE)
+    else:  # the roles write on it: it is the project's own from the first day, `--replace` or not
+        lines.append("kept       %s" % PROFILE_FILE)
     for rel, wanted in settings:
         path = os.path.join(project, *rel.split("/"))
         old = _bytes(path, rel)

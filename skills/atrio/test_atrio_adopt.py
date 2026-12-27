@@ -625,6 +625,7 @@ SKILL_PAGES = [".claude/skills/demo-%s%s/SKILL.md" % (s, end) for s in SEATS for
 AGENT_PAGES = [".claude/agents/demo-%s.md" % a for a in
                ("worker", "reviewer", "cto-helper", "architect-helper", "tl-helper")]
 SETTINGS = [".claude/atrio.json", ".claude/roleopt.json"]
+PROFILE = ".claude/atrio/PROFILE.md"
 TL_PAGE, CTO_PAGE = ".claude/skills/demo-tl/SKILL.md", ".claude/skills/demo-cto/SKILL.md"
 
 
@@ -689,14 +690,15 @@ def check_after(root):
 
 def test_roles_writes_the_pages_and_settings_of_a_made_up_project(demo):
     out = roles(demo)
-    written = SKILL_PAGES + AGENT_PAGES + SETTINGS
+    written = SKILL_PAGES + AGENT_PAGES + SETTINGS + [PROFILE]
     assert sorted(line.split()[1] for line in out) == sorted(written)
     assert all(line.startswith("written") for line in out), out
     for rel in written:
         text = read(demo, rel)
         assert "{{" not in text, rel
         assert not re.search(r"(?<![\w-])atrio-(cto|architect|tl|worker|reviewer)", text), rel
-        assert not re.search(r"(?<![\w./-])(board|tools|skills/atrio)/", text), rel
+        # the profile says once what the standard's `tools/` is in a project
+        assert not re.search(r"(?<![\w./-])(board|tools|skills/atrio)/", text.replace("under `tools/`", "")), rel
         assert "`main`" not in text and "origin/main" not in text, rel
     agents = read(demo, ".claude/agents/demo-worker.md")
     assert "model: model-w\n" in agents and "model: model-r\n" in read(demo, ".claude/agents/demo-reviewer.md")
@@ -746,7 +748,7 @@ def test_a_made_up_project_passes_the_check_before_arming_and_is_armed(demo):
 NOT_WRITTEN = {
     ".claude/guard-test.md": "a write that must be refused", "whole-<date>.md": "the answer on a whole epic",
     "docs/consults/<TID>.md": "a design, one file for each", "CLAUDE.md": "in the meeting's folder",
-    "papers/": "in the meeting's folder", ".claude/atrio/PROFILE.md": "/atrio's window writes it",
+    "papers/": "in the meeting's folder",
     ".claude/settings.json": "`arm` writes it where a guard is wanted", "PROFILE.md": "that profile, named shortly",
     "LOCAL.md": "the machine's, outside the project",
 }
@@ -867,6 +869,59 @@ def test_the_gauge_of_a_made_up_project_works_by_2_10(demo, tmp_path):
         assert code == 0 or '"Lessons"' in done.stderr, done.stderr
 
 
+def test_roles_writes_a_profile_that_says_where_the_programs_are(demo):
+    values(demo, protected_branch="main", required_check=["{python}", "-m", "pytest", "-q"])
+    roles(demo)
+    text = read(demo, PROFILE)
+    assert text.startswith("# Project profile: ") and "{{" not in text
+    assert "`{python} -m pytest -q`" in text and "`trunk`" in text and "`main` takes pull requests only" in text
+    assert "`journal/tasks/`" in text
+    said = [line for line in text.splitlines() if "under `tools/`" in line]
+    assert len(said) == 1 and "`.claude/atrio/tools/`" in said[0]
+    for path in re.findall(r"`(\.claude/[^`\s]*)`", text):
+        assert (demo / path).exists(), path
+
+
+def test_the_profile_of_a_project_with_no_protected_branch_names_none(demo):
+    roles(demo)
+    assert "pull request" not in read(demo, PROFILE)
+
+
+@pytest.mark.parametrize("replace", [False, True])
+def test_a_profile_that_is_there_is_never_replaced(demo, replace):
+    put(demo, PROFILE, "our own profile\n")
+    assert "kept       %s" % PROFILE in roles(demo, replace=replace)
+    assert read(demo, PROFILE) == "our own profile\n"
+
+
+def test_a_front_page_at_the_root_is_the_one_every_page_and_setting_names(demo):
+    page = "# Ours\n\nRefreshed: never\n\n## Decisions waiting\n\n## Next for the CEO\n"
+    put(demo, "BOARD.md", page)
+    roles(demo)
+    arm_code, out = arm_it(demo)
+    assert arm_code == 0, "\n".join(out)
+    assert read(demo, "BOARD.md") == page and not (demo / "journal/BOARD.md").exists()
+    for rel in SKILL_PAGES + AGENT_PAGES:
+        assert "journal/BOARD.md" not in read(demo, rel), rel
+    assert "the CEO's page `BOARD.md`" in read(demo, CTO_PAGE)
+    assert "stands on `BOARD.md`" in read(demo, "journal/PROJECT.md")
+    config, roleopt = (json.loads(read(demo, rel)) for rel in SETTINGS)
+    assert roleopt["roles"]["demo-cto"]["front_page"] == "BOARD.md"
+    assert "BOARD.md" in config["write_allowlist"]["demo-cto"] and "journal/BOARD.md" not in config[
+        "write_allowlist"]["demo-cto"]
+    assert "BOARD.md" in config["paths"]["docs"] and "BOARD.md" in config["main_only"]
+    # a later run finds the same page, so nothing differs but the hook lines that arming added
+    assert not any(line.startswith("replaced") for line in roles(demo, replace=True))
+
+
+def test_a_front_page_at_the_root_beside_the_boards_own_changes_nothing(demo):
+    put(demo, "BOARD.md", "a page of hardware\n")
+    put(demo, "journal/BOARD.md", "the board's\n")
+    roles(demo)
+    assert "`journal/BOARD.md`" in read(demo, CTO_PAGE)
+    assert "BOARD.md" not in json.loads(read(demo, ".claude/atrio.json"))["main_only"]
+
+
 def test_roles_a_second_time_changes_nothing(demo):
     roles(demo)
     before = tree(demo)
@@ -912,7 +967,7 @@ def test_roles_never_changes_a_settings_file_and_names_what_it_lacks(demo):
 def test_replace_names_the_settings_that_no_longer_fit_the_values(demo):
     roles(demo)
     values(demo, board="log", integration_branch="next", autocompact=300000)
-    config, roleopt = [line for line in roles(demo, replace=True) if line.startswith("kept")]
+    config, roleopt = [line for line in roles(demo, replace=True) if line.startswith("kept") and PROFILE not in line]
     assert "origin/next" in read(demo, TL_PAGE) and "trunk" not in read(demo, TL_PAGE)
     assert "lacks" not in config + roleopt
     for key in ("integration_branch", "records.path", "main_only", "sub_agents.demo-worker.no_push_to"):
