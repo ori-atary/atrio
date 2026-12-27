@@ -258,6 +258,7 @@ def test_a_push_that_a_protected_branch_refuses_names_the_way_out(tmp_path, monk
     assert run() == mt.EXIT_PUSH_REJECTED
     out = capsys.readouterr().out
     assert "did not move" in out and "name another one in integration_branch" in out, out
+    assert "Re-run the same command" not in out, out
     assert git(fx.remote, "for-each-ref") == before and fx.worktrees() == 1
 
 

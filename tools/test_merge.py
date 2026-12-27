@@ -1849,6 +1849,20 @@ def test_a_push_rejected_with_no_move_keeps_exit_3(fx, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "did not move" in out and fx.origin_main() == before
     assert "takes pull requests only, name another one in integration_branch" in out
+    assert "Re-run the same command" not in out  # it would only be refused once more
+
+
+def test_a_push_refused_after_a_board_only_move_is_not_called_a_moving_base(fx, monkeypatch, capsys):
+    def move(f):
+        f.records({"board/state/tl.md": "moved on the board only\n"})
+        hook = f.remote / "hooks" / "pre-receive"
+        hook.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8", newline="\n")
+        hook.chmod(0o755)
+    run, _head, _seen = moving_merge(fx, monkeypatch, move)
+    assert run() == mt.EXIT_PUSH_REJECTED
+    out = capsys.readouterr().out
+    assert "rebuild 1 of 3" in out and "rebuild 2" not in out and "kept moving" not in out, out
+    assert "did not move" in out and "name another one in integration_branch" in out, out
 
 
 @pytest.mark.parametrize("change,needle", [

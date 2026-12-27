@@ -118,7 +118,7 @@ docs-only branch, which has no verdict to take the brief from. When a verdict ex
 | 0 | merged and the main checkout advanced, or already merged and nothing left to advance |
 | 1 | usage error or an unexpected failure, a run lock that cannot be taken for a reason other than "held" among them; nothing was pushed |
 | 2 | refused; each reason is printed on stderr |
-| 3 | the push was rejected because the base moved, and not on the board only (or it kept moving); re-run, nothing changed on origin |
+| 3 | the push was rejected, nothing changed on origin. The base moved, and not on the board only (or it kept moving): re-run. Or the base did not move and origin takes no push to it: a re-run is refused too ("A branch that takes pull requests only") |
 | 4 | merged on origin, but the main checkout was not advanced |
 | 5 | busy: another run holds the run lock; its seat and start time are printed, and nothing was changed |
 
@@ -243,7 +243,8 @@ reviewed, since a fold changes the head.
   `python -m pytest skills tools -q -p no:cacheprovider`, run by the tool
   with its own interpreter and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, in a scratch worktree, on the merge of that head
   into the current `origin/main`. It must exit 0 and end in a `N passed` line, and must leave no tracked file
-  changed. The tool then pushes that exact merge commit with a plain push. A rejected push means the base moved.
+  changed. The tool then pushes that exact merge commit with a plain push. A rejected push means that the base moved, or that
+  origin takes no push to it.
   When it moved on the board only, the tool merges again on the new base, runs every check but the suite again there
   and pushes that; after any other move the run ends with exit 3 and the next run does the whole check on the new
   base ("When `main` moves during a run"). Either way no merge is pushed onto a base its checks did not see. The
@@ -835,9 +836,12 @@ Then it pushes the new merge commit, which names both bases. If that push is rej
 fetch, always against the base the suite ran on: at most three rebuilds in one run, then exit 3.
 
 **Anything else: exit 3.** A commit to code, to `docs/**` or to any other path that is not main-only, a rewritten
-history, a base that kept moving, or a push that origin refused though `main` did not move. Nothing changed on
-origin; the same command, run again, does the whole check
+history or a base that kept moving. Nothing changed on origin; the same command, run again, does the whole check
 on the new base. So a docs push during a run still costs the run.
+
+**A push that origin refused though `main` did not move** is exit 3 as well, with any required check. Run again, the
+command is refused again: the reason lies on origin. The usual one is a branch that takes pull requests only, and the
+message names the way out ("A branch that takes pull requests only").
 
 **The marked tests.** The suite's result is carried over a board move only for tests that cannot see a board
 file. A test that lists or walks this repository's own checkout can, so it carries the pytest marker
@@ -941,6 +945,48 @@ Two limits come with that choice, accepted by the brief for an adopter who makes
 - **The single-writer rule for records is policy there.** The guard classes paths of the main checkout. Records
   written through a second checkout of the records branch are outside it, so any seat can write them; only the
   push is held, and only for sub-agents.
+
+## A branch that takes pull requests only
+
+Many projects protect their branch: it takes pull requests and no push. The merge tool pushes, so it cannot merge
+into such a branch, and it opens no pull request. **ATRIO then works on a branch of its own beside it.** Here that
+one is `work` and the protected one `main`; the names are the project's to choose.
+
+**Once, when the project is set up:**
+1. Make `work` from `main` and push it: `git checkout -b work main`, `git push -u origin work`.
+2. The main checkout stands on `work` from then on. The tool moves it forward after each merge only while it does.
+3. `.claude/atrio.json`, committed on `work`, says `"integration_branch": "work"`. Where `atrio_adopt.py roles` writes that file, two keys
+   of `.claude/atrio/roles.json` do it: `"integration_branch": "work"` and `"protected_branch": "main"`. The second
+   one puts `main` beside `work` into the worker's `no_push_to`; in a config written by hand, put it there yourself.
+
+From then on tickets, records, branches and merges go by `work`, and nothing else in this tool changes.
+
+**When the CEO wants the work on `main`:**
+1. A person opens one pull request from `work` to `main` and merges it **as a merge commit, never squashed or
+   rebased**. No program of ATRIO opens or merges it. GitHub can delete a branch after its pull request is merged:
+   leave that off, or `work` goes with it.
+2. Then `work` moves forward to `main`, in the main checkout, before anything else is pushed to `work`, a board
+   commit included. The Team Lead may do it; the guard lets both commands through:
+
+       git pull --ff-only origin main
+       git push origin work
+
+After a squashed or rebased pull request the first command refuses. `main` then holds the same changes under other
+commits, so the two branches have parted, and the next pull request brings the old changes again.
+
+**The limit: one line of work.** Where `work` holds a commit that `main` lacks and `main` one that `work` lacks, the
+first command refuses too. That is so when somebody else changes `main`, until the next pull request is merged; and
+it is so when something reached `work` between a pull request's merge and the move. In the first case the next pull
+request mends it, if it merges cleanly and the work does not need those changes before. Else a person joins the two: in the main checkout
+`git pull --no-rebase origin main`, then `git push origin work`. An `issue/` branch cannot do it, because the tool
+takes no merge commit there.
+
+**What holds nobody back but the remote:** the guard keeps a worker from pushing to both branches. A role window's
+own push to `main` it lets through; there the project's protection is what refuses.
+
+*Tried on 2026-12-27* on a made-up remote whose hook refuses pushes to `main`: a task from its ticket to the merge,
+the pull request in both forms and the move (`tools/test_merge_config.py`), and by hand the limit and the guard. No
+such project on a real host has been through it yet.
 
 ## What it does not do
 
