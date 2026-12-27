@@ -20,16 +20,18 @@
          name. All is written or nothing. A page that is there and differs stops it, unless `--replace`, which renews
          pages and agents and takes over their hook lines and a role page's part "This project" as they are. A
          settings file that is there is never changed; a key that it lacks, or holds with another value, is named. It
-         refuses when git ignores a file. The values, all ten keys:
-           name                what the commands begin with: lower-case letters, digits, single hyphens
+         refuses when git ignores a file. The values, all ten keys; a value that goes
+         into a settings file as it is means what the page named here says:
+           name                what the commands begin with: lower-case letters, digits, single hyphens, at most 40
            title               the project's name as the pages write it, one line
-           board               the folder of the tickets and the records, from the project's root
-           integration_branch  the branch that work is merged into
-           required_check      the test command as a list of words; `{python}` is the interpreter
-           autocompact         the tokens at which a role window is compacted
-           models              {"worker": id, "reviewer": id, "helper": id}
+           board               the board's folder, from the project's root
+           integration_branch  a branch's name (docs/merge-tool.md)
+           required_check      a list of words (docs/merge-tool.md)
+           risky               a list of patterns, may be empty (docs/merge-tool.md)
            paths               {class: [patterns]}, only what is added to the fixed lists; may be {}
-           risky               [patterns] that ask for two readers; may be []
+                               (docs/path-classes.md)
+           autocompact         the auto-compact setting, a whole number of tokens (docs/gauge-failures.md)
+           models              {"worker": id, "reviewer": id, "helper": id}
            this_project        {"cto": [lines], "architect": [lines], "tl": [lines]}, for the part "This project" of
                                a page that is written anew; each may be left out
   drift  compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
@@ -560,7 +562,7 @@ def role_values(project):
     if not _one_line(values["title"]):
         bad("title must be one line of text")
     if type(values["autocompact"]) is not int or values["autocompact"] <= 0:
-        bad("autocompact must be a number of tokens")
+        bad("autocompact must be a whole number of tokens")
     if not (isinstance(models, dict) and set(models) == set(MODELS) and all(
             isinstance(m, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/\[\]-]*", m) for m in models.values())):
         bad("models must give a model id for %s, and nothing else" % ", ".join(MODELS))
