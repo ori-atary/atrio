@@ -355,8 +355,28 @@ def lowered(text):
 
 
 def test_the_two_record_forms_open_with_the_headers_their_programs_read():
-    assert template("review.md").startswith("---\nbrief: <id>\n")
+    assert template("review.md").startswith("---\nbrief: <TID>\n")
     assert template("decision.md").startswith("---\ndate: <yyyy-mm-dd>\nkind: ")
+
+
+OLD_WORDS = re.compile(r"estimate|charter|\bP[0-3]\b|\blanes?\b|\bbriefs?\b|high-assurance|\u00a7", re.I)
+# the intake asks by the old words until it is written anew (ticket T-18)
+WITH_OLD_WORDS = {"intake.md", "glossary.md: It replaces the brief.", "review.md: brief: <TID>",
+                  "roles/reviewer.md: brief: <TID>"}
+
+
+def test_no_template_asks_for_what_the_words_of_2_10_no_longer_have():
+    """`brief:` is the key that the merge tool reads in a verdict's header; the ticket's number stands under it."""
+    found = set()
+    for path in sorted(TEMPLATES.rglob("*.md")):
+        name = path.relative_to(TEMPLATES).as_posix()
+        for line in path.read_text(encoding="utf-8").splitlines():
+            # the merge tool's own option, named in the Team Lead's page
+            if OLD_WORDS.search(line.replace("--brief <TID>", "")):
+                known = [w for w in WITH_OLD_WORDS if w == name or (w.startswith(name + ": ")
+                                                                  and line.rstrip(" |").endswith(w.split(": ", 1)[1]))]
+                found.add(known[0] if known else "%s: %s" % (name, line))
+    assert found == WITH_OLD_WORDS
 
 
 def test_the_review_record_has_the_merge_tools_header_and_no_other():
@@ -470,7 +490,7 @@ def test_a_filled_review_record_holds_its_form(tmp_path):
     path = tmp_path / "issue-t-20261201-1-x-aaaaaaaa.md"
     branch = "issue/t-20261201-1-x"
     text = fill(template("review.md"), [
-        (r"^brief: <id>", "brief: t-20261201-1"), (r"^branch: issue/<slug>", "branch: " + branch),
+        (r"^brief: <TID>", "brief: t-20261201-1"), (r"^branch: issue/<slug>", "branch: " + branch),
         (r"^head: <full sha>", "head: " + HEAD), (r"^verdict: <[^<>]*>", "verdict: PASS"),
         (r"# Review: <branch> at <head8>", "# Review: %s at %s" % (branch, HEAD[:8])),
         (r"<Pass or fail, in a line[^<>]*>", "Pass. Value and placement hold."),

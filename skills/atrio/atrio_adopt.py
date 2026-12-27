@@ -50,9 +50,9 @@
          `.claude/atrio.json`, else `board`. A file already there is kept as it is, never replaced, so a project's own
          board is safe: a front page at the project root stays there and no second one is written. It stops, and
          writes nothing, where that folder is not the one in the values, and where `.claude/roleopt.json` has the
-         words from before 2.10. It copies neither the form of a decision
-         record nor the intake: the window reads those (see TEMPLATES below). It also appends the
-         seat files' ignore rule to `.gitignore` when that is missing. It lists what it wrote and kept.
+         words from before 2.10. It copies neither the form of a decision record nor the intake: the window reads
+         those (see TEMPLATES below). It also appends the seat files' ignore rule to `.gitignore` when that is
+         missing. It lists what it wrote and kept.
   profile writes the installation profile, `atrio/LOCAL.md` in the Claude Code config folder (CLAUDE_CONFIG_DIR, else
          ~/.claude), from `LOCAL.example.md` beside this script, with the interpreter that runs it filled in, as
          `install.py` does. It never edits a profile that exists (exit 0, says so), and stops when the interpreter is

@@ -125,9 +125,9 @@ governing has changed before this but the variable above, on its own yes.
 6. the hand-over skills;
 7. the board's missing files, and the rule that keeps seat files out of git. One step writes the board from
    templates (`skills/atrio/atrio_adopt.py board`): the project file, your page, the list of finds, the order of
-   the tasks, a state file per role with the five parts of its hand-over, the folders for reviews and
-   decisions, the review record's form in the board's `templates/` folder, and in `docs/` the architecture's standing rules, the trust page, the glossary and
-   the gauge's page. It writes only what is absent and never replaces a file. It runs
+   the tasks, a state file per role with the five parts of its hand-over, the folders for reviews and decisions,
+   the review record's form in the board's `templates/` folder, and in `docs/` the architecture's standing rules,
+   the trust page, the glossary and the gauge's page. It writes only what is absent and never replaces a file. It runs
    only after you approved the mapping table. Then the new backlog is filled from your queue with its own ids,
    and the old queue file stays, with one line saying where its items went.
 
