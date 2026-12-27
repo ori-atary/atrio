@@ -125,7 +125,7 @@ fields above it takes `project` and `asks`; the others are refused beside it.
 |---|---|
 | `readAt` | The time at which the records were read, with its zone: `2026-04-14T18:30:00+02:00`, on the day `asOf`. |
 | `where` | `{lines: [..]}`, exactly three: `{label, text, age}`, and where they help `folded` (a folded list), `open` (what is open in the definition of done) and `after` (a closing sentence). |
-| `today` | `{period, finished, inWork, stuck}`. `period` says since when. The other three are each `{items: [{text, age}], notKnown: [..]}`; `notKnown` names what could not be read. |
+| `today` | `{period, finished, inWork, stuck}`. `period` says since when. The other three are each `{items: [{text, age}], notKnown: [..], age}`: an item holds an `age` where its own is another than the part's, and `notKnown` names what could not be read. |
 | `asks` | As above, in the order in which they are drawn: here a big one does not move up. Each that is not private also holds `age`, and `unread` names the asks that could not be read. |
 
 ### An ask

@@ -644,8 +644,8 @@ button{font:inherit;cursor:pointer}
     var now = section('Today');
     add(now, own('p', 'st-quiet', T.period));
     [['Finished', T.finished], ['In work', T.inWork], ['Stuck, and why', T.stuck]].forEach(function (g) {
-      var box = add(now, el('div', 'st-day')), G = g[1]; add(box, el('h3', null, g[0]));
-      if (has(G.items)) items(box, G.items, function (li, x) { add(li, own('span', null, x.text)); add(li, el('small', null, x.age)); });
+      var box = add(now, el('div', 'st-day')), G = g[1]; add(box, el('h3', null, g[0])); add(box, el('small', 'st-quiet', G.age));
+      if (has(G.items)) items(box, G.items, function (li, x) { add(li, own('span', null, x.text)); if (x.age) add(li, el('small', null, x.age)); });
       if (has(G.notKnown)) { add(box, el('p', 'st-quiet', 'Not known:')); items(box, G.notKnown, plainItem); }
       if (!has(G.items) && !has(G.notKnown)) add(box, el('p', 'st-none', 'Nothing.'));
     });

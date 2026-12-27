@@ -110,7 +110,7 @@ STATUS_PLAN = dict(
     status=dict(texts("project", "since", "readAt"),
                 where=part("remains", str, text=str,
                            lines=[dict(texts("label", "text", "age", "after"), folded=[str], open=[str])]),
-                today=dict({"period": str}, **{name: {"items": [texts("text", "age")], "notKnown": [str]}
+                today=dict({"period": str}, **{name: {"items": [texts("text", "age")], "notKnown": [str], "age": str}
                                                for name in TODAY_PARTS}),
                 happened=part("facts", texts("text", "source"), all=[str]),
                 assumptions=part("items", texts("take", "ifWrong", "checked")),
@@ -379,9 +379,11 @@ def check_short(D, err):
         err("status.today has no period")
     for name in TODAY_PARTS:
         if P["today"].get(name) is None:
-            err('status.today.%s is absent: an empty one is {"items": []}' % name)
-        aged += [("today.%s.items[%d]" % (name, i), x, ("text", "age"))
-                 for i, x in enumerate((P["today"].get(name) or {}).get("items") or [])]
+            err('status.today.%s is absent: an empty one holds its age alone' % name)
+            continue
+        aged.append(("today." + name, P["today"][name], ("age",)))
+        aged += [("today.%s.items[%d]" % (name, i), x, ("text",))
+                 for i, x in enumerate(P["today"][name].get("items") or [])]
     asks = P.get("asks") or {}
     if not (asks.get("items") or asks.get("unread")) and asks.get("none") is not True:
         err('status.asks is empty and does not say so: "none": true')

@@ -764,10 +764,10 @@ def test_the_short_form_draws_its_three_parts_and_nothing_else(tmp_path):
     for said in ("Ten members booked a boat", "No date has been given.", "approved on 02/04/2026"):
         assert said in words_of(top)
     done, work, stuck = by_class(section(drawing, "Today"), "st-day")
-    assert words_of(done) == "FinishedT-5: Larger dates in the calendar: builtread on 14/04/2026 at 18:30"
+    assert words_of(done) == "Finishedread on 14/04/2026 at 18:30T-5: Larger dates in the calendar: built"
     assert "last sign of life on 14/04/2026 at 17:55" in words_of(work)
     assert words_of(work).endswith("Not known:T-9: its ticket cannot be read")
-    assert words_of(stuck) == "Stuck, and whyNothing."
+    assert words_of(stuck) == "Stuck, and whyread on 14/04/2026 at 18:30Nothing."
 
 
 def test_the_short_form_keeps_the_order_of_the_asks_and_copies_their_answers(tmp_path):
@@ -797,7 +797,8 @@ def test_the_short_form_with_nothing_to_decide_says_so_and_never_beside_what_it_
     (("readAt",), "2026-04-14T18:30:00", "readAt"), (("readAt",), "2026-04-14T25:30:00+02:00", "readAt"),
     (("where", "lines"), [], "three lines"), (("where", "lines", 0, "age"), None, "where.lines[0] has no age"),
     (("today", "period"), None, "no period"), (("today", "stuck"), None, "today.stuck is absent"),
-    (("today", "finished", "items", 0, "age"), None, "today.finished.items[0] has no age"),
+    (("today", "finished", "age"), None, "today.finished has no age"),
+    (("today", "finished", "items", 0, "text"), None, "today.finished.items[0] has no text"),
     (("today", "finished", "items", 0, "text"), 5, "a text"), (("asks", "items", 0, "age"), None, "asks.items[0] has no age"),
     (("asks", "none"), True, "says it is empty"), (("asks",), {"items": []}, "does not say so"),
     (("asks", "items", 0, "rev"), 0, "rev"), (("risks",), {"notRecorded": True}, "status.risks is not drawn"),

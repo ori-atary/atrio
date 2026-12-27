@@ -31,15 +31,17 @@
     "today": {
       "period": "The last 24 hours: since 13/04/2026 at 18:30.",
       "finished": {
-        "items": [{"text": "T-5: Larger dates in the calendar: built", "age": "read on 14/04/2026 at 18:30"}]
+        "items": [{"text": "T-5: Larger dates in the calendar: built"}],
+        "age": "read on 14/04/2026 at 18:30"
       },
       "inWork": {
         "items": [
           {"text": "T-6: The sign-up page, with the Team Lead", "age": "last sign of life on 14/04/2026 at 17:55"}
         ],
-        "notKnown": ["T-9: its ticket cannot be read"]
+        "notKnown": ["T-9: its ticket cannot be read"],
+        "age": "read on 14/04/2026 at 18:30"
       },
-      "stuck": {"items": []}
+      "stuck": {"items": [], "age": "read on 14/04/2026 at 18:30"}
     },
     "asks": {
       "items": [
