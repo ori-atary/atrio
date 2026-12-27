@@ -3,13 +3,13 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 00:24 local, the hand-over in place: the CEO sleeps. T-39 is with its second reader; T-46 (panel 0.9.0) and the bench TL's starter are in work.
+Last event covered: 2026-12-27 02:16 local: T-39 is merged (169dab2e) and accepted; its public check, run 52030010759, was still running; the vscode TL runs a live test.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
 ## In work
-1. **T-39** (private; `board/state/tl.md` has its step) is at the Team Lead: the second reader reads 5bfbcd7d. **One round has failed; after a second one nothing is merged and I decide** (smaller, another way, or drop). Then, in this order: T-44 (no merge goes through in a project with its own copy), T-17, T-45, then `next`: T-43, T-33 (CEO-69 yes), T-40, T-34, T-36, T-18, T-41, T-42, T-38; T-37 is the regular cleanup. No release before T-42.
-   **When T-39 is merged:** accept it (private file), tell the vscode TL that they may start VS Code. **When T-44 is merged too:** give the bench TL the full commit id of `main` for the practice, then for the measured runs of T-10; tell the vscode TL and the Team Lead before and after the timed runs: no other live test or large suite beside them.
+1. **T-44** is at the Team Lead (no merge goes through in a project with its own copy). Then, in this order: T-17, T-45, then `next`: T-43, T-33 (CEO-69 yes), T-40, T-34, T-36, T-18, T-41, T-42, T-38; T-37 is the regular cleanup. No release before T-42. T-39 is achieved.
+   **When T-44 is merged:** give the bench TL the full commit id of `main` for the practice, then for the measured runs of T-10. Before it ask the vscode TL whether their live test is over; tell them and the Team Lead before and after the timed runs: no other live test or large suite beside them.
    **In the morning** the CEO expects one short report: what was merged, how the bug test went or why it has not run, what waits. As a private page, with two lines in the chat.
 2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the larger first, after T-36 (CEO-67), then the smaller. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
 3. **T-29** (only his own final word starts work) is `built`. After T-43 come the lines for his `/atrio` window (the ticket, without the one on suggestions; the standard's "No approval by one button" in section 1 no longer fits CEO-68: show him that line there), then one real talk.
@@ -23,7 +23,7 @@ Last event covered: 2026-12-27 00:24 local, the hand-over in place: the CEO slee
 ## Waiting for
 - **The CEO:** CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
 - **The Architect:** nothing owed. T-41 and T-42 when they come near.
-- **The vscode TL:** T-46. **I owe them a line** when T-39 is merged (then they may start VS Code), and before and after the timed runs of T-10.
+- **The vscode TL:** T-46: 0.9.0 is built and reviewed; the live test and the pictures are left. Then the CEO's yes to publish.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 
