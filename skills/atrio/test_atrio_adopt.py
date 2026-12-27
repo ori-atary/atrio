@@ -725,15 +725,37 @@ def test_a_made_up_project_passes_the_check_before_arming_and_is_armed(demo):
     assert "role demo-tl || exit 2" in read(demo, TL_PAGE)
 
 
+# what a role page names and no step writes: made while working, or by /atrio's window
+NOT_WRITTEN = {
+    ".claude/guard-test.md": "a write that must be refused", "whole-<date>.md": "the answer on a whole epic",
+    "docs/consults/<TID>.md": "a design, one file for each", "CLAUDE.md": "in the meeting's folder",
+    "papers/": "in the meeting's folder", ".claude/atrio/PROFILE.md": "/atrio's window writes it",
+    ".claude/settings.json": "`arm` writes it where a guard is wanted", "PROFILE.md": "that profile, named shortly",
+    "LOCAL.md": "the machine's, outside the project",
+}
+
+
+def test_every_page_and_folder_that_a_role_page_names_is_there(demo):
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    named = set()
+    for rel in SKILL_PAGES + AGENT_PAGES:
+        named |= set(re.findall(r"`([^`\s]*(?:\.md|\.json|/))`", read(demo, rel)))
+    assert {"journal/PROJECT.md", "docs/trust.md", "docs/gauge.md", "docs/notes/"} <= named
+    absent = {n for n in named if not n.startswith(("~/", "https://"))
+              and not (demo / n.replace("<seat>", "tl")).exists()}
+    assert absent == set(NOT_WRITTEN)
+
+
 def test_a_ticket_in_a_made_up_project_lands_on_its_own_board(demo):
     roles(demo)
     ad.board(str(demo), out=quiet)
-    put(demo, "journal/tasks/BACKLOG.md", "# The order\n")
     commit(demo)
     made, checked = (subprocess.run([sys.executable, "-I", str(demo / COPY / "atrio_tasks.py"), *args], cwd=str(demo),
                                     capture_output=True, text=True, check=False)
                      for args in (("new", "task", "Paint the door"), ("check",)))
     assert made.returncode == 0, made.stdout + made.stderr
+    # T-1: an example with a number on a page of the board would count as a ticket that was there
     assert (demo / "journal/tasks/single/T-1.md").is_file() and not (demo / "board").exists()
     # a ticket that was only just made is not filled in yet: the check reads it, and says so
     assert checked.stdout.splitlines()[-1].startswith("1 tickets, "), checked.stdout + checked.stderr

@@ -22,7 +22,6 @@ import pytest
 SCRIPT = str(Path(__file__).resolve().parent / 'roleopt_gauge.py')
 USABLE = 967_000
 WARN, HAND = 508_550, 558_550  # the short-step and hand-over lines down from the old keys' setting, 628,550
-TEMPLATE = Path(__file__).resolve().parents[1] / 'atrio' / 'templates' / 'state.md'
 HEADINGS = ['Decisions and where each is recorded', 'Work in flight (agent task ids, brief ids)',
             'Messages received, not yet handled', 'Messages sent, not yet acknowledged',
             'Message ids handled since the last hand-over', 'Messages drafted, not sent', 'Files outside the repo',
@@ -204,9 +203,10 @@ def test_a_state_file_without_the_templates_headings_is_refused(g: G) -> None:
             '"Lessons" and 2 more: add them') in r.stderr
 
 
-def test_the_default_headings_match_the_templates() -> None:
+def test_the_default_headings_match_a_state_file_from_before_2_10() -> None:
+    """Old projects still have it; a new one is born with STATE_HEADINGS_210, held in test_atrio_templates.py."""
     g = load()
-    heads = [g.heading_key(x) for x in TEMPLATE.read_text('utf-8').splitlines() if x.startswith('## ')]
+    heads = [g.heading_key('## ' + x) for x in HEADINGS]
     assert len(heads) == len(g.STATE_HEADINGS)
     assert all(h.startswith(g.heading_key(w)) for h, w in zip(heads, g.STATE_HEADINGS, strict=True))
 
