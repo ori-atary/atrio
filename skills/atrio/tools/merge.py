@@ -89,8 +89,8 @@ _READER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 _FOLD = atrio_paths._FOLD
 _REGULAR_MODES = ("100644", "100755")
 _ABSENT = "000000"
-# Names a branch may never touch: the roles write them directly on main. The config key `main_only` adds patterns;
-# no config can remove these.
+# Names a branch may never touch: the roles write them directly on the integration branch. The config key
+# `main_only` adds patterns; no config can remove these.
 MAIN_ONLY_DEFAULT = ("board/**",)
 # The merge result's guard must start: its path in the result tree (one constant, so the rename can change it),
 # the sub-agent entry the hook runs, and how long each harmless call may take.
@@ -1066,7 +1066,8 @@ def check_paths(entries, config, ignored):
                            "window, never through the tool" % show(name))
         if main_only_hit(name, config):
             reasons.append("%s is main-only (board/** and the config's main_only patterns): the roles write it "
-                           "directly on main (briefs, state, reviews, decisions), never through a branch"
+                           "directly on the integration branch (briefs, state, reviews, decisions), never through "
+                           "an issue/ branch"
                            % show(name))
     for name in sorted(ignored):
         reasons.append("%s is covered by the base's ignore rules: git would overwrite a local file there without "
@@ -1601,8 +1602,8 @@ def run_marked_tests(scratch_path, base_sha, base=BASE):
     if not _passed(code, result):
         tail = "\n".join(lines[-15:])
         raise Refusal("the tests marked %s failed on the merge result on the new base %s (exit %d): %s. They read "
-                      "the board, which moved: if they fail on %s/%s alone, main needs a fix first\n%s" % (
-                          CHECKOUT_MARKER, base_sha[:8], code, result or "no output", REMOTE, base, tail))
+                      "the board, which moved: if they fail on %s/%s alone, %s needs a fix first\n%s" % (
+                          CHECKOUT_MARKER, base_sha[:8], code, result or "no output", REMOTE, base, base, tail))
     return result
 
 

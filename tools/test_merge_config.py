@@ -157,7 +157,8 @@ def test_the_records_folder_is_main_only_only_where_the_records_live_on_the_inte
 def test_a_branch_that_carries_a_record_into_the_records_folder_is_refused(tmp_path):
     fx = adopter(tmp_path, records={"path": "ops"})
     head = fx.branch("issue/self-approved", {"ops/reviews/v.md": "a verdict the branch brings with it\n"})
-    tm.refused(fx.run("issue/self-approved", head), fx, fx.origin_main(), "'ops/reviews/v.md' is main-only")
+    tm.refused(fx.run("issue/self-approved", head), fx, fx.origin_main(), "'ops/reviews/v.md' is main-only",
+               "directly on the integration branch")
 
 
 @pytest.mark.parametrize("name", ["atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py",
@@ -310,7 +311,8 @@ def on_the_host(here, *parents):
 
 
 def move_work_forward(here):
-    """The two commands of docs/merge-tool.md, in the main checkout. Returns whether git moved `work` to `main`."""
+    """The three commands of docs/merge-tool.md, in the main checkout. Returns whether git moved `work` to `main`."""
+    git(here.fx.main, "pull", "-q", "--ff-only", "origin", "work")
     pulled = atrio_paths.run_git(["pull", "-q", "--ff-only", "origin", "main"], cwd=str(here.fx.main),
                                  capture_output=True)
     if pulled.returncode == 0:
@@ -345,6 +347,18 @@ def test_after_a_pull_request_merged_as_a_merge_commit_work_moves_forward_and_th
     assert move_work_forward(here) and here.tip("work") == main
     here.one_task("T-2", "b" + readers.AGENT[1:])
     assert here.tip("main") == main and not_yet_on_main(here) == ["issue/T-2"]
+
+
+def test_what_reached_work_after_the_pull_request_was_merged_is_joined_by_a_person(beside_main):
+    here, fx = beside_main, beside_main.fx
+    on_the_host(here, here.tip("main"), here.tip("work"))
+    fx.branch("late", {"docs/late.md": "from another checkout\n"})
+    git(fx.work, "push", "-q", "origin", "HEAD:work")
+    late = here.tip("work")
+    assert not move_work_forward(here) and here.tip("work") == late
+    git(fx.main, "pull", "-q", "--no-rebase", "--no-edit", "origin", "main")
+    git(fx.main, "push", "-q", "origin", "work")
+    assert git(fx.remote, "log", "--format=%H", "main..work").splitlines()[1:] == [late]
 
 
 def test_after_a_squashed_pull_request_the_two_have_parted_and_the_old_changes_come_again(beside_main):

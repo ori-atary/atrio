@@ -857,7 +857,9 @@ lists tracked files or opens a path under `board/` marks it.
 
 - When `origin/main` already holds the head, the tool reports "already merged" and only retries the fast-forward.
   That run takes the lock like any other.
-- Exit 3 and exit 5 changed nothing: run the same command again, after the other run for exit 5. (An exit 3 with
+- Exit 3 and exit 5 changed nothing: run the same command again, after the other run for exit 5. Not so when the
+  message of exit 3 says that the base did not move: origin takes no push to it, and a re-run is refused too ("A
+  branch that takes pull requests only"). (An exit 3 with
   `--on-github` leaves `main` as it was, but the merge commit was public and GitHub checked it.)
 - **What the other roles hold during a run.** The TL announces a run. Since the re-merge, a pushed board commit
   no longer costs it. Two things still do, and nothing enforces either (finding A11):
@@ -956,8 +958,8 @@ one is `work` and the protected one `main`; the names are the project's to choos
 1. Make `work` from `main` and push it: `git checkout -b work main`, `git push -u origin work`.
 2. The main checkout stands on `work` from then on. The tool moves it forward after each merge only while it does.
 3. `.claude/atrio.json`, committed on `work`, says `"integration_branch": "work"`. Where `atrio_adopt.py roles` writes that file, two keys
-   of `.claude/atrio/roles.json` do it: `"integration_branch": "work"` and `"protected_branch": "main"`. The second
-   one puts `main` beside `work` into the worker's `no_push_to`; in a config written by hand, put it there yourself.
+   of `.claude/atrio/roles.json` do it: `"integration_branch": "work"` and `"protected_branch": "main"`, the bare
+   names, without `origin/`. The second one puts `main` beside `work` into the worker's `no_push_to`; in a config written by hand, put it there yourself.
 
 From then on tickets, records, branches and merges go by `work`, and nothing else in this tool changes.
 
@@ -966,16 +968,17 @@ From then on tickets, records, branches and merges go by `work`, and nothing els
    rebased**. No program of ATRIO opens or merges it. GitHub can delete a branch after its pull request is merged:
    leave that off, or `work` goes with it.
 2. Then `work` moves forward to `main`, in the main checkout, before anything else is pushed to `work`, a board
-   commit included. The Team Lead may do it; the guard lets both commands through:
+   commit included. The Team Lead may do it; the guard lets these commands through:
 
+       git pull --ff-only origin work
        git pull --ff-only origin main
        git push origin work
 
-After a squashed or rebased pull request the first command refuses. `main` then holds the same changes under other
+After a squashed or rebased pull request the second command refuses. `main` then holds the same changes under other
 commits, so the two branches have parted, and the next pull request brings the old changes again.
 
 **The limit: one line of work.** Where `work` holds a commit that `main` lacks and `main` one that `work` lacks, the
-first command refuses too. That is so when somebody else changes `main`, until the next pull request is merged; and
+second command refuses too. That is so when somebody else changes `main`, until the next pull request is merged; and
 it is so when something reached `work` between a pull request's merge and the move. In the first case the next pull
 request mends it, if it merges cleanly and the work does not need those changes before. Else a person joins the two: in the main checkout
 `git pull --no-rebase origin main`, then `git push origin work`. An `issue/` branch cannot do it, because the tool

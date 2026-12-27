@@ -1036,6 +1036,8 @@ BAD_VALUES = [
     ({"integration_branch": "a..b"}, "integration_branch"), ({"integration_branch": "issue/x"}, "integration_branch"),
     ({"protected_branch": "a..b"}, "protected_branch must"), ({"protected_branch": None}, "protected_branch must"),
     ({"protected_branch": "issue/x"}, "protected_branch must"), ({"protected_branch": "Issue/x"}, "protected_branch must"),
+    ({"protected_branch": "origin/main"}, "protected_branch must"),
+    ({"protected_branch": "refs/heads/main"}, "protected_branch must"),
     ({"protected_branch": "trunk"}, "both trunk"), ({"protected_branch": "Trunk"}, "both trunk"),
     ({"required_check": []}, "required_check"), ({"required_check": "pytest"}, "required_check"),
     ({"autocompact": "400000"}, "autocompact"), ({"autocompact": True}, "autocompact"),

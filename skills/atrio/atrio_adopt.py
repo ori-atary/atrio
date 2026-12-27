@@ -26,8 +26,9 @@
            title               the project's name as the pages write it, one line
            board               the board's folder, from the project's root
            integration_branch  a branch's name (docs/merge-tool.md)
-           protected_branch    may be left out: the project's branch that takes pull requests only, where the roles
-                               work on another one; a worker may push to neither (docs/merge-tool.md)
+           protected_branch    may be left out: the project's branch that takes pull requests only, its bare name
+                               without origin/, where the roles work on another one; a worker may push to neither
+                               (docs/merge-tool.md)
            required_check      a list of words (docs/merge-tool.md)
            risky               a list of patterns, may be empty (docs/merge-tool.md)
            paths               {class: [patterns]}, only what is added to the fixed lists; may be {}
@@ -622,9 +623,11 @@ def role_values(project):
         bad("; ".join(refusal.reasons))
     if "protected_branch" in values:
         protected, branch = values["protected_branch"], values["integration_branch"]
-        if not atrio_paths.branch_name_ok(protected) or protected.lower().startswith("issue/"):
-            bad("protected_branch must be a plain branch name outside issue/; leave the key out if there is none")
-        if protected.lower() == branch.lower():
+        if not atrio_paths.branch_name_ok(protected) or atrio_paths.fold(protected).startswith(
+                ("issue/", "origin/", "refs/")):  # with a prefix the guard would hold a name that nobody pushes to
+            bad("protected_branch must be a plain branch name outside issue/, without origin/ or refs/ before it; "
+                "leave the key out if there is none")
+        if atrio_paths.fold(protected) == atrio_paths.fold(branch):
             bad("integration_branch and protected_branch are both %s: the roles work on a branch of their own, which "
                 "takes a push" % branch)
     return values
