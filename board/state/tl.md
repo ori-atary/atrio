@@ -3,16 +3,15 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, T-37's branches are cleared away. Seat generation 4.
+Last event covered: 2026-12-27, T-36 is merged. Seat generation 4.
 
 ## In work
-- **T-36** (`board/tasks/TE-1/T-36.md`) is built, read and tested, head da43c8a17335d20d3befbdefc559728934e82dfe on `issue/T-36`, worktree `.worktrees/T-36`; both readers PASS, recorded; its result stands in the ticket. It waits for the CTO's word for the merge. No agent and no run is on.
-  - *When the word is there:* `take T-36`, read the ticket once more, then `tools/merge.py issue/T-36 <that head> --brief T-36 --on-github` with the main interpreter, then `built T-36 --went 1x2`, mend the first line of the result, the state file, one line to the CTO.
+- T-36 is on `main` at 76f1bd77 (from da43c8a1), built; its departures from the design are accepted (the CTO, 27 December).
+- **Next: T-18,** first, on the CTO's word of 27 December. Its merge needs the CEO's go for both `SKILL.md` files and the CTO's word.
 - **T-37** (`board/tasks/single/T-37.md`): 80 merged branches and the copies `T-31` and `t-27` are gone. It waits for the CTO's yes to four proposals on open files. *Then:* `take T-37`, look at each copy again, do what was answered, `built T-37 --went 1x1`.
-- Behind these two nothing can be taken: T-46 is not full, T-18 needs T-36.
 - T-34 is on `main` at 95257eb0 (from 3d4f1ed0), built; its result names every test that went and what is left. **From now until T-18 no project is set up from this checkout.**
 - T-40 is on `main` at 2fdd7695 (from 2b5324f5), built; its result says what it left for T-18, T-34, the Architect and the list of finds.
-- **The CTO's order, 27 December:** build T-36; no further merge before the CTO's word: the CEO's `/atrio` window comes first, then the VS Code extension. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed. After that window: `skills/atrio/test_words_210.py` on `main`.
+- **The CTO's order, 27 December:** no merge without the CTO's word. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window). After that window: `skills/atrio/test_words_210.py` on `main`.
 - T-33 is built: on `main` at d12ab6f0. What it left for T-18 stands in its result ("For T-18") and in `docs/notes/project-copy.md`. T-46 is passed over: not full, and the extension's.
 - T-17 is built and waits for the CEO's one use on the phone, at the CTO's acceptance. T-43 (f8e3adc0) is switched on nowhere; its result holds the lines for the window.
 - T-29 (8aa80402) is switched on nowhere either.
@@ -24,13 +23,12 @@ Last event covered: 2026-12-27, T-37's branches are cleared away. Seat generatio
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 
 ## Waiting for
-- From the CTO: the word for T-36's merge.
 - From the CTO: yes or no to T-37's four proposals.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
 - What 2.10 is and what left it: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `board/decisions/2026-12-25-directive-atrio-2-10.md`, `board/tasks/TE-1/TE-1.md`. ATRIO's own rules and releases need the CEO's second yes.
-- T-1 to T-9, T-11, T-12, T-17, T-20 to T-22, T-24, T-25, T-27, T-29, T-31, T-32, T-33, T-34, T-39, T-40, T-43, T-44, T-45, T-48: built, heads and results in their tickets. T-9, T-21, T-31, T-39, T-44, T-45 and T-48 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
+- T-1 to T-9, T-11, T-12, T-17, T-20 to T-22, T-24, T-25, T-27, T-29, T-31, T-32, T-33, T-34, T-36, T-39, T-40, T-43, T-44, T-45, T-48: built, heads and results in their tickets. T-9, T-21, T-31, T-39, T-44, T-45 and T-48 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
 - Older lanes, contracts, minutes: `board/briefs/<brief>/lanes.md`. The ids of all messages handled before 2.10's words: this file at 339b9127.
 - **Never pushed, for good:** every branch of the parked engine (There 0d3ecb9b, Never 505dc40b, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1, Delivery 23a238a5; backup `<private>/team-engine/backup-20261224/`), request 1's older branches and records, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no figure of the benchmark goes into anything pushed. Nothing starts on the engine, and none of its tests runs on Windows.
 - **The bounds of the lab and the benchmark** (the CTO's and the bench TL's words): no lab run spends on the benchmark's key, only the CTO opens it, and no sign-in file is copied, moved or made. On the Linux machine only the folder of T-8's live run is ours; nobody lists, reads or starts anything else there. In the benchmark's repository I read only the one file named to me (`SIDE_C_NEEDS.md`). Nobody who builds, designs or reviews the engine sees a task or a result of the long test.
