@@ -3,13 +3,13 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 03:05 local: the practice of T-10 went through, with a whole merge in a set-up project; the measured runs begin.
+Last event covered: 2026-12-27 04:52 local: the measured runs of T-10 are over, all count; the bench TL writes the private result page, its path comes to me.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
 ## In work
 1. **T-17** is at the Team Lead. Then, in this order: T-45, then `next`: T-43, T-33 (CEO-69 yes), T-40, T-34, T-36, T-18, T-41, T-42, T-38; T-37 is the regular cleanup. No release before T-42. T-39 and T-44 are achieved.
-   **The benchmark runs of T-10** run at the fixed state 48f9c9e6; the practice went through. I wait for "end" and the path of the result page. While the measured runs last, no large suite and no live test on this PC: the Team Lead and the vscode TL know it; the bench TL tells start and end.
+   **The benchmark runs of T-10** run at the fixed state 48f9c9e6; the practice went through. They are over; I wait for the path of the result page. While the measured runs last, no large suite and no live test on this PC: the Team Lead and the vscode TL know it; the bench TL tells start and end.
    **In the morning** the CEO expects one short report: what was merged, how the bug test went or why it has not run, what waits. As a private page, with two lines in the chat.
 2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the larger first, after T-36 (CEO-67), then the smaller. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
 3. **T-29** (only his own final word starts work) is `built`. After T-43 come the lines for his `/atrio` window (the ticket, without the one on suggestions; the standard's "No approval by one button" in section 1 no longer fits CEO-68: show him that line there), then one real talk.
