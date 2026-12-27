@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 13:23 local: all four test parts for the second window passed; the CEO has the line to type, the Team Lead knows.
+Last event covered: 2026-12-27 14:00 local: the Team Lead's question on T-40 is answered in its ticket (both proposals agreed; `PROFILE.md` goes to T-18).
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
