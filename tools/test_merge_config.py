@@ -16,7 +16,9 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import atrio_paths  # noqa: E402
 import merge as mt  # noqa: E402
+import test_atrio_tasks as tickets  # noqa: E402  (made-up tickets and seats)
 import test_merge as tm  # noqa: E402  (its helpers; importing the module collects none of its tests here)
+import test_record_review as readers  # noqa: E402  (a made-up reader's transcript)
 
 git, verdict_text, go_text, Fixture, REAL_CONFIG = tm.git, tm.verdict_text, tm.go_text, tm.Fixture, tm.REAL_CONFIG
 BRIEF = tm.BRIEF
@@ -79,10 +81,10 @@ class Records:
         return git(self.fx.remote, "rev-parse", "refs/heads/" + self.name)
 
 
-def merged(fx, branch, head):
+def merged(fx, branch, head, brief=BRIEF):
     """Run the tool as a program; it must merge and advance the main checkout. Returns the merge commit's message."""
     before = fx.origin_main()
-    proc = fx.run(branch, head)
+    proc = fx.run(branch, head, brief)
     out = proc.stdout + proc.stderr
     assert proc.returncode == mt.EXIT_OK, out
     after = fx.origin_main()
@@ -257,6 +259,101 @@ def test_a_push_that_a_protected_branch_refuses_names_the_way_out(tmp_path, monk
     out = capsys.readouterr().out
     assert "did not move" in out and "name another one in integration_branch" in out, out
     assert git(fx.remote, "for-each-ref") == before and fx.worktrees() == 1
+
+
+@pytest.fixture
+def beside_main(tmp_path, monkeypatch, capsys):
+    """A project whose `main` takes pull requests only and whose roles work on `work`, made from it. Two full tickets
+    wait; this window holds the seat tl."""
+    made = adopter(tmp_path / "made", base="work", required_check=OWN_CHECK)
+    git(made.main, "push", "-q", "origin", "work:main")
+    here = readers.World((made, None), tmp_path / "here")
+    fx = here.fx
+    refuse_pushes_to(fx, "main")
+    (fx.main / ".git" / "info" / "exclude").write_text(".claude/atrio/seats/\n", encoding="utf-8")
+    here.desk = tickets.World(fx.main)
+    here.desk.put("TE-1/TE-1.md", tickets.epic(tasks="[T-1, T-2]"))
+    for tid in ("T-1", "T-2"):
+        here.desk.put("TE-1/%s.md" % tid, tickets.full(tid, area="[src/%s.py]" % tid))
+    tickets.seat(here.desk, "tl", "A")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "A")
+    fx.records({})
+
+    def one_task(tid, agent):
+        """From the ticket to the merge, as the Team Lead goes: taken, built, read, recorded, merged, told."""
+        branch = "issue/" + tid
+        tickets.done(here.desk, capsys, "take", tid)
+        fx.records({})
+        head = fx.branch(branch, {"src/%s.py" % tid: "X = 1\n"})
+        git(fx.main, "fetch", "-q", "origin")  # built in the other clone here, in a worktree in a project
+        here.reader(here.answer(head, branch=branch, brief=tid), agent=agent)
+        recorded = here.run(agent)
+        assert recorded.returncode == 0, recorded.stdout + recorded.stderr
+        fx.records({})
+        merged(fx, branch, head, tid)
+        tickets.done(here.desk, capsys, "built", tid, "--went", "1x1")
+        fx.records({})
+        return head
+    here.one_task = one_task
+    here.tip = lambda branch: git(fx.remote, "rev-parse", "refs/heads/" + branch)
+    return here
+
+
+def on_the_host(here, *parents):
+    """`main` moves on the host, where the hook has no say: a commit with the tree of `work` and these parents."""
+    tree = here.tip("work") + "^{tree}"
+    lines = [word for parent in parents for word in ("-p", parent)]
+    commit = git(here.fx.remote, "-c", "user.name=p", "-c", "user.email=p@example.invalid", "commit-tree", tree,
+                 *lines, "-m", "a pull request")
+    git(here.fx.remote, "update-ref", "refs/heads/main", commit)
+
+
+def move_work_forward(here):
+    """The two commands of docs/merge-tool.md, in the main checkout. Returns whether git moved `work` to `main`."""
+    pulled = atrio_paths.run_git(["pull", "-q", "--ff-only", "origin", "main"], cwd=str(here.fx.main),
+                                 capture_output=True)
+    if pulled.returncode == 0:
+        git(here.fx.main, "push", "-q", "origin", "work")
+    return pulled.returncode == 0
+
+
+def not_yet_on_main(here):
+    """The subjects a pull request from `work` would bring, the board's own commits left out."""
+    out = git(here.fx.remote, "log", "--format=%s", "main..work")
+    return sorted(line for line in out.splitlines() if line.startswith("issue/"))
+
+
+def test_a_task_goes_from_its_ticket_to_the_merge_beside_a_protected_main(beside_main):
+    here, before = beside_main, beside_main.tip("main")
+    head = here.one_task("T-1", readers.AGENT)
+    work = here.tip("work")
+    assert here.tip("main") == before != work
+    assert git(here.fx.remote, "log", "-1", "--format=%P", "work^").split()[1] == head
+    assert "state: built" in git(here.fx.remote, "show", "work:board/tasks/TE-1/T-1.md")
+    assert "issue-T-1-%s" % head[:8] in git(here.fx.remote, "ls-tree", "-r", "--name-only", "work", "board/reviews/")
+    pushed = atrio_paths.run_git(["push", "origin", "work:main"], cwd=str(here.fx.main), capture_output=True)
+    assert pushed.returncode != 0 and here.tip("main") == before  # the remote does refuse it
+
+
+def test_after_a_pull_request_merged_as_a_merge_commit_work_moves_forward_and_the_next_task_merges(beside_main):
+    here = beside_main
+    here.one_task("T-1", readers.AGENT)
+    assert not_yet_on_main(here) == ["issue/T-1"]
+    on_the_host(here, here.tip("main"), here.tip("work"))
+    main = here.tip("main")
+    assert move_work_forward(here) and here.tip("work") == main
+    here.one_task("T-2", "b" + readers.AGENT[1:])
+    assert here.tip("main") == main and not_yet_on_main(here) == ["issue/T-2"]
+
+
+def test_after_a_squashed_pull_request_the_two_have_parted_and_the_old_changes_come_again(beside_main):
+    here = beside_main
+    here.one_task("T-1", readers.AGENT)
+    on_the_host(here, here.tip("main"))
+    work = here.tip("work")
+    assert not move_work_forward(here)
+    assert here.tip("work") == work == git(here.fx.main, "rev-parse", "HEAD")
+    assert not_yet_on_main(here) == ["issue/T-1"]
 
 
 def test_the_built_in_check_still_re_merges_in_an_adopting_project(tmp_path, monkeypatch, capsys):
