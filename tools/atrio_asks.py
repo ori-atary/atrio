@@ -63,6 +63,8 @@ SLIP = ("the question, why it matters, an option, the recommendation, what waits
 BACK = "it was closed in the last commit and is open again at the same rev, so it looks answered: raise rev"
 BROUGHT_BACK = "brought back:"  # fixed words: other programs tell by them "back" from "changed"
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
+_CAME_BACK = re.compile(r"- r\d+ \((\d{4}-\d{2}-\d{2}) \d{2}:\d{2}\): " + BROUGHT_BACK)
+_HAD_ANSWER = re.compile(r"  It had ended: answered, (\d{4}-\d{2}-\d{2}) \d{2}:\d{2}\.\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
 # A used number: every `CEO-<n>` written out in full, in any case and whatever stands before it. Five digits, a letter
@@ -408,6 +410,23 @@ class Ask:
     def is_open(self):
         return self.keys.get("state") not in CLOSED  # an unreadable state is never taken for an answer
 
+    def decided(self):
+        """(the day, the words, the day the ask had come back before it, "" for never) of the CEO's answer that counts:
+        the one it is closed with, else the last one that `reopen` kept under Changes. None where there is none."""
+        back, kept = "", None
+        lines = self.parts.get("Changes", "").split("\n")
+        for at, entry in enumerate(lines):
+            came, had = _CAME_BACK.match(entry), _HAD_ANSWER.match(entry)
+            if came:
+                before, back = back, came.group(1)
+            elif had and back:
+                rest = lines[at + 1:]
+                end = next((i for i, e in enumerate(rest) if not e.startswith("  >")), len(rest))
+                kept = had.group(1), "\n".join(e[4:] for e in rest[:end]), before
+        if self.keys.get("state") == "answered":
+            return self.keys.get("closed", "")[:10], self.parts.get("Answer", ""), back
+        return kept
+
     def is_big(self):
         return self.keys.get("reach") in ("project", "outside") or self.keys.get("undo") == "no"
 
@@ -624,8 +643,8 @@ def _unrevised(project, asks):
 
 
 def _slipped(project, asks, write, go_on):
-    """{number: what is wrong} of the `asks` that changed or came back with no new `rev`. It says where nothing could be compared; where git did not
-    answer, a command that writes stops, unless the CTO goes on (`go_on`)."""
+    """{number: what is wrong} of the `asks` that changed or came back with no new `rev`. It says where nothing could be
+    compared; where git did not answer, a command that writes stops, unless the CTO goes on (`go_on`)."""
     found = _unrevised(project, asks)
     if found is None:
         why = "git did not answer, so an option may have changed since he read it"
@@ -1060,15 +1079,18 @@ def cmd_reopen(project, args):
     new = _open_text(old, ask, said, when)
     faults = Ask(new, n).faults
     if faults:  # a closed ask is judged by its end alone, an open one by the whole form
-        raise Stop("CEO-%d would not hold the form of an open ask (%s): nothing was written, mend it first" % (
-            n, faults[0][1]))
+        raise Stop("CEO-%d would not hold the form of an open ask (%s): nothing was written; mend the ask, or the reason "
+                   "in %s" % (n, faults[0][1], args.source))
+    changed = "CEO-%d: not written: its file changed while this command ran; read it and run again" % n
     if private or args.private:
+        if _changed(path, old):
+            raise Stop(changed)
         kept, before = _kept_words(project, ask)
         ended = ["It had ended: %s, %s." % (ask.keys["state"], ask.keys["closed"])]
         _write(kept, before + "\n".join(["## Brought back (%s)" % when] + words + ended) + "\n", secret=True)
         print("written %s (private)" % kept)
     if _changed(path, old):
-        raise Stop("CEO-%d: not written: its file changed while this command ran; read it and run again" % n)
+        raise Stop(changed)
     _write(path, new)
     print("written %s/CEO-%d.md" % (asks_rel(project), n))
     print("CEO-%d: open again at r%d" % (n, int(ask.keys["rev"]) + 1))

@@ -1063,6 +1063,43 @@ def test_a_closed_ask_that_would_not_hold_the_form_when_open_is_left_as_it_is(pr
     assert text(project, 1) == was
 
 
+def test_a_reason_with_a_template_line_is_named_as_the_place_to_mend(project, capsys):
+    was = closed_ask(project, capsys, "withdrawn", "Gone.")
+    source = said_in(project, "<the reason here>")
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", source)
+    assert code == 1 and "mend the ask, or the reason in %s" % source in out and text(project, 1) == was, out
+
+
+@pytest.mark.parametrize("name, private, kept", [
+    ("_open_text", [], False), ("_open_text", ["--private", "CEO-1"], False), ("_write", ["--private", "CEO-1"], True)],
+    ids=["public", "before-the-private-words", "after-them"])
+def test_reopen_does_not_overwrite_an_ask_that_changes_meanwhile(project, capsys, monkeypatch, name, private, kept):
+    was = closed_ask(project, capsys, "withdrawn", "Gone.")
+    changed = was.replace("Gone.", "Gone for good.")
+    real = getattr(aa, name)
+
+    def meanwhile(*args, **more):
+        out = real(*args, **more)
+        put(project, ASKS + "/CEO-1.md", changed)
+        return out
+
+    source = said_in(project, "It matters again.")
+    monkeypatch.setattr(aa, name, meanwhile)
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", source, *private)
+    assert code == 1 and "CEO-1: not written: its file changed" in out, out
+    assert text(project, 1) == changed
+    assert Path(aa.private_file(str(project), 1)).exists() is kept
+
+
+def test_reopen_keeps_the_line_endings_of_the_file(project, capsys):
+    was = closed_ask(project, capsys, "withdrawn", "Gone.")
+    path = project / ASKS / "CEO-1.md"
+    path.write_bytes(was.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+    assert run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "Back."))[0] == 0
+    now = path.read_bytes()
+    assert b"brought back: Back.\r\n" in now and now.count(b"\n") == now.count(b"\r\n")
+
+
 def test_a_private_ask_comes_back_and_shows_neither_the_reason_nor_the_end(project, capsys):
     closed_ask(project, capsys, "answered", "> the hidden answer", private="yes")
     code, out = run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "the hidden reason"))

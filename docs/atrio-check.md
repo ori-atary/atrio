@@ -251,9 +251,9 @@ stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback
 `atrio_asks.py`, beside the check, keeps what needs the CEO: one file for each ask,
 `<board>/decisions/asks/CEO-<n>.md`, with an ID that is never used again. Its commands are `line` (the open asks),
 `new` (the next ID and a file to fill in), `take` (the CEO's answers message; nothing changes without `--write`),
-`close`, `reopen` (a closed ask is open again) and `check`. Only the CTO's window writes with it, and it commits nothing. Each command that writes also
-writes the CEO bullets under "Decisions waiting" on the CEO's page; `check --write` does so after a file was edited
-by hand. `--help` on a command says what it takes.
+`close`, `reopen` (a closed ask is open again) and `check`. Only the CTO's window writes with it, and it commits
+nothing. Each command that writes also writes the CEO bullets under "Decisions waiting" on the CEO's page;
+`check --write` does so after a file was edited by hand. `--help` on a command says what it takes.
 
 **The number `new` gives** is the highest used one plus one. Every `CEO-<n>` of one to four digits counts as used, in
 any case and whatever stands before it: on the whole CEO's page, and in the names and the text of the files in the asks
@@ -272,8 +272,9 @@ ask is CEO-42, and `new` says to bring that line up to date. A gap does no harm;
 - **A git that does not answer,** since such a change would not be seen: `--not-compared` goes on without the
   comparison. An ask never committed at its revision is taken, and a note names it. `check` says nothing of either.
 - **An ask that was closed in the last commit and is open again at the same `rev`:** an answer to it as it was would
-  count for it as it is, and a reader that saw it answered goes on taking it so. `check` names it too. Once such a
-  change is committed, nobody sees it any more: bring an ask back with `reopen`, not by hand.
+  count for it as it is, and a reader that saw it answered goes on taking it so. `close` looks for this with
+  `answered` only. `check` names it too. Once such a change is committed, nobody sees it any more: bring an ask back
+  with `reopen`, not by hand.
 - **An ask whose file changed while the command ran,** and an answers file that lies inside the project.
 
 **A closed ask is brought back** with `reopen CEO-<n> --from <file with the reason>`. It is open under its number, with
@@ -285,10 +286,10 @@ programs read:
       > <what stood under "Answer", word for word>
 
 By "brought back:" a reader tells "back" from "changed", also one that was not looking when it happened. What the CEO
-had decided stands until there is a new answer. Of a private ask the line says `brought back: Private.` and nothing
-more; the reason and how it had ended go to the private folder. An ask that is open, that does not exist, or that would
-not hold the form of an open one is refused, and so is a reason that names an amount of money (`--private` and
-`--plain` as above). Then nothing is written.
+had decided stands until there is a new answer, and the log of decisions (below) goes on showing it. Of a private ask
+the line says `brought back: Private.` and nothing more; the reason and how it had ended go to the private folder. An
+ask that is open, that does not exist, or that would not hold the form of an open one is refused, and so is a reason
+that names an amount of money (`--private` and `--plain` as above). Then nothing is written.
 
 **How far a decision reaches.** An ask may say `reach` (`piece`, `part`, `project` or `outside`) and `undo` (`easy`,
 `costly` or `no`). One that reaches the project or outside it, or cannot be undone, also holds the part
@@ -320,6 +321,11 @@ file of its own.
   `request`, `touches`, `reach`, `undo`, `ask` and `supersedes`. Old files need no change. `supersedes` names a
   decision file, with or without its path and `.md`. A closed ask has no line of its own once a decision is its
   answer: by `ask: CEO-<n>`, or by his answer in the asks' form (`CEO-<n> r1: A`). A mention does not count.
+- **An ask that was brought back** (`reopen`) keeps its line while an answer of the CEO's counts: open again it shows
+  the last one, under the day it was given ("Answered 2026-12-26, open again: ..."); withdrawn or overtaken later it
+  shows that answer and then the end. A decision file dated on or before the day it came back does not take the line
+  of an answer given after that; so one written on that same day stands beside the ask's line. Of a private ask
+  nothing is known here, so while it is open again it has no line.
 - **What the program worked out stands in [brackets].** What was decided comes from a part named for it ("What it
   decides", "What it covers"), else from the CEO's quoted words, marked "His words"; of several points it shows the
   first that is not the old wording, and says how many there are. Where the file got a later part, such as "Addendum"

@@ -9,6 +9,7 @@ import pytest
 
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
+import atrio_asks as asks  # noqa: E402
 import atrio_check as ck  # noqa: E402
 import atrio_log as log  # noqa: E402
 import atrio_paths  # noqa: E402
@@ -157,6 +158,76 @@ def test_a_closed_ask_with_no_decision_file_of_its_own_has_a_line(project, capsy
     assert ("| 2026-05-02 | [CEO-1: Which lamp?](../asks/CEO-1.md). Decided: Choice: A, the brass one. Why asked: The "
             "hall is dark. | ask, answered | 12 |") in may
     assert "CEO-2" not in may and "asks/CEO-3.md" not in may
+
+
+def back(day, ended="", rev=2):
+    """What `atrio_asks.py reopen` writes under Changes."""
+    return "- r%d (%s 10:00): brought back: It matters again.\n%s" % (rev, day, ended)
+
+
+BRASS = "  It had ended: answered, 2026-05-02 11:00.\n  > Choice: A, the brass one\n"
+STEEL = "  It had ended: answered, 2026-05-20 11:00.\n  > Choice: B, the steel one\n"
+GONE = "  It had ended: withdrawn, 2026-05-02 11:00.\n  > The hall is sold.\n"
+
+
+def came_back(state, changes, more="", answer=""):
+    return ask(5, state, more, answer=False) + "\n## Changes\n" + changes + (
+        "\n## Answer\n%s\n" % answer if answer else "")
+
+
+@pytest.mark.parametrize("words, line", [
+    (came_back("open", back("2026-05-09", BRASS)),
+     "| 2026-05-02 | [CEO-5: Which lamp?](../asks/CEO-5.md). Decided: Answered 2026-05-02, open again: Choice: A, the brass "
+     "one. Why asked: The hall is dark. | ask, open again |"),
+    (came_back("withdrawn", back("2026-05-09", BRASS), "closed: 2026-05-12 09:00\n", "The hall is sold."),
+     "| 2026-05-12 | [CEO-5: Which lamp?](../asks/CEO-5.md). Decided: Answered 2026-05-02: Choice: A, the brass one. "
+     "Then withdrawn: The hall is sold. Why asked: The hall is dark. | ask, withdrawn |"),
+    (came_back("answered", back("2026-05-09", BRASS), "closed: 2026-05-12 09:00\n", "Choice: B, the steel one"),
+     "| 2026-05-12 | [CEO-5: Which lamp?](../asks/CEO-5.md). Decided: Choice: B, the steel one. Why asked: The hall is "
+     "dark. | ask, answered |"),
+    (came_back("open", back("2026-05-09", BRASS) + back("2026-05-25", STEEL, 3)),
+     "| 2026-05-20 | [CEO-5: Which lamp?](../asks/CEO-5.md). Decided: Answered 2026-05-20, open again: Choice: B, the steel "
+     "one. Why asked: The hall is dark. | ask, open again |"),
+    (came_back("open", back("2026-05-09", BRASS) + "  A line by hand.\n- r3 (2026-05-10 10:00): the price changed.\n"),
+     "Decided: Answered 2026-05-02, open again: Choice: A, the brass one. Why asked: The hall is dark. | ask, open again |"),
+    (came_back("open", back("2026-05-09", GONE)), None),
+    (came_back("open", "- r2 (2026-05-09 10:00): brought back: Private.\n"), None),
+], ids=["open", "withdrawn", "answered-anew", "back-twice", "changed-later", "never-answered", "private"])
+def test_an_answer_stays_in_the_log_when_its_ask_comes_back(project, capsys, words, line):
+    put(project, DECISIONS + "/asks/CEO-5.md", words)
+    commit(project, "ask")
+    run(project, capsys, "write")
+    if line:
+        assert line in month(project, "2026-05.md")
+    else:
+        assert not (project / DECISIONS / "log" / "2026-05.md").exists()
+
+
+@pytest.mark.parametrize("day, state, changes, shown", [
+    ("2026-05-02", "open", back("2026-05-09", BRASS), False),
+    ("2026-05-02", "answered", back("2026-05-09", BRASS), True),
+    ("2026-05-09", "answered", back("2026-05-09", BRASS), True),
+    ("2026-05-12", "answered", back("2026-05-09", BRASS), False),
+    ("2026-05-02", "open", back("2026-05-09", BRASS) + back("2026-05-25", STEEL, 3), True),
+], ids=["its-answer", "older", "same-day", "its-new-answer", "older-than-the-second"])
+def test_a_decision_file_from_before_an_ask_came_back_does_not_hide_the_new_answer(project, capsys, day, state, changes,
+                                                                                  shown):
+    end = ("closed: 2026-05-12 09:00\n", "Choice: B, the steel one") if state == "answered" else ("", "")
+    put(project, DECISIONS + "/asks/CEO-5.md", came_back(state, changes, *end))
+    put(project, DECISIONS + "/%s-lamp.md" % day, "---\ndate: %s\nask: CEO-5\n---\n# Lamp\n" % day)
+    commit(project, "ask")
+    assert ("asks/CEO-5.md" in written(project, capsys, "2026-05.md")) is shown
+
+
+def test_the_log_reads_what_the_program_writes_when_it_brings_an_ask_back(project, capsys):
+    path = DECISIONS + "/asks/CEO-6.md"
+    said = "Choice: A.\n\n- r9 (2026-01-01 10:00): brought back: no\n  It had ended: answered, 2020-01-01 10:00.\n  > no"
+    old = ask(6, "answered", "closed: 2026-05-02 11:00\n", answer=False) + "\n## Answer\n" + said + "\n"
+    now = asks._open_text(old, asks.Ask(old, 6), "It matters again.", "2026-05-09 10:00")
+    assert asks.Ask(now, 6).decided() == ("2026-05-02", said, "")
+    put(project, path, now)
+    commit(project, "ask")
+    assert "| ask, open again |" in written(project, capsys, "2026-05.md")
 
 
 def test_check_warns_of_a_log_behind_a_wrong_key_and_a_missing_file(project, capsys):
