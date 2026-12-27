@@ -6,8 +6,8 @@ This file is public: name a file outside the repository by a placeholder, never 
 Last event covered: 2026-12-27, 12:40, T-40 is taken. Seat generation 4.
 
 ## In work
-- **T-40** (`board/tasks/TE-1/T-40.md`, 1 x 2, risky, two readers; design: its own part "Decided by the Architect" and `docs/consults/T-18.md`, part C) is taken. Worktree `.worktrees/T-40`, branch `issue/T-40` from c34c30f4. Nothing is built yet; no agent, no merge and no background command runs.
-  - *Read so far:* `board`, `_write_board` and `TEMPLATES` in `skills/atrio/atrio_adopt.py`, the templates `BACKLOG`, `BOARD`, `state`, `architecture`, `docs/gauge.md`, `docs/glossary.md`. Not yet: `docs/trust.md`, `atrio_asks.py` and `atrio_check.py` on the headings of `BOARD.md`, the gauge's `front_page`, `test_roleopt_gates.py`, `test_atrio_check_board.py`.
+- **T-40** (`board/tasks/TE-1/T-40.md`, 1 x 2, risky, two readers; design: its own part "Decided by the Architect" and `docs/consults/T-18.md`, part C) is taken. Worktree `.worktrees/T-40`, branch `issue/T-40` from c34c30f4. Step 1 is committed there, not pushed: nine templates (5940578a; `order.md` becomes `<board>/tasks/BACKLOG.md`). No agent, no merge and no background command runs.
+  - *Next:* step 2, `TEMPLATES`, `BOARD_FOLDERS` and `board` in `skills/atrio/atrio_adopt.py`: fill the gaps with `role_gaps` and `fill`, plus `role`, `gauge_failures_page`, `seat_files_page`, `measured_page` (addresses, as `merge_tool_page`), and `board` = the folder that `board_folder` gives; the folders `tasks/`, `docs/notes/`, `docs/consults/` come too, since role pages name them; stop where `roleopt.json` has no `words`. Step 3, the tests: `make_project` in `test_atrio_templates.py` writes a valid `roles.json`; the old ones on eleven headings, P0 to P3 and the CEO's page change or go, as the ticket asks (name each in the result); `test_the_default_headings_match_the_templates` takes the list in its own file. `tools/plugin_check.py` makes `journal/tasks/BACKLOG.md` by hand and need not any more (add it to `area`).
   - *What the ticket does not say:* `docs/gauge.md` holds more that is true only here than its two gaps: `/atrio-tl-oldtonew` (the project's name), and `docs/gauge-failures.md` and `docs/seat-files.md`, which no project gets: an address, as `{{merge_tool_page}}` gives one. Filled with our values it still equals ours. The upper glossary has no gap.
   - *My assumption, for the result:* the gaps come from `.claude/atrio/roles.json` through `role_values` and `role_gaps`, so `board` stops with "run `roles` first" where that file is missing, and writes nothing. Today's text of `/atrio` calls `board` without it, until T-18. `board` writes file by file with no way back; `write_all`, as in `roles`, gives all or nothing.
   - *Take care:* the fixed `write_allowlist` of `role_settings` and the paths class of each new page; the old forms (`brief`, `lanes`, `consult`, `review`) stay until T-34.
@@ -50,7 +50,6 @@ Last event covered: 2026-12-27, 12:40, T-40 is taken. Seat generation 4.
 - The merge tool wants the verdict at the last commit that changes code: a docs commit may lie on top, but a verdict on its head is not read.
 - A new skip in a test needs its line in `tools/test_known_skips.py`; a worker is told so.
 - Never cut or join a branch by a merge commit: the merge tool wants a straight line on `main`.
-- Two branches that do not conflict in git can still break each other: run the later one's tests on top of the earlier one before a row of merges.
 - While a merge run puts a commit on the newest base, do not push `main`, not even the board.
 - A branch that may not go to GitHub is tested on Windows alone: run it on Linux first, and tell the CTO that price.
 - After a second FAIL on one place: a stricter rule, not one more case.
@@ -62,7 +61,6 @@ Last event covered: 2026-12-27, 12:40, T-40 is taken. Seat generation 4.
 - After a hand-over work on at once: an idle window does not compact by itself.
 - A worker's own list of what it did not build is where the holes are: of T-29's, one was a wrong yes. Read it against the ticket before any reader starts.
 - A guard on shell habits blocks a command that stages or commits and holds a search or a long text behind it: staging and committing in a command of its own, a long message from a file. What is blocked has done nothing, so nothing that rests on it goes into the same batch.
-- GitHub's answer on a run is long: print its status and conclusion only.
 - A commit with `[skip ci]` that changes a page or a skill can turn `main` red unseen: after a window of the CEO's run `skills/atrio/test_words_210.py` on `main`.
 - A value or a rule that another page defines is never described anew, only named with that page: one line in my own words on `autocompact` cost T-33 a failed round.
 - Of two readers' findings on one head make one commit: each new head costs both readers and the whole run. A small should-fix after the last PASS goes into the result.
