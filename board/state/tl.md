@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, T-18 is with its two readers. Seat generation 4.
+Last event covered: 2026-12-27, the CTO's three points on T-18; its readers read. Seat generation 4.
 
 ## In work
 - **T-18** (`board/tasks/TE-1/T-18.md`, 2 x 2, risky, design `docs/consults/T-18.md`) is taken. Worktree `.worktrees/T-18`, branch `issue/T-18` from 8cf77fbc, built by a worker.
   - Built by worker `a8accc08764fe830f` (ended), pushed, head f15ce88cac2a53413a33677746920a1c85d3db94. Its run: all of `skills/` (1376) and the tests in `tools/` that read these texts (1974) pass. **Both readers read that head since 27 December, night:** the first `a5d864e9ecea118bc`, the second, on `fable`, `ac0af5e99feaff462`; each has a scratch folder of its own.
-  - *Asked of the CTO, open:* may the audit of an existing trio leave `/atrio` until T-41 (README, vision and releases page still promise it); are "the four questions" testable, mergeable, trustworthy and risky.
+  - *Answered by the CTO* (in the ticket, "Decided by the CTO, 2026-12-27"): the audit goes until T-41; the four questions are right; **a must: `/atrio` needs a road for the CEO's own change of the rules,** asked first in step 1, with a test. It goes into the one commit of mends. The readers are told nothing of it before their first answer; if one names it, it may have read it in the ticket, where it stands since 21:09: ask before it counts for the trial of two readers.
   - *Next:* record both answers, one commit for the mends of both, the same readers on them, the whole run, the two live starts, the result.
   - *For the result, left by the worker for others:* old wording in `docs/manual.md` (broken link to `charter.md`), `docs/adopting-existing-roles.md`, `docs/releases.md`, `plugins/claude-code/README.md`, `README.md`, `docs/vision.md`; the row in `docs/architecture.md` that says "`roles` not yet"; `tools/atrio_meeting.py` reads only `<board>/BOARD.md`, not a front page at the root. In a new project every merge is refused until its first tests exist. The old tests that went or changed stand in the message of f15ce88c or are read from the diff of `skills/atrio/test_*.py`.
   - *`area` widened by me* with `atrio_adopt.py`, `skills/atrio/templates/`, `test_atrio_templates.py`, `docs/notes/project-copy.md`: no program writes `.claude/atrio/PROFILE.md` today, and `NOT_WRITTEN` in `test_atrio_adopt.py` must lose it. Name it in the result.
@@ -25,12 +25,11 @@ Last event covered: 2026-12-27, T-18 is with its two readers. Seat generation 4.
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 
 ## Waiting for
-- From the CTO: the two answers on T-18.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
 - What 2.10 is and what left it: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `board/decisions/2026-12-25-directive-atrio-2-10.md`, `board/tasks/TE-1/TE-1.md`. ATRIO's own rules and releases need the CEO's second yes.
-- T-1 to T-9, T-11, T-12, T-17, T-20 to T-22, T-24, T-25, T-27, T-29, T-31, T-32, T-33, T-34, T-36, T-37, T-39, T-40, T-43, T-44, T-45, T-48: built, heads and results in their tickets. T-9, T-21, T-31, T-36, T-39, T-44, T-45 and T-48 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
+- T-1 to T-9, T-11, T-12, T-17, T-20 to T-22, T-24, T-25, T-27, T-29, T-31, T-32, T-33, T-34, T-36, T-37, T-39, T-40, T-43, T-44, T-45, T-48: built, heads and results in their tickets. T-9, T-21, T-31, T-36, T-37, T-39, T-44, T-45 and T-48 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
 - Older lanes, contracts, minutes: `board/briefs/<brief>/lanes.md`. The ids of all messages handled before 2.10's words: this file at 339b9127.
 - **Never pushed, for good:** every branch of the parked engine (There 0d3ecb9b, Never 505dc40b, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1, Delivery 23a238a5; backup `<private>/team-engine/backup-20261224/`), request 1's older branches and records, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no figure of the benchmark goes into anything pushed. Nothing starts on the engine, and none of its tests runs on Windows.
 - **The bounds of the lab and the benchmark** (the CTO's and the bench TL's words): no lab run spends on the benchmark's key, only the CTO opens it, and no sign-in file is copied, moved or made. On the Linux machine only the folder of T-8's live run is ours; nobody lists, reads or starts anything else there. In the benchmark's repository I read only the one file named to me (`SIDE_C_NEEDS.md`). Nobody who builds, designs or reviews the engine sees a task or a result of the long test.
