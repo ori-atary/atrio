@@ -1,15 +1,14 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-27 12:36 local.
+Refreshed: 2026-12-27 13:05 local.
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused. The CTO's messages to him end with these, those that block work first. Each is a file in `board/decisions/asks/`; a program writes this list from the files.
 
 - CEO-53 r1 (no request): A private question: see the CTO's window. So what: private.
-
-Whether the extensions were restarted, and the panel 0.8.0 is in, the CTO has not seen.
+- CEO-73 r1 (no request): Does each risky task keep its second reader, on the other model? Options: (A) Yes, keep it for every risky task, (B) No, one reader is enough from now on. Recommended: Yes, keep it for every risky task. So what: You allowed it as a trial over five risky tasks, They are done, In four of the five the second reader found a real fault that the first one had not seen: a crash, a lost answer, checks without a test, In the fifth both found nothing; these faults would have reached your projects, Against it: a second reading takes longer, and five tasks can't show whether the other model finds the faults or simply a second look; Nothing, Until you answer, the second reader stays; All work.
 
 Answered on 2026-12-27: CEO-72, yes (`asks/CEO-72.md`); the final word on live decisions (`2026-12-27-directive-live-decisions.md`).
 
@@ -31,7 +30,7 @@ Done items are in `board/decisions/` and this file's history.
 | `TE-1` | ATRIO 2.10, used first and completed later (`board/tasks/TE-1/TE-1.md` holds the order) | T-1 to T-7, T-11, T-12, T-20, T-22 and T-25 are on `main`; T-8 ran live and passed 23 of 24 checks: the hand-over line came one request late, T-27 mended it, and the second run is signed, 24 of 24; T-9 is achieved: the new words are in force, all three windows work by them, and T-31 went the whole way; T-13, T-14, T-15, T-16 and T-19 left 2.10 |
 | `T-24` | The merge tool uses the key of CEO-52 | Achieved: the key is there, and GitHub answers with 5,000 questions an hour in place of 60 |
 | `T-17` | The status command (`2026-12-26-directive-the-status-command.md`) | Switched on with your yes on 27 December, 06:01; waits for one try on your phone |
-| `T-45`, `T-46` | Live decisions: brought back by a command, and the VS Code extension 0.9.0 (`2026-12-27-directive-live-decisions.md`) | The command is achieved; the extension is finished; you said yes, its Team Lead publishes it |
+| `T-45`, `T-46` | Live decisions: brought back by a command, and the VS Code extension 0.9.0 (`2026-12-27-directive-live-decisions.md`) | The command is achieved; the extension 0.9.0 is published as a trial version on GitHub; it goes onto your PC at a quiet moment |
 | `T-10` | The three benchmark bugs with 2.10 | Measured; the result is private and comes to you on the morning page of 27 December |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |

@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2026-12-26, 19:23, after the first task for other projects was accepted. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2026-12-27, 13:04, after the status command came in and the role pages for other projects were accepted. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -47,7 +47,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - Information is written once, where the work happens, by the program that does the work. Everyone reads from there, the status command and the panel too.
 - A task carries a size, no estimate.
 - Three roles stay, and the Team Lead may build, in a working copy only.
-- `/atrio-status` and the CEO page in VS Code stay. The command is designed and not finished.
+- `/atrio-status` and the CEO page in VS Code stay. The command is in since 2026-12-27.
 - ATRIO's own rules and every release need the CEO's second yes.
 - Version 3 only after much benchmarking. No benchmark data in public before ATRIO has improved.
 
@@ -60,7 +60,9 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6, achieved: the first risky merge had both). The shorter hand-over (T-7) is on `main` too. All are switched on with the new words. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
 
 **Next**
-- The check that only the CEO's own final word turns talk into work is on `main`, not switched on (T-29); it learns first that a tapped word counts (T-43, CEO-68). The status command, the first real use, begins with the CEO's "ship it" to its summary; then the benchmark's three bugs as a check of 2.10, and a week of real use, then the release. The work for other projects has begun (CEO-62): the programs and the standard now go into a project together (T-32, achieved in a made-up project, not yet in a real one). The role pages come next (T-33).
+- The status command is in (T-17), and a closed decision can be brought back (T-45). The check that only the CEO's own final word turns talk into work is on `main`, a tapped word counts (T-29, T-43); it is switched on in an `/atrio` window of the CEO's, then one real talk shows it.
+- For other projects: programs, standard and role pages go into a project (T-32, T-33), tried in made-up ones. Then the board's pages (T-40), the old forms (T-34), a branch that takes pull requests only (T-36), `/atrio` itself (T-18), and the way for projects with roles of their own (T-41, T-42). No release before T-42.
+- The benchmark's three bugs were run with 2.10 (T-10); the result is private. A week of real use follows, then the release.
 
 **Open**
 - The road to the release and its date: the CTO brings one summary.
