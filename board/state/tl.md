@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, 11:35, the first reader passed T-33 at its last head. Seat generation 4.
+Last event covered: 2026-12-27, 11:43, T-33's first failed round, mended at 230fc15e. Seat generation 4.
 
 ## In work
-- **T-33** (`board/tasks/TE-1/T-33.md`, 2 x 2, risky, two readers; design `docs/consults/T-18.md`, part B and "after T-32"; CEO-69 is a yes). Branch `issue/T-33`, worktree `.worktrees/T-33`, pushed at 7a65cf3a943a34b3ee9ba24e19debaebafd4e68f.
-  - *Readers,* all answers recorded: the first, `a216833e9cbbfd5db`: FAIL at b5ad263b, PASS-WITH-MINORS at 18aff18e, PASS at 7a65cf3a. The second, `a782ff75bead3a304`: FAIL at 18aff18e. No failed round. All is mended; the second checks 7a65cf3a since about 11:20, as its round 2.
-  - *Tests:* at 18aff18e 9,971 passed, 57 skipped; the whole run at 7a65cf3a is on (`<scratch>/t33/q<i>.txt`), slow, since another project fills the machine.
+- **T-33** (`board/tasks/TE-1/T-33.md`, 2 x 2, risky, two readers; design `docs/consults/T-18.md`, part B and "after T-32"; CEO-69 is a yes). Branch `issue/T-33`, worktree `.worktrees/T-33`, pushed at 230fc15ef338bc961613ad69d2f0f7282c853f93.
+  - *Readers,* all answers recorded: the first, `a216833e9cbbfd5db`: FAIL at b5ad263b, PASS-WITH-MINORS at 18aff18e, PASS at 7a65cf3a. The second, `a782ff75bead3a304`: FAIL at 18aff18e, FAIL at 7a65cf3a: one untrue line of mine on `autocompact`. **That is the first failed round;** the rule that was wrong: a value defined on another page was described anew, now the head points there. After a second one nothing is merged and the CTO decides. Both check 230fc15e now (the first as round 4, the second as round 3).
+  - *Tests:* at 18aff18e 9,971 passed, 57 skipped; the whole run at 230fc15e is on (`<scratch>/t33/r<i>.txt`), slow, since another project fills the machine.
   - *Then:* both records, the merge with `--on-github` (`tools/plugin_check.py` is proven only there), the result, `built`, the worktree, one line to the CTO.
   - *Trial, only the first found:* the settings had no test against ours; settings that no longer fit the values were not named; `docs/architecture.md`. *Only the second:* five refusals without a test; model ids typed in; the board's refusal in another file's words; the ten keys described nowhere; `PROJECT.md` missing in the note.
   - *For the result:* a settings file that is there never changes (it is named); no tickets' folder and no `PROJECT.md` until T-40 and T-34, nor `docs/gauge.md` and `docs/trust.md`; `~/.claude` in a page is wrong where the config folder is elsewhere; a later line in `this_project` reaches no page that is there; `--replace` sets an agent's `autoCompactWindow` back to ours (both for T-18's text); rule 15 of `docs/architecture.md` could name the roles step (the Architect); "into the public ticket one neutral line" in the Team Lead's page is of the kind of CEO-69 and not among its six (the CTO); no live session.
@@ -63,8 +63,7 @@ Last event covered: 2026-12-27, 11:35, the first reader passed T-33 at its last 
 - `[skip ci]` only on pushes that change `board/` alone. Name the head that a search or a reader read, always.
 - After a hand-over work on at once: an idle window does not compact by itself.
 - A worker's own list of what it did not build is where the holes are: of T-29's, one was a wrong yes. Read it against the ticket before any reader starts.
-- A guard on shell habits blocks a command that holds an explicit `git add <file>` and later `grep -A<n>`, or a commit by path with a search behind it: keep staging and committing in a command of its own.
+- A guard on shell habits blocks a command that stages or commits and holds a search or a long text behind it: staging and committing in a command of its own, a long message from a file. What is blocked has done nothing, so nothing that rests on it goes into the same batch.
 - GitHub's answer on a run is long: print its status and conclusion only.
-- A command that the habit guard blocks has done nothing at all, its files are not written either: write anew before the next step.
 - A commit with `[skip ci]` that changes a page or a skill can turn `main` red unseen: after a window of the CEO's run `skills/atrio/test_words_210.py` on `main`.
 - An agent idle over five minutes with a long window is not woken for more than a small rest.
