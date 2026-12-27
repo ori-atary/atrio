@@ -3,12 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, T-36 is ready and waits for the merge. Seat generation 4.
+Last event covered: 2026-12-27, T-37's branches are cleared away. Seat generation 4.
 
 ## In work
 - **T-36** (`board/tasks/TE-1/T-36.md`) is built, read and tested, head da43c8a17335d20d3befbdefc559728934e82dfe on `issue/T-36`, worktree `.worktrees/T-36`; both readers PASS, recorded; its result stands in the ticket. It waits for the CTO's word for the merge. No agent and no run is on.
   - *When the word is there:* `take T-36`, read the ticket once more, then `tools/merge.py issue/T-36 <that head> --brief T-36 --on-github` with the main interpreter, then `built T-36 --went 1x2`, mend the first line of the result, the state file, one line to the CTO.
-- *Next in the queue:* T-37, the cleanup of merged branches and old worktrees (`board/tasks/single/T-37.md`), not taken yet. T-18 needs T-36.
+- **T-37** (`board/tasks/single/T-37.md`): 80 merged branches and the copies `T-31` and `t-27` are gone. It waits for the CTO's yes to four proposals on open files. *Then:* `take T-37`, look at each copy again, do what was answered, `built T-37 --went 1x1`.
+- Behind these two nothing can be taken: T-46 is not full, T-18 needs T-36.
 - T-34 is on `main` at 95257eb0 (from 3d4f1ed0), built; its result names every test that went and what is left. **From now until T-18 no project is set up from this checkout.**
 - T-40 is on `main` at 2fdd7695 (from 2b5324f5), built; its result says what it left for T-18, T-34, the Architect and the list of finds.
 - **The CTO's order, 27 December:** build T-36; no further merge before the CTO's word: the CEO's `/atrio` window comes first, then the VS Code extension. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed. After that window: `skills/atrio/test_words_210.py` on `main`.
@@ -24,6 +25,7 @@ Last event covered: 2026-12-27, T-36 is ready and waits for the merge. Seat gene
 
 ## Waiting for
 - From the CTO: the word for T-36's merge.
+- From the CTO: yes or no to T-37's four proposals.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
@@ -36,7 +38,7 @@ Last event covered: 2026-12-27, T-36 is ready and waits for the merge. Seat gene
 
 ## Known and written nowhere
 - **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts side by side: `-p tools.check_parts --part <i>/<n>` behind the profile's command. Twelve at once, in the background: 14 minutes, or 32 while another project's tests run (those are never ended).
-- **Worktrees:** 15 older ones stay, each with its reason in the list in `board/tasks/single/T-21.md`. `T-31` is merged; this window stood in it until 2026-12-26, so it goes with T-37, the next cleanup. No branch is deleted, the local `ceo-trio` ones neither, until the CTO says so. `t2-live`: the guard did not let me delete its probe, no other way is tried.
+- **Worktrees and branches:** 13 older copies stay, each with its reason in the list in `board/tasks/single/T-21.md`. Of the branches that are on `main` 14 stay, each with its reason in the list in `board/tasks/single/T-37.md`; those that are not on `main` stay all. `t2-live`: the guard did not let me delete its probe, no other way is tried.
 - `tools/atrio_tasks.py` runs from a worktree with `--project <main checkout>` behind the command, not before it.
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither their names nor their numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
 - **Outside the repository, keep and never publish:** `<scratch>/step0` (UNTOUCHED), `<scratch>/atrio-t8-live-20261226` and `-run2`, `atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`.
