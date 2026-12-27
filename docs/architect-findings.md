@@ -556,3 +556,33 @@ verdict falls for it. What it can do: a reviewer that lost part of its reading p
 **Recommended:** a tool makes the look, because a rule that is never missed when it is skipped stays skipped. The CTO
 has ranked it: backlog item 150, P2. From 2.8 the TL's role skill is planned to name the look; that is a reminder, not a
 guarantee.
+
+## A23 (2026-12-27): the look at the whole over eleven merges, and what no task asks for yet
+
+**Looked at together:** T-27's merge to T-33's (`24c08254` to `d12ab6f0`): the CEO's final word, the tickets, the asks and
+their log, the status page, the guard's new reading of commands, what a project gets. *Followed from end to end:* a
+made-up project, set up and then used from its own copy. *Not looked at:* the private tasks' second halves, the plugin's
+sources, the VS Code extension.
+
+**The parts fit.** The tickets, the asks, the log and the status page each have one reader that the others use. All of
+them ran on the live board without a fault. The guard needs about a tenth of a second for a command of 200 lines, so the
+second reading of T-39 costs nothing that is felt.
+
+**What to do, the worst first:**
+1. **Nothing for other projects has carried one task to a merge in a live project.** Set-up, copy, roles and board are
+   each tried, mostly in tests. T-18 ends when three roles have booted. *Recommended:* T-18's proof gets one small task in
+   its practice project, from the ticket through a real reader and `record_review.py` to the merge by the project's own
+   copy of the merge tool. T-44 was a fault that only this road would have shown.
+2. **`board/PROJECT.md` is behind,** and each Team Lead reads it first. It says that the status command is not finished,
+   that T-29 still has to learn that a tapped word counts, and that the role pages come next. All three are merged.
+3. **The trial of the second reader has its five tasks** (CEO-49). In T-29, T-32, T-33 and T-45 the second found something
+   real in a head that the first had passed or whose findings were mended: a crash, an answer lost from the log, checks
+   without a test. In T-44 both found nothing. *Recommended:* keep it for risky tasks. What the count can't say is
+   whether the other model finds it or simply a second look.
+
+**What the readers found again and again** is now in `docs/trust.md`, part 1: a new refusal is tried without itself, and a
+form that another program reads is read back in a test (item 210). Rule 15 and two missing interfaces are in
+`docs/architecture.md` (item 212's part).
+
+**The release:** nothing that is merged speaks against it. What is still missing does: T-40, T-34, T-36, T-18, T-41, T-42,
+and point 1.
