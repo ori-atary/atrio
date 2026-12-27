@@ -21,10 +21,10 @@ Last event covered: 2026-12-27 09:22 local: CEO-72 is a yes, passed on to the vs
 8. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (his yes: CEO-6); three old briefs end or get a ticket before T-34: `atrio-20261224-3`, `atrio-20261225-1`, `atrio-20261225-2`.
 
 ## Waiting for
-- **The CEO:** the `/atrio` window in 3; one try of the status page on the phone; after the publishing a quiet moment to install 0.9.0.
+- **The CEO:** "publish 0.9.0" in the vscode TL's window; the `/atrio` window in 3; the status page on the phone (up since 09:22; it holds no decision that can be answered there, CEO-53 is private, so key result 1 of T-17 waits for the next open decision; key result 3 asked); after the publishing a quiet moment to install 0.9.0.
   And CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
 - **The Architect:** nothing owed. T-41 and T-42 when they come near.
-- **The vscode TL:** publishes 0.9.0 on the recorded yes (`asks/CEO-72.md`), once all seven public checks have passed; then says how it is installed.
+- **The vscode TL:** has the yes (`asks/CEO-72.md`), and waits for the CEO to type "publish 0.9.0" in that window; then seven public checks, the release, the link and the steps to install.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 
