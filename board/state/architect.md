@@ -3,7 +3,7 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-27.** What stood here before: this file at `48dadabd`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**The CTO's order of 2026-12-27: three designs, in this order, one page each in `docs/consults/`: T-41, T-42, T-38.** None is begun. They are due before the Team Lead stands at them; T-40 (in work), T-34, T-36 and T-18 go first. The CTO fills the tickets from them and gets the path of each, one after the other.
+**The CTO's order of 2026-12-27: three designs, in this order, one page each in `docs/consults/`: T-41, T-42, T-38.** **T-41 is written and sent;** T-42 is next. Found on the way, for T-42 too: a file of a project's own under `.claude/` with a sign off the allowed text stops every merge there (private `architect-scripts/kinds.py` counts them, read-only). They are due before the Team Lead stands at them; T-40 (in work), T-34, T-36 and T-18 go first. The CTO fills the tickets from them and gets the path of each, one after the other.
 - **Each page holds:** what will be different, `area` and `not`, the proof, what is out of scope, how it can fail and the way back, and what T-32, T-33 and T-44 have changed in it since.
 - **Sources:** private `tickets/T-35.md`, its top part for T-41 and T-42; the three tickets; `docs/consults/T-18.md`; the merged `atrio_adopt.py` with its new command `roles` (T-33, `d12ab6f0`), read anew.
 - **T-42** rests on answers of the CEO's (the smaller project's board, the larger one's role pages): design it for my recommended answers, and say which part changes on a no.
