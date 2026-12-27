@@ -31,7 +31,9 @@ The command `/atrio-status` that runs both is not in yet: its text stands in
 - **The period** is the last 24 hours, or since the last status if that is longer ago. For a time before the first
   ticket the page lists nothing as finished and says so.
 - **The date of a release** is named only when the epic's header holds it with the decision that gave it:
-  `release: 2027-01-15, <decision file>`. Otherwise the page says that no date has been given.
+  `release: 2027-01-15, <decision file>`. Otherwise the page says that no date has been given. The program looks
+  whether that file is there, not whether it names the day. `atrio_tasks.py check` still calls the line an unknown
+  field.
 - **Each part says how old it is.** Only "Blocked" is written by hand; it carries the day of `Refreshed:` in `BOARD.md`.
 - **What cannot be read is named in its place,** as "Not known": a ticket, a decision, a bullet without a file, git.
 - **A private task** shows its number, its neutral title and where it stands; **a private decision** only its number.
