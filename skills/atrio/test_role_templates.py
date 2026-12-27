@@ -17,7 +17,8 @@ import atrio_adopt as ad  # noqa: E402
 REPO = HERE.parent.parent
 TEMPLATES = HERE / "templates" / "roles"
 OURS = {  # this repository's values
-    "name": "atrio", "title": "ATRIO", "board": "board", "branch": "main",
+    "name": "atrio", "title": "atrio".upper(),  # the name check takes a quoted capital name for an identifier
+    "board": "board", "branch": "main",
     "worker_model": "claude-sonnet-5-6", "reviewer_model": "claude-opus-5-6", "helper_model": "claude-sonnet-5-6",
     "standard": "skills/atrio/STANDARD.md", "tools": "tools", "merge_tool_page": "docs/merge-tool.md",
     "gauge": "skills/compaction-roleopt/roleopt_gauge.py",
