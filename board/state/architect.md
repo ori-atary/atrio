@@ -3,15 +3,9 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-27.** What stood here before: this file at `48dadabd`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**The CTO's order of 2026-12-27: three designs, in this order, one page each in `docs/consults/`: T-41, T-42, T-38.** **T-41 is written and sent;** T-42 is next. Found on the way, for T-42 too: a file of a project's own under `.claude/` with a sign off the allowed text stops every merge there (private `architect-scripts/kinds.py` counts them, read-only). They are due before the Team Lead stands at them; T-40 (in work), T-34, T-36 and T-18 go first. The CTO fills the tickets from them and gets the path of each, one after the other.
-- **Each page holds:** what will be different, `area` and `not`, the proof, what is out of scope, how it can fail and the way back, and what T-32, T-33 and T-44 have changed in it since.
-- **Sources:** private `tickets/T-35.md`, its top part for T-41 and T-42; the three tickets; `docs/consults/T-18.md`; the merged `atrio_adopt.py` with its new command `roles` (T-33, `d12ab6f0`), read anew.
-- **T-42** rests on answers of the CEO's (the smaller project's board, the larger one's role pages): design it for my recommended answers, and say which part changes on a no.
-- **T-38** must say: how one knows that a fetched release is ours, what a newer release on the machine does to the other projects there (all still share the gauge), and what happens without a network. The installer's code is not looked at yet.
-- **No name and no detail of the two real projects** in these pages.
-- Try each idea on the made-up project first (below), as for T-33.
+**The three designs of the CTO's order of 2026-12-27 are written, pushed and sent:** T-41 (`8ecf9dab`), T-42 (`9e3ad764`), T-38 (`95a3d385`), each in `docs/consults/`. The CTO fills the tickets. T-38 and T-42 share `skills/atrio/SKILL.md`: not at the same time. Their trials are private, `architect-scripts/`: `bring_trial.py`, `bring_back.py` (the move and the way back), `fetch_trial.py` (needs the network), `gauge_swap.py` (the gauge changes under an open window; try it again before each release).
 
-**Due after the designs: the look at the whole.** 11 merges since the new words: T-31, T-32, T-29, T-39, T-44, T-17, T-45, T-48, T-43, T-17's docs, T-33. My page says what belongs to it. T-48 I have not seen at all.
+**In work now: the look at the whole.** 11 merges since the new words: T-31, T-32, T-29, T-39, T-44, T-17, T-45, T-48, T-43, T-17's docs, T-33. My page says what belongs to it. T-48 I have not seen at all.
 
 **Owed in `docs/architecture.md`, small:** T-17 is merged (the module `tools/atrio_status.py`, the plan's short form in the interfaces, the file `atrio/status/<project>.json` in the config folder), and T-33 (the command `roles`, the file `.claude/atrio/roles.json`, the templates of the role pages). First look whether somebody wrote it already.
 
