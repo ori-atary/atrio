@@ -3,17 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, 11:55, both readers passed T-33 at 230fc15e. Seat generation 4.
+Last event covered: 2026-12-27, 12:35, T-33 is built. Seat generation 4.
 
 ## In work
-- **T-33** (`board/tasks/TE-1/T-33.md`, 2 x 2, risky, two readers; design `docs/consults/T-18.md`, part B and "after T-32"; CEO-69 is a yes). Branch `issue/T-33`, worktree `.worktrees/T-33`, pushed at 230fc15ef338bc961613ad69d2f0f7282c853f93.
-  - *Readers,* all answers recorded: the first, `a216833e9cbbfd5db`: FAIL at b5ad263b, PASS-WITH-MINORS at 18aff18e, PASS at 7a65cf3a. The second, `a782ff75bead3a304`: FAIL at 18aff18e, FAIL at 7a65cf3a: one untrue line of mine on `autocompact`. **That is the first failed round;** the rule that was wrong: a value defined on another page was described anew, now the head points there. After a second one nothing is merged and the CTO decides. Both passed 230fc15e: the first PASS, the second PASS-WITH-MINORS (left for the result: "positive" is missing where `autocompact` is refused and described).
-  - *Tests:* at 18aff18e 9,971 passed, 57 skipped; the whole run at 230fc15e is on (`<scratch>/t33/r<i>.txt`), slow, since another project fills the machine.
-  - *Then:* the whole run green, the merge with `--on-github` (`tools/plugin_check.py` is proven only there), the result, `built`, the worktree, one line to the CTO.
-  - *Trial, only the first found:* the settings had no test against ours; settings that no longer fit the values were not named; `docs/architecture.md`. *Only the second:* five refusals without a test; model ids typed in; the board's refusal in another file's words; the ten keys described nowhere; `PROJECT.md` missing in the note.
-  - *For the result:* a settings file that is there never changes (it is named); no tickets' folder and no `PROJECT.md` until T-40 and T-34, nor `docs/gauge.md` and `docs/trust.md`; `~/.claude` in a page is wrong where the config folder is elsewhere; a later line in `this_project` reaches no page that is there; `--replace` sets an agent's `autoCompactWindow` back to ours (both for T-18's text); rule 15 of `docs/architecture.md` could name the roles step (the Architect); "into the public ticket one neutral line" in the Team Lead's page is of the kind of CEO-69 and not among its six (the CTO); no live session.
+- **Nothing is in work.** T-33 is built: on `main` at d12ab6f0, result written, worktree gone. No agent, no merge and no background command runs.
+- **Next by the program: T-40** (`board/tasks/TE-1/T-40.md`, 1 x 2, risky, two readers), not taken yet. Begin with `take T-40`, then its ticket, the design it names and `docs/notes/project-copy.md`. What T-33 left for it and for T-34 and T-18 stands in T-33's result ("For T-18"). T-46 is passed over: not full, and the extension's.
 - T-48 (4892c5f3), T-43 (f8e3adc0) and T-17 (its docs at d0e63b7f) are built; results in their tickets. T-17 waits for the CEO's one use on the phone, at the CTO's acceptance. T-43 is switched on nowhere; its result holds the lines for the window.
-- **From the CTO, 2026-12-26, after T-29:** CEO-69 is a yes: T-33 is free up to its merge. After it what `next` gives; T-46 belongs to the extension's Team Lead.
+- From the CTO, 2026-12-26: after T-33 what `next` gives; T-46 belongs to the extension's Team Lead.
 - T-29 (8aa80402) is switched on nowhere: the key comes in an `/atrio` window; what is open stands in its ticket.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
@@ -27,14 +23,14 @@ Last event covered: 2026-12-27, 11:55, both readers passed T-33 at 230fc15e. Sea
 
 ## Decided, and where
 - What 2.10 is and what left it: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `board/decisions/2026-12-25-directive-atrio-2-10.md`, `board/tasks/TE-1/TE-1.md`. ATRIO's own rules and releases need the CEO's second yes.
-- T-1 to T-9, T-11, T-12, T-17, T-20 to T-22, T-24, T-25, T-27, T-29, T-31, T-32, T-39, T-43, T-44, T-45, T-48: built, heads and results in their tickets. T-9, T-21, T-31, T-39, T-44 and T-45 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
+- T-1 to T-9, T-11, T-12, T-17, T-20 to T-22, T-24, T-25, T-27, T-29, T-31, T-32, T-33, T-39, T-43, T-44, T-45, T-48: built, heads and results in their tickets. T-9, T-21, T-31, T-39, T-44, T-45 and T-48 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
 - Older lanes, contracts, minutes: `board/briefs/<brief>/lanes.md`. The ids of all messages handled before 2.10's words: this file at 339b9127.
 - **Never pushed, for good:** every branch of the parked engine (There 0d3ecb9b, Never 505dc40b, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1, Delivery 23a238a5; backup `<private>/team-engine/backup-20261224/`), request 1's older branches and records, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no figure of the benchmark goes into anything pushed. Nothing starts on the engine, and none of its tests runs on Windows.
 - **The bounds of the lab and the benchmark** (the CTO's and the bench TL's words): no lab run spends on the benchmark's key, only the CTO opens it, and no sign-in file is copied, moved or made. On the Linux machine only the folder of T-8's live run is ours; nobody lists, reads or starts anything else there. In the benchmark's repository I read only the one file named to me (`SIDE_C_NEEDS.md`). Nobody who builds, designs or reviews the engine sees a task or a result of the long test.
 - The security program's settings are the CEO's alone: no role changes them, looks for a way round them, or asks an agent to.
 
 ## Known and written nowhere
-- **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts side by side: `-p tools.check_parts --part <i>/<n>` behind the profile's command. Twelve parts at once took 14 minutes on 2026-12-26 (20 cores, 9,354 passed, 57 skipped), ten took 28 while the machine was busy: twelve, in the background.
+- **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts side by side: `-p tools.check_parts --part <i>/<n>` behind the profile's command. Twelve parts at once took 14 minutes on 2026-12-26 (20 cores, 9,354 passed, 57 skipped), ten took 28 while the machine was busy: twelve, in the background. With another project's tests on the machine it took 32 on 2026-12-27; those are never ended.
 - **Worktrees:** 15 older ones stay, each with its reason in the list in `board/tasks/single/T-21.md`. `T-31` is merged; this window stood in it until 2026-12-26, so it goes with T-37, the next cleanup. No branch is deleted, the local `ceo-trio` ones neither, until the CTO says so. `t2-live`: the guard did not let me delete its probe, no other way is tried.
 - `tools/atrio_tasks.py` runs from a worktree with `--project <main checkout>` behind the command, not before it.
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither their names nor their numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
@@ -67,3 +63,6 @@ Last event covered: 2026-12-27, 11:55, both readers passed T-33 at 230fc15e. Sea
 - GitHub's answer on a run is long: print its status and conclusion only.
 - A commit with `[skip ci]` that changes a page or a skill can turn `main` red unseen: after a window of the CEO's run `skills/atrio/test_words_210.py` on `main`.
 - An agent idle over five minutes with a long window is not woken for more than a small rest.
+- A value or a rule that another page defines is never described anew, only named with that page: one line in my own words on `autocompact` cost T-33 a failed round.
+- Of two readers' findings on one head make one commit: each new head costs both readers and the whole run. A small should-fix after the last PASS goes into the result.
+- Start the whole run only when no mend is due any more, and after the last edit once.
