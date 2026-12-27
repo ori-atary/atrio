@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 21:42 local: both readers say FAIL on T-18 at f15ce88c; the Team Lead mends all findings and my three points (in the ticket, the third a must: the road for the CEO's own rule changes) in one commit, then the same readers, then the live try. The way is free for the CEO's second window, its page has no hold.
+Last event covered: 2026-12-27 22:13 local: T-18's mends are at 583dbefa with both readers; the Team Lead's question on a changed copy of the standard is answered in the ticket (yes, and one sentence more in sections 6 and 8). The way is free for the CEO's second window, its page has no hold.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
