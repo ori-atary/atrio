@@ -24,7 +24,7 @@ Last event covered: 2026-12-27 02:26 local: panel 0.9.0 is ready, CEO-72 asks fo
 - **The CEO:** CEO-72, publish panel 0.9.0 (show the pictures with it; the vscode TL pushes only on the CEO's own word typed in their window, so tell the CEO that; then a quiet moment to install).
   And CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
 - **The Architect:** nothing owed. T-41 and T-42 when they come near.
-- **The vscode TL:** a reading of the last touch, one whole run of the tests on e5a9cfe, and the paths of the pictures. One round failed by our rule, not four (I read their list); key result 1 of T-46 is met on a made-up project, 2 and 3 are the CEO's.
+- **The vscode TL:** nothing owed: all checks on e5a9cfe are done; the pictures are in `.claude/reviews/pictures-0.9.0/` of that repository. They wait for the CEO's word on CEO-72, typed in their window. Key result 1 of T-46 is met on a made-up project, 2 and 3 are the CEO's.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 
