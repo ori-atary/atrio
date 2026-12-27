@@ -26,7 +26,7 @@ here changes only together with the template, on a branch, and never in a docs-o
 
 | Module | What it is | Its page |
 |---|---|---|
-| `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script, the board's templates and the delivered copy of the programs a project gets | `adopting.md`, `releases.md` |
+| `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script, the templates of the board and of the role pages, and the delivered copy of the programs a project gets | `adopting.md`, `releases.md` |
 | `skills/compaction-roleopt/` | the context gauge and the skill that installs it | `gauge-failures.md`, `seat-files.md` |
 | `skills/roadmap-page/` | the roadmap page: a template, a fill script, a check | its own `SKILL.md` |
 | `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `premerge.py`, `atrio_check.py`; the path module is also the one way the tools run git), the CEO's asks as files (`atrio_asks.py`), the log of decisions (`atrio_log.py`), the meeting window (`atrio_meeting.py`), the spend report (`atrio_spend.py`), the command that records a reader's verdict (`record_review.py`), the task tickets and their queue (`atrio_tasks.py`; all of these travel into a project, rule 2), the program that records the CEO's final word from what the CEO typed (`final_word.py`, which does not travel; switched on nowhere yet), the CEO's status page (`atrio_status.py`, which does not travel; it draws with the roadmap page's scripts), the signing run's harness (`signing/`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md`, `tasks.md`, `meeting.md`, `status.md` |
@@ -162,7 +162,8 @@ The boundaries:
     2026-12-14 (`consults/atrio-20261214-9.md`, section 4); the CTO ruled it into brief `atrio-20261214-8`.
 15. **A step that writes into a project keeps what is there.** `atrio_adopt.py` replaces no file of the project
     by itself: a copy that differs stops it (replacing it is an upgrade, asked for by name), an existing hook is
-    left as it is, and the board step writes only what is absent. Held by: its tests. Decided: `board/decisions/2026-12-12-guard-delivery-road.md`; briefs
+    left as it is, and the board step writes only what is absent. The step `roles` writes all its files or none, stops at a
+    page that differs, and never changes a settings file that is there; it names what no longer fits (T-33). Held by: its tests. Decided: `board/decisions/2026-12-12-guard-delivery-road.md`; briefs
     `atrio-20261214-1` and `atrio-20261214-8`.
 16. **The context plan has one vocabulary, and it lives in two pages:** the lines a role works by in `gauge.md`, the
     amounts between them in `gauge-failures.md`, "The lines, by the rule" (until 2.10 in STANDARD §8). Every tracked text, every line the gauge prints and every page here uses those names: the boot load,
@@ -223,6 +224,8 @@ such a task is risky (STANDARD section 2).
 | A board template's headings, which carry the standard's words (§8, §13 rule 6, §14 rule 1) | a lane, tied by a test | `atrio_adopt.py board`; the cap check reads `BOARD.md` by name | `adopting.md`, `atrio-check.md` |
 | `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio`; `upstream.json` also the setup check | `releases.md`, `adopting.md` |
 | The installer's command line | - | the README, adopters | `adopting.md`, `releases.md` |
+| A decision for the CEO, `<records>/asks/CEO-<n>.md`: its header, its parts, and the fixed words `brought back:` | `atrio_asks.py`; the CTO, for its text | the log, the status page, the setup check, the VS Code panel | `atrio-check.md` |
+| `atrio/status/<project>.json` in the config folder: when the CEO last read a status, and its link | `atrio_status.py shown` | `atrio_status.py page` | `status.md` |
 | The roadmap page's plan | a CTO; its short form `atrio_status.py` | the fill and check scripts | `skills/roadmap-page/references/data.md` |
 | A message's id, `<brief-id>/<role>/<n>`; since v2.8 a named Team Lead seat writes its seat's name in the role's place | each sender | every role | the standard before 2.10 (§7); since 2.10 a message is one line with a path and needs no id |
 

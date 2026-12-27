@@ -4,6 +4,8 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 
 ## 1. Testable: the builder
 - **Each refusal has two tests:** what must be refused, and its harmless neighbour that must pass. *`tools/test_atrio_guard_forms.py`, "near miss".*
+- **Before the first reading, each new refusal is taken out once,** and a test turns red. *In T-29, T-33 and T-45 the readers found 16 checks that no test held; in T-45 the mends were then broken in 20 places, and each was caught.*
+- **A form that another program reads is read back in a test,** by that program's own reader. *T-45: the log lost an answer when a decision came back; T-44: the copy held a sign that the merge tool refuses.*
 - **Git is never faked.** Tests build a real remote and real clones. *`Fixture` in `tools/test_merge.py`.*
 - **The fault is tried too:** git missing, a file that cannot be read. *`test_roleopt_gate1_shell.py`.*
 - **Three systems.** Green on this machine is not enough: the public check runs all tests on Linux, Windows and macOS.
