@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-27 15:32 local.
+Refreshed: 2026-12-27 17:49 local.
 
 ## Decisions waiting
 
@@ -35,7 +35,7 @@ Done items are in `board/decisions/` and this file's history.
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `T-29` | Only your own final word turns talk into work | Finished, with the tapped word (T-43); switched on in a short `/atrio` window of yours, then one real talk |
-| `T-32`, `T-33`, `T-40`, `T-34`, `T-18`, `T-41`, `T-42`, `T-36`, `T-38` | Other projects get 2.10 | T-32, T-33 and T-40 are achieved: programs, standard, role pages and the board's pages go into a project, tried in made-up ones; T-34 is in work, T-36 and T-18 are full; T-42 is new: a project with roles of its own. T-35, for projects on old ATRIO words, left 2.10 |
+| `T-32`, `T-33`, `T-40`, `T-34`, `T-18`, `T-41`, `T-42`, `T-36`, `T-38` | Other projects get 2.10 | T-32, T-33 and T-40 are achieved: programs, standard, role pages and the board's pages go into a project, tried in made-up ones; T-34 is achieved: the old forms are gone; T-36 is in work, T-18 is full; T-42 is new: a project with roles of its own. T-35, for projects on old ATRIO words, left 2.10 |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
 
