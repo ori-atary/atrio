@@ -719,6 +719,22 @@ def test_roles_writes_the_pages_and_settings_of_a_made_up_project(demo):
     assert roleopt["roles"]["demo-tl"] == {"state_file": "journal/state/{seat}.md", "boot_gate": True, "named": True}
 
 
+def test_a_protected_branch_goes_into_the_workers_list_and_changes_nothing_else(demo):
+    roles(demo)
+    without = {rel: read(demo, rel) for rel in SKILL_PAGES + AGENT_PAGES + SETTINGS}
+    for rel in without:
+        (demo / rel).unlink()
+    values(demo, protected_branch="main")
+    roles(demo)
+    config = json.loads(read(demo, ".claude/atrio.json"))
+    assert config["sub_agents"]["demo-worker"]["no_push_to"] == ["trunk", "main"]
+    config["sub_agents"]["demo-worker"]["no_push_to"] = ["trunk"]
+    assert config == json.loads(without.pop(".claude/atrio.json"))
+    assert {rel: read(demo, rel) for rel in without} == without
+    code, out = arm_it(demo)
+    assert code == 0 and out[-1] == "installed", "\n".join(out)
+
+
 def test_a_made_up_project_passes_the_check_before_arming_and_is_armed(demo):
     roles(demo)
     code, out = arm_it(demo)
@@ -1018,6 +1034,9 @@ BAD_VALUES = [
     ({"board": ""}, "board must"),
     ({"board": ".claude/board"}, "docs-class"),
     ({"integration_branch": "a..b"}, "integration_branch"), ({"integration_branch": "issue/x"}, "integration_branch"),
+    ({"protected_branch": "a..b"}, "protected_branch must"), ({"protected_branch": None}, "protected_branch must"),
+    ({"protected_branch": "issue/x"}, "protected_branch must"), ({"protected_branch": "Issue/x"}, "protected_branch must"),
+    ({"protected_branch": "trunk"}, "both trunk"), ({"protected_branch": "Trunk"}, "both trunk"),
     ({"required_check": []}, "required_check"), ({"required_check": "pytest"}, "required_check"),
     ({"autocompact": "400000"}, "autocompact"), ({"autocompact": True}, "autocompact"),
     ({"autocompact": 0}, "autocompact"),

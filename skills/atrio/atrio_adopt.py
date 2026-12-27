@@ -20,12 +20,14 @@
          name. All is written or nothing. A page that is there and differs stops it, unless `--replace`, which renews
          pages and agents and takes over their hook lines and a role page's part "This project" as they are. A
          settings file that is there is never changed; a key that it lacks, or holds with another value, is named. It
-         refuses when git ignores a file. The values, all ten keys; a value that goes
+         refuses when git ignores a file. The values, all ten keys, and one that may be left out; a value that goes
          into a settings file as it is means what the page named here says:
            name                what the commands begin with: lower-case letters, digits, single hyphens, at most 40
            title               the project's name as the pages write it, one line
            board               the board's folder, from the project's root
            integration_branch  a branch's name (docs/merge-tool.md)
+           protected_branch    may be left out: the project's branch that takes pull requests only, where the roles
+                               work on another one; a worker may push to neither (docs/merge-tool.md)
            required_check      a list of words (docs/merge-tool.md)
            risky               a list of patterns, may be empty (docs/merge-tool.md)
            paths               {class: [patterns]}, only what is added to the fixed lists; may be {}
@@ -111,6 +113,7 @@ DOCS_FOLDERS = ("docs/notes", "docs/consults")  # the role pages name them
 VALUES_FILE = ".claude/atrio/roles.json"
 VALUE_KEYS = ("name", "title", "board", "integration_branch", "required_check", "autocompact", "models", "paths",
               "risky", "this_project")
+OPTIONAL_KEYS = ("protected_branch",)  # the project's branch that takes pull requests only (docs/merge-tool.md)
 MODELS = ("worker", "reviewer", "helper")
 # (template in templates/roles/ without .md, its place in the project, a role page with a part "This project"?)
 ROLE_PAGES = tuple((role + end, ".claude/skills/{name}-%s%s/SKILL.md" % (role, end), not end)
@@ -530,7 +533,8 @@ def role_settings(values):
              "governing": ["**/.claude/**", "**/.mcp.json", "**/.worktreeinclude", "**/.gitattributes", ".git/**",
                            ".worktrees/**"]}
     reader = {"no_merge": True, "write_only_outside_repo": True, "no_commit_or_push": True}
-    agents = {name + "-worker": {"no_merge": True, "no_push_to": [branch], "no_write": "governing"},
+    no_push = [branch] + ([values["protected_branch"]] if "protected_branch" in values else [])
+    agents = {name + "-worker": {"no_merge": True, "no_push_to": no_push, "no_write": "governing"},
               name + "-reviewer": reader}
     for role in ROLES:
         tools = ["Read", "Grep", "Glob", "Bash"] + (["WebFetch", "WebSearch"] if role == "architect" else [])
@@ -583,7 +587,7 @@ def role_values(project):
     if not isinstance(values, dict):
         bad("not a JSON object")
     missing = [k for k in VALUE_KEYS if k not in values]
-    unknown = sorted(set(values) - set(VALUE_KEYS))
+    unknown = sorted(set(values) - set(VALUE_KEYS + OPTIONAL_KEYS))
     if missing or unknown:
         bad("; ".join("%s key %s" % (word, ", ".join(keys))
                       for word, keys in (("missing", missing), ("unknown", unknown)) if keys))
@@ -616,6 +620,13 @@ def role_values(project):
         bad(str(exc))
     except merge.Refusal as refusal:
         bad("; ".join(refusal.reasons))
+    if "protected_branch" in values:
+        protected, branch = values["protected_branch"], values["integration_branch"]
+        if not atrio_paths.branch_name_ok(protected) or protected.lower().startswith("issue/"):
+            bad("protected_branch must be a plain branch name outside issue/; leave the key out if there is none")
+        if protected.lower() == branch.lower():
+            bad("integration_branch and protected_branch are both %s: the roles work on a branch of their own, which "
+                "takes a push" % branch)
     return values
 
 
