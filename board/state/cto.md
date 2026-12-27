@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 20:09 local: T-36 is accepted (achieved), T-37 too. The way is free for the CEO's second window, its page fits `main` and has no hold. The Team Lead builds T-18 and merges nothing before my word; its merge also needs the CEO's go for both `SKILL.md`.
+Last event covered: 2026-12-27 21:09 local: T-18 is built (f15ce88c) and with both readers; three points of mine stand in its ticket, the third a must (the road for the CEO's own rule changes). With the go for both `SKILL.md` I tell the CEO that the old audit goes until T-41. The way is free for the CEO's second window, its page has no hold. Nothing is merged before my word.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
