@@ -164,7 +164,8 @@ def test_every_example_fills_and_passes_the_check(path, tmp_path, capsys):
 
 
 def test_there_is_an_example_of_every_shape():
-    assert [p.name for p in EXAMPLES] == ["status.json", "timeline-dates.json", "timeline-hours.json", "train.json"]
+    assert [p.name for p in EXAMPLES] == [
+        "status-today.json", "status.json", "timeline-dates.json", "timeline-hours.json", "train.json"]
 
 
 def test_the_dates_example_shows_progress_by_the_dates():
@@ -514,12 +515,14 @@ def draw(tmp_path, page, actions=(), clipboard="ok"):
     return json.loads(r.stdout)
 
 
-# The drawing of the three examples as the template gave it before the shape "status" came (commit 5da3b3cc). A change
+# The drawing of the three examples as the template gave it before the shape "status" came (commit 5da3b3cc), and of the
+# long status page before its short form came. A change
 # meant for these shapes changes the number here, after the pages were looked at.
 DRAWN_BEFORE = {
     "timeline-dates.json": "3022b2c77c2af9706439",
     "timeline-hours.json": "be77b4a641ed77de0908",
     "train.json": "efbf779fee0fb3b41b68",
+    "status.json": "53c2ec2435d8e5751295",
 }
 
 
@@ -699,7 +702,8 @@ def test_where_the_clipboard_is_refused_the_text_is_shown_selected(clipboard, tm
     got = draw(tmp_path, filled(status()), PICKS + [["click", "copy", None]], clipboard)
     box = by_id(got["drawn"], "copy-text")
     assert got["selected"] == MESSAGE and box["hidden"] is False and got["focused"] == "copy-text"
-    assert "Ctrl+C" in words_of(by_id(got["drawn"], "copy-said"))
+    said = words_of(by_id(got["drawn"], "copy-said"))
+    assert "Ctrl+C" in said and "on a phone, hold the text, then Copy" in said
 
 
 def test_a_changed_answer_takes_the_old_text_away(tmp_path):
@@ -739,6 +743,77 @@ def test_a_page_with_no_record_at_all_still_draws_its_eight_sections(tmp_path):
     assert not err_of(plan)
     asks = section(draw(tmp_path, filled(plan))["drawn"], "The decisions that wait for you")
     assert words_of(asks).endswith("No decision waits for you.")
+
+
+# ---- the short form of a status: the big picture, today, what needs you ----
+
+def today():
+    return example("status-today.json")
+
+
+def test_the_short_form_draws_its_three_parts_and_nothing_else(tmp_path):
+    drawing = draw(tmp_path, filled(today()))["drawn"]
+    assert [words_of(n) for n in by_tag(drawing, "h2")] == ["The big picture", "Today", "What needs you"]
+    assert not by_class(drawing, "st-group")
+    assert words_of(by_class(drawing, "asof")[0]) == "Read on 14/04/2026 at 18:30"
+    top = section(drawing, "The big picture")
+    assert [words_of(by_tag(n, "b")[0]) for n in by_class(top, "st-line")] == [
+        'What "Booking opens" is for', "How much of it is done", "What is still missing"]
+    folded = by_tag(top, "details")
+    assert len(folded) == 1 and not folded[0].get("open") and "T-7: Reminders" in words_of(folded[0])
+    for said in ("Ten members booked a boat", "No date has been given.", "approved on 02/04/2026"):
+        assert said in words_of(top)
+    done, work, stuck = by_class(section(drawing, "Today"), "st-day")
+    assert words_of(done) == "FinishedT-5: Larger dates in the calendar: builtread on 14/04/2026 at 18:30"
+    assert "last sign of life on 14/04/2026 at 17:55" in words_of(work)
+    assert words_of(work).endswith("Not known:T-9: its ticket cannot be read")
+    assert words_of(stuck) == "Stuck, and whyNothing."
+
+
+def test_the_short_form_keeps_the_order_of_the_asks_and_copies_their_answers(tmp_path):
+    got = draw(tmp_path, filled(today()), [["pick", "pick-CEO-2-A", None], ["pick", "pick-CEO-4-B", None],
+                                           ["type", "words-CEO-4", "For guests only."], ["click", "copy", None]])
+    you = section(got["drawn"], "What needs you")
+    assert [n["id"] for n in by_tag(you, "article")] == ["ask-CEO-4", "ask-CEO-2", "ask-CEO-9"]
+    assert "changed on 14/04/2026 at 09:10" in words_of(by_id(you, "ask-CEO-4"))
+    assert words_of(you).endswith("Not known:CEO-7: its file does not hold the form")
+    assert got["copied"] == ["CEO answers (paddle): 2 of 3 open\nCEO-4 r2: B\n> For guests only.\nCEO-2 r1: A"]
+
+
+def test_the_short_form_with_nothing_to_decide_says_so_and_never_beside_what_it_cannot_read(tmp_path):
+    plan = today()
+    plan["status"]["asks"] = {"items": [], "none": True}
+    assert not err_of(plan)
+    you = section(draw(tmp_path, filled(plan))["drawn"], "What needs you")
+    assert words_of(you) == "What needs youNo decision waits for you."
+    plan["status"]["asks"] = {"unread": ["CEO-7: its file does not hold the form"]}
+    assert not err_of(plan)
+    you = section(draw(tmp_path, filled(plan))["drawn"], "What needs you")
+    assert words_of(you) == "What needs youNot known:CEO-7: its file does not hold the form"
+
+
+@pytest.mark.parametrize("path, value, word", [
+    (("readAt",), None, "readAt"), (("readAt",), "2026-04-15T18:30:00+02:00", "readAt"),
+    (("readAt",), "2026-04-14T18:30:00", "readAt"), (("readAt",), "2026-04-14T25:30:00+02:00", "readAt"),
+    (("where", "lines"), [], "three lines"), (("where", "lines", 0, "age"), None, "where.lines[0] has no age"),
+    (("today", "period"), None, "no period"), (("today", "stuck"), None, "today.stuck is absent"),
+    (("today", "finished", "items", 0, "age"), None, "today.finished.items[0] has no age"),
+    (("today", "finished", "items", 0, "text"), 5, "a text"), (("asks", "items", 0, "age"), None, "asks.items[0] has no age"),
+    (("asks", "none"), True, "says it is empty"), (("asks",), {"items": []}, "does not say so"),
+    (("asks", "items", 0, "rev"), 0, "rev"), (("risks",), {"notRecorded": True}, "status.risks is not drawn"),
+    (("asks", "items", 2, "age"), "asked today", "private")])
+def test_check_refuses_a_short_form_that_would_say_less_or_something_false(path, value, word):
+    plan = today()
+    assert not err_of(plan)
+    at = plan["status"]
+    for step in path[:-1]:
+        at = at[step]
+    at[path[-1]] = value
+    if word == "private":  # fill.py refuses it before any page is there
+        with pytest.raises(fill.FillError, match="private"):
+            filled(plan)
+    else:
+        assert any(word in e for e in err_of(plan)), err_of(plan)
 
 
 @pytest.mark.parametrize("key", ["where", "happened", "assumptions", "matters", "risks", "road", "asks", "short"])

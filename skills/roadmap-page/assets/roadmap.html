@@ -198,6 +198,10 @@ button{font:inherit;cursor:pointer}
 .st-list small{display:block;color:var(--text-2);font-size:13px}
 .st-more summary{cursor:pointer;color:var(--accent-strong);font-size:14px}
 .st-more[open] summary{margin-bottom:8px}
+.st-line{display:grid;gap:4px;max-width:75ch}
+.st-line p{overflow-wrap:anywhere}
+.st-day{display:grid;gap:8px}
+.st-day h3{font-size:15px;font-weight:700}
 .st-ask{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 16px;display:grid;gap:8px;min-width:0;overflow-wrap:anywhere}
 .st-ask h3{font-size:15px;font-weight:700;line-height:1.35}
 .st-ask.st-big{border:2px solid var(--accent);padding:18px 20px;gap:12px}
@@ -342,6 +346,7 @@ button{font:inherit;cursor:pointer}
   if (D.shape === 'status') D.live = false; // a status page asks no store for anything
   var TL = D.timeline || {}, AX = TL.axis || { mode: 'units', max: 10 };
   var CTX = { mode: AX.mode === 'dates' ? 'dates' : 'units', week: AX.workweek || [1, 2, 3, 4, 5], today: C.dayOf(new Date()) };
+  var SHORT = D.shape === 'status' && !!(D.status || {}).today; // the short form, which a program fills from the records
   // a status page is the record of its own day: opened later, it must not show progress that nobody has seen
   var NOW_WORD = 'Today';
   if (D.shape === 'status' && C.parseDay(D.asOf) != null && C.parseDay(D.asOf) !== CTX.today) { CTX.today = C.parseDay(D.asOf); NOW_WORD = 'As of'; }
@@ -393,13 +398,15 @@ button{font:inherit;cursor:pointer}
     app.textContent = '';
     // header
     var hd = el('header', 'intro');
-    hd.appendChild(el('p', 'asof', 'As of ' + dateText(C.parseDay(D.asOf) != null ? C.parseDay(D.asOf) : CTX.today)
+    if (SHORT) hd.appendChild(el('p', 'asof', 'Read on ' + day(D.asOf) + ' at ' + String(D.status.readAt).slice(11, 16)));
+    else hd.appendChild(el('p', 'asof', 'As of ' + dateText(C.parseDay(D.asOf) != null ? C.parseDay(D.asOf) : CTX.today)
       + (CTX.mode === 'dates' && D.live ? ' \u00b7 progress as of ' + dateText(CTX.today) : '')));
     var head = D.shape === 'status' ? own : rich;
     hd.appendChild(D.shape === 'status' ? own('h1', null, D.title || 'Roadmap') : el('h1', null, D.title || 'Roadmap'));
     if (D.lead) hd.appendChild(head('p', 'lead', D.lead));
     if (D.note) hd.appendChild(head('p', 'note', D.note));
     app.appendChild(hd);
+    if (SHORT) { renderShort(); return; }
     if (D.shape === 'status') { renderStatus(); return; }
     // where it stands
     if ((D.today && D.today.length) || D.built) {
@@ -618,6 +625,36 @@ button{font:inherit;cursor:pointer}
   function filledRoad() { return (TL.lanes || []).some(function (l) { return l.rows && l.rows.length; }); }
   function has(list) { return !!(list && list.length); }
 
+  function items(sec, list, draw) { var ul = add(sec, el('ul', 'st-list')); list.forEach(function (it) { draw(add(ul, el('li')), it); }); }
+  function plainItem(li, t) { add(li, own('span', null, t)); }
+  function fold(sec, name, list) { var d = add(sec, el('details', 'st-more')); add(d, el('summary', null, name + ' (' + list.length + ')')); items(d, list, plainItem); }
+
+  // the short form: the big picture, today, what needs you. Each part says how old it is, and what cannot be read is named in its place
+  function renderShort() {
+    var P = D.status, T = P.today;
+    function section(title) { var sec = add(app, el('section')); add(sec, el('h2', null, title)); return sec; }
+    var top = section('The big picture');
+    P.where.lines.forEach(function (x) {
+      var box = add(top, el('div', 'st-line')); add(box, el('b', null, x.label)); add(box, own('p', null, x.text));
+      if (has(x.folded)) fold(box, 'Show them', x.folded);
+      if (has(x.open)) { add(box, el('p', 'st-quiet', 'Still open before it is done:')); items(box, x.open, plainItem); }
+      if (x.after) add(box, own('p', null, x.after));
+      add(box, el('small', 'st-quiet', x.age));
+    });
+    var now = section('Today');
+    add(now, own('p', 'st-quiet', T.period));
+    [['Finished', T.finished], ['In work', T.inWork], ['Stuck, and why', T.stuck]].forEach(function (g) {
+      var box = add(now, el('div', 'st-day')), G = g[1]; add(box, el('h3', null, g[0]));
+      if (has(G.items)) items(box, G.items, function (li, x) { add(li, own('span', null, x.text)); add(li, el('small', null, x.age)); });
+      if (has(G.notKnown)) { add(box, el('p', 'st-quiet', 'Not known:')); items(box, G.notKnown, plainItem); }
+      if (!has(G.items) && !has(G.notKnown)) add(box, el('p', 'st-none', 'Nothing.'));
+    });
+    var K = P.asks, you = section('What needs you');
+    if (has(K.items)) renderAsks(you, K.items, P.project);
+    else if (!has(K.unread)) add(you, el('p', 'st-none', 'No decision waits for you.'));
+    if (has(K.unread)) { add(you, el('p', 'st-quiet', 'Not known:')); items(you, K.unread, plainItem); }
+  }
+
   function renderStatus() {
     var P = D.status || {}, missing = [];
     function group(name) { add(app, el('p', 'st-group', name)); }
@@ -628,7 +665,6 @@ button{font:inherit;cursor:pointer}
       else { add(sec, el('p', 'st-none', none || 'Not recorded.')); if (!none) missing.push(title); }
       add(app, sec);
     }
-    function items(sec, list, draw) { var ul = add(sec, el('ul', 'st-list')); list.forEach(function (it) { draw(add(ul, el('li')), it); }); }
 
     group('What');
     var W = P.where || {};
@@ -691,6 +727,7 @@ button{font:inherit;cursor:pointer}
   function renderAsks(sec, asks, project) {
     var big = asks.filter(function (a) { return !a.private && isBig(a); });
     var rest = asks.filter(function (a) { return a.private || !isBig(a); });
+    var order = SHORT ? asks : big.concat(rest); // the short form keeps the plan's order: what blocks work stands first
     add(sec, el('p', 'st-quiet', asks.length + ' wait for you. ' + (big.length ? 'Big: ' + big.map(function (a) { return a.id; }).join(', ') + '.' : 'None of them is big.')));
     add(sec, el('p', 'st-quiet', 'Your answers are not kept: a reload loses them. \u201cCopy my answers\u201d copies them; paste them into the CTO\u2019s window.'));
     var count = el('p'), copy = el('button', null, 'Copy my answers'), note = el('p', 'st-quiet'), box = el('textarea');
@@ -701,7 +738,7 @@ button{font:inherit;cursor:pointer}
 
     function entries() {
       var out = [];
-      big.concat(rest).forEach(function (a) {
+      order.forEach(function (a) {
         var x = ANSWERS[a.id];
         if (a.private || !x || !x.choice) return; // left open: nothing of it is sent, words or not
         var words = x.words.trim();
@@ -729,12 +766,12 @@ button{font:inherit;cursor:pointer}
       function done() { note.textContent = 'Copied. Paste it into the CTO\u2019s window.'; }
       function refused() {
         box.hidden = false; box.value = text; box.focus(); box.select();
-        note.textContent = 'The browser did not allow copying. The text is selected: press Ctrl+C (on a Mac, Cmd+C), then paste it into the CTO\u2019s window.';
+        note.textContent = 'The browser did not allow copying. The text is selected: press Ctrl+C (on a Mac, Cmd+C; on a phone, hold the text, then Copy), then paste it into the CTO\u2019s window.';
       }
       try { navigator.clipboard.writeText(text).then(done, refused); } catch (e) { refused(); }
     });
 
-    big.concat(rest).forEach(function (a) { add(sec, askCard(a, update)); });
+    order.forEach(function (a) { add(sec, askCard(a, update)); });
     var bar = add(sec, el('div', 'st-bar')), top = add(bar, el('div', 'st-barline'));
     add(top, count); add(top, copy); add(bar, note); add(bar, box);
     // the bar stays over the foot of the window: what takes the focus is scrolled clear of it, however tall it is
@@ -749,6 +786,7 @@ button{font:inherit;cursor:pointer}
     if (a.private) { add(card, el('p', null, 'Private: see the CTO\u2019s window.')); return card; }
     if (big) add(top, el('span', 'chip next', 'Big decision'));
     if (a.blocks) add(top, el('span', 'chip mid', 'Work waits for it'));
+    if (a.age) add(top, el('span', null, a.age));
     add(card, own('h3', null, a.question));
     add(card, reachLine(a));
     var x = ANSWERS[a.id] = { choice: '', words: '', left: false }, opts = a.options || [], rec = a.recommended || {};

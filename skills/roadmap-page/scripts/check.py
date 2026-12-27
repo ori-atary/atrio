@@ -29,6 +29,9 @@ ASK_TYPES = ["decision", "input", "action"]
 PRIVATE_KEYS = {"id", "private", "letters"}
 ASK_ID_RE = re.compile(r"CEO-[1-9][0-9]*\Z")
 LETTER_RE = re.compile(r"[A-Z]\Z")
+READ_AT_RE = re.compile(r"(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d[+-]\d{2}:\d{2}\Z")
+SHORT_PARTS = {"project", "readAt", "where", "today", "asks"}
+TODAY_PARTS = ("finished", "inWork", "stuck")
 PROJECT_RE = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*\Z")  # as the asks' program takes it
 
 
@@ -99,19 +102,22 @@ def part(name, item, **more):
     return dict({"notRecorded": bool, "stale": stale}, **more, **({name: [item]} if name else {}))
 
 
-ASK_SHAPE = dict(texts("id", "type", "question", "why", "waits", "goesOn", "reach", "undo"), rev=int, blocks=bool,
+ASK_SHAPE = dict(texts("id", "type", "question", "why", "waits", "goesOn", "reach", "undo", "age"), rev=int, blocks=bool,
                  private=bool, recommended=texts("letter", "why"),
                  options=[texts("letter", "text", "for", "against", "means", "costs")])
 STATUS_PLAN = dict(
     texts("title", "asOf", "dateFormat", "lead", "note", "shape"), live=bool,
-    status=dict(texts("project", "since"),
-                where=part("remains", str, text=str),
+    status=dict(texts("project", "since", "readAt"),
+                where=part("remains", str, text=str,
+                           lines=[dict(texts("label", "text", "age", "after"), folded=[str], open=[str])]),
+                today=dict({"period": str}, **{name: {"items": [texts("text", "age")], "notKnown": [str]}
+                                               for name in TODAY_PARTS}),
                 happened=part("facts", texts("text", "source"), all=[str]),
                 assumptions=part("items", texts("take", "ifWrong", "checked")),
                 matters=part("items", texts("text", "why")),
                 risks=part("items", texts("risk", "ifComes", "weDo")),
                 road=part(None, None),
-                asks=part("items", ASK_SHAPE, none=bool),
+                asks=part("items", ASK_SHAPE, none=bool, unread=[str]),
                 short=part("sentences", str)),
     timeline=dict(
         title=str, legend=texts("scoped", "estimate", "owner", "window", "done", "progress", "milestone"),
@@ -334,6 +340,10 @@ def check_status(D, today, lines, err, warn, check_id):
                 if not x.get(other):
                     warn('status.%s.%s[%d] has no %s: the page says "not said"' % (key, name, i, other))
 
+    if P.get("today") is not None:
+        check_short(D, err)
+        check_asks(D, P.get("asks") or {}, lines, err, warn, check_id)
+        return
     where = section("where", ("text", "remains"))
     if where.get("remains") and not where.get("text"):
         warn('status.where has no text: the page says "not said"')
@@ -350,7 +360,42 @@ def check_status(D, today, lines, err, warn, check_id):
     if short.get("sentences") and not 3 <= len(short["sentences"]) <= 5:
         warn("In short is three to five sentences")
 
-    items = section("asks", ("items",)).get("items") or []
+    check_asks(D, section("asks", ("items",)), lines, err, warn, check_id)
+
+
+def check_short(D, err):
+    """The short form: its three parts are all there, and everything in them says how old it is."""
+    P = D["status"]
+    for key in sorted(k for k in P if k not in SHORT_PARTS and P[k] is not None):
+        err("status.%s is not drawn beside status.today" % key)
+    read = READ_AT_RE.match(P.get("readAt") or "")
+    if not read or read.group(1) != D.get("asOf"):
+        err("status.readAt is the time of reading with its zone (2026-04-14T18:30:00+02:00), on the day asOf")
+    lines = (P.get("where") or {}).get("lines") or []
+    if len(lines) != 3:
+        err("status.where.lines holds %d, not the three lines of the big picture" % len(lines))
+    aged = [("where.lines[%d]" % i, x, ("label", "text", "age")) for i, x in enumerate(lines)]
+    if not P["today"].get("period"):
+        err("status.today has no period")
+    for name in TODAY_PARTS:
+        if P["today"].get(name) is None:
+            err('status.today.%s is absent: an empty one is {"items": []}' % name)
+        aged += [("today.%s.items[%d]" % (name, i), x, ("text", "age"))
+                 for i, x in enumerate((P["today"].get(name) or {}).get("items") or [])]
+    asks = P.get("asks") or {}
+    if not (asks.get("items") or asks.get("unread")) and asks.get("none") is not True:
+        err('status.asks is empty and does not say so: "none": true')
+    if (asks.get("items") or asks.get("unread")) and asks.get("none"):
+        err("status.asks says it is empty and is not")
+    aged += [("asks.items[%d]" % i, x, ("age",)) for i, x in enumerate(asks.get("items") or []) if not x.get("private")]
+    for where, item, keys in aged:
+        for key in keys:
+            if not item.get(key):
+                err("status.%s has no %s" % (where, key))
+
+
+def check_asks(D, asks, lines, err, warn, check_id):
+    items = asks.get("items") or []
     big = private = 0
     ask_ids = set()  # the page keeps an ask and a timeline row of one id apart
     for i, a in enumerate(items):
