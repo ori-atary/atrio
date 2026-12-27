@@ -16,6 +16,7 @@ After 2.10:
 - T-30 who builds better, the Team Lead on Opus or a worker on Sonnet
 - T-26 two small points in the gauge from the hand-over's readers
 - T-28 the gauge speaks after a command that failed
+- T-47
 
 Left 2.10 on 2026-12-25; each comes back only if it was missed in real use. They stay in this list because each ticket must be in one; none is full, so nobody can take one:
 

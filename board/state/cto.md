@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 02:16 local: T-39 is merged (169dab2e) and accepted; its public check, run 52030010759, was still running; the vscode TL runs a live test.
+Last event covered: 2026-12-27 02:17 local: T-47 (private, small, late in the order) holds what T-39 left; T-44 is at the Team Lead; the vscode TL runs a live test.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
