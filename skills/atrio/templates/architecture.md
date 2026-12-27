@@ -1,8 +1,6 @@
 # The architecture's standing rules
 
-The rules of this project's architecture that outlast a brief, in one place. The Architect decides and records them
-(STANDARD §2 and §3); a rule binds once it is recorded here. A change that departs from a rule here without citing it
-is a review finding (STANDARD §13 rule 3).
+The rules of this project's architecture that outlast a task, in one place. The Architect decides them, and a rule binds once it stands here. Whoever must depart from one asks the Architect before building; the reader holds each change against this page.
 
 Each rule names where it was decided. A rule changes by a dated line from the Architect, never silently.
 
