@@ -8,8 +8,9 @@ Both build the plugins first with tools/build_plugin.py, into the scratch folder
 
 claude-code: validates the built plugin with `claude plugin validate --strict`, installs it from a scratch local
 marketplace into a scratch Claude Code config folder (CLAUDE_CONFIG_DIR), and then, from the INSTALLED copy, takes
-the mechanical steps /atrio and /compaction-roleopt give, in a scratch git project: the profile, the board, the copy of
-the programs and of the standard into the project, the gauge's stable copy and its eight hooks, the guard's gate and arming.
+the mechanical steps /atrio and /compaction-roleopt give, in a scratch git project: the profile, the copy of the
+programs and of the standard into the project, the role pages and settings, the board, the gauge's stable copy and its
+eight hooks, the guard's gate and arming.
 It then checks the guard refuses what it must (a role's governing write, a worker's governing write), runs each gauge
 hook command as written with a sample event, updates the plugin to a new version, removes the old version's folder,
 and checks that the hooks still run and the gauge's own `hooks` check still passes.
@@ -34,26 +35,11 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = os.path.abspath(sys.executable)
 P = "harbor"
 ROLES = (P + "-cto", P + "-architect", P + "-tl")
-CONFIG = {
-    "required_check": ["{python}", "-m", "unittest", "-q"],
-    "paths": {
-        "code": ["src/**"],
-        "docs": ["README.md", "docs/**", "board/**"],
-        "ceo_gated": ["**/CLAUDE.md", "**/CLAUDE.local.md", "**/AGENTS.md"],
-        "governing": ["**/.claude/**", "**/.mcp.json", "**/.worktreeinclude", "**/.gitattributes"],
-    },
-    "write_allowlist": {
-        P + "-cto": ["board/BACKLOG.md", "board/CHARTER.md", "board/briefs/**", "board/decisions/**",
-                     "board/state/cto.md", "docs/**"],
-        P + "-architect": ["board/state/architect.md", "docs/**"],
-        P + "-tl": ["board/briefs/**", "board/reviews/**", "board/state/tl.md", "docs/**"],
-    },
-    "spawn_agent_types": {"cto": [P + "-cto-helper"], "architect": [P + "-architect-helper"],
-                          "tl": [P + "-worker", P + "-reviewer", P + "-tl-helper"]},
-    "sub_agents": {
-        P + "-worker": {"no_merge": True, "no_push_to": ["main"], "no_write": "governing"},
-        P + "-reviewer": {"no_merge": True, "write_only_outside_repo": True, "no_commit_or_push": True},
-    },
+VALUES = {  # what /atrio's window writes to .claude/atrio/roles.json; the branch and the board are not the usual ones
+    "name": P, "title": P, "board": "journal", "integration_branch": "trunk",
+    "required_check": ["{python}", "-m", "unittest", "-q"], "autocompact": 400000,
+    "models": {"worker": "model-w", "reviewer": "model-r", "helper": "model-h"},
+    "paths": {"code": ["src/**"]}, "risky": [], "this_project": {},
 }
 EVENTS = (("UserPromptSubmit", None, "prompt"), ("PostToolUse", "*", "post-tool"), ("PreCompact", None, None),
           ("SessionStart", "compact|resume", "session-start"), ("Stop", None, "stop"),
@@ -211,21 +197,26 @@ def claude_code():
 
     project = os.path.join(base, P)
     os.makedirs(project)
-    git(["init", "-q", "-b", "main"], project)
-    put(project, ".claude/atrio.json", json.dumps(CONFIG, indent=2))
-    put(project, ".claude/roleopt.json", json.dumps({"autocompact": 400000, "roles": {
-        r: {"state_file": "board/state/%s.md" % r.rsplit("-", 1)[1], "boot_gate": True} for r in ROLES}}))
-    for role in ROLES:
-        put(project, ".claude/skills/%s/SKILL.md" % role,
-            "---\nname: %s\ndescription: >\n  The %s of the harbor project.\n---\nBody.\n" % (role, role))
+    git(["init", "-q", "-b", "trunk"], project)
+    put(project, ".claude/atrio/roles.json", json.dumps(VALUES, indent=2))
     put(project, ".gitignore", ".claude/settings.local.json\n")
     put(project, "README.md", "harbor\n")
     git(["add", "-A"], project)
     git(["commit", "-qm", "scratch project"], project)
 
-    for step in ("board", "copy"):
+    for step in ("copy", "roles", "board"):
         code, out = run([PY, "-I", os.path.join(skill, "atrio_adopt.py"), step], cwd=project, env=env)
         check(code == 0, "atrio_adopt.py %s, from the installed copy" % step, out[-400:])
+    pages = [os.path.join(d, n) for d, _, names in os.walk(os.path.join(project, ".claude")) for n in names
+             if os.path.basename(d).startswith(P + "-") or d.endswith("agents")]
+    gaps = [p for p in pages if "{{" in open(p, encoding="utf-8").read()]
+    check(len(pages) == 11 and not gaps, "eleven role pages and agents written, no gap left",
+          "%d pages, gaps in %s" % (len(pages), ", ".join(gaps)))
+    put(project, "journal/tasks/BACKLOG.md", "# The order\n")  # by hand: `board` makes no tickets folder yet
+    code, out = run([PY, "-I", os.path.join(project, ".claude", "atrio", "tools", "atrio_tasks.py"), "new", "task",
+                     "Paint the door"], cwd=project, env=env)
+    check(code == 0 and os.path.isfile(os.path.join(project, "journal", "tasks", "single", "T-1.md")),
+          "a ticket lands on the project's own board", out[-400:])
     with open(os.path.join(project, ".claude", "atrio", "tools", "upstream.json"), encoding="utf-8") as handle:
         how = json.load(handle).get("installed_from", "")
     check(how.startswith("plugin "), "upstream.json records a plugin install", how)
