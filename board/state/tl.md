@@ -6,11 +6,14 @@ This file is public: name a file outside the repository by a placeholder, never 
 Last event covered: 2026-12-27, 12:40, T-40 is taken. Seat generation 4.
 
 ## In work
-- **T-40** (`board/tasks/TE-1/T-40.md`, 1 x 2, risky, two readers; design: its own part "Decided by the Architect" and `docs/consults/T-18.md`, part C) is taken. Worktree `.worktrees/T-40`, branch `issue/T-40` from c34c30f4. Nothing is built yet; what is committed on the branch counts. No agent, no merge and no background command runs.
+- **T-40** (`board/tasks/TE-1/T-40.md`, 1 x 2, risky, two readers; design: its own part "Decided by the Architect" and `docs/consults/T-18.md`, part C) is taken. Worktree `.worktrees/T-40`, branch `issue/T-40` from c34c30f4. Nothing is built yet; no agent, no merge and no background command runs.
+  - *Read so far:* `board`, `_write_board` and `TEMPLATES` in `skills/atrio/atrio_adopt.py`, the templates `BACKLOG`, `BOARD`, `state`, `architecture`, `docs/gauge.md`, `docs/glossary.md`. Not yet: `docs/trust.md`, `atrio_asks.py` and `atrio_check.py` on the headings of `BOARD.md`, the gauge's `front_page`, `test_roleopt_gates.py`, `test_atrio_check_board.py`.
+  - *What the ticket does not say:* `docs/gauge.md` holds more that is true only here than its two gaps: `/atrio-tl-oldtonew` (the project's name), and `docs/gauge-failures.md` and `docs/seat-files.md`, which no project gets: an address, as `{{merge_tool_page}}` gives one. Filled with our values it still equals ours. The upper glossary has no gap.
+  - *My assumption, for the result:* the gaps come from `.claude/atrio/roles.json` through `role_values` and `role_gaps`, so `board` stops with "run `roles` first" where that file is missing, and writes nothing. Today's text of `/atrio` calls `board` without it, until T-18. `board` writes file by file with no way back; `write_all`, as in `roles`, gives all or nothing.
+  - *Take care:* the fixed `write_allowlist` of `role_settings` and the paths class of each new page; the old forms (`brief`, `lanes`, `consult`, `review`) stay until T-34.
 - T-33 is built: on `main` at d12ab6f0. What it left for T-40, T-34 and T-18 stands in its result ("For T-18") and in `docs/notes/project-copy.md`. T-46 is passed over: not full, and the extension's.
-- T-48 (4892c5f3), T-43 (f8e3adc0) and T-17 (its docs at d0e63b7f) are built; results in their tickets. T-17 waits for the CEO's one use on the phone, at the CTO's acceptance. T-43 is switched on nowhere; its result holds the lines for the window.
-- From the CTO, 2026-12-26: after T-33 what `next` gives; T-46 belongs to the extension's Team Lead.
-- T-29 (8aa80402) is switched on nowhere: the key comes in an `/atrio` window; what is open stands in its ticket.
+- T-17 is built and waits for the CEO's one use on the phone, at the CTO's acceptance. T-43 (f8e3adc0) is switched on nowhere; its result holds the lines for the window.
+- T-29 (8aa80402) is switched on nowhere either.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
 - Old work, not begun again without a word from the CTO; each needs a ticket first:
   - The old tests' list: name every changed old test, run none (`<private>/team-engine/larger-a-answer-2.md`, the CTO's yes `atrio-20261223-1/cto/51`).
@@ -44,7 +47,6 @@ Last event covered: 2026-12-27, 12:40, T-40 is taken. Seat generation 4.
 - Never put a write and the step that rests on it into one batch.
 - No shell command here may start or merely name the Claude program without need, nor run the interpreter with `-`: the guard refuses the whole call, and nothing in it runs (twice on 2026-12-26).
 - A search for a text inside another finds too much ("yes" in a long message): match whole texts or ids before a number is told.
-- Read the branch's own public run before a reader starts: T-8's was red twice, unseen.
 - The merge tool wants the verdict at the last commit that changes code: a docs commit may lie on top, but a verdict on its head is not read.
 - A new skip in a test needs its line in `tools/test_known_skips.py`; a worker is told so.
 - Never cut or join a branch by a merge commit: the merge tool wants a straight line on `main`.
@@ -62,7 +64,6 @@ Last event covered: 2026-12-27, 12:40, T-40 is taken. Seat generation 4.
 - A guard on shell habits blocks a command that stages or commits and holds a search or a long text behind it: staging and committing in a command of its own, a long message from a file. What is blocked has done nothing, so nothing that rests on it goes into the same batch.
 - GitHub's answer on a run is long: print its status and conclusion only.
 - A commit with `[skip ci]` that changes a page or a skill can turn `main` red unseen: after a window of the CEO's run `skills/atrio/test_words_210.py` on `main`.
-- An agent idle over five minutes with a long window is not woken for more than a small rest.
 - A value or a rule that another page defines is never described anew, only named with that page: one line in my own words on `autocompact` cost T-33 a failed round.
 - Of two readers' findings on one head make one commit: each new head costs both readers and the whole run. A small should-fix after the last PASS goes into the result.
 - Start the whole run only when no mend is due any more, and after the last edit once.
