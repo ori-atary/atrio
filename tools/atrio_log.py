@@ -313,9 +313,8 @@ def _ask(n, ask, path):
     entry.title = _flat("CEO-%d: %s" % (n, ask.title))
     end = _flat(ask.parts.get("Answer", ""))
     if given and state != "answered":  # it came back after an answer, and that answer still counts
-        said = _flat(given[1])
-        end = _flat("Answered %s, open again: %s" % (given[0], said) if ask.is_open() else
-                    "Answered %s: %s Then %s: %s" % (given[0], _stop(said), state, end))
+        end = _flat("Answered %s, open again: %s" % (given[0], _flat(given[1])) if ask.is_open() else
+                    "Answered %s: %s Then %s: %s" % (given[0], _stop(_flat(given[1], 110)), state, end))
     entry.decided = end or NONE
     entry.why = _flat(ask.parts.get("Why it matters", "")) or NONE
     request = keys.get("request", "none")

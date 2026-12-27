@@ -203,6 +203,15 @@ def test_an_answer_stays_in_the_log_when_its_ask_comes_back(project, capsys, wor
         assert not (project / DECISIONS / "log" / "2026-05.md").exists()
 
 
+def test_a_long_answer_leaves_room_for_how_its_ask_ended_later(project, capsys):
+    long = "  It had ended: answered, 2026-05-02 11:00.\n  > The brass one, %s\n" % ("and polish it well, " * 20)
+    put(project, DECISIONS + "/asks/CEO-5.md", came_back("withdrawn", back("2026-05-09", long),
+                                                         "closed: 2026-05-12 09:00\n", "The hall is sold."))
+    commit(project, "ask")
+    may = written(project, capsys, "2026-05.md")
+    assert "Answered 2026-05-02: The brass one, and" in may and " ... Then withdrawn: The hall is sold. Why asked" in may
+
+
 @pytest.mark.parametrize("day, state, changes, shown", [
     ("2026-05-02", "open", back("2026-05-09", BRASS), False),
     ("2026-05-02", "answered", back("2026-05-09", BRASS), True),
