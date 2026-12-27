@@ -918,7 +918,7 @@ def test_record_a_consult_each_part_is_held(tmp_path, capsys, over, word):
 
 
 def test_record_a_consult_on_a_departure_states_one_of_three(tmp_path, capsys):
-    asked = "Asked by the CTO on 2026-12-15 under STANDARD § 2, a departure."
+    asked = "Asked by the CTO on 2026-12-15 under STANDARD § 2."  # the sign alone: older consults do not say the word
     assert _consult_file(tmp_path, capsys, _consult(asked=asked, answer="**The answer.** Perhaps."))[0] == 1
     assert _consult_file(tmp_path, capsys, _consult(asked=asked, answer="**The answer.** An exception is recorded."))[0] == 0
 
@@ -930,6 +930,28 @@ def test_record_a_review_header_is_read_as_the_merge_tool_reads_it(tmp_path, cap
     assert "verdict is not one of" in _rec(tmp_path, capsys, _review(header={"verdict": "OK"}))[1]
     code, out = _rec(tmp_path, capsys, _review(header={"must_fix": "[1]"}))  # a PASS with a Must-fix
     assert code == 1 and "does not count it" in out
+
+
+def test_record_a_part_of_a_review_ends_at_the_next_heading(tmp_path, capsys):
+    """A numbered point under "Should fix" is no must-fix, and an empty "Must fix" is not filled by what follows it."""
+    should = "## Should fix\n1. The name says less than it does."
+    code, out = _rec(tmp_path, capsys, _review(should=should))
+    assert code == 0, out
+    code, out = _rec(tmp_path, capsys, _review(must="## Must fix", should=should))
+    assert code == 1 and "## Must fix: empty" in out, out
+
+
+@pytest.mark.parametrize("title", ("# Charter: Harbor", "# Lanes of brief atrio-20261299-3"))
+def test_record_a_record_under_the_title_of_an_old_form_keeps_the_form_of_its_header(title):
+    assert ck.record_form("---\ndate: 2026-12-15\nkind: decision\n---\n%s\n" % title) == "decision"
+    assert ck.record_form(_review(title=title)) == "review"
+    assert ck.record_form("%s\n" % title) in ck.GONE
+
+
+@pytest.mark.parametrize("kind", ("go", "waiver"))
+def test_record_a_go_or_a_waiver_is_known_by_its_kind_also_with_an_id(kind):
+    assert ck.record_form(_go(kind=kind, id="atrio-20261299-5")) == "decision"
+    assert ck.record_form(_go(kind="brief", id="atrio-20261299-5")) == "brief"
 
 
 def test_record_a_review_verdict_and_must_fix_agree_in_header_and_body(tmp_path, capsys):

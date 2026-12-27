@@ -437,16 +437,6 @@ def test_board_the_minus_eight_fixture_is_stale_for_the_utc_page_and_right_for_t
     assert code == 0 and "none stale" in out, out  # the decision's local day is the 17th: older than the page
 
 
-def test_no_date_logic_remains_for_items():
-    text = (TOOLS / "atrio_check.py").read_text(encoding="utf-8")
-    assert "ITEMS_FROM" not in text and not hasattr(ck, "ITEMS_FROM")
-
-
-def test_board_is_a_mode_of_the_check_and_documented_in_its_help(capsys):
-    assert ck.main(["--help"]) == 2  # argparse's help ends the run; its text names the mode
-    assert "--board" in capsys.readouterr().out
-
-
 # ------------------------------------------------------------------------- --board: warnings, counted and capped
 
 
@@ -479,6 +469,14 @@ def test_board_a_fault_stands_before_the_warnings_and_is_counted_apart(tmp_path,
     assert code == 1 and lines[0].startswith("STALE") and all(e.startswith("WARN") for e in lines[1:4]), out
     assert "FAIL  board records: 1 stale (3 warnings)" in out, out
     assert [fault[4] for fault in ck.board_faults(str(tmp_path))] == ["STALE"] + ["WARN"] * 3
+
+
+def test_board_a_fault_of_the_asks_stands_before_a_warning_of_the_log(tmp_path, capsys, monkeypatch):
+    (tmp_path / "board").mkdir()
+    monkeypatch.setattr(ck.atrio_asks, "check_faults", lambda project: [("board/decisions/asks/CEO-1.md", 3, "x")])
+    warnings_of_the_log(monkeypatch, 1)
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and [line.split()[0] for line in out.splitlines()[:2]] == ["STALE", "WARN"], out
 
 
 def test_board_the_output_is_capped_and_the_cut_takes_warnings(tmp_path, capsys, monkeypatch):

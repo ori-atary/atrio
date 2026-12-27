@@ -210,7 +210,7 @@ board note").
 **What it prints.** One `STALE` line for each fault, then one `WARN` line for each warning, each as
 `<file>:<line>: <message> (<owner>)`. The owner is the CTO. At most 50 lines are printed and the rest are counted, so
 the cut takes warnings before faults. The closing line is `ok    board records: none stale` or
-`FAIL  board records: N stale`, with `(N warnings)` after either when there are any. It exits 1 only when a record is
+`FAIL  board records: N stale`, with `(N warnings)` after either when there are any. The gauge, which shows the number at a boot and a prompt, still calls them "a brief with no items: line"; what they are stands here. It exits 1 only when a record is
 stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback.
 
 It reads no brief and no lane file: since 2.10 a task has a ticket (`docs/tasks.md`).

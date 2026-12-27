@@ -196,3 +196,16 @@ def test_the_note_with_one_fault_and_warnings_lists_the_fault_then_counts_the_wa
     out = g.said('prompt', 'B21', 100, prompt='/demo-tl')
     assert out.count('(owner: TL)') == 1 and '6 board warnings' in out, out
     assert out.index('lanes.md:8') < out.index('6 board warnings')
+
+
+def test_the_note_reads_the_real_checks_fault_and_warning(g: G) -> None:
+    dest = g.tmp / 'proj' / 'tools'
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in ('atrio_check.py', 'atrio_paths.py', 'merge.py', 'atrio_asks.py', 'atrio_log.py'):
+        shutil.copy(REAL_TOOLS / name, dest / name)
+    decisions = g.tmp / 'proj' / 'board' / 'decisions'
+    (decisions / 'log').mkdir(parents=True)  # a log, and no git to compare it with: the one warning
+    (decisions / '2026-12-18-x.md').write_text('---\ndate: 2026-12-18\nkind: decision\n---\n# X\n', 'utf-8')
+    (g.tmp / 'proj' / 'board' / 'BOARD.md').write_text('# Board\nRefreshed: 2026-12-17 09:00 local\n', 'utf-8')
+    out = g.said('prompt', 'B22', 100, prompt='/demo-tl')
+    assert 'BOARD.md' in out and '(owner: CTO)' in out and '1 board warning ' in out, out

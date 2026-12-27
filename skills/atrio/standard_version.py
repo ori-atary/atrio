@@ -11,7 +11,6 @@ from pathlib import Path
 STANDARD = Path(__file__).resolve().parent / "STANDARD.md"
 FIRST_LINE = re.compile(r"# The ATRIO standard(?: \(v|, version )([0-9]{1,4}(?:\.[0-9]{1,4})*)(?=[,)\s]|$)")
 
-BEFORE_210 = "holds the words before 2.10"
 FROM_210 = "holds the words of 2.10, and the standard here is older"
 
 

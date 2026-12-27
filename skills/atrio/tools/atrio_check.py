@@ -588,8 +588,8 @@ def run_caps(project, _value=True):
 # check can hold"). It picks the form from the record itself and checks that the record holds it: its parts are
 # there and say something, and what the merge tool reads, it reads the way the merge tool does. It judges: a record
 # that does not hold its form exits 1. It shows form and never truth. A new form is one checker function and one
-# entry in FORMS, and its tests; it is never a new mode. The part names of a review are the template's words (brief
-# -10, section 3; consult -12, section 2); the test that ties the template to the standard ties these names too.
+# entry in FORMS, and its tests; it is never a new mode. The headings of a review are those of `templates/review.md`; a
+# test holds the template to them.
 REVIEW_HEADINGS = ("Must fix", "Should fix", "Nice to have", "Evidence")
 RECORD_NOT_CHECKED = ("Not checked: that anything the record says is true, that a mark is honest, that its advice or "
                       "findings are sound, and where it is filed.")
