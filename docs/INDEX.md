@@ -154,6 +154,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`T-17`](consults/T-17.md) | the status command: one program that reads tickets, git and the open decisions, the page with three parts, and where an open decision lives, so that status and panel show the same | a design for the CTO, 2026-12-26; built, but for the panel's part ([`status.md`](status.md)) |
 | [`T-18`](consults/T-18.md) | other projects get 2.10: six tasks in place of one, what each project then holds, a branch that takes pull requests only, a project with roles and a gauge of its own | a design for the CTO, 2026-12-26; nothing built |
 | [`T-29`](consults/T-29.md) | talk becomes work only on the CEO's own final word: how a program tells what the CEO typed, what counts as the word, where it is asked for | a design for the CTO, 2026-12-26; built, not switched on |
+| [`T-41`](consults/T-41.md) | a project is told which kind it is, what in it is its own, and what would stop a move | a design for the CTO, 2026-12-27; nothing built |
 | [`T-43`](consults/T-43.md) | a tapped "ship it" counts as the CEO's final word | a design for the CTO, 2026-12-26; built with T-29's program, not switched on |
 
 ## What is not here
