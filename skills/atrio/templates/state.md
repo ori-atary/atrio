@@ -1,28 +1,13 @@
-# State of the {role}
+# State of the {{role}}
 
-Written by the {role} alone, rewritten in place at each hand-over and never appended: history goes to git. About 150
-lines at most (STANDARD §8).
+Written only by the {{role}}, anew and in place at each hand-over, at most about 150 lines; what was is in git. No machine path, nothing personal. What each part holds: the page `/{{name}}-{{role}}-oldtonew`.
 
-## Decisions and where each is recorded
+## In work
 
-## Work in flight, with agent task ids and brief ids
+## Waiting for
 
-One line per running sub-agent: its id, its branch and its phase.
+## Decided, and where
 
-## Messages received and not yet handled
-
-## Messages sent and not yet acknowledged
-
-## Message ids handled since the last hand-over
-
-## Messages drafted and not sent
-
-## Files outside the repo
-
-## Honest misses
+## Known and written nowhere
 
 ## Lessons
-
-## Local procedures
-
-## A checklist

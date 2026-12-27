@@ -16,6 +16,7 @@ TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import atrio_check as ck  # noqa: E402
 import atrio_paths  # noqa: E402
+import atrio_status  # noqa: E402
 import test_atrio_check as tc  # noqa: E402  (its record builders)
 
 NEW = "2026-12-18"
@@ -94,9 +95,31 @@ def test_board_a_decision_is_dated_by_its_date_line_else_by_its_name(tmp_path, c
     assert code == 1 and "dated 2026-12-19" in out, out
 
 
-def template_page(line):
+def shipped_page():
     text = (TOOLS.parent / "skills" / "atrio" / "templates" / "BOARD.md").read_text(encoding="utf-8")
-    return text.replace("\r\n", "\n").rstrip("\n") + "\n" + line + "\n"
+    return text.replace("\r\n", "\n")
+
+
+def template_page(line):
+    """A page from before 2.10, whose time stood under a heading of its own: old projects still have it."""
+    return shipped_page().rstrip("\n") + "\n\n## Refresh time\n\n" + line + "\n"
+
+
+def test_board_the_shipped_page_is_fresh_once_it_has_a_time(tmp_path, capsys):
+    put(tmp_path, "board/decisions/2026-12-17-d.md", decision("2026-12-17"))
+    put(tmp_path, "board/BOARD.md", shipped_page())
+    code, out = board_run(tmp_path, capsys)
+    assert code == 1 and "no \"Refreshed:" in out, out
+    put(tmp_path, "board/BOARD.md", shipped_page().replace("<yyyy-mm-dd> <hh:mm>", "2026-12-18 09:00"))
+    code, out = board_run(tmp_path, capsys)
+    assert code == 0 and "none stale" in out, out
+
+
+def test_the_status_page_reads_what_is_blocked_on_the_shipped_page(tmp_path):
+    put(tmp_path, "board/BOARD.md", shipped_page())
+    assert atrio_status._by_hand(str(tmp_path)) == ([], "written by hand, when is not said")
+    put(tmp_path, "board/BOARD.md", shipped_page().replace("## Blocked\n", "## Blocked\n- The door: no paint.\n"))
+    assert atrio_status._by_hand(str(tmp_path))[0] == ["The door: no paint."]
 
 
 def test_board_the_shipped_templates_refresh_time_form_is_read(tmp_path, capsys):

@@ -212,7 +212,6 @@ def claude_code():
     gaps = [p for p in pages if "{{" in open(p, encoding="utf-8").read()]
     check(len(pages) == 11 and not gaps, "eleven role pages and agents written, no gap left",
           "%d pages, gaps in %s" % (len(pages), ", ".join(gaps)))
-    put(project, "journal/tasks/BACKLOG.md", "# The order\n")  # by hand: `board` makes no tickets folder yet
     code, out = run([PY, "-I", os.path.join(project, ".claude", "atrio", "tools", "atrio_tasks.py"), "new", "task",
                      "Paint the door"], cwd=project, env=env)
     check(code == 0 and os.path.isfile(os.path.join(project, "journal", "tasks", "single", "T-1.md")),

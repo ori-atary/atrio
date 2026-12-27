@@ -85,14 +85,6 @@ def test_state_file_is_born_with_section_8_headings_word_for_word():
     assert headings(template("state.md")) == standard_state_headings()
 
 
-def test_state_file_asks_for_each_running_sub_agent_by_id_branch_and_phase():
-    """Consult atrio-20261217-6, part 4, row T: the work-in-flight part lists every running sub-agent."""
-    body = template("state.md").split("## Work in flight, with agent task ids and brief ids", 1)[1].split("\n## ", 1)[0]
-    assert "one line per running sub-agent" in body.lower()
-    for word in ("id", "branch", "phase"):
-        assert word in body
-
-
 def test_charter_and_intake_are_listed_with_no_placement():
     placed = {t[0]: t[1:] for t in ad.TEMPLATES}
     assert placed["charter.md"] == (None, None, False) and placed["intake.md"] == (None, None, False)
@@ -106,7 +98,70 @@ def test_the_helper_templates_are_listed_with_no_placement():
 def test_state_file_keeps_inside_its_cap_and_names_the_role():
     text = template("state.md")
     assert len(text.splitlines()) <= 150
-    assert "{role}" in text
+    assert "{{role}}" in text
+
+
+def test_state_file_is_born_with_the_five_parts_the_gauge_asks_for():
+    assert tuple(headings(template("state.md"))) == GAUGE.STATE_HEADINGS_210
+
+
+def test_no_page_of_the_board_asks_for_an_estimate_or_a_level():
+    """CEO-51: a task carries a size and no estimate; its place in the order is its rank."""
+    for name in ("PROJECT.md", "BOARD.md", "BACKLOG.md", "order.md", "state.md"):
+        assert not re.search(r"estimate|spend|grant|\bP[0-3]\b", template(name), re.I), name
+
+
+def test_the_ceos_page_has_what_the_programs_read():
+    """The asks' program writes under the first, the gauge gives the CTO the second, the status page reads "Blocked",
+    and the board's check a line `Refreshed:`, which has no time until the CTO writes one."""
+    text = template("BOARD.md")
+    assert headings(text) == ["Decisions waiting", GAUGE.NEXT_HEADING, "In flight", "Blocked", "Risks"]
+    assert len(re.findall(r"^Refreshed: <yyyy-mm-dd> <hh:mm> local$", text, re.M)) == 1
+
+
+OURS = {"name": "atrio", "branch": "main", "setting": "400,000", "compaction": "366,000", "hand_over_line": "330,000",
+        "short_step_line": "280,000", "gauge": "skills/compaction-roleopt/roleopt_gauge.py",
+        "gauge_failures_page": "docs/gauge-failures.md", "seat_files_page": "docs/seat-files.md",
+        "measured_page": "docs/consults/atrio-20261218-3.md"}
+
+
+def test_the_trust_page_has_three_headings_a_line_under_each_and_no_example():
+    text = template("trust.md")
+    assert headings(text) == ["1. Testable: the builder", "2. Mergeable: the reader's second stage",
+                              "3. Trustworthy: the CTO, before accepting"]
+    for part in text.split("\n## ")[1:]:
+        assert len([line for line in part.splitlines()[1:] if line.strip()]) == 1, part
+    assert not re.search(r"^\s*[-*] |\bT-\d", text, re.M)
+
+
+def test_the_project_file_has_the_parts_of_the_ceos_structure_and_the_one_the_team_lead_reads_first():
+    read_first = re.search(r'its part "([^"]+)"', (TEMPLATES / "roles" / "tl.md").read_text(encoding="utf-8")).group(1)
+    assert headings(template("PROJECT.md")) == ["Background", "Assumptions and principles", "What", "So what",
+                                                "Now what", read_first, "Where to look"]
+
+
+def test_the_glossary_ends_with_an_empty_table_for_the_projects_own_words():
+    assert template("glossary.md").split("\n## ")[-1].startswith("The words of this project\n")
+    assert template("glossary.md").endswith("\n\n| Word | Meaning |\n|---|---|\n")
+
+
+def pages_apart(gauge, glossary):
+    """Which of the two templates, filled with this repository's values, no longer equals our page."""
+    docs = HERE.parent.parent / "docs"
+    ours = [(docs / name).read_text(encoding="utf-8").replace("\r\n", "\n") for name in ("gauge.md", "glossary.md")]
+    cut = "\n## The words of this project\n"
+    assert cut in ours[1] and cut in glossary
+    return [name for name, same in (("gauge.md", ad.fill(gauge, OURS) == ours[0]),
+                                    ("glossary.md", glossary.split(cut)[0] == ours[1].split(cut)[0])) if not same]
+
+
+@pytest.mark.real_checkout
+def test_the_gauges_page_and_the_upper_glossary_equal_ours():
+    gauge, glossary = template("gauge.md"), template("glossary.md")
+    assert pages_apart(gauge, glossary) == [], "a change of docs/gauge.md or of the glossary's upper part changes its " \
+                                               "template in skills/atrio/templates/ too"
+    assert pages_apart(gauge.replace("fills up", "is full"), glossary) == ["gauge.md"]
+    assert pages_apart(gauge, glossary.replace("Any piece of work", "A piece of work")) == ["glossary.md"]
 
 
 # ----------------------------------------------------------------------------------------- section 14: levels
@@ -123,28 +178,6 @@ def test_standard_orders_four_levels():
 @pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
 def test_backlog_has_the_four_levels_in_the_standards_order():
     assert headings(template("BACKLOG.md")) == ["P" + n for n in levels_in_standard()]
-
-
-def test_backlog_header_points_to_the_profile_and_repeats_no_level_meaning():
-    text = template("BACKLOG.md")
-    assert ".claude/atrio/PROFILE.md" in text
-    for meaning in ("nothing else starts", "kept, not planned", "no P0 or P1 can move"):
-        assert meaning not in text
-
-
-def test_backlog_items_carry_the_kits_fields():
-    text = template("BACKLOG.md")
-    kit = (HERE.parent.parent / "board" / "decisions" / "2026-12-11-board-kit-shape.md")
-    if kit.exists():  # the kit's decision, where this repository's board is present
-        said = kit.read_text(encoding="utf-8").lower()
-        for field in ("an id", "a size", "the risk class", "measured cost"):
-            assert field in said
-    columns = [c.strip() for c in text.split("| Id |")[1].split("\n")[0].split("|")[:-1]]
-    assert ["Id"] + columns == ["Id", "Item", "Size", "Class", "Estimate central", "Estimate buffered", "Measured"]
-    for field in ("id", "level", "size", "class", "central", "buffered", "measured cost"):
-        assert field in text.lower()
-    assert "S, M or L" in text and "fast, standard or high-assurance" in text
-    assert text.count("| Id |") == 4
 
 
 @pytest.mark.skipif(WORDS_210, reason=BEFORE_210)
@@ -200,8 +233,12 @@ def test_architecture_template_has_this_repositorys_five_headings_word_for_word(
 def make_project(tmp_path, records=None):
     project = tmp_path / "harbor"
     (project / ".git").mkdir(parents=True)
+    (project / ".claude" / "atrio").mkdir(parents=True)
+    (project / ".claude" / "atrio" / "roles.json").write_text(json.dumps({
+        "name": "harbor", "title": "Harbor", "board": records or "board", "integration_branch": "main",
+        "required_check": ["{python}", "-m", "unittest"], "autocompact": 400000, "paths": {}, "risky": [],
+        "models": {"worker": "w", "reviewer": "r", "helper": "h"}, "this_project": {}}), encoding="utf-8")
     if records:
-        (project / ".claude").mkdir()
         (project / ".claude" / "atrio.json").write_text(json.dumps({"records": {"path": records}}), encoding="utf-8")
     return project
 
@@ -216,9 +253,14 @@ def test_board_step_writes_every_listed_template_and_the_folders(tmp_path):
     project = make_project(tmp_path)
     code, said = run_board(project)
     assert code == 0, said
-    for name in ("BACKLOG.md", "BOARD.md", "state/cto.md", "state/architect.md", "state/tl.md"):
+    for name in ("BACKLOG.md", "BOARD.md", "PROJECT.md", "tasks/BACKLOG.md", "state/cto.md", "state/architect.md",
+                 "state/tl.md"):
         assert (project / "board" / name).is_file()
-    assert (project / "docs" / "architecture.md").is_file()
+        assert "{{" not in (project / "board" / name).read_text(encoding="utf-8"), name
+    for name in ("architecture.md", "trust.md", "glossary.md", "gauge.md"):
+        assert "{{" not in (project / "docs" / name).read_text(encoding="utf-8"), name
+    assert (project / "docs" / "notes").is_dir() and (project / "docs" / "consults").is_dir()
+    assert "# The order" in (project / "board" / "tasks" / "BACKLOG.md").read_text(encoding="utf-8")
     for folder in ("briefs", "reviews", "decisions"):
         assert (project / "board" / folder).is_dir()
     assert not (project / "board" / "profile-section.md").exists()  # pasted into the profile, never copied
@@ -246,9 +288,48 @@ def test_board_step_follows_the_records_path_and_the_board_option(tmp_path):
     project = make_project(tmp_path, records="ops")
     assert run_board(project)[0] == 0
     assert (project / "ops" / "BACKLOG.md").is_file() and not (project / "board").exists()
-    other = make_project(tmp_path / "second", records="ops")
+    assert "`ops/tasks/BACKLOG.md`" in (project / "ops" / "BACKLOG.md").read_text(encoding="utf-8")
+    other = make_project(tmp_path / "second", records="ledger")
+    (other / ".claude" / "atrio.json").unlink()
     assert run_board(other, "--board", "ledger")[0] == 0
     assert (other / "ledger" / "BOARD.md").is_file()
+
+
+@pytest.mark.parametrize("before_roles", (True, False))
+def test_board_step_never_writes_a_second_board_beside_the_one_the_values_name(tmp_path, before_roles):
+    project = make_project(tmp_path, records="ops")
+    if before_roles:  # `roles` writes atrio.json: without it the folder would be `board`
+        (project / ".claude" / "atrio.json").unlink()
+    before = everything_in(project)
+    code, said = run_board(project, *([] if before_roles else ["--board", "ledger"]))
+    assert code == 1 and "to %s/" % ("board" if before_roles else "ledger") in said and "says ops/" in said, said
+    assert everything_in(project) == before
+
+
+def everything_in(project):
+    return sorted((str(p.relative_to(project)), p.read_bytes() if p.is_file() else None) for p in project.rglob("*"))
+
+
+@pytest.mark.parametrize("roleopt, why", [
+    ({"roles": {}}, "old words"), ({"words": "2.8"}, "old words"), ([], "not a JSON object"),
+    ("{broken", "not a JSON object"), (None, "roles.json is not there")])
+def test_board_step_writes_nothing_with_the_old_words_or_without_the_values(tmp_path, roleopt, why):
+    project = make_project(tmp_path)
+    if roleopt is None:
+        (project / ".claude" / "atrio" / "roles.json").unlink()
+    else:
+        (project / ".claude" / "roleopt.json").write_text(
+            roleopt if isinstance(roleopt, str) else json.dumps(roleopt), encoding="utf-8")
+    before = everything_in(project)
+    code, said = run_board(project)
+    assert code == 1 and why in said, said
+    assert everything_in(project) == before
+
+
+def test_board_step_goes_on_where_the_gauge_has_the_new_words(tmp_path):
+    project = make_project(tmp_path)
+    (project / ".claude" / "roleopt.json").write_text('{"words": "2.10"}', encoding="utf-8")
+    assert run_board(project)[0] == 0
 
 
 def test_board_step_stops_when_a_template_is_missing(tmp_path):
@@ -303,6 +384,7 @@ def test_board_step_keeps_a_front_page_at_the_project_root_and_writes_no_second_
     assert "kept      BOARD.md (the project's front page, at its root" in said
     assert (project / "BOARD.md").read_text(encoding="utf-8") == "the project's own front page\n"
     assert not (project / "ops" / "BOARD.md").exists()
+    assert "stands on `BOARD.md`" in (project / "ops" / "PROJECT.md").read_text(encoding="utf-8")
     assert (project / "ops" / "BACKLOG.md").is_file() and (project / "docs" / "architecture.md").is_file()
     code, again = run_board(project)
     assert code == 0 and "written" not in again and not (project / "ops" / "BOARD.md").exists()

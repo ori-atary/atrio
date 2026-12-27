@@ -1,19 +1,16 @@
-# The CEO's page
+# Board
 
-The board's front door, in this file. The CTO writes it and nobody else does. It holds about 60 lines, cites ids and
-restates nothing (STANDARD §13 rule 6). The backlog is `BACKLOG.md`; each brief is in `briefs/`, each decision in
-`decisions/`.
+The CEO's page. The CTO keeps it, on one screen; it names ids and repeats nothing.
+Refreshed: <yyyy-mm-dd> <hh:mm> local
 
-## Milestone and what remains to it
+## Decisions waiting
+What needs the CEO, each with its options, a recommendation and what speaks against it. Each is a file in `{{board}}/decisions/asks/`; `{{tools}}/atrio_asks.py` writes the list here, nobody by hand.
 
-## What is blocked
+## Next for the CEO
 
-## Decisions waiting for the CEO with recommendations
+## In flight
+Which epic we are in, what is in work, what comes next and what is done, from the tickets.
+
+## Blocked
 
 ## Risks
-
-## Spend against grant
-
-## Refresh time
-
-<yyyy-mm-dd hh:mm in local time (this machine's clock); write no zone, or "local">
