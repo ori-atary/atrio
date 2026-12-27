@@ -203,7 +203,8 @@ def _finished(board, old):
         if _unreadable(ticket) or ticket.state not in tasks.DONE:
             continue
         if before is not None and _unreadable(before):
-            dark.append("%s: its ticket could not be read at that time, so when it was finished is not known" % ticket.tid)
+            dark.append("%s: its ticket could not be read at that time, so when it was finished is not known"
+                        % ticket.tid)
             continue
         was = before.state if before is not None else ""
         if ticket.state == was or (ticket.state == "built" and was in tasks.MET):
@@ -283,8 +284,9 @@ def _why_none(board, found):
         why = ["it has no ticket"] if ticket is None else tasks._blocks(board, ticket, "tl", found)
         if not why:
             return None
-        first = first or "%s: %s" % (tid if ticket is None else _named(ticket),
-                                     "why is held privately" if ticket is not None and ticket.private else "; ".join(why))
+        if ticket is not None and ticket.private:
+            why = ["why is held privately"]
+        first = first or "%s: %s" % (tid if ticket is None else _named(ticket), "; ".join(why))
     return first and "Nothing can be taken. The next one is %s%s" % (
         first, "; %d behind it are blocked too" % (len(ahead) - 1) if len(ahead) > 1 else "")
 

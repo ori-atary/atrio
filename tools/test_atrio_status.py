@@ -146,7 +146,8 @@ def test_each_number_and_each_name_on_the_page_is_that_of_the_records(full):
     assert today["finished"]["notKnown"] == []
     assert today["inWork"]["items"] == [{"text": "T-3: Shelf 3, with the Team Lead",
                                          "age": "last sign of life on " + st._when(ago(3))}]
-    assert today["inWork"]["notKnown"] == ["T-6: its ticket cannot be read: there is no header (the first line is not ---)"]
+    assert today["inWork"]["notKnown"] == [
+        "T-6: its ticket cannot be read: there is no header (the first line is not ---)"]
     assert today["stuck"]["items"] == [
         {"text": "T-4: Shelf 4, waits for: the paint"}, {"text": "T-5: Shelf 5, waits for: held privately"},
         {"text": "The queue is paused: The painter is away."},
@@ -155,7 +156,8 @@ def test_each_number_and_each_name_on_the_page_is_that_of_the_records(full):
     assert today["stuck"]["notKnown"] == []
 
     asks = status["asks"]
-    assert [a["id"] for a in asks["items"]] == ["CEO-1", "CEO-2"] and asks["items"][1] == {"id": "CEO-2", "private": True}
+    assert [a["id"] for a in asks["items"]] == ["CEO-1", "CEO-2"]
+    assert asks["items"][1] == {"id": "CEO-2", "private": True}
     assert asks["unread"] == ["CEO-3: its file does not hold the form, so it is not shown",
                               "CEO-4: it stands on the CEO's page and has no file"]
     card = asks["items"][0]
@@ -169,7 +171,8 @@ def test_a_state_changed_after_the_page_was_made_is_seen_in_the_next_one(full):
     before = full.status()
     full.ticket(task("T-8", "Shelf 8", state="built"))
     after = full.status()
-    assert before["where"]["lines"][1]["text"].startswith("3 of 9") and after["where"]["lines"][1]["text"].startswith("4 of 9")
+    assert before["where"]["lines"][1]["text"].startswith("3 of 9")
+    assert after["where"]["lines"][1]["text"].startswith("4 of 9")
     assert "T-8: Shelf 8: built" not in texts(before["today"]["finished"])
     assert "T-8: Shelf 8: built" in texts(after["today"]["finished"])
 
@@ -241,7 +244,8 @@ def test_a_ticket_that_could_not_be_read_then_is_named_and_not_called_finished(w
 
 
 @pytest.mark.parametrize("was, now, words", [
-    ("planned", "achieved", "built and accepted"), ("built", "achieved", "accepted"), ("built", "missed", "closed as missed"),
+    ("planned", "achieved", "built and accepted"), ("built", "achieved", "accepted"),
+    ("built", "missed", "closed as missed"),
     ("achieved", "built", None), ("dropped", "dropped", None), ("built", "in work", None)])
 def test_built_and_accepted_are_told_apart(world, was, now, words):
     world.ticket(task("T-1", "A", state=was))
@@ -358,7 +362,8 @@ def test_without_git_the_page_is_made_and_names_what_only_git_knows(full, monkey
         raise st.Stop("git failed")
     monkeypatch.setattr(st.tasks, "_git", none)
     status = full.status()
-    assert status["today"]["finished"] == {"items": [], "notKnown": ["what was finished: git does not answer"], "age": READ}
+    assert status["today"]["finished"] == {
+        "items": [], "notKnown": ["what was finished: git does not answer"], "age": READ}
     assert status["today"]["inWork"]["items"][0]["age"] == "last sign of life not known: git does not answer"
     assert status["where"]["lines"][1]["text"].startswith("3 of 9")
 
@@ -429,7 +434,11 @@ def test_an_answer_copied_from_the_page_is_taken_and_one_to_an_older_wording_is_
 # --------------------------------------------------------------------------------------------------- the two commands
 
 def test_page_writes_its_file_and_nothing_else(full, tmp_path, capsys):
-    before = full.git("status", "--porcelain", "--ignored"), sorted(p for p in full.root.rglob("*") if ".git" not in p.parts)
+    def state():
+        return (full.git("status", "--porcelain", "--ignored"),
+                {p: p.read_bytes() for p in full.root.rglob("*") if p.is_file() and ".git" not in p.parts})
+
+    before = state()
     out = tmp_path / "away" / "status.html"
     assert st.main(["page", "--project", str(full.root), "--out", str(out)]) == 0
     said = capsys.readouterr().out
@@ -437,8 +446,7 @@ def test_page_writes_its_file_and_nothing_else(full, tmp_path, capsys):
     assert "where we are: 3 of 9 are built" in said and "note: faults in the tickets" in said
     now = datetime.datetime.now().astimezone()
     assert page_check.check_page(out.read_text(encoding="utf-8"), now.toordinal())[2] == []
-    assert before == (full.git("status", "--porcelain", "--ignored"),
-                      sorted(p for p in full.root.rglob("*") if ".git" not in p.parts))
+    assert before == state()
     assert not (tmp_path / "config").exists()
 
 
@@ -487,7 +495,8 @@ def test_shown_refuses_what_is_no_page_of_this_project_and_no_link(full, tmp_pat
     assert said in capsys.readouterr().err and st._last(str(full.root)) == (None, None, True)
 
 
-@pytest.mark.parametrize("kept", ["{", "[]", '{"read": "yesterday", "link": null}', '{"read": "2026-04-14T18:30:00", "link": null}',
+@pytest.mark.parametrize("kept", ["{", "[]", '{"read": "yesterday", "link": null}',
+                                  '{"read": "2026-04-14T18:30:00", "link": null}',
                                   '{"read": "2026-04-14T18:30:00+02:00", "link": "javascript:1"}'])
 def test_a_last_status_that_cannot_be_read_is_said_on_the_page(steps, kept):
     keep(steps, NOW).write_text(kept, encoding="utf-8")
