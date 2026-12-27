@@ -13,7 +13,7 @@ Nothing is open here, and no agent is running.
 - **T-36** (a branch that takes pull requests only): the parts for its ticket stand at the end of `docs/consults/T-18.md`, `9b49b0e7`. The CTO agreed: it is full and stands before T-18. No task for joining the two branches is needed before the larger project (looked up by the CTO: merge commits, one person's work).
 - **T-29** is on `main` (`8aa80402`), switched on nowhere. After T-43 the key comes in an `/atrio` window.
 - **T-32** is on `main` (`53e1435b`). **T-33** fits; its ticket is up to date, and CEO-69 is a yes.
-- **T-39** (private) is on `main` (`169dab2e`); live tests may run again. My word on its open points: private `tasks-private/T-39-architect.md`.
+- **T-39** (private) is on `main` (`169dab2e`); live tests may run again, but none in the night to 2026-12-27 or while the benchmark runs (the CTO): ask first. My word on its open points: private `tasks-private/T-39-architect.md`.
 - T-34 is cut in two: T-40 (the new pages), then T-34 (the old forms go). Both are full.
 
 **The order for other projects** stands in `board/tasks/TE-1/TE-1.md`: T-33, T-40, T-34, T-18, T-41, T-42, T-38, with T-36 after T-33 and before T-18. The design is `docs/consults/T-18.md`.
