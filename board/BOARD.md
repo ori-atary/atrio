@@ -8,6 +8,7 @@ Refreshed: 2026-12-27 00:07 local. Last status: 2026-12-25 16:00 (the meeting in
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused. The CTO's messages to him end with these, those that block work first. Each is a file in `board/decisions/asks/`; a program writes this list from the files.
 
 - CEO-53 r1 (no request): A private question: see the CTO's window. So what: private.
+- CEO-72 r1 (no request): May version 0.9.0 of the VS Code extension be published on GitHub? Options: (A) Publish it as a trial version on GitHub, once all seven public checks have passed, It does not go onto the Marketplace, and nothing is installed on your PC by it, (B) Not yet, Say in the note what should change first. Recommended: Publish it as a trial version on GitHub, once all seven public checks have passed, It does not go onto the Marketplace, and nothing is installed on your PC by it. So what: It marks which decisions are new, changed or back since you last looked, It says which were dropped and why, A decision that is opened again after your answer counts as open again; it passed an independent review and was seen working in a real VS Code, Against it: nobody has tried it on a Mac or with a screen reader; Installing 0.9.0 on your PC, at a quiet moment you choose; All other work.
 
 Whether the extensions were restarted, and the panel 0.8.0 is in, the CTO has not seen.
 

@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 02:17 local: T-47 (private, small, late in the order) holds what T-39 left; T-44 is at the Team Lead; the vscode TL runs a live test.
+Last event covered: 2026-12-27 02:26 local: panel 0.9.0 is ready, CEO-72 asks for the yes to publish; T-44 passed its first reader.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
@@ -21,9 +21,10 @@ Last event covered: 2026-12-27 02:17 local: T-47 (private, small, late in the or
 8. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (his yes: CEO-6); three old briefs end or get a ticket before T-34: `atrio-20261224-3`, `atrio-20261225-1`, `atrio-20261225-2`.
 
 ## Waiting for
-- **The CEO:** CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
+- **The CEO:** CEO-72, publish panel 0.9.0 (show the pictures with it; the vscode TL pushes only on the CEO's own word typed in their window, so tell the CEO that; then a quiet moment to install).
+  And CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
 - **The Architect:** nothing owed. T-41 and T-42 when they come near.
-- **The vscode TL:** T-46: 0.9.0 is built and reviewed; the live test and the pictures are left. Then the CEO's yes to publish.
+- **The vscode TL:** a reading of the last touch, one whole run of the tests on e5a9cfe, and the paths of the pictures. One round failed by our rule, not four (I read their list); key result 1 of T-46 is met on a made-up project, 2 and 3 are the CEO's.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
 
