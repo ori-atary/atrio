@@ -1,5 +1,6 @@
 """One log of every decision: one line for each decision file and each closed ask that has no decision file of its
-own. A program writes it, so nobody keeps it by hand.
+own. An ask that was brought back keeps the line of the answer that still counts. A program writes the log, so nobody
+keeps it by hand.
 
     atrio_log.py find [WORDS] [--request N] [--touches WORD] [--since DATE] [--standing]
     atrio_log.py write      write <records>/decisions/log/<year>-<month>.md anew from the files; run it on the
@@ -303,11 +304,18 @@ def _decision(name, path, text, briefs):
 def _ask(n, ask, path):
     entry = Entry("CEO-%d" % n, path)
     keys = ask.keys
-    entry.kind = "ask, %s" % keys.get("state", "closed")
-    entry.date = entry.day = next((keys[k][:10] for k in ("closed", "asked") if _is_date(keys.get(k, "")[:10])), NONE)
+    state, given = keys.get("state", "closed"), ask.decided()
+    entry.kind = "ask, open again" if ask.is_open() else "ask, %s" % state
+    days = [keys.get("closed", ""), keys.get("asked", "")]
+    if ask.is_open() and given:
+        days.insert(0, given[0])
+    entry.date = entry.day = next((d[:10] for d in days if _is_date(d[:10])), NONE)
     entry.title = _flat("CEO-%d: %s" % (n, ask.title))
-    answer = [e for e in ask.parts.get("Answer", "").split("\n") if e.strip()]
-    entry.decided = _flat("\n".join(answer)) or NONE
+    end = _flat(ask.parts.get("Answer", ""))
+    if given and state != "answered":  # it came back after an answer, and that answer still counts
+        end = _flat("Answered %s, open again: %s" % (given[0], _flat(given[1])) if ask.is_open() else
+                    "Answered %s: %s Then %s: %s" % (given[0], _stop(_flat(given[1], 110)), state, end))
+    entry.decided = end or NONE
     entry.why = _flat(ask.parts.get("Why it matters", "")) or NONE
     request = keys.get("request", "none")
     if request != "none":
@@ -429,12 +437,16 @@ def load(project, staged=False):
     for n, rel in sorted(asks.items()):
         words = text(rel)
         ask = atrio_asks.Ask(words, n)
-        if ask.is_open():
+        given = ask.decided()
+        if ask.is_open() and not given:
             continue
+        since = given[2] if given else ""
         # A decision file is its answer where it says so: by its `ask:` key, or by his answer in the asks' own form
-        # (`CEO-1 r1: A`). A mention is none, and a private file does not take the place of a public ask.
+        # (`CEO-1 r1: A`). A mention is none, and a private file does not take the place of a public ask. Nor does a
+        # file from before the ask came back stand for the answer given after it; one of the same day may be either, so
+        # both are shown. (A dash, no date, is before every day.)
         answer = re.compile(r"(?m)(?:^[>\s*-]*|[\"\u201c])CEO-%d r\d+:" % n)
-        if any((e.tracked or rel not in known) and (
+        if any((e.tracked or rel not in known) and e.date > since and (
                 "CEO-%d" % n in _list(_split(e.text)[0].get("ask", "")) or answer.search(e.text)) for e in entries):
             continue
         entry = _ask(n, ask, "asks/CEO-%d.md" % n)

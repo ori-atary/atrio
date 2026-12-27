@@ -2,6 +2,7 @@
 amount of money and every word of "his" here is invented."""
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -95,11 +96,11 @@ def snap(root):
     return tb.snap(root.parent)
 
 
-# -- 1: the five commands
+# -- 1: the six commands
 
-def test_there_are_the_five_commands_and_no_others():
+def test_there_are_the_six_commands_and_no_others():
     subs = next(a for a in aa._parser()._actions if a.dest == "command")
-    assert sorted(subs.choices) == ["check", "close", "line", "new", "take"]
+    assert sorted(subs.choices) == ["check", "close", "line", "new", "reopen", "take"]
     assert aa.main(["run", "--project", "."]) == 2
 
 
@@ -984,3 +985,173 @@ def test_a_change_of_what_the_ceo_reads_needs_a_new_rev(project, capsys, old, ne
     assert ("%s/CEO-1.md" % ASKS, 1, aa.SLIP) in aa.check_faults(str(project))
     code, out = run(project, capsys, "take", answers(project, message(["CEO-1 r1: A\n"])))
     assert code == 1 and "CEO-1: refused" in out and "raise rev or commit" in out, out
+
+
+# -- a closed ask is brought back
+
+def said_in(root, words):
+    put(root.parent, "said.txt", words)
+    return str(root.parent / "said.txt")
+
+
+def closed_ask(project, capsys, state, words, private="no", more=""):
+    """CEO-1, filed, closed by the program and committed."""
+    tb.init(project)
+    filed(project, capsys, (1, ask(1, private=private, more=more)))
+    assert run(project, capsys, "close", "CEO-1", state, "--from", said_in(project, words))[0] == 0
+    tb.commit(project, "closed", "2026-12-26T12:00:00+00:00")
+    return text(project, 1)
+
+
+@pytest.mark.parametrize("state", ["answered", "withdrawn", "overtaken"])
+@pytest.mark.parametrize("more", ["", "\n## Changes\n- r1 (2026-12-23 09:50): asked.\n"])
+def test_a_closed_ask_is_open_again_with_the_reason_and_how_it_had_ended(project, capsys, monkeypatch, state, more):
+    words = "> Take B,\n> for <the two of us>.\n\n> Later more." if state == "answered" else "Nobody asks for it now.\n- the shop is closed"
+    was = closed_ask(project, capsys, state, words, more=more)
+    monkeypatch.setattr(aa, "_now", lambda: "2026-12-27 10:00")
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "The shop\nopens again.\n"))
+    assert code == 0 and "CEO-1: open again at r2" in out, out
+    assert ("what he decided stands until he decides anew" in out) == (state == "answered")
+    now = aa.Ask(text(project, 1), 1)
+    then = aa.Ask(was, 1)
+    assert now.faults == [] and now.is_open() and now.keys["rev"] == "2" and "closed" not in now.keys
+    assert "Answer" not in now.parts and now.title == then.title
+    assert {k: v for k, v in now.parts.items() if k != "Changes"} == {
+        k: v for k, v in then.parts.items() if k not in ("Changes", "Answer")}
+    lines = now.parts["Changes"].split("\n")
+    at = 1 if more else 0
+    assert lines[at] == "- r2 (2026-12-27 10:00): brought back: The shop opens again."
+    assert lines[at + 1] == "  It had ended: %s, %s." % (state, then.keys["closed"])
+    assert [line[4:] for line in lines[at + 2:]] == then.parts["Answer"].split("\n")
+    assert all(line.startswith("  > ") for line in lines[at + 2:])
+    assert "- CEO-1 r2 (no request): May we do thing 1?" in page(project) and "Open asks: CEO-1 thing 1." in out
+    assert run(project, capsys, "check")[0] == 0
+    # and closed and brought back once more: nothing of the first time is lost, and an answer still stands
+    assert run(project, capsys, "close", "CEO-1", "withdrawn", "--from", said_in(project, "Gone."))[0] == 0
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "Back."))
+    assert code == 0 and ("what he decided stands until he decides anew" in out) == (state == "answered"), out
+    again = aa.Ask(text(project, 1), 1)
+    assert again.keys["rev"] == "3" and again.parts["Changes"].startswith(now.parts["Changes"] + "\n- r3 (")
+
+
+def test_an_answer_to_the_ask_as_it_was_before_it_came_back_is_refused(project, capsys):
+    closed_ask(project, capsys, "withdrawn", "Gone.")
+    assert run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "It matters again."))[0] == 0
+    code, out = run(project, capsys, "take", answers(project, message(["CEO-1 r1: B\n"])), "--write")
+    assert code == 1 and "the ask is at r2 and the answer is for r1: - r2 (" in out and "brought back: It matters" in out
+
+
+@pytest.mark.parametrize("ident, words, state, said", [
+    ("CEO-1", "Back.", "open", "CEO-1 is not closed"), ("CEO-7", "Back.", "open", "CEO-7 does not exist"),
+    ("7", "Back.", "open", "is not an ID"), ("CEO-1", " \n", "withdrawn", "is empty: the file holds why it is brought back"),
+    ("CEO-1", "It costs 500 dollars.", "withdrawn", "may name an amount of money")])
+def test_what_cannot_be_brought_back_is_refused_and_nothing_is_written(project, capsys, ident, words, state, said):
+    if state == "open":
+        filed(project, capsys, (1, ask(1)))
+    else:
+        closed_ask(project, capsys, state, "Gone.")
+    source = said_in(project, words)
+    before = snap(project)
+    code, out = run(project, capsys, "reopen", ident, "--from", source)
+    assert code == 1 and said in out and snap(project) == before, out
+
+
+def test_a_closed_ask_that_would_not_hold_the_form_when_open_is_left_as_it_is(project, capsys):
+    was = closed_ask(project, capsys, "withdrawn", "Gone.").replace("short: thing 1", "short: ")
+    put(project, ASKS + "/CEO-1.md", was)
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "Back."))
+    assert code == 1 and "would not hold the form of an open ask (front matter: short: absent)" in out
+    assert text(project, 1) == was
+
+
+@pytest.mark.parametrize("old, new, said", [
+    (r"closed: .*\n", "", "a closed ask without closed:"),
+    (r"closed: .*", "closed: 2026-12-26", "closed: is not a time"),
+    (r"\n## Answer[\s\S]*", "", "a closed ask without its Answer part"),
+    (r"rev: 1\n", "", "rev: is not a number"),
+    (r"rev: 1", "rev: x", "rev: is not a number"),
+], ids=["no-closed", "a-day-alone", "no-answer", "no-rev", "a-wrong-rev"])
+def test_a_closed_ask_whose_record_has_a_gap_is_refused_and_left_as_it_is(project, capsys, old, new, said):
+    was = closed_ask(project, capsys, "answered", "> Yes.")
+    put(project, ASKS + "/CEO-1.md", re.sub(old, new, was, count=1))
+    source, before = said_in(project, "Back."), snap(project)
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", source)
+    assert code == 1 and "CEO-1's file cannot be opened as it stands (%s" % said in out and snap(project) == before, out
+
+
+def test_only_how_an_ask_had_ended_may_hold_angle_brackets(project):
+    line = "\n  > <what is at stake>"
+    assert aa.Ask(ask(1, more="\n## Changes\n- r1 (2026-12-23 09:50): asked." + line + "\n"), 1).faults == []
+    for part in ("It matters. A lot.", "The release waits."):
+        assert any("template line" in m for _, m in aa.Ask(ask(1).replace(part, part + line), 1).faults), part
+
+
+def test_a_reason_with_a_template_line_is_named_as_the_place_to_mend(project, capsys):
+    was = closed_ask(project, capsys, "withdrawn", "Gone.")
+    source = said_in(project, "<the reason here>")
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", source)
+    assert code == 1 and "mend the ask, or the reason in %s" % source in out and text(project, 1) == was, out
+
+
+@pytest.mark.parametrize("name, private, kept", [
+    ("_open_text", [], False), ("_open_text", ["--private", "CEO-1"], False), ("_write", ["--private", "CEO-1"], True)],
+    ids=["public", "before-the-private-words", "after-them"])
+def test_reopen_does_not_overwrite_an_ask_that_changes_meanwhile(project, capsys, monkeypatch, name, private, kept):
+    was = closed_ask(project, capsys, "withdrawn", "Gone.")
+    changed = was.replace("Gone.", "Gone for good.")
+    real = getattr(aa, name)
+
+    def meanwhile(*args, **more):
+        out = real(*args, **more)
+        put(project, ASKS + "/CEO-1.md", changed)
+        return out
+
+    source = said_in(project, "It matters again.")
+    monkeypatch.setattr(aa, name, meanwhile)
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", source, *private)
+    assert code == 1 and "CEO-1: not written: its file changed" in out, out
+    assert text(project, 1) == changed
+    assert Path(aa.private_file(str(project), 1)).exists() is kept
+
+
+def test_reopen_keeps_the_line_endings_of_the_file(project, capsys):
+    was = closed_ask(project, capsys, "withdrawn", "Gone.")
+    path = project / ASKS / "CEO-1.md"
+    path.write_bytes(was.replace("\r\n", "\n").replace("\n", "\r\n").encode("utf-8"))
+    assert run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "Back."))[0] == 0
+    now = path.read_bytes()
+    assert b"brought back: Back.\r\n" in now and now.count(b"\n") == now.count(b"\r\n")
+
+
+def test_a_private_ask_comes_back_and_shows_neither_the_reason_nor_the_end(project, capsys):
+    closed_ask(project, capsys, "answered", "> the hidden answer", private="yes")
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "the hidden reason"))
+    assert code == 0 and run(project, capsys, "check")[0] == 0
+    now = aa.Ask(text(project, 1), 1)
+    assert re.fullmatch(r"- r2 \(.{16}\): brought back: Private\.", now.parts["Changes"]) and now.faults == []
+    assert not any(word in out + text(project, 1) + page(project) for word in ("hidden", "had ended"))
+    kept = Path(aa.private_file(str(project), 1)).read_text(encoding="utf-8")
+    assert "the hidden answer" in kept and "the hidden reason\nIt had ended: answered, " in kept
+
+
+def test_a_private_reason_of_a_public_ask_stands_in_the_private_folder(project, capsys):
+    closed_ask(project, capsys, "withdrawn", "Gone.")
+    source = said_in(project, "It costs 500 dollars.")
+    assert run(project, capsys, "reopen", "CEO-1", "--from", source, "--private", "CEO-1")[0] == 0
+    assert "brought back: The reason stands in the private folder." in text(project, 1) and "500" not in text(project, 1)
+    assert "500 dollars" in Path(aa.private_file(str(project), 1)).read_text(encoding="utf-8")
+
+
+def test_an_ask_opened_by_hand_at_its_old_rev_is_named_and_its_old_answer_refused(project, capsys):
+    was = closed_ask(project, capsys, "withdrawn", "Gone.")
+    by_hand = re.sub(r"closed: .*\n", "", was.replace("state: withdrawn", "state: open")).split("\n## Answer")[0]
+    put(project, ASKS + "/CEO-1.md", by_hand)
+    code, out = run(project, capsys, "check", "--write")
+    assert code == 1 and "CEO-1.md:1: " + aa.BACK in out, out
+    code, out = run(project, capsys, "take", answers(project, message(["CEO-1 r1: B\n"])), "--write")
+    assert code == 1 and "CEO-1: refused: " + aa.BACK in out and aa.Ask(text(project, 1), 1).is_open()
+    code, out = run(project, capsys, "close", "CEO-1", "answered", "--from", said_in(project, "> Yes."))
+    assert code == 1 and "CEO-1: refused: " + aa.BACK in out and aa.Ask(text(project, 1), 1).is_open()
+    put(project, ASKS + "/CEO-1.md", was)  # what the message says: as it was committed, then reopen
+    assert run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "Back."))[0] == 0
+    assert run(project, capsys, "check")[0] == 0
