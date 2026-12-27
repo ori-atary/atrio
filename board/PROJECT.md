@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2026-12-27, 17:49, after the old forms went. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2026-12-27, 20:06, after the way beside a protected branch came in. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -61,7 +61,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 
 **Next**
 - The status command is in (T-17), and a closed decision can be brought back (T-45). The check that only the CEO's own final word turns talk into work is on `main`, a tapped word counts (T-29, T-43); it is switched on in an `/atrio` window of the CEO's, then one real talk shows it.
-- For other projects: programs, standard and role pages and the board's pages go into a project (T-32, T-33, T-40), tried in made-up ones. The old forms are gone (T-34). Next: a branch that takes pull requests only (T-36), `/atrio` itself (T-18), and the way for projects with roles of their own (T-41, T-42). No release before T-42.
+- For other projects: programs, standard and role pages and the board's pages go into a project (T-32, T-33, T-40), tried in made-up ones. The old forms are gone (T-34), and ATRIO works beside a branch that takes pull requests only (T-36), tried on a made-up server. Next: `/atrio` itself (T-18), and the way for projects with roles of their own (T-41, T-42). No release before T-42.
 - The benchmark's three bugs were run with 2.10 (T-10); the result is private. A week of real use follows, then the release.
 
 **Open**
