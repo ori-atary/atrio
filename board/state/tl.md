@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, T-36 merged, T-18 taken, hand-over in place. Seat generation 4.
+Last event covered: 2026-12-27, T-36 merged, T-18's worker is started. Seat generation 4.
 
 ## In work
-- **T-18** (`board/tasks/TE-1/T-18.md`, 2 x 2, risky, design `docs/consults/T-18.md`) is taken. Worktree `.worktrees/T-18`, branch `issue/T-18` from 8cf77fbc, nothing in it yet, **no agent started**.
-  - *Next step:* give it whole to one fresh `atrio-worker` (ticket, worktree, the machine's rules, how the tests run). It starts nothing live and does not push.
-  - *Into its brief:* rewrite `/atrio`'s text (535 lines; sections 2, 3 and 4 describe what is gone) for the order `copy`, `roles`, `board`, the gauge's hooks, `arm`; ask first whether the branch takes a push (T-36: `protected_branch`, `docs/merge-tool.md`); say before the setup that a project's own `PreToolUse` hook cannot be armed; first commit and `paths` before the first ticket; the page before the first write names every file; the section on a further Team Lead stays. The intake fills the project file and asks the four questions of the trust page. The points "For T-18" in the results of T-32, T-33, T-40. Old tests that hold sentences of the text: `test_atrio_charter.py`, `test_atrio_startload.py`, and those in `tools/` that read `SKILL.md`, which is under `not`: one that must change comes back to me.
+- **T-18** (`board/tasks/TE-1/T-18.md`, 2 x 2, risky, design `docs/consults/T-18.md`) is taken. Worktree `.worktrees/T-18`, branch `issue/T-18` from 8cf77fbc, built by a worker.
+  - *Runs:* one `atrio-worker`, `a8accc08764fe830f`, started 27 December with the whole task; it commits on that branch and does not push. It leaves an old test outside `area` alone and names it.
+  - *When it reports:* hold its list of what it did not build against the ticket; push after the private search; two readers at once (the second on `fable`), each with folder names of its own.
   - *`area` widened by me* with `atrio_adopt.py`, `skills/atrio/templates/`, `test_atrio_templates.py`, `docs/notes/project-copy.md`: no program writes `.claude/atrio/PROFILE.md` today, and `NOT_WRITTEN` in `test_atrio_adopt.py` must lose it. Name it in the result.
   - *Mine:* the two live starts (capped, announced to the CTO), the whole run, two readers. The merge needs the CEO's go for both `SKILL.md` files at the exact head, and the CTO's word.
 - **T-37** (`board/tasks/single/T-37.md`): 80 merged branches and the copies `T-31` and `t-27` are gone. It waits for the CTO's yes to four proposals on open files. *Then:* `take T-37`, look at each copy again, do what was answered, `built T-37 --went 1x1`.
