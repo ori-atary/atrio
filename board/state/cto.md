@@ -3,12 +3,12 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 09:22 local: CEO-72 is a yes, passed on to the vscode TL; the CEO has run the first window (1cdecfe4), the one in 3 not yet.
+Last event covered: 2026-12-27 12:36 local: T-33 is achieved; the page for the CEO's window (3) was made again to fit it, its tests run on a copy.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
 ## In work
-1. **T-33** (CEO-69 yes) is at the Team Lead. Then `next`: T-40, T-34, T-36, T-18, T-41, T-42, T-38; T-37 is the regular cleanup. No release before T-42. T-39, T-44 and T-45 are achieved.
+1. **T-40** is at the Team Lead. Then `next`: T-34, T-36, T-18, T-41, T-42, T-38; T-37 is the regular cleanup. No release before T-42. T-33, T-39, T-44 and T-45 are achieved.
    **T-10 is measured** (the result only on the private page `personal/three-bugs-2-10-result.md` in the benchmark's folder). It becomes `achieved` when the CEO has seen it. The PC is free again. The Architect's private page `team-engine/tickets/T-10-speed.md` says where risky work gets faster: in the summary of the road (5), and item 208. Before any next round the bench TL mends the two faults of the set-up.
    **The morning page is up** (private, slug ca0656cd-f0e5-4e56-a6f7-dc4f2790b8a7, copy in private `team-engine/morning-1227/`): the result, the night, CEO-72 and CEO-53. As of 05:00; when T-17 or T-45 is merged before the CEO has read it, mend its part "What else happened overnight".
 2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the larger first, after T-36 (CEO-67), then the smaller. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
@@ -23,7 +23,7 @@ Last event covered: 2026-12-27 09:22 local: CEO-72 is a yes, passed on to the vs
 ## Waiting for
 - **The CEO:** "publish 0.9.0" in the vscode TL's window; the `/atrio` window in 3; the status page on the phone (up since 09:22; it holds no decision that can be answered there, CEO-53 is private, so key result 1 of T-17 waits for the next open decision; key result 3 asked); after the publishing a quiet moment to install 0.9.0.
   And CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
-- **The Architect:** nothing owed. T-41 and T-42 when they come near.
+- **The Architect:** the designs of T-41, T-42 and T-38, asked for on 27 December, midday.
 - **The vscode TL:** has the yes (`asks/CEO-72.md`), and waits for the CEO to type "publish 0.9.0" in that window; then seven public checks, the release, the link and the steps to install.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
@@ -55,7 +55,7 @@ Last event covered: 2026-12-27 09:22 local: CEO-72 is a yes, passed on to the vs
 - **Old work of the Team Lead without a ticket:** `board/state/tl.md`, "In work". Messages have no ids since 2.10; the older ones are in this file's history (10ff2d6f).
 
 ## Lessons
-- A page for an `/atrio` window: I run `skills/atrio/test_words_210.py` on the new text in a copy first, and the window commits without `[skip ci]` (T-48).
+- A page for an `/atrio` window: I run `skills/atrio/test_words_210.py` on the new text in a copy first, and `test_role_templates.py` too: a changed role page or `atrio.json` changes its template or the test's list with it (T-33). The window commits without `[skip ci]` (T-48). A page made before a merge is tried again after it.
 - T-32 was accepted without a merge in the made-up project, and no merge goes through there (T-44). For whatever other projects get, I try the whole road, up to a merge.
 - I asked the CEO for a number that they had left to me (CEO-71). Before a question goes to the CEO: is it theirs, and not answered already? Three times the same reminder at the end of a message is too much.
 - A record cites a decision only after I have opened it: I named one for the engine that did not say so.
