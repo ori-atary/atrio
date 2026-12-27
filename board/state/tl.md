@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, 11:20, both readers check the mends of T-33. Seat generation 4.
+Last event covered: 2026-12-27, 11:35, the first reader passed T-33 at its last head. Seat generation 4.
 
 ## In work
 - **T-33** (`board/tasks/TE-1/T-33.md`, 2 x 2, risky, two readers; design `docs/consults/T-18.md`, part B and "after T-32"; CEO-69 is a yes). Branch `issue/T-33`, worktree `.worktrees/T-33`, pushed at 7a65cf3a943a34b3ee9ba24e19debaebafd4e68f.
-  - *Readers,* all answers recorded: the first, `a216833e9cbbfd5db`: FAIL at b5ad263b, PASS-WITH-MINORS at 18aff18e. The second, `a782ff75bead3a304`: FAIL at 18aff18e. No failed round. All is mended; both check 7a65cf3a since about 11:20 (the first as round 3, the second as round 2).
+  - *Readers,* all answers recorded: the first, `a216833e9cbbfd5db`: FAIL at b5ad263b, PASS-WITH-MINORS at 18aff18e, PASS at 7a65cf3a. The second, `a782ff75bead3a304`: FAIL at 18aff18e. No failed round. All is mended; the second checks 7a65cf3a since about 11:20, as its round 2.
   - *Tests:* at 18aff18e 9,971 passed, 57 skipped; the whole run at 7a65cf3a is on (`<scratch>/t33/q<i>.txt`), slow, since another project fills the machine.
   - *Then:* both records, the merge with `--on-github` (`tools/plugin_check.py` is proven only there), the result, `built`, the worktree, one line to the CTO.
   - *Trial, only the first found:* the settings had no test against ours; settings that no longer fit the values were not named; `docs/architecture.md`. *Only the second:* five refusals without a test; model ids typed in; the board's refusal in another file's words; the ten keys described nowhere; `PROJECT.md` missing in the note.
