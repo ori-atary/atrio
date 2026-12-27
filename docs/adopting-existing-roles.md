@@ -10,6 +10,9 @@ and no board of its own is the other case, a new trio (the skill's §3), and `do
 project with a board of its own (a front page, a queue, briefs or reviews) and no role skill yet takes this road
 too: the skill then writes the roles where it would otherwise rewrite them [§1; since 2026-12-15].
 
+**Today, from the checkout, not at all:** the skill's text on `main` still names templates that are gone (the charter,
+the brief, the lane file and others), until it is written anew. A release is not affected.
+
 **How far this has been tried.** `/atrio`'s audit has run once, in this repository. Its copy-and-arm step has run in
 a scratch project. Its board step has run in its tests and in a reviewer's scratch projects, one of them with a
 board of its own, where every existing file was kept. The part a model drives (the mapping table, the question
@@ -122,10 +125,9 @@ governing has changed before this but the variable above, on its own yes.
 6. the hand-over skills;
 7. the board's missing files, and the rule that keeps seat files out of git. One step writes the board from
    templates (`skills/atrio/atrio_adopt.py board`): the project file, your page, the list of finds, the order of
-   the tasks, a state file per role with the five parts of its hand-over, the folders for briefs, reviews and
-   decisions, the four forms of the handoffs (a brief, its lane file, a consult's answer, a review record) in the
-   board's `templates/` folder, and in `docs/` the architecture's standing rules, the trust page, the glossary and
-   the gauge's page. It writes only what is absent and never replaces a file. It runs
+   the tasks, a state file per role with the five parts of its hand-over, the folders for reviews and decisions,
+   the review record's form in the board's `templates/` folder, and in `docs/` the architecture's standing rules,
+   the trust page, the glossary and the gauge's page. It writes only what is absent and never replaces a file. It runs
    only after you approved the mapping table. Then the new backlog is filled from your queue with its own ids,
    and the old queue file stays, with one line saying where its items went.
 

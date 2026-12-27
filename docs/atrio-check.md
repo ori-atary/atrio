@@ -89,9 +89,9 @@ It never prints "verified", "enforced", "active", "protected" or "secure". A pas
 `atrio-20261214-8`). The standard before 2.10 asked for it (its §13 rule 7, and the sections named here). The mode holds
 the sizes that standard fixed, and no other:
 - a role's state file, about 150 lines (§8);
-- the CEO's page, about 60 lines (§13 rule 6);
-- since lane T of brief `atrio-20261216-2`, merged at `26002e1`, the project's charter, about 60 lines. The rule for it is consult `atrio-20261216-1`, part 2, and
-  it reaches the standard with lane S.
+- the CEO's page, about 60 lines (§13 rule 6).
+
+The cap on the project's charter went with the charter's form (2.10 has no charter).
 
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --caps
 
@@ -99,8 +99,7 @@ the sizes that standard fixed, and no other:
   `state/<name>.md` for each role of the config's `write_allowlist` (the last word of the role's name, so
   `<p>-cto` gives `cto`) and for any other `.md` file found in `state/`; and the page, `BOARD.md`. Where the
   board's folder holds no `BOARD.md` and the project's root does, the root's page is counted, under the same cap:
-  a project that already kept its front page there keeps it. And the charter, `CHARTER.md`, when the board's
-  folder holds one. A project that has not run v2.7's start has none, and gets no line for it, not a `--`.
+  a project that already kept its front page there keeps it.
 - **What it prints.** One line per file: `ok` with the count and the cap; `WARN` when the file is over its cap;
   `--` when the file is not there, or the project has no board folder. Lines are counted by their newline bytes.
 - **It warns and never blocks.** It exits 0 whatever it finds: a file over its cap, a config that cannot be read
@@ -127,11 +126,8 @@ entry there.
 ## The record mode
 
 `--record <file>` checks that one record holds its form (merged 2026-12-15, brief `atrio-20261214-11`, lane R;
-the design is `docs/consults/atrio-20261214-12.md`). The forms are those of standard v2.6, in force since
-2026-12-15: its §15 says the project's check reads a record's form, and that a record that fails is corrected
-before it is pointed to. `/atrio` writes the four templates into the board's `templates/` folder. Since lane T of brief `atrio-20261216-2`, merged at `26002e1`, the
-check also knows the project's charter. Its template, `skills/atrio/templates/charter.md`, stays in the skill with
-the intake's. `/atrio` fills it at the intake: how it does so is lane K's.
+the design is `docs/consults/atrio-20261214-12.md`). It knows the records in the table below. `/atrio` writes the
+review record's template into the board's `templates/` folder.
 
     "$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py --record <file>
 
@@ -143,18 +139,20 @@ the intake's. `/atrio` fills it at the intake: how it does so is lane K's.
 | A request's file | `kind: request` and a `request` key (a decision file of `kind: request` has none) | `request` (the file's name), `state`, `asked`, `briefs`, `private`; a title; "What was asked", "Why", "Done when" and "Result" |
 | A review record | a `verdict`, `stage` or `must_fix` key in its header, or a title that starts "# Review:" | the header as the merge tool reads and counts it (the check calls the merge tool's own reader); a title with the header's branch and the first eight characters of its head; "What this change does" and "Read"; a "Stage 1" line that opens with Pass or Fail and agrees with the verdict; the headings "Must fix", "Should fix", "Nice to have" and "Evidence", the first and the last never empty ("None" where there is nothing); "Not checked"; a closing verdict line with the header's word and its full head; the Must-fix numbers the same in the header and the body |
 | A decision file | `kind: go` or `kind: waiver`; or a header with `kind` and `date` and no `id` | a date; the CEO's words quoted; and for a go or a waiver, that the merge tool's own reader counts it; a `reach` or `undo` that is not one of its words is a warning |
-| A brief | an `id` key in its header, or a title that starts "# Brief " | the header's `id`, `from`, `to`, `date` and `form`; the id as the file's name, or the id and a dash and a suffix that does not begin with a digit and does not make the name another id; the title "# Brief <id>: ..."; the six parts of the short form, and the five more of the full one; "Not authorised:" with words after it; a budget with its unit, or "none"; each grounding fact with exactly one of the five marks, and "check:" on an inferred or unverified one; "Default:" on each decision; a high-assurance brief is never short. A brief with `kind: consult` is checked for its header and title only. Its acceptance, once there: the heading with its time, "Accepted" or "Sent back" on a named report, and the lines Met, Limits accepted, Spend (two numbers and a unit) and Findings filed |
-| A lane file | a title that starts "# Lanes of brief" | the title's id as the folder's name; "Challenge"; the five parts of a full brief's half, all or none; the heading "Lane states"; and for its report, once there, the six lines, with two numbers and a unit in "Cost" |
-| The project's charter | a title that starts "# Charter:", checked last, so a record with `id`, `kind` or `verdict` keeps its own form | the title "# Charter: <the project>"; under it, one line with the date of the confirmation, the path of its record, and that the charter changes only on the CEO's recorded word; the eight parts What it is, For whom, What "working" means, Off-limits, What comes first, People, Unknowns and Changes. Each content line of the first six ends in its source mark, "(the CEO's words)" or "(from the study, confirmed)", or is an Unknown line. An Unknown line names who settles it, by when, and its backlog id. Changes holds "None yet" or dated lines that name a decision file. A WARN over about 60 lines |
-| A consult's answer | a title that starts "# Consult " | the title "# Consult <id>: <the question>"; a file name that is not another consult's id (`consult-<id>.md` is its own); "Asked by ... on <date> under STANDARD ..."; "The answer"; "Read for it"; "Not read", with words after it; "Who decides what"; "Not answered here" when the answer has question sections; and for a departure from a rule, one of the three answers |
+| A request for a consult | an `id` key in its header, or a title that starts "# Brief ", with `kind: consult` | the header's `id`, `from`, `to` and `date`; the id as the file's name, or the id and a dash and a suffix that does not begin with a digit and does not make the name another id; the title "# Consult <id>: ..."; template lines are looked for above the first `## ` part only |
+| A consult's answer | a title that starts "# Consult " | the title "# Consult <id>: <the question>"; a file name that is not another consult's id (`consult-<id>.md` is its own); "Asked by ... on <date> under STANDARD ..."; "The answer"; "Read for it"; "Not read", with words after it; "Who decides what"; "Not answered here" when the answer has question sections; and for a departure from a rule (the word "departure", or in older consults "§2", in the "Asked by" lines), one of the three answers |
 
-In every form, a line of the template left in angle brackets fails. A limit, by design: the check reads nothing
+**The forms of before 2.10** are told apart and not judged: a brief (an `id` key, or a title that starts "# Brief "),
+a lane file ("# Lanes of brief") and a charter ("# Charter:"). Each gets one line that says the form is no longer
+known, and exit 1. The record stays as it is; the merge tool still reads old lane files and `atrio_log.py` old briefs.
+An old project keeps the old checks as long as it runs its own copy of this program.
+
+In every form but the decision file, a line of the template left in angle brackets fails. A limit, by design: the check reads nothing
 inside a code span or block, since records quote commands and template lines there, so a placeholder written inside
 code is not caught. The record templates put none there, and a test holds them to it.
 
 - **What it prints.** One line per fault, `FAIL` or `WARN`; then one line that says the record holds its form or
-  does not; then a "Not checked" line. The two warnings: a short brief far over its size, and more than three
-  decisions for the CEO.
+  does not; then a "Not checked" line. The one warning: a decision file's `reach` or `undo`.
 - **Exit codes.** 0: the record holds its form (a warning is not a fault). 1: it does not, or no form is
   recognised, or the file is not UTF-8 text. 2: no such file, or a wrong command line. Unlike `--caps` it judges:
   a record that fails is corrected before it is pointed to, and nothing is blocked by that.
@@ -202,29 +200,6 @@ board note").
   give a stale line that says the time cannot be read. Refusing a zone is one case; honouring one was many, and it
   failed a review round
   (`docs/consults/atrio-20261218-2.md`).
-- **A lane file's state lines.** Every lane in a lane file's `## Lanes` list needs a state line under
-  `## Lane states`. A lane file with no such list is an older form and is not checked. The form of a state line, and
-  its zone, are the merge tool's (`docs/merge-tool.md`, "The lane's state line").
-- **A brief's `items:` line, as a warning.** A brief whose front matter has no `items: [..]` list gets a `WARN` line,
-  here and under `--record`. It is never a failure, because a project has briefs written before the key existed. A
-  request of `kind: consult` is exempt. Since `76c5c45` so is, under `--board`, a brief whose work is accepted: one with
-  a `## Product acceptance (CTO)` heading whose first paragraph begins `**Accepted`. A brief sent back, or with no
-  such part, still warns.
-
-- **Two briefs with a shared area, as a warning** (brief `atrio-20261222-12`). A brief's `to:` names a Team Lead's
-  seat (`TL`, or a named one as `TL <name>` or `tl-<name>`), and its `area:` line lists the folders and files it may
-  change. Two briefs, neither with a recorded acceptance, for different seats, whose areas share a path get one `WARN`
-  line: it names both briefs, both seats and the path, and its owner is the CTO. These lines lead the other warnings.
-  A folder and a file in it are shared. A leading or closing `/` and a closing `/**` are not part of a path, and an
-  entry that is then empty, `.`, `*` or `**` means the whole repository. `[]` and `[none]` mean no area. A product
-  acceptance is read as above; a consult's request is not compared. A brief with no `area:` is never compared, so
-  write it on both. An `area:` written as a YAML block list reads as empty,
-  and a `to:` with an invalid seat name (not a letter and then at most 15 letters or digits) reads as no Team Lead's
-  seat, so neither brief is compared. Patterns are not read otherwise, and `--record` does not look at `area:`. The
-  gauge only counts
-  this warning, and its line calls every warning a brief with no `items:`, so with two Team Leads the CTO runs
-  `--board` after writing a brief.
-
 - **The asks.** Where `<board>/decisions/asks/` exists and `atrio_asks.py` is beside the check, each fault of the
   asks is a `STALE` line, and one line `asks  <the reminder>` lists the open asks. Where the folder or the program
   is absent, nothing is said of asks; a failure of the program never stops the rest of the check.
@@ -233,18 +208,17 @@ board note").
   It never stops anything. A project with no log folder and none of the new keys is told nothing.
 
 **What it prints.** One `STALE` line for each fault, then one `WARN` line for each warning, each as
-`<file>:<line>: <message> (<owner>)`. The owner is the CTO for the page and the briefs, and the TL for a lane file.
-At most 50 lines are printed and the rest are counted. The closing line is `ok    board records: none stale` or
-`FAIL  board records: N stale`, with `(N warnings)` after either when there are any. It exits 1 only when a record is
+`<file>:<line>: <message> (<owner>)`. The owner is the CTO. At most 50 lines are printed and the rest are counted, so
+the cut takes warnings before faults. The closing line is `ok    board records: none stale` or
+`FAIL  board records: N stale`, with `(N warnings)` after either when there are any. The gauge, which shows the number at a boot and a prompt, still calls them "a brief with no items: line"; what they are stands here. It exits 1 only when a record is
 stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback.
 
+It reads no brief and no lane file: since 2.10 a task has a ticket (`docs/tasks.md`).
+
 **Named limits.**
-- **Two records keep two zones:** the page's time is local, and a lane file's state lines are UTC. A role used to
-  one will write it in the other once, and be told. One zone for the whole board is a design for later.
 - A page's time means something only in the zone of the machine that wrote it. A check run on a machine in another
   zone is off by the difference. The trio runs on one machine.
-- A brief written before `items:` that has no recorded acceptance (a `## Product acceptance (CTO)` part opening `**Accepted`) warns under `--board` until someone edits it.
-- The mode checks that a record is fresh and has its form, never that what it says is true.
+- The mode checks that a record is fresh, never that what it says is true.
 
 ## The asks
 

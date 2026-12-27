@@ -198,18 +198,14 @@ def test_the_note_with_one_fault_and_warnings_lists_the_fault_then_counts_the_wa
     assert out.index('lanes.md:8') < out.index('6 board warnings')
 
 
-def test_a_lane_gap_behind_six_warning_briefs_is_in_the_notes_first_lines(g: G) -> None:
+def test_the_note_reads_the_real_checks_fault_and_warning(g: G) -> None:
     dest = g.tmp / 'proj' / 'tools'
     dest.mkdir(parents=True, exist_ok=True)
-    for name in ('atrio_check.py', 'atrio_paths.py', 'merge.py'):
+    for name in ('atrio_check.py', 'atrio_paths.py', 'merge.py', 'atrio_asks.py', 'atrio_log.py'):
         shutil.copy(REAL_TOOLS / name, dest / name)
-    briefs = g.tmp / 'proj' / 'board' / 'briefs'
-    (briefs / 'atrio-20261299-9').mkdir(parents=True)
-    for n in range(6):
-        (briefs / f'atrio-20261299-{n}.md').write_text(
-            '---\nid: atrio-20261299-1\nfrom: CTO\nto: TL\ndate: 2026-12-18\nform: short\nclass: standard\n---\n# B\n',
-            'utf-8')
-    (briefs / 'atrio-20261299-9' / 'lanes.md').write_text(
-        '# Lanes\n\n## Lanes\n\n- **Lane S**: `issue/s`.\n\n## Lane states\n', 'utf-8')
+    decisions = g.tmp / 'proj' / 'board' / 'decisions'
+    (decisions / 'log').mkdir(parents=True)  # a log, and no git to compare it with: the one warning
+    (decisions / '2026-12-18-x.md').write_text('---\ndate: 2026-12-18\nkind: decision\n---\n# X\n', 'utf-8')
+    (g.tmp / 'proj' / 'board' / 'BOARD.md').write_text('# Board\nRefreshed: 2026-12-17 09:00 local\n', 'utf-8')
     out = g.said('prompt', 'B22', 100, prompt='/demo-tl')
-    assert 'Lane S' in out and '(owner: TL)' in out and '6 board warnings' in out, out
+    assert 'BOARD.md' in out and '(owner: CTO)' in out and '1 board warning ' in out, out

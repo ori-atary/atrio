@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 import install  # noqa: E402  (the Python and Claude Code floors)
 
 sys.path.insert(0, str(ROOT / "skills" / "atrio"))
-from standard_version import BEFORE_210, WORDS_210  # noqa: E402
+from standard_version import WORDS_210  # noqa: E402
 
 
 def _load_gauge():
@@ -223,8 +223,7 @@ def test_the_launch_line_uses_the_flag_the_standard_and_the_gauge_name():
     assert "--autocompact <tokens>" in (HERE / "roleopt_gauge.py").read_text(encoding="utf-8")
 
 
-# the manual's other numbers and its version, each read from STANDARD: v2.8, a 1,000,000-token window, 1.5 times,
-# at most half, about 60 lines, 55 minutes
+# the manual's version and its model window, each read from STANDARD or docs/gauge.md
 
 def _standard(pattern: str) -> str:
     found = re.search(pattern, STANDARD_FLAT) or re.search(pattern, flat(GAUGE_PAGE))
@@ -232,19 +231,10 @@ def _standard(pattern: str) -> str:
     return found.group(1)
 
 
-# a case with a mark holds a number that the words of 2.10 no longer have; tools/test_known_skips.py lists each
 MANUAL_TIES = [
     pytest.param(r"^# The ATRIO standard(?: \(v|, version )(\d+\.\d+)", "It describes v%s", id="version"),
     pytest.param(r"\b(\d,\d{3},\d{3}) tokens" if WORDS_210 else r"([\d,]+)-token window: the auto-compact setting",
                  "%s-token window with the setting at", id="window"),
-    pytest.param(r"A part at ([\d.]+)x of its estimate", "A part at %s times its estimate", id="alarm",
-                 marks=pytest.mark.skipif(WORDS_210, reason=BEFORE_210)),
-    pytest.param(r"by at most (\w+) the original", "by at most %s", id="raise",
-                 marks=pytest.mark.skipif(WORDS_210, reason=BEFORE_210)),
-    pytest.param(r"The CEO's page:\*\* about (\d+) lines", "about %s lines, kept by the CTO", id="page-lines",
-                 marks=pytest.mark.skipif(WORDS_210, reason=BEFORE_210)),
-    pytest.param(r"under the (\d+) minutes at which the shortest idle", "the shortest wait measured was %s minutes",
-                 id="idle-minutes", marks=pytest.mark.skipif(WORDS_210, reason=BEFORE_210)),
 ]
 
 

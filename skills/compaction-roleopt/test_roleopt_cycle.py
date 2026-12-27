@@ -43,6 +43,18 @@ def test_the_cycle_allows_these_six_changes_and_no_other() -> None:
                              ('at the line', 'handed off'), ('compacting', 'booting'), ('booting', 'working')}
 
 
+def test_each_of_the_six_states_stands_in_a_pair_and_none_beside_them() -> None:
+    """A state in no pair could only be reached outside the table, and one the table names alone would be read as
+    unknown: a seventh, in either place, is a change of the cycle that is made here too."""
+    spec = importlib.util.spec_from_file_location('roleopt_gauge_cycle_states', SCRIPT)
+    assert spec and spec.loader
+    gauge = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gauge)
+    six = ['at the line', 'booting', 'compacting', 'handed off', 'warned', 'working']
+    assert sorted(gauge.CYCLE) == six
+    assert sorted({state for pair in gauge.ALLOWED for state in pair}) == six
+
+
 class C:
     def __init__(self, tmp: Path) -> None:
         (tmp / 'proj' / '.claude').mkdir(parents=True)

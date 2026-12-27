@@ -187,7 +187,7 @@ Two words this page uses:
 
 | Part | Where it stands today |
 |---|---|
-| The standard, v2.10 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | In force in this repository only, and not released: `/atrio` itself and the forms of the handoffs do not know its words yet. The newest release holds v2.8, in force since 2026-12-22. |
+| The standard, v2.10 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | In force in this repository only, and not released: `/atrio`'s own text does not know its words yet, and names templates that this checkout no longer has, so no project is set up from this checkout until that text is written anew. The newest release holds v2.8, in force since 2026-12-22. |
 | `/atrio`: set up or audit a project's trio | Works in trials: one audit in this repository, setups in scratch and practice projects. No real project has been set up by it yet. |
 | Role pages from templates (`atrio_adopt.py roles`) | On `main`: writes the six role pages, the five agents and the two settings files from `.claude/atrio/roles.json`, after `copy`. Built and tested with no model; `/atrio` does not run it yet, and no release delivers it. |
 | The board `/atrio` writes, and the cap check | Built; tried in scratch projects with the words of 2.8. On `main` the board step writes the pages of 2.10 and asks for the values of `roles` first; `/atrio`'s text does not give them yet, so there the step stops and writes nothing. No release delivers that yet. |
@@ -271,11 +271,9 @@ skills/                      what a release delivers: install.py links every ski
                              not take yet, writes the role pages and the two settings files
     templates/               the pages a project's roles read, which the board step fills: the project file, the
                              CEO's page, the finds, the order of the tasks (order.md), a state file, the standing
-                             rules, the trust page, the glossary, the gauge's page; the profile's section on the
-                             levels, the four forms
-                             of the handoffs (brief, lane file, consult's answer, review record), and the
-                             charter, the intake, the decision record's form, the helper's definition and its
-                             note, which the /atrio window reads and the board step never copies
+                             rules, the trust page, the glossary, the gauge's page and the review record's form;
+                             and the intake and the decision record's form, which the /atrio window reads and the
+                             board step never copies
       roles/                 this repository's role pages and agents with gaps, which the step `roles` fills
     atrio_startload.py       measures what a session loads before its first word; /atrio runs it
     standard_version.py      says which words of the standard this checkout holds, for the tests only

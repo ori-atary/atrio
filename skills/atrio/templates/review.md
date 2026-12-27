@@ -1,5 +1,5 @@
 ---
-brief: <id>
+brief: <TID>
 branch: issue/<slug>
 head: <full sha>
 stage: 2
@@ -10,25 +10,21 @@ ceo_only: []
 # Review: <branch> at <head8>
 
 **What this change does.** <Two or three sentences, in plain English.>
-**Read.** <The class. Who reviewed: a fresh agent, its model tier, when. The diff and the connected code that was
-read. The load it was judged against.>
-**Stage 1, value and placement.** <Pass or fail, in a line (§5).>
+**Read.** <Who read it: a fresh agent, its model, when. The ticket, its size, and whether it is risky. The diff and the
+connected code that was read.>
+**Stage 1, should it be there.** <Pass or fail, in a line.>
 
-## Contract
-<The lane's contract, after Stage 1 (§5). An unmet ensures line, an ensures line or a check the worker left
-undone and did not say so, and an unexplained change to the contract are each a Must-fix.>
-- **Ensures:** <each ensures line of the lane's contract, met or not met, with its evidence.>
-- **Invariants:** <each invariant the lane touches.>
-- **The worker's lists:** <what the worker assumed and did not check.>
-- **Changes:** <any change to the contract since the lane opened, with its writer, or "none".>
+## Key results and definition of done
+- <each one: true or not, and what was tried.>
+- **Old tests:** <each that was changed, taken out or switched off, and whether the ticket asks for it, or "none".>
 
 ## Must fix
-<Numbered. Each: file and line; how it fails; the smallest fix; the cost of skipping. Or "None".>
+<Numbered. Each: file and line; how it fails; the smallest mend. Or "None".>
 ## Should fix
 ## Nice to have
 
 ## Evidence
-<The checks run, with their literal PASS and FAIL lines. High-assurance: the reviewer's own independent piece (§5).>
+<The checks run, with their literal PASS and FAIL lines. Risky: also the reader's own check, which does not come from the builder's tests.>
 
 ## Assumed and not checked
 **Assumed.**
