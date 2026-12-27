@@ -1,9 +1,11 @@
 """The role templates in `templates/roles/` are this repository's own role pages with gaps (ticket T-33).
 
 Filled with this repository's values they equal those pages, but for the lines of NAMED, without the hook lines and
-without the part "This project". So a change of a page here changes its template too.
+without the part "This project". So a change of a page here changes its template too. The two settings files that
+`roles` writes are held against ours in the same way.
 """
 import difflib
+import json
 import re
 import sys
 from pathlib import Path
@@ -44,6 +46,15 @@ NAMED = [(role, *START, ONLY_WHERE) for role in ad.ROLES] + [
 ] + [(role + "-oldtonew", *PUBLIC_FILE) for role in ad.ROLES] + [
     ("reviewer", "copied into a public place.", "copied into the repository.", "not every repository is public"),
 ]
+
+# (key of .claude/atrio.json, why what `roles` writes says something else there)
+NAMED_KEYS = {
+    "paths": "each project's own folders; the fixed patterns have a test of their own",
+    "allowed_text": "the signs this repository's own files hold",
+    "merge_road": "a note for the reader of our file; no program reads it",
+    "records": "ours stands at the default, `board`",
+    "required_check": "ours is GitHub's public check, asked for with --on-github",
+}
 
 
 def our_page(template):
@@ -126,3 +137,30 @@ def test_the_templates_hold_no_hook_and_end_the_role_pages_with_this_project():
         text = template_text(template).replace("\r\n", "\n")
         assert "\nhooks:" not in text, template
         assert ("\n\n## This project\n- " in text) == role_page, template
+
+
+def settings_by_our_values():
+    """(ours, what `roles` would write here) for .claude/atrio.json and .claude/roleopt.json."""
+    ours = [json.loads((REPO / ".claude" / n).read_text(encoding="utf-8")) for n in ("atrio.json", "roleopt.json")]
+    written = ad.role_settings({"name": "atrio", "board": "board", "integration_branch": "main", "paths": {},
+                                "required_check": ["a", "check"], "risky": ours[0]["risky"], "autocompact": 400000})
+    return list(zip(ours, written))
+
+
+@pytest.mark.real_checkout
+def test_the_settings_filled_with_our_values_equal_ours_but_for_the_named_keys():
+    """These lists decide who may do what in every new project."""
+    (ours, written), (our_gauge, gauge) = settings_by_our_values()
+    advice = "a change of .claude/atrio.json or roleopt.json that every project needs goes into role_settings " \
+             "of atrio_adopt.py too; one that is true only here goes into NAMED_KEYS, with its reason"
+    assert {k for k in set(ours) | set(written) if ours.get(k) != written.get(k)} == set(NAMED_KEYS), advice
+    assert gauge == our_gauge, advice
+
+
+@pytest.mark.real_checkout
+def test_the_fixed_patterns_are_the_ones_of_ours_that_hold_in_every_project():
+    ours, fixed = (config["paths"] for config in settings_by_our_values()[0])
+    # `.claude/**` stands in ours beside `**/.claude/**`, which holds the folder at the root as well
+    assert set(fixed["governing"]) == set(ours["governing"]) - {".claude/**"}
+    assert set(fixed["ceo_gated"]) == {p for p in ours["ceo_gated"] if p.startswith("**/")}
+    assert fixed["docs"] == ["README.md", "docs/**", "board/**"] and fixed["code"] == []

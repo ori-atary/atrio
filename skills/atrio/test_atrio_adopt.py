@@ -806,6 +806,19 @@ def test_roles_never_changes_a_settings_file_and_names_what_it_lacks(demo):
         assert "roles.demo-cto" in lines[SETTINGS[1]]
 
 
+def test_replace_names_the_settings_that_no_longer_fit_the_values(demo):
+    roles(demo)
+    values(demo, board="log", integration_branch="next", autocompact=300000)
+    config, roleopt = [line for line in roles(demo, replace=True) if line.startswith("kept")]
+    assert "origin/next" in read(demo, TL_PAGE) and "trunk" not in read(demo, TL_PAGE)
+    assert "lacks" not in config + roleopt
+    for key in ("integration_branch", "records.path", "main_only", "sub_agents.demo-worker.no_push_to"):
+        assert re.search(r"differs from .*[ ,]%s[,)]" % re.escape(key), config), (key, config)
+    for key in ("autocompact", "roles.demo-tl.state_file"):
+        assert re.search(r"differs from .*[ ,]%s[,)]" % re.escape(key), roleopt), (key, roleopt)
+    assert "spawn_agent_types" not in config and "words" not in roleopt
+
+
 def test_roles_stops_on_a_settings_file_that_is_no_json_object(demo):
     put(demo, ".claude/roleopt.json", "[1]")
     before = tree(demo)

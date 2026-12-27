@@ -19,7 +19,8 @@
          which stays, so that a later release can fill the pages again. It comes after `copy`, whose files the pages
          name. All is written or nothing. A page that is there and differs stops it, unless `--replace`, which renews
          pages and agents and takes over their hook lines and a role page's part "This project" as they are. A
-         settings file that is there is never changed; a key it lacks is named. It refuses when git ignores a file.
+         settings file that is there is never changed; a key that it lacks, or holds with another value, is named. It
+         refuses when git ignores a file.
   drift  compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
          equals the record. A file that the record does not name, because the project was set up before it was copied,
          is named and is no fail.
@@ -631,15 +632,19 @@ def renewed(old, fresh, rel, role_page):
     return bom + new.encode("utf-8")
 
 
-def _lacking(have, want, at=""):
-    """The keys of `want`, at any depth of its objects, that `have` does not hold."""
-    out = []
+def _apart(have, want, at=""):
+    """(the keys of `want` that `have` lacks, those it holds with another value), at any depth of the objects."""
+    lacks, differs = [], []
     for key, value in want.items():
         if key not in have:
-            out.append(at + key)
+            lacks.append(at + key)
         elif isinstance(value, dict) and isinstance(have[key], dict):
-            out += _lacking(have[key], value, at + key + ".")
-    return out
+            deeper = _apart(have[key], value, at + key + ".")
+            lacks += deeper[0]
+            differs += deeper[1]
+        elif have[key] != value:
+            differs.append(at + key)
+    return lacks, differs
 
 
 def roles(project, replace=False, skill=HERE, out=print):
@@ -697,8 +702,12 @@ def roles(project, replace=False, skill=HERE, out=print):
         have = _read_json(path)
         if not isinstance(have, dict):
             raise Stop("%s is not a JSON object: fix it first; nothing was written" % rel)
-        lacks = _lacking(have, wanted)
-        lines.append("kept       %s%s" % (rel, " (it lacks: %s)" % ", ".join(lacks) if lacks else ""))
+        # said each time: after a change in VALUES_FILE the pages follow it, and these files do not
+        lacks, differs = _apart(have, wanted)
+        said = ["it lacks: " + ", ".join(lacks)] if lacks else []
+        if differs:
+            said.append("it differs from what %s gives in: %s" % (VALUES_FILE, ", ".join(differs)))
+        lines.append("kept       %s%s" % (rel, " (%s)" % "; ".join(said) if said else ""))
 
     made = set()  # the folders this run makes: a failed write takes them away again
     for path, _data in changes:
@@ -926,7 +935,7 @@ def main(argv):
     parser.add_argument("--board", help="board: the board's folder (default: records.path of .claude/atrio.json, "
                                         "else board)")
     parser.add_argument("--replace", action="store_true",
-                        help="copy: replace a copy that differs (an upgrade); roles: renew pages and agents that differ")
+                        help="copy: replace a copy that differs (an upgrade); roles: renew a page that differs")
     try:
         args = parser.parse_args(argv)
     except SystemExit:

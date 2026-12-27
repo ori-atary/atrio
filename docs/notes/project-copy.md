@@ -10,4 +10,4 @@ What the next one must know and cannot see in the code. An untrue line is delete
 - The templates in `skills/atrio/templates/roles/` are this repository's role pages with gaps: a change of a page under `.claude/` in an `/atrio` window changes its template too, or `skills/atrio/test_role_templates.py` turns red. A line true only here goes into that test's list, with its reason.
 - A new project's order is `copy`, `roles`, `board`, the gauge's hooks, `arm`. Its pages name `docs/gauge.md` and `docs/trust.md`, which no project gets yet, and `board` makes no tickets folder yet.
 - A filled page names the gauge and the profile under `~/.claude`: where `CLAUDE_CONFIG_DIR` points elsewhere, both are wrong.
-- `roles` never changes a settings file that is there: after a new board folder or branch in `roles.json`, `atrio.json` and `roleopt.json` are changed by hand.
+- `roles` never changes a settings file that is there: after a new board folder or branch in `roles.json`, `atrio.json` and `roleopt.json` are changed by hand. It names the keys that no longer fit.
