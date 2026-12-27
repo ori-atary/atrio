@@ -155,7 +155,9 @@ FOLDERS_TOO = ("credentials", "secrets", "cookies")  # a source folder often has
 
 PAPER_KINDS = (".md", ".txt", ".csv", ".svg", ".html", ".mmd")  # texts and pictures; nothing the system runs
 HARNESS_NAMES = ("claude.md", "claude.local.md", "agents.md")
-DEVICES = {"con", "prn", "aux", "nul", "conin$", "conout$"} | {k + n for k in ("com", "lpt") for n in "0123456789¹²³"}
+# The raised digits stand as escapes: in a project the merge tool refuses a character outside its allowed text here.
+DEVICES = {"con", "prn", "aux", "nul", "conin$", "conout$"} | {
+    k + n for k in ("com", "lpt") for n in "0123456789\u00b9\u00b2\u00b3"}
 
 NUMBER, TEXT, FLAG = (int, float), str, bool
 FIELDS = {  # the allowed tools: tool -> (the fields it must have, the fields it may have)

@@ -18,6 +18,8 @@ COPY = REPO / "skills" / "atrio" / "tools"
 sys.path[:0] = [str(HOME), str(REPO / "skills" / "atrio")]
 import atrio_adopt  # noqa: E402
 import atrio_check  # noqa: E402
+import atrio_paths  # noqa: E402
+import merge  # noqa: E402
 
 UNIT = atrio_adopt.UNIT
 
@@ -42,6 +44,19 @@ def test_the_skills_copy_equals_its_home(name):
 def test_the_skills_copy_holds_the_unit_and_nothing_else():
     names = sorted(n for n in os.listdir(str(COPY)) if n != "__pycache__")
     assert names == sorted(UNIT)
+
+
+@pytest.mark.real_checkout
+def test_the_merge_tool_takes_every_file_that_copy_delivers(tmp_path):
+    """In a project the copy lies under `.claude/`, where the merge tool refuses a character outside its allowed text.
+    `tools/` here is not checked for that, so only this test sees such a character before a project does."""
+    atrio_paths.run_git(["init", "-q"], cwd=str(tmp_path), check=True, capture_output=True)
+    atrio_adopt.copy(str(tmp_path), out=lambda _line: None)
+    delivered = [p for p in (tmp_path / ".claude").rglob("*") if p.is_file()]
+    assert {p.name for p in delivered} >= set(UNIT) | {atrio_adopt.STANDARD}
+    allowed = merge.allowed_text({})
+    found = {p.name: merge.disallowed_characters(p.read_bytes().decode("utf-8"), allowed) for p in delivered}
+    assert {name: hits for name, hits in found.items() if hits} == {}
 
 
 def test_folding_takes_crlf_to_lf_only(tmp_path):
