@@ -189,10 +189,15 @@ def came_back(state, changes, more="", answer=""):
      "| 2026-05-20 | [CEO-5: Which lamp?](../asks/CEO-5.md). Decided: Answered 2026-05-20, open again: Choice: B, the steel "
      "one. Why asked: The hall is dark. | ask, open again |"),
     (came_back("open", back("2026-05-09", BRASS) + "  A line by hand.\n- r3 (2026-05-10 10:00): the price changed.\n"),
-     "Decided: Answered 2026-05-02, open again: Choice: A, the brass one. Why asked: The hall is dark. | ask, open again |"),
+     "Decided: Answered 2026-05-02, open again: Choice: A, the brass one. Why asked: The hall is dark. | ask, open "
+     "again |"),
+    (came_back("open", back("2026-05-09", BRASS.replace("  ", "\t"))),
+     "Decided: Answered 2026-05-02, open again: Choice: A, the brass one. Why asked: The hall is dark. | ask, open "
+     "again |"),
     (came_back("open", back("2026-05-09", GONE)), None),
     (came_back("open", "- r2 (2026-05-09 10:00): brought back: Private.\n"), None),
-], ids=["open", "withdrawn", "answered-anew", "back-twice", "changed-later", "never-answered", "private"])
+], ids=["open", "withdrawn", "answered-anew", "back-twice", "changed-later", "indented-anew", "never-answered",
+        "private"])
 def test_an_answer_stays_in_the_log_when_its_ask_comes_back(project, capsys, words, line):
     put(project, DECISIONS + "/asks/CEO-5.md", words)
     commit(project, "ask")

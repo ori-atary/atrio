@@ -273,8 +273,8 @@ ask is CEO-42, and `new` says to bring that line up to date. A gap does no harm;
   comparison. An ask never committed at its revision is taken, and a note names it. `check` says nothing of either.
 - **An ask that was closed in the last commit and is open again at the same `rev`:** an answer to it as it was would
   count for it as it is, and a reader that saw it answered goes on taking it so. `close` looks for this with
-  `answered` only. `check` names it too. Once such a change is committed, nobody sees it any more: bring an ask back
-  with `reopen`, not by hand.
+  `answered` only. `check` names it too. Once such a change is committed, nobody sees it any more: put the
+  file back as it was committed and bring the ask back with `reopen`, not by hand.
 - **An ask whose file changed while the command ran,** and an answers file that lies inside the project.
 
 **A closed ask is brought back** with `reopen CEO-<n> --from <file with the reason>`. It is open under its number, with
@@ -288,8 +288,9 @@ programs read:
 By "brought back:" a reader tells "back" from "changed", also one that was not looking when it happened. What the CEO
 had decided stands until there is a new answer, and the log of decisions (below) goes on showing it. Of a private ask
 the line says `brought back: Private.` and nothing more; the reason and how it had ended go to the private folder. An
-ask that is open, that does not exist, or that would not hold the form of an open one is refused, and so is a reason
-that names an amount of money (`--private` and `--plain` as above). Then nothing is written.
+ask that is open, that does not exist, whose record has a gap (no `rev`, no answer, no time in `closed`), or that would
+not hold the form of an open one is refused, and so is a reason that names an amount of money (`--private` and
+`--plain` as above). Then nothing is written.
 
 **How far a decision reaches.** An ask may say `reach` (`piece`, `part`, `project` or `outside`) and `undo` (`easy`,
 `costly` or `no`). One that reaches the project or outside it, or cannot be undone, also holds the part

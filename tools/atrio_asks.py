@@ -60,11 +60,14 @@ SAID_PARTS = ("Why it matters", "Options", "Recommended", "Waits for it", "Goes 
 SAID_KEYS = ("reach", "undo")
 SLIP = ("the question, why it matters, an option, the recommendation, what waits or goes on, the options in full, For "
         "exactly, reach or undo changed since the last commit and rev did not: raise rev or commit a slip of the pen")
-BACK = "it was closed in the last commit and is open again at the same rev, so it looks answered: raise rev"
+BACK = ("it was closed in the last commit and is open again at the same rev, so it looks answered: put the file back "
+        "as it was committed, then run reopen")
 BROUGHT_BACK = "brought back:"  # fixed words: other programs tell by them "back" from "changed"
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _CAME_BACK = re.compile(r"- r\d+ \((\d{4}-\d{2}-\d{2}) \d{2}:\d{2}\): " + BROUGHT_BACK)
-_HAD_ANSWER = re.compile(r"  It had ended: answered, (\d{4}-\d{2}-\d{2}) \d{2}:\d{2}\.\Z")
+_HAD_ANSWER = re.compile(r"[ \t]+It had ended: answered, (\d{4}-\d{2}-\d{2}) \d{2}:\d{2}\.\Z")
+# before each line of what stood under Answer; an edit by hand may have indented it anew
+_KEPT = re.compile(r"[ \t]+> ?")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
 # A used number: every `CEO-<n>` written out in full, in any case and whatever stands before it. Five digits, a letter
@@ -320,9 +323,10 @@ class Ask:
         known = [n for n, _ in order if n in PARTS + EXTRA_PARTS]
         if known != [n for n in PARTS + EXTRA_PARTS if n in known]:
             self._fault("the parts are not in their order: %s" % ", ".join(PARTS + EXTRA_PARTS))
-        shown = "\n".join([self.title] + [v for k, v in self.parts.items() if k != "Answer"])
         # how an ask had ended stands word for word under Changes: his brackets are no template's
-        if _UNFILLED.search(re.sub(r"`[^`\n]*`|(?m:^  > .*$)", "", shown)):
+        changes = "\n".join(e for e in self.parts.get("Changes", "").split("\n") if not _KEPT.match(e))
+        shown = "\n".join([self.title, changes] + [v for k, v in self.parts.items() if k not in ("Answer", "Changes")])
+        if _UNFILLED.search(re.sub(r"`[^`\n]*`", "", shown)):
             self._fault("still holds a template line in angle brackets")
         self._judge_choice()
         self._judge_full()
@@ -421,8 +425,8 @@ class Ask:
                 before, back = back, came.group(1)
             elif had and back:
                 rest = lines[at + 1:]
-                end = next((i for i, e in enumerate(rest) if not e.startswith("  >")), len(rest))
-                kept = had.group(1), "\n".join(e[4:] for e in rest[:end]), before
+                end = next((i for i, e in enumerate(rest) if not _KEPT.match(e)), len(rest))
+                kept = had.group(1), "\n".join(_KEPT.sub("", e, count=1) for e in rest[:end]), before
         if self.keys.get("state") == "answered":
             return self.keys.get("closed", "")[:10], self.parts.get("Answer", ""), back
         return kept
@@ -1067,9 +1071,13 @@ def cmd_reopen(project, args):
     ask = Ask(old, n)
     if ask.is_open():
         raise Stop("CEO-%d is not closed: there is nothing to bring back" % n)
-    if ask.faults or not re.fullmatch(r"[1-9][0-9]*", ask.keys.get("rev", "")):
-        raise Stop("CEO-%d's file cannot be opened as it stands (%s): mend it" % (
-            n, ask.faults[0][1] if ask.faults else "no rev: that is a number"))
+    gaps = [message for _, message in ask.faults]  # and what `check` does not ask of a closed one
+    if not re.fullmatch(r"[1-9][0-9]*", ask.keys.get("rev", "")):
+        gaps.append("rev: is not a number")
+    if not _TIME.match(ask.keys.get("closed", "")):
+        gaps.append("closed: is not a time, YYYY-MM-DD hh:mm")
+    if gaps:
+        raise Stop("CEO-%d's file cannot be opened as it stands (%s): mend it" % (n, gaps[0]))
     private = ask.keys.get("private") == "yes"
     reason, when = " ".join(" ".join(words).split()), _now()
     money = None if private or args.private or args.plain else _money(args.id, words)
@@ -1094,7 +1102,7 @@ def cmd_reopen(project, args):
     _write(path, new)
     print("written %s/CEO-%d.md" % (asks_rel(project), n))
     print("CEO-%d: open again at r%d" % (n, int(ask.keys["rev"]) + 1))
-    if ask.keys["state"] == "answered":
+    if ask.decided():
         print("CEO-%d: what he decided stands until he decides anew" % n)
     _write_bullets(project)
     print(reminder(project))

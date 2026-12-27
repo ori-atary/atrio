@@ -1026,9 +1026,10 @@ def test_a_closed_ask_is_open_again_with_the_reason_and_how_it_had_ended(project
     assert all(line.startswith("  > ") for line in lines[at + 2:])
     assert "- CEO-1 r2 (no request): May we do thing 1?" in page(project) and "Open asks: CEO-1 thing 1." in out
     assert run(project, capsys, "check")[0] == 0
-    # and closed and brought back once more: nothing of the first time is lost
+    # and closed and brought back once more: nothing of the first time is lost, and an answer still stands
     assert run(project, capsys, "close", "CEO-1", "withdrawn", "--from", said_in(project, "Gone."))[0] == 0
-    assert run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "Back."))[0] == 0
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "Back."))
+    assert code == 0 and ("what he decided stands until he decides anew" in out) == (state == "answered"), out
     again = aa.Ask(text(project, 1), 1)
     assert again.keys["rev"] == "3" and again.parts["Changes"].startswith(now.parts["Changes"] + "\n- r3 (")
 
@@ -1061,6 +1062,28 @@ def test_a_closed_ask_that_would_not_hold_the_form_when_open_is_left_as_it_is(pr
     code, out = run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "Back."))
     assert code == 1 and "would not hold the form of an open ask (front matter: short: absent)" in out
     assert text(project, 1) == was
+
+
+@pytest.mark.parametrize("old, new, said", [
+    (r"closed: .*\n", "", "a closed ask without closed:"),
+    (r"closed: .*", "closed: 2026-12-26", "closed: is not a time"),
+    (r"\n## Answer[\s\S]*", "", "a closed ask without its Answer part"),
+    (r"rev: 1\n", "", "rev: is not a number"),
+    (r"rev: 1", "rev: x", "rev: is not a number"),
+], ids=["no-closed", "a-day-alone", "no-answer", "no-rev", "a-wrong-rev"])
+def test_a_closed_ask_whose_record_has_a_gap_is_refused_and_left_as_it_is(project, capsys, old, new, said):
+    was = closed_ask(project, capsys, "answered", "> Yes.")
+    put(project, ASKS + "/CEO-1.md", re.sub(old, new, was, count=1))
+    source, before = said_in(project, "Back."), snap(project)
+    code, out = run(project, capsys, "reopen", "CEO-1", "--from", source)
+    assert code == 1 and "CEO-1's file cannot be opened as it stands (%s" % said in out and snap(project) == before, out
+
+
+def test_only_how_an_ask_had_ended_may_hold_angle_brackets(project):
+    line = "\n  > <what is at stake>"
+    assert aa.Ask(ask(1, more="\n## Changes\n- r1 (2026-12-23 09:50): asked." + line + "\n"), 1).faults == []
+    for part in ("It matters. A lot.", "The release waits."):
+        assert any("template line" in m for _, m in aa.Ask(ask(1).replace(part, part + line), 1).faults), part
 
 
 def test_a_reason_with_a_template_line_is_named_as_the_place_to_mend(project, capsys):
@@ -1127,5 +1150,8 @@ def test_an_ask_opened_by_hand_at_its_old_rev_is_named_and_its_old_answer_refuse
     assert code == 1 and "CEO-1.md:1: " + aa.BACK in out, out
     code, out = run(project, capsys, "take", answers(project, message(["CEO-1 r1: B\n"])), "--write")
     assert code == 1 and "CEO-1: refused: " + aa.BACK in out and aa.Ask(text(project, 1), 1).is_open()
-    put(project, ASKS + "/CEO-1.md", by_hand.replace("rev: 1", "rev: 2") + "\n## Changes\n- r2 (2026-12-27 10:00): back.\n")
-    assert run(project, capsys, "check", "--write")[0] == 0
+    code, out = run(project, capsys, "close", "CEO-1", "answered", "--from", said_in(project, "> Yes."))
+    assert code == 1 and "CEO-1: refused: " + aa.BACK in out and aa.Ask(text(project, 1), 1).is_open()
+    put(project, ASKS + "/CEO-1.md", was)  # what the message says: as it was committed, then reopen
+    assert run(project, capsys, "reopen", "CEO-1", "--from", said_in(project, "Back."))[0] == 0
+    assert run(project, capsys, "check")[0] == 0
