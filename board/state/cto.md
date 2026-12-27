@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 12:49 local: T-42 is full by its design (`docs/consults/T-42.md`); its live boot has my word.
+Last event covered: 2026-12-27 12:52 local: the CEO read the status page on the phone ("looks great"), asked for the publishing of 0.9.0 once more in my window, and asked whether the three bugs had run: told the result in the chat.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
@@ -21,7 +21,7 @@ Last event covered: 2026-12-27 12:49 local: T-42 is full by its design (`docs/co
 8. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (his yes: CEO-6); three old briefs end or get a ticket before T-34: `atrio-20261224-3`, `atrio-20261225-1`, `atrio-20261225-2`.
 
 ## Waiting for
-- **The CEO:** "publish 0.9.0" in the vscode TL's window; the `/atrio` window in 3; the status page on the phone (up since 09:22; it holds no decision that can be answered there, CEO-53 is private, so key result 1 of T-17 waits for the next open decision; key result 3 asked); after the publishing a quiet moment to install 0.9.0.
+- **The CEO:** "publish 0.9.0" in the vscode TL's window; the `/atrio` window in 3; one answer from the phone with the next open decision that is not private (T-17); after the publishing a quiet moment to install 0.9.0.
   And CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
 - **The Architect:** the design of T-38; I fill the ticket from it. T-41 and T-42 are full.
 - **The vscode TL:** has the yes (`asks/CEO-72.md`), and waits for the CEO to type "publish 0.9.0" in that window; then seven public checks, the release, the link and the steps to install.
