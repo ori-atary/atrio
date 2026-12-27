@@ -4,7 +4,6 @@ import os
 import shutil
 import sys
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
 
 import pytest
 
@@ -97,16 +96,12 @@ class World:
         shutil.copytree(made / ".git", self.root / ".git")
         self.config = tmp_path / "cfg"
         self.put("papers/summary.md", SUMMARY)
-        self.settings({"promptSuggestionEnabled": False})
 
     def put(self, where, text):
         path = self.root.joinpath(*where.split("/"))
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text.encode("utf-8"))
         return path
-
-    def settings(self, value):
-        self.put(".claude/settings.json", json.dumps(value))
 
     def transcript(self, records, session=SID, cwd=None):
         folder = self.config / "projects" / atrio_spend.folder_name(str(cwd or self.root))
@@ -359,11 +354,10 @@ def test_an_answer_with_an_odd_id_is_read_all_the_same(world, capsys, ident):
     written(world, capsys, odd, SHOWN, typed(20, "ship it"))
 
 
-def test_a_queued_message_is_typed_only_when_its_own_mark_says_so(world, capsys):
-    world.settings({})
-    outer = dict(queued(20, "ship it", 25), promptSource="typed")
-    refused(world, capsys, "not marked as `typed`", SHOWN, outer)
-    written(world, capsys, SHOWN, queued(20, "ship it", 25, promptSource="typed"))
+@pytest.mark.parametrize("record", [dict(queued(20, "ship it", 25), promptSource="suggestion_accepted"),
+                                    queued(20, "ship it", 25, promptSource="suggestion_accepted")])
+def test_a_mark_of_a_message_taken_in_during_a_turn_is_found_in_both_places(world, capsys, record):
+    assert "marked: not typed (suggestion_accepted)" in written(world, capsys, SHOWN, record)
 
 
 def test_a_mended_summary_of_the_same_name_gets_a_number(world, capsys):
@@ -487,40 +481,42 @@ def test_another_author_of_what_the_editor_added_is_no_mark(world, capsys, recor
 def test_a_form_of_the_authors_that_is_not_known(world, capsys, authors):
     refused(world, capsys, "does not know", SHOWN, typed(20, "ship it", textAuthors=authors))
 
-@pytest.mark.parametrize("mark", [{"promptSource": "suggestion_accepted"}, {"textNotTyped": True},
-                                  {"mayNotBeTyped": True}, {"hostSaysNotTyped": True}, {"mayBeFromLink": True}])
-def test_each_mark_of_a_message_not_typed(world, capsys, mark):
-    refused(world, capsys, "not typed", SHOWN, typed(20, "ship it", **mark))
+COUNTED = [({"promptSource": "suggestion_accepted"}, "suggestion_accepted"), ({"textNotTyped": True}, "textNotTyped"),
+           ({"mayNotBeTyped": True}, "mayNotBeTyped"), ({"hostSaysNotTyped": True}, "hostSaysNotTyped"),
+           ({"textNotTyped": True, "mayNotBeTyped": True, "hostSaysNotTyped": True,
+             "promptSource": "suggestion_accepted"},
+            "textNotTyped, mayNotBeTyped, hostSaysNotTyped, suggestion_accepted")]
+
+
+@pytest.mark.parametrize("mark, named", COUNTED)
+def test_a_word_that_was_not_typed_counts_and_the_record_says_so(world, capsys, mark, named):
+    text = written(world, capsys, SHOWN, typed(20, "ship it", **mark))
+    assert "\nmarked: not typed (%s)\n" % named in text.split("\n---\n")[0] + "\n"
+    assert at.record_of(str(world.root), world.records()[0].name, directive=True) == (SUMMARY, None)
+
+
+@pytest.mark.parametrize("more", [{}, {"textNotTyped": True}, {"promptSource": "suggestion_accepted"}])
+def test_a_word_that_may_come_from_a_link_is_refused(world, capsys, more):
+    out = refused(world, capsys, "not typed (mayBeFromLink)", SHOWN, typed(20, "ship it", mayBeFromLink=True, **more))
+    assert "a link or" in out and "once more" in out
 
 
 def test_a_mark_that_says_typed_passes(world, capsys):
-    written(world, capsys, SHOWN, typed(20, "ship it", textNotTyped=False, mayNotBeTyped=False))
+    assert "marked:" not in written(world, capsys, SHOWN, typed(20, "ship it", textNotTyped=False, mayNotBeTyped=False))
 
 
-@pytest.mark.parametrize("settings", [{}, {"promptSuggestionEnabled": True}, {"promptSuggestionEnabled": "false"},
-                                      {"promptSuggestionEnabled": 0}, []])
-def test_the_panel_without_the_setting_cannot_tell(world, capsys, settings):
-    world.settings(settings)
-    refused(world, capsys, "promptSuggestionEnabled", SHOWN, typed(20, "ship it"))
-
-
-def test_the_terminal_names_a_suggestion_and_needs_no_setting(world, capsys):
-    world.settings({})
-    written(world, capsys, SHOWN, typed(20, "ship it", entry="cli", promptSource="typed"))
-
-
+@pytest.mark.parametrize("settings", [None, "{", "[]", '{"promptSuggestionEnabled": true}'])
 @pytest.mark.parametrize("record", [
+    typed(20, "ship it"),
     queued(20, "ship it", 21),
+    typed(20, "ship it", entry="cli", promptSource="typed"),
     typed(20, "ship it", entry="cli", promptSource=None),
     typed(20, "ship it", entry="cli", promptSource="queued"),
-])
-def test_a_message_that_waited_in_the_terminal_cannot_tell(world, capsys, record):
-    if record["type"] == "attachment":
-        record = dict(record, entrypoint="cli")
-    world.settings({})
-    refused(world, capsys, "promptSuggestionEnabled", SHOWN, record)
-    world.settings({"promptSuggestionEnabled": False})
-    written(world, capsys, SHOWN, record)
+], ids=["panel", "taken-in", "terminal", "terminal-no-mark", "terminal-waited"])
+def test_no_setting_is_asked_for(world, capsys, record, settings):
+    if settings is not None:
+        world.put(".claude/settings.json", settings)
+    assert "marked:" not in written(world, capsys, SHOWN, record)
 
 
 # -- one window's own file -----------------------------------------------------------------------------------------
@@ -595,15 +591,7 @@ def test_a_directive_is_never_replaced(world, capsys):
 def meeting(world, tmp_path):
     folder = tmp_path / "meeting"
     atrio_meeting.open_folder(str(world.root), str(folder))
-    suggestions_off_in(folder)
     return folder
-
-
-def suggestions_off_in(folder):
-    """As a meeting's folder will be once atrio_meeting.py writes the key too."""
-    place = folder / ".claude" / "settings.json"
-    place.write_text(json.dumps({**json.loads(place.read_text(encoding="utf-8")), "promptSuggestionEnabled": False}),
-                     encoding="utf-8")
 
 
 def in_meeting(world, capsys, folder, *more):
@@ -619,19 +607,14 @@ def test_the_word_of_the_meeting_window(world, capsys, meeting):
     assert code == 0 and len(world.records()) == 1, out
 
 
-def test_in_the_meeting_its_own_folders_setting_counts(world, capsys, meeting):
-    place = meeting / ".claude" / "settings.json"
-    held = json.loads(place.read_text(encoding="utf-8"))
-    for value in (None, True):
-        place.write_text(json.dumps({**held, "promptSuggestionEnabled": value}), encoding="utf-8")
-        world.transcript([SHOWN, typed(20, "ship it")], cwd=meeting)
-        code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting",
-                              "--folder", str(meeting))
-        assert code == 2 and "suggestion" in out and str(meeting) in out and world.records() == [], out
-    world.transcript([SHOWN, typed(20, "ship it", entry="cli", promptSource="typed")], cwd=meeting)
+@pytest.mark.parametrize("mark", [{}] + [mark for mark, _ in COUNTED])
+def test_in_the_meeting_a_tapped_word_counts_without_a_setting(world, capsys, meeting, mark):
+    assert "promptSuggestion" not in (meeting / ".claude" / "settings.json").read_text(encoding="utf-8")
+    world.transcript([SHOWN, typed(20, "ship it", **mark)], cwd=meeting)
     code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting",
                           "--folder", str(meeting))
     assert code == 0, out
+    assert ("marked: not typed (" in world.records()[0].read_text(encoding="utf-8")) == bool(mark)
 
 
 def test_what_the_ceo_typed_after_the_word_is_shown_and_not_recorded(world, capsys):
@@ -670,7 +653,7 @@ def test_the_meetings_folder_by_default(world, capsys, monkeypatch, tmp_path):
     for name in ("HOME", "USERPROFILE"):
         monkeypatch.setenv(name, str(tmp_path / "home"))
     folder = tmp_path / "home" / "atrio-meetings" / "project"
-    suggestions_off_in(Path(atrio_meeting.open_folder(str(world.root))))
+    atrio_meeting.open_folder(str(world.root))
     world.transcript([SHOWN, typed(20, "ship it")], session="m1", cwd=folder.resolve())
     code, out = world.run(capsys, "directive", str(world.root / "papers" / "summary.md"), "--meeting")
     assert code == 0, out
@@ -701,7 +684,6 @@ def test_the_ceos_next_message_is_recorded_unchanged(world, capsys):
 
 @pytest.mark.parametrize("mark", [{"promptSource": "suggestion_accepted"}, {"mayNotBeTyped": True}])
 def test_an_answer_that_was_not_typed_counts_and_says_so(world, capsys, mark):
-    world.settings({})
     code, out = answer(world, capsys, ASKED, typed(20, "Blue.", **mark))
     assert code == 0, out
     assert "marked: not typed" in world.records()[0].read_text(encoding="utf-8")
@@ -881,6 +863,13 @@ def test_one_letter_of_the_private_summary_gives_another_hash(world, capsys, pri
     assert fields["summary_sha256"] == at.record_hash(changed) != at.record_hash(SECRET)
 
 
+def test_a_private_record_says_that_the_word_was_not_typed(world, capsys, private):
+    code, out = hidden(world, capsys, private, SEEN, typed(20, "ship Zanzibar", promptSource="suggestion_accepted"))
+    assert code == 0, out
+    text = world.records()[0].read_text(encoding="utf-8")
+    assert "\nmarked: not typed (suggestion_accepted)\n" in text and not [s for s in SECRETS if s in text.lower()]
+
+
 def test_a_mended_private_summary_under_the_same_neutral_title_gets_a_number(world, capsys, private):
     assert hidden(world, capsys, private, SEEN, typed(20, "ship it"))[0] == 0
     assert hidden(world, capsys, private, SEEN, typed(20, "ship it"))[0] == 2 and len(world.records()) == 1
@@ -915,7 +904,7 @@ def test_a_private_summary_file_inside_the_project_is_refused(world, capsys, tmp
     (SEEN, said(15, OTHER), typed(20, "ship it")),
     (SEEN, typed(20, "maybe")),
     (SEEN, typed(20, "ship Zanzibar, and the quokka too")),
-    (SEEN, typed(20, "ship Zanzibar", mayNotBeTyped=True)),
+    (SEEN, typed(20, "ship Zanzibar", mayBeFromLink=True)),
     (SEEN, typed(20, "ship Zanzibar", sentAtMs=None)),
     (SEEN, said(15, "And the narwhal?"), typed(20, "do it")),
     (SEEN, typed(20, "ship it", origin=None)),

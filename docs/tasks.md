@@ -110,15 +110,15 @@ same one again is refused.
 **The word** is the whole message: `ship it`, `do it`, `do this`, `do that`, or `ship` or `do` and the summary's name,
 which only a title `Executive summary: <name>` gives. Capitals, a full stop, a comma, an exclamation mark, "ok", "yes"
 and "please" do not matter; with a question mark it is talk. It is typed after the summary's answer was finished.
-`ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only as the CEO's next
-message, and only when the CTO said nothing else between the summary and the word: after "shall I?" a "do it" answers
-that question. Another answer with text, or with a question to be clicked, counts as said as soon as it may have begun,
-which is after the last thing that went into it: a tool's result or a message. A message marked as suggested or not
-typed is refused, and so is one of whose own words the transcript gives a part to another author (`textAuthors`). A
-message whose `promptSource` is not `typed` also wants `"promptSuggestionEnabled": false` in the project's
-`.claude/settings.json`, or with `--meeting` in that of the meeting's folder, because a suggestion that was taken over
-cannot be told apart there: in the VS Code panel that is every message, in the terminal one that waited while the role
-worked.
+`ship it` and the word with the name count after questions in between; `do it`, `do this` and `do that` only as the
+CEO's next message, and only when the CTO said nothing else between the summary and the word: after "shall I?" a "do it"
+answers that question. Another answer with text, or with a question to be clicked, counts as said as soon as it may
+have begun, which is after the last thing that went into it: a tool's result or a message. How the word came into the
+field does not matter: a suggestion of Claude's that the CEO only took over counts like a typed word (the CEO,
+2026-12-26), and so does one with a mark that it was not typed (`textNotTyped`, `mayNotBeTyped`, `hostSaysNotTyped`).
+Where the transcript says so, the record does too, in a line `marked: not typed (...)`. What did not come from the CEO
+is refused: a message that is not marked as a person's, one that may come from a link (`mayBeFromLink`), and one of
+whose own words the transcript gives a part to another author (`textAuthors`).
 
 **A private directive.** The CEO sees and approves the real summary, and only the record is neutral. With
 `--private "<neutral title>"`, and with `--meeting` too, all of the above is asked of the full summary. Its file lies
@@ -135,15 +135,15 @@ it goes into the private ticket.
 answer before it, and no other answer may have begun before that message. It is recorded unchanged as
 `<date>-answer-<question>.md`, with no contract word; a message marked as not typed counts, and the record says so.
 
-Named limits. **It is untried whether `promptSuggestionEnabled` stops the suggestions in the VS Code panel:** a project
-whose roles run there sets `final_word_from` only after a person has seen that it does (`docs/harness-facts.md`), for
-otherwise a suggested "ship it" that was taken over would pass. After `/clear` the summary is shown again. The hash
-shows a changed record, not one that was made up whole, and a shell can write any file: this stops slips. A `made:`
-written by hand into the past is believed. A later version of a summary is known only by its title or its `Now what`. A
-word stays good although a later message takes it back: the program prints what the CEO typed after the word, and the
-CTO reads it before going on. The marks of a transcript are not in Claude Code's docs (`docs/harness-facts.md`): when
-they change, every word is refused, and the way back is to take the key out. `final_word.py` is not among the files that
-`/atrio` copies into another project.
+Named limits. **One tap can start work:** what stands in the way of a slip is that the summary must have been shown
+whole just before. A tap in the VS Code panel leaves no mark, so no record there says that the word was tapped. A
+program that sends text in the CEO's name, such as a button of an extension, may look like the CEO. After `/clear` the
+summary is shown again. The hash shows a changed record, not one that was made up whole, and a shell can write any
+file: this stops slips. A `made:` written by hand into the past is believed. A later version of a summary is known only
+by its title or its `Now what`. A word stays good although a later message takes it back: the program prints what the
+CEO typed after the word, and the CTO reads it before going on. The marks of a transcript are not in Claude Code's docs
+(`docs/harness-facts.md`): when they change, every word is refused, and the way back is to take the key out.
+`final_word.py` is not among the files that `/atrio` copies into another project.
 
 ## Check and show
 
