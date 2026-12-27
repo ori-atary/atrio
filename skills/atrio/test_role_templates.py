@@ -18,10 +18,9 @@ import atrio_adopt as ad  # noqa: E402
 
 REPO = HERE.parent.parent
 TEMPLATES = HERE / "templates" / "roles"
-OURS = {  # this repository's values
+OURS = {  # this repository's values, but for the models: our_models
     "name": "atrio", "title": "atrio".upper(),  # the name check takes a quoted capital name for an identifier
     "board": "board", "branch": "main",
-    "worker_model": "claude-sonnet-5-6", "reviewer_model": "claude-opus-5-6", "helper_model": "claude-sonnet-5-6",
     "standard": "skills/atrio/STANDARD.md", "tools": "tools", "merge_tool_page": "docs/merge-tool.md",
     "gauge": "skills/compaction-roleopt/roleopt_gauge.py",
 }
@@ -53,13 +52,20 @@ NAMED_KEYS = {
     "allowed_text": "the signs this repository's own files hold",
     "merge_road": "a note for the reader of our file; no program reads it",
     "records": "ours stands at the default, `board`",
-    "required_check": "ours is GitHub's public check, asked for with --on-github",
+    "required_check": "ours leaves it out: the merge tool's default is this repository's own suite, and --on-github is "
+                      "refused where the key is set",
 }
 
 
 def our_page(template):
     place = next(p for t, p, _r in ad.ROLE_PAGES if t == template)
     return (REPO / place.format(name="atrio")).read_bytes().decode("utf-8")
+
+
+def our_models():
+    """The model of each kind as our own agents name it: a new one there is no change of a template."""
+    return {kind + "_model": re.search(r"^model: (\S+)", our_page(agent), re.M).group(1)
+            for kind, agent in (("worker", "worker"), ("reviewer", "reviewer"), ("helper", "tl-helper"))}
 
 
 def template_text(template):
@@ -74,7 +80,7 @@ def comparable(text):
 
 def problems(template, page, text):
     """What keeps the filled template `text` from equalling our `page`, as lines; none when it does."""
-    ours, theirs, out = comparable(page), comparable(ad.fill(text, OURS)), []
+    ours, theirs, out = comparable(page), comparable(ad.fill(text, dict(OURS, **our_models()))), []
     for name, here, there, why in NAMED:
         if name != template:
             continue

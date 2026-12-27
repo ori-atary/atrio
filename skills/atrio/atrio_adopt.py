@@ -20,7 +20,18 @@
          name. All is written or nothing. A page that is there and differs stops it, unless `--replace`, which renews
          pages and agents and takes over their hook lines and a role page's part "This project" as they are. A
          settings file that is there is never changed; a key that it lacks, or holds with another value, is named. It
-         refuses when git ignores a file.
+         refuses when git ignores a file. The values, all ten keys:
+           name                what the commands begin with: lower-case letters, digits, single hyphens
+           title               the project's name as the pages write it, one line
+           board               the folder of the tickets and the records, from the project's root
+           integration_branch  the branch that work is merged into
+           required_check      the test command as a list of words; `{python}` is the interpreter
+           autocompact         the tokens at which a role window is compacted
+           models              {"worker": id, "reviewer": id, "helper": id}
+           paths               {class: [patterns]}, only what is added to the fixed lists; may be {}
+           risky               [patterns] that ask for two readers; may be []
+           this_project        {"cto": [lines], "architect": [lines], "tl": [lines]}, for the part "This project" of
+                               a page that is written anew; each may be left out
   drift  compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
          equals the record. A file that the record does not name, because the project was set up before it was copied,
          is named and is no fail.
@@ -560,6 +571,9 @@ def role_values(project):
         bad("this_project must give lists of lines for %s, and nothing else" % ", ".join(ROLES))
     try:
         atrio_paths.records_place({"records": {"path": values["board"]}})
+    except atrio_paths.ConfigError as exc:
+        bad("board must be a plain folder below the project's root (%s)" % exc)
+    try:
         for klass, patterns in added.items():
             atrio_paths.check_patterns("paths." + klass, patterns)
         config = role_settings(values)[0]

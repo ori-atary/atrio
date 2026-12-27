@@ -7,6 +7,7 @@ import collections
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -927,7 +928,8 @@ BAD_VALUES = [
     ({"name": "Demo"}, "name"), ({"name": "a b"}, "name"), ({"name": "../x"}, "name"), ({"name": 7}, "name"),
     ({"title": ""}, "title"), ({"title": "two\nlines"}, "title"), ({"title": "{{name}}"}, "title"),
     ({"title": "caf\u00e9"}, "U\\+00E9"),
-    ({"board": "../out"}, "records.path"), ({"board": "a/*"}, "records.path"), ({"board": None}, "records.path"),
+    ({"board": "../out"}, "board must"), ({"board": "a/*"}, "board must"), ({"board": None}, "board must"),
+    ({"board": ""}, "board must"),
     ({"board": ".claude/board"}, "docs-class"),
     ({"integration_branch": "a..b"}, "integration_branch"), ({"integration_branch": "issue/x"}, "integration_branch"),
     ({"required_check": []}, "required_check"), ({"required_check": "pytest"}, "required_check"),
@@ -968,6 +970,47 @@ def test_roles_stops_without_a_readable_values_file(demo, text, why):
     before = tree(demo)
     with pytest.raises(ad.Stop, match=why):
         roles(demo)
+    assert tree(demo) == before
+
+
+def a_folder_for_a_settings_file(root, _skill):
+    (root / ".claude/roleopt.json").mkdir()
+
+
+def a_page_that_is_not_utf8(root, _skill):
+    (root / TL_PAGE).write_bytes((root / TL_PAGE).read_bytes() + b"- \xff\n")
+
+
+def a_raw_sign_in_the_values(root, _skill):
+    put(root, ".claude/atrio/roles.json", json.dumps(dict(VALUES, required_check=["caf\u00e9"]), ensure_ascii=False))
+
+
+def an_unknown_gap(_root, skill):
+    with open(skill / "templates/roles/worker.md", "ab") as handle:
+        handle.write(b"{{nobody}}\n")
+
+
+def a_missing_template(_root, skill):
+    (skill / "templates/roles/worker.md").unlink()
+
+
+@pytest.mark.parametrize("written, fault, why", [
+    (False, a_folder_for_a_settings_file, "roleopt.json could not be read"),
+    (True, a_page_that_is_not_utf8, "demo-tl/SKILL.md is not UTF-8"),
+    (False, a_raw_sign_in_the_values, "roles.json would hold the character U\\+00E9"),
+    (False, an_unknown_gap, "unknown gap {{nobody}}"),
+    (False, a_missing_template, "lacks templates/roles/worker.md"),
+])
+def test_roles_stops_on_what_it_cannot_read_or_fill(demo, tmp_path, written, fault, why):
+    """The harmless neighbour of each is a run above that writes, or renews, every page."""
+    skill = tmp_path / "skill"
+    shutil.copytree(HERE, skill, ignore=shutil.ignore_patterns("test_*", "__pycache__"))
+    if written:
+        roles(demo)
+    fault(demo, skill)
+    before = tree(demo)
+    with pytest.raises(ad.Stop, match=why):
+        roles(demo, replace=True, skill=str(skill))
     assert tree(demo) == before
 
 
