@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 12:52 local: the CEO read the status page on the phone ("looks great"), asked for the publishing of 0.9.0 once more in my window, and asked whether the three bugs had run: told the result in the chat.
+Last event covered: 2026-12-27 12:53 local: T-38 is full by its design; all tickets up to the release are full.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
@@ -23,7 +23,7 @@ Last event covered: 2026-12-27 12:52 local: the CEO read the status page on the 
 ## Waiting for
 - **The CEO:** "publish 0.9.0" in the vscode TL's window; the `/atrio` window in 3; one answer from the phone with the next open decision that is not private (T-17); after the publishing a quiet moment to install 0.9.0.
   And CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
-- **The Architect:** the design of T-38; I fill the ticket from it. T-41 and T-42 are full.
+- **The Architect:** looks at the whole over the 11 merges. T-41, T-42 and T-38 are full.
 - **The vscode TL:** has the yes (`asks/CEO-72.md`), and waits for the CEO to type "publish 0.9.0" in that window; then seven public checks, the release, the link and the steps to install.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
