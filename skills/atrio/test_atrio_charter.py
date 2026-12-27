@@ -1,20 +1,22 @@
-"""Ties between the intake and SKILL.md (brief atrio-20261216-2, lanes T and K; consult atrio-20261216-1, parts 2 and 5),
-and what SKILL.md and the compaction skill say of the settings.
+"""Ties between the intake, SKILL.md and the templates the answers fill (ticket T-18), and what SKILL.md and the
+compaction skill say of the settings.
 
-The charter's template and its form in the record check are gone with the old words. The intake and SKILL.md still
-speak of the charter until they are written anew (ticket T-18), and so do the tests here.
+The file keeps its old name: the charter went with the old words, and the intake fills the project file and the trust
+page in its place.
 """
 import importlib.util
+import json
 import re
+import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
+sys.path.insert(0, str(HERE))
+import atrio_adopt as ad  # noqa: E402
 
-
-# the charter's fields, as the intake names them
-FIELDS = ("What it is", "For whom", "What \"working\" means", "Off-limits", "What comes first", "People", "Unknowns",
-          "Changes")
+NAMES = ["Purpose and users", 'What "working" means', "What is off-limits", "What comes first", "Testable", "Mergeable",
+         "Trustworthy", "Risky"]
 
 
 def template(name):
@@ -25,7 +27,7 @@ def headings(text, prefix="## "):
     return [line[len(prefix):].strip() for line in text.splitlines() if line.startswith(prefix)]
 
 
-# ---------------------------------------------------------------------------- the intake and the template
+# ---------------------------------------------------------------------------- the intake and the templates
 
 def intake_questions():
     text = template("intake.md")
@@ -33,33 +35,37 @@ def intake_questions():
     return re.findall(r"^### (\d+)\. (.+)$", block, re.M), block
 
 
-def test_the_intake_asks_the_six_questions_in_the_designs_order():
+def test_the_intake_asks_the_projects_four_questions_then_the_trust_pages_four():
     found, _ = intake_questions()
-    assert [n for n, _name in found] == ["1", "2", "3", "4", "5", "6"]
-    assert [name for _n, name in found] == [
-        "Purpose and users", 'What "working" means', "What is off-limits", "What comes first",
-        "The meaning of P0 to P3", "Who decides merge, push and release"]
+    assert [n for n, _name in found] == [str(n) for n in range(1, 9)]
+    assert [name for _n, name in found] == NAMES
 
 
 def test_every_question_has_its_words_a_recommended_answer_and_what_it_fills():
     text = template("intake.md")
     parts = re.split(r"^### ", text.split("## The questions\n", 1)[1], flags=re.M)[1:]
-    assert len(parts) >= 6
+    assert len(parts) >= 8
     for part in parts:
         for label in ("- Ask: ", "- Recommended answer: ", "- Fills: "):
             assert label in part, "%r lacks %r" % (part.splitlines()[0], label)
 
 
-def test_what_a_question_fills_is_a_charter_field_or_a_cited_profile_part():
-    text = template("intake.md")
+def test_what_a_question_fills_is_a_part_of_the_project_file_or_of_the_trust_page():
+    fills = re.findall(r"^- Fills: (.*?)(?=^- |^#|\n\n|\Z)", template("intake.md"), re.M | re.S)
+    project, trust = headings(template("PROJECT.md")), headings(template("trust.md"))
     named = set()
-    for fills in re.findall(r"^- Fills: (.*?)(?:\n- |\n\n|\Z)", text, re.M | re.S):
-        for item in re.split(r";\s*", " ".join(fills.split()).rstrip(".")):
-            if item in FIELDS:
-                named.add(item)
-            else:
-                assert item.startswith(("the profile's", "the CEO's line", "an Unknown for")), item
-    assert named == set(FIELDS) - {"Changes", "Unknowns"}, "every field but Changes and Unknowns has a question"
+    for item in (i for text in fills for i in re.split(r";\s*", " ".join(text.split()))):
+        page, _, rest = item.partition(", ")
+        if page in ("the project file", "the trust page"):
+            where = trust if page == "the trust page" else project
+            parts = [h.split(":")[0] for h in where if rest.startswith(h.split(":")[0])]
+            assert len(parts) == 1, item
+            named.add(parts[0])
+        else:
+            assert item.startswith(("`risky` in the values", "an Unknown for")), item
+    assert {"Background", "So what", "Assumptions and principles", "Now what", "1. Testable", "2. Mergeable",
+            "3. Trustworthy"} == named
+    assert "risky" in ad.VALUE_KEYS
 
 
 def test_the_intake_holds_the_questions_and_not_the_budgets_or_the_stop_rule():
@@ -67,11 +73,11 @@ def test_the_intake_holds_the_questions_and_not_the_budgets_or_the_stop_rule():
     assert "SKILL.md" in text
     assert not re.search(r"(?im)^#+ .*budget", text)
     assert "never show every question at once" in text.lower()
-    assert "Unknown: to be settled by" in text
+    assert "Unknown: <what is not known>, to be settled by" in text
 
 
 def test_the_intake_gives_the_words_of_an_unknown_line():
-    line = "Unknown: to be settled by the role named, by the milestone named (the backlog id)"
+    line = '"Unknown: <what is not known>, to be settled by <the role>", one line each under **Open**'
     assert line in " ".join(template("intake.md").split())
 
 
@@ -107,15 +113,15 @@ def budgets():
     return {case: int(n) for case, n in rows}
 
 
-def test_skills_order_is_the_intakes_six_questions_by_the_names_the_intake_gives():
+def test_skills_order_is_the_intakes_questions_by_the_names_the_intake_gives():
     found, _ = intake_questions()
     names = [name for _n, name in found]
     ordered = [part.strip().rstrip(".") for part in skill_bullet("Order").split(";")]
     assert ordered == names
 
 
-def test_skills_budgets_are_the_ceos_five_numbers():
-    assert budgets() == {"Empty": 15, "Early": 8, "Mature": 6, "Mode A": 6, "Team": 2}
+def test_skills_budgets_are_the_ceos_numbers():
+    assert budgets() == {"Empty": 15, "Early": 8, "Mature": 6, "Team": 2}
 
 
 def test_the_intakes_example_of_questions_remaining_is_a_budget_of_skill_md():
@@ -158,8 +164,6 @@ def test_skill_md_cites_the_intake_and_does_not_restate_an_ask_line():
     assert len(asks) >= 8
     for ask in asks:
         assert ask not in text
-    for field in FIELDS:  # SKILL.md holds no list of the fields
-        assert "## %s" % field not in text
 
 
 def test_the_rule_of_what_is_asked_agrees_in_skill_md_and_the_intake():
@@ -170,105 +174,42 @@ def test_the_rule_of_what_is_asked_agrees_in_skill_md_and_the_intake():
     assert "`absent` one is asked" in asked and "absent: nothing says it. Ask it" in intake
 
 
-def test_the_spawn_lists_are_keyed_by_seat_kind():
-    text = flat(skill())
-    assert "keyed by seat kind (`cto`, `architect`, `tl`), never by the role skills' names" in text
+# ------------------------------------------------------------------------- SKILL.md and the programs it calls
+
+def section(start, end):
+    text = skill()
+    return text[text.index(start):text.index(end, text.index(start))]
 
 
-def num(text):
-    return int(text.replace(",", ""))
+def test_the_setup_calls_the_programs_in_their_order():
+    setup = section("## 4. The setup", "## 5. ")
+    steps = ['atrio_adopt.py" copy`', 'atrio_adopt.py" roles`', 'atrio_adopt.py" board`', "run `/compaction-roleopt`",
+             'atrio_adopt.py" arm`']
+    assert [setup.count(step) for step in steps] == [1, 1, 1, 1, 1]
+    assert sorted(steps, key=setup.index) == steps
 
 
-def sizing():
-    """The backstop, the models' window, the harness gap and the two measured groups, parsed from SKILL.md's text."""
-    text = flat(skill())
-    rule = re.search(r"set `autoCompactWindow` to a declared backstop: ([\d,]+) for the ([\d,]+)-token models", text)
-    value, window = num(rule.group(1)), num(rule.group(2))
-    gap = num(re.search(r"a peak plus the ([\d,]+) harness gap must be under it", text).group(1))
-    groups = {}
-    for role, peak, first, stated_gap, total, stated_value in re.findall(
-            r"(reviewers|workers), [\d,]+ transcripts, largest peak ([\d,]+), so ([\d,]+) \+ ([\d,]+) = "
-            r"([\d,]+), under \*\*([\d,]+)\*\*", text):
-        groups[role] = tuple(num(n) for n in (peak, first, stated_gap, total, stated_value))
-    return text, (gap, value, window), groups
+def test_the_values_the_text_gives_are_the_ones_the_program_takes():
+    block = re.search(r"```json\n(.*?)```", section("## 4. The setup", "## 5. "), re.S).group(1)
+    values = json.loads(block)
+    assert set(values) == set(ad.VALUE_KEYS) and set(values["models"]) == set(ad.MODELS)
+    for key in ad.OPTIONAL_KEYS:
+        assert '`"%s": ' % key in skill()
 
 
-def test_every_sub_agent_kind_gets_the_declared_backstop_and_each_measured_peak_plus_the_gap_is_under_it():
-    text, (gap, value, window), groups = sizing()
-    assert gap == gauge().GAP_DEFAULT
-    assert (window, value) == (1000000, 684000) and value < window  # consult atrio-20261218-3, part 4: kept in v2.7
-    assert ("the effective range the CEO chose for the seat's model, plus the hand-over room, the reserve and the "
-            "harness gap of 34,000 tokens (STANDARD §8)") in flat(
-        (HERE.parent / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8"))  # the roles' own setting
-    paragraph = text[text.index("The worker, reviewer and helper definitions**"):text.index("**The helper definitions**")]
-    assert "%" not in paragraph and "the same rule" not in paragraph
-    assert "A sub-agent has no hand-over line: its record is its pushed branch or its final answer (STANDARD §5)" in text
-    assert ("The TL sizes each lane so that its sub-agent ends under the roles' hand-over line (STANDARD §8), and the "
-            "backstop sits above that; the agent compacts one harness gap below it.") in text
-    assert "A helper takes the same backstop, and the harness caps any value at the model's window." in text
-    assert ("when one shows, a fresh reviewer reads a smaller scope (STANDARD §5), the TL notes it in the lane file, "
-            "and nothing "
-            "raises the value") in text
-    assert "raises the value when one shows" not in text and "of round " not in text
-    assert "A helper is given the same value" not in text
-    assert set(groups) == {"reviewers", "workers"}
-    for peak, first, stated_gap, total, stated_value in groups.values():
-        assert first == peak  # the first term of the sum is the stated peak
-        assert stated_gap == gap
-        assert total == peak + gap
-        assert stated_value == value
-        assert total < value
-    assert "650,000" not in text
-    assert "a ceiling and not a cost" in text
-    assert "rounded up" not in text and "a margin of 15 %" not in text
+def test_a_project_with_roles_and_the_two_things_to_know_stand_before_the_first_write():
+    before = flat(section("## 1. Before anything is written", "**5. The interpreter variable"))
+    assert "the project has roles already, and this command does not move them" in before
+    assert "Nothing is written." in before and '"words": "2.10"' in before
+    assert "pull requests only" in before and "#a-branch-that-takes-pull-requests-only" in before
+    assert "`PreToolUse` hook" in before and "the merge tool refuses every merge" in before
 
 
-def test_the_text_says_how_workers_are_selected():
-    text, _, _ = sizing()
-    assert "`agentType` in the `agent-<id>.meta.json` beside its `agent-<id>.jsonl`" in text
-    assert "and any names they had before a rename)" in text and "`atrio-worker`" in text
-    assert "the agent type is not recorded" not in text
-
-
-def test_the_cap_clause_is_the_harness_cap_at_the_window_not_the_window_less_the_gap():
-    text = flat(skill())
-    assert "the harness caps any value at the model's window." in text
-    assert "minus the gap" not in text and "less the gap" not in text
-
-
-def test_the_adopt_text_gives_the_cto_the_charter_in_its_write_allowlist():
-    text = flat(skill())
-    assert "the write allowlists per role (the CTO's holds `<board>/CHARTER.md`" in text
-    assert "the CTO is the charter's one writer after `/atrio` writes it once, STANDARD §13 rule 8" in text
-
-
-def gauge():
-    spec = importlib.util.spec_from_file_location(
-        "roleopt_gauge_tie", HERE.parent / "compaction-roleopt" / "roleopt_gauge.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def test_the_drain_bound_in_skill_md_is_the_gauges():
-    assert f"its bound of {gauge().DRAIN_MINUTES} minutes (STANDARD" in flat(skill())
-
-
-# Brief atrio-20261216-2, Lane Cycle-Text (finding 4 of the CEO's /atrio window of 2026-12-18, scope /cto/56): a role
-# skill the template writes stays short and cites the charter and STANDARD §8, its boot ends with `booted`, and its
-# old-to-new ends with `handed-off`.
-
-def test_the_role_skill_template_ends_the_boot_with_booted_and_cites_the_charter_and_section_8():
-    text = flat(skill())
-    template_ = text[text.index("**Each role skill stays under about 80 lines**"):text.index("**The worker, reviewer")]
-    assert 'the boot, in the order of STANDARD §8 "The boot", which it cites for the steps' in template_
-    assert "and last run the gauge's `booted`" in template_
-    assert "the compaction text, by citation of STANDARD §8 and never copied" in template_
-    assert "the context plan's lines by their names (the short-step line, the step limit, the hand-over line)" in template_
-    assert ("A role skill is not finished unless it cites both the charter (item 5) and STANDARD §8 (items 4 and 7)."
-            ) in template_
-    assert "its in-place steps end with the gauge's `handed-off`" in template_
-    assert "%" not in template_ and "warning line" not in template_
+def test_a_further_team_lead_is_still_opened():
+    part = flat(section("## 7. A further Team Lead", "3. **Tell the CEO:**"))
+    for words in ('"named": true', "{seat}.md", "def seat_spec", "`write_allowlist`"):
+        assert words in part
+    assert "`/<p>-tl second`" in skill()
 
 
 def test_the_compaction_skill_writes_booted_and_handed_off_and_a_config_with_no_percent():

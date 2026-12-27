@@ -35,16 +35,16 @@ Keep the block valid JSON: no comments, no trailing commas.
   it. Commands that run it quote the path, so spaces in it are fine.
 - `seats`: one entry per seat of the trio.
   - `model` is the model id for that seat. Its context window must lie above the seat's auto-compact setting, and
-    the setting is at least 293,000 tokens (STANDARD §8, "The floor"); the reference runs use a 1,000,000-token
+    the setting is at least 293,000 tokens (a project's `docs/gauge.md`); the reference runs use a 1,000,000-token
     window on Claude Code 2.1.340 or later, the lowest version the harness facts were verified on. Nothing else is
     claimed.
   - `context_window` is that model's context window in tokens, and `autocompact` is the auto-compact setting: the
-    effective range plus the hand-over room, the reserve and the harness gap (STANDARD §8), so Claude Code compacts
+    effective range plus the hand-over room, the reserve and the harness gap (`docs/gauge.md`), so Claude Code compacts
     the window one harness gap under it. It goes into the launch line as `--autocompact`. **The example gives working
     defaults:** `context_window` 1,000,000, the reference window, and `autocompact` 400,000, the setting the reference
     runs use, for every seat. Both are numbers, so the gauge and the launch lines read them as they stand. Change
     them to your own model's window and your own confirmed setting when they differ: the window must lie above the
-    setting, and the setting is at least 293,000 tokens (STANDARD §8).
+    setting, and the setting is at least 293,000 tokens.
 - `forbidden_commands` (optional): the command forms this machine forbids. The trio's guard refuses a Bash or
   PowerShell call that runs one, for every role and every sub-agent. It is a list of forms, each an object with:
   - `program`: a list of program words. A word is a bare name (`python`: it matches only when the command types the
@@ -75,6 +75,16 @@ Keep the block valid JSON: no comments, no trailing commas.
   ]
 }
 ```
+
+## Models of the agents
+
+The models of the agents that the roles start. `/atrio` reads them when it writes a project's `roles.json`, and the
+Team Lead reads the second reader's here before a risky task is read.
+
+- worker: `<model id>`
+- reviewer: `<model id>`
+- second reader, another model of at least equal strength where you have one: `<model id>`
+- helper, an economical one: `<model id>`
 
 ## Launch lines
 

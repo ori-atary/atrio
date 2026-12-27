@@ -156,3 +156,8 @@ in the installer needed a change for Linux.
   because arming asks for a yes of its own and a prepared yes that does not name it does not count. Read the guard's
   line in the setup's report. In practice runs after a setup, each of the three roles had its test write refused by
   the guard. The full record is kept private.
+- **2026-12-27, `/atrio`'s text written anew for v2.10,** with its intake, `/compaction-roleopt` and the example profile,
+  on `main`, in no release. The role step now also writes the project's profile. It sets up a project that has no roles
+  and stops, before it writes, in one that has them. Tried with no model: the programs run as the text gives them in a
+  made-up project with another board and branch, once more beside a remote that takes no push to its main branch, and
+  the files written were held against the list on the page. No live session has run the new text.

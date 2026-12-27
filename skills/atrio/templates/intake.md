@@ -1,28 +1,28 @@
 # The intake: the questions and the shape of the study's guess
 
 `/atrio` reads this page at the intake. `SKILL.md` holds the case, the budgets, the stop rule and the rhythm; this
-page holds the questions, their order and the shape of a guess. The charter's fields are in `charter.md`.
+page holds the questions, their order and the shape of a guess. The answers fill the project file (`PROJECT.md`) and
+the trust page (`docs/trust.md`).
 
 ## The rules of asking
 
 - Look a fact up in the repository before asking it. Ask only what the study marks inferred or absent. A field the
-  study marks stated is not asked: it shows on the one page, for the human to strike or edit.
+  study marks stated is not asked: it shows on the one page, for the CEO to strike or edit.
 - Every question carries a recommended answer. "Yes" accepts it. "Skip" and "I don't know" are always allowed, and
   either one makes the field an Unknown.
-- Say how many questions remain: "question 4 of at most 8". The most comes from the budget for the case in `SKILL.md`.
+- Say how many questions remain: "question 4 of at most 8".
 - Where an answer changes the next question, ask one question and wait. Where it does not, ask up to three together.
   Never show every question at once.
-- Write the human's answer in the human's words. Never write a guess as a fact. A field with no answer is written as
-  "Unknown: to be settled by the role named, by the milestone named (the backlog id)", and each Unknown becomes one
-  backlog line of its own.
+- Write the CEO's answer in their words. Never write a guess as a fact. A field with no answer is written as
+  "Unknown: <what is not known>, to be settled by <the role>", one line each under **Open** in the project file.
 
 ## The study's guess
 
-For each field of the charter the study returns one row, in this shape:
+For each question below the study returns one row, in this shape:
 
 | Field | The guess | The evidence (file and line) | How it knows |
 |---|---|---|---|
-| the charter field's name | one line, in plain words | the file and line it rests on, or "none" | stated, inferred or absent |
+| the question's name | one line, in plain words | the file and line it rests on, or "none" | stated, inferred or absent |
 
 - stated: the repository says it in words.
 - inferred: it follows from what is there. Ask it, with the guess as the recommended answer.
@@ -30,46 +30,60 @@ For each field of the charter the study returns one row, in this shape:
 
 ## The questions
 
-Ask them in this order. Each shows its words, its recommended answer and the charter fields its answer fills.
+Ask them in this order. Each shows its words, its recommended answer and what its answer fills. The first four are
+about the project. The last four are those of the trust page, which the CEO helps to write once: an answer there is
+a line that a change can be held against, with the place that shows it.
 
 ### 1. Purpose and users
 
 - Ask: What is this project for, and who will use it? Name the real people or roles, and who it is not for.
-- Recommended answer: the study's guess from the README and the code, in one sentence for each part.
-- Fills: What it is; For whom.
+- Recommended answer: the study's guess from the readme and the code, in one sentence for each part.
+- Fills: the project file, Background.
 
 ### 2. What "working" means
 
 - Ask: What are two to four things a user could see or do that would tell you it works?
 - Recommended answer: the study's guess from the tests, the examples and the issue titles, written as things a user
   can observe.
-- Fills: What "working" means.
+- Fills: the project file, So what.
 
 ### 3. What is off-limits
 
 - Ask: What must never break? Which areas does no one touch? Which data never leaves?
 - Recommended answer: the study's guess from the hard rules, the licence, the secrets and the production paths it
   found; with nothing found, "nothing yet" and an Unknown.
-- Fills: Off-limits.
+- Fills: the project file, Assumptions and principles.
 
 ### 4. What comes first
 
-- Ask: What is the first milestone, and which three to five items make it?
+- Ask: What should be done first, and what would you name next?
 - Recommended answer: the study's guess from the open issues, the roadmap and the last commits; on an empty folder,
-  the first Architect consult and a remote with a required check.
-- Fills: What comes first.
+  a remote and a first design by the Architect.
+- Fills: the project file, Now what. The CTO makes the tickets, not this window.
 
-### 5. The meaning of P0 to P3
+### 5. Testable
 
-- Ask: What puts an item at each level in this project?
-- Recommended answer: the study's proposal from the issue labels and the release rhythm, marked as a proposal.
-- Fills: the profile's section on P0 to P3. The charter cites it and never repeats it.
+- Ask: What may a test never fake here, which faults must be tried too, and where must the tests be green?
+- Recommended answer: the study's guess from the tests and the pipeline it found.
+- Fills: the trust page, 1. Testable.
 
-### 6. Who decides merge, push and release
+### 6. Mergeable
 
-- Ask: Who decides a merge, a push and a release: you, or a role you name?
-- Recommended answer: the CEO decides all three until the CEO says otherwise.
-- Fills: the profile's line of authority, cited from the charter and never repeated; the CEO's line of People.
+- Ask: What does good code of this project do, and what does it never do, that a new builder would get wrong?
+- Recommended answer: the study's guess from the conventions it sees in the code and the contributing page.
+- Fills: the trust page, 2. Mergeable.
+
+### 7. Trustworthy
+
+- Ask: Before a finished task is accepted, what must have been seen beyond the tests, and what is the way back?
+- Recommended answer: it is tried once the way a user would, and the way back is to take the merge back.
+- Fills: the trust page, 3. Trustworthy.
+
+### 8. Risky
+
+- Ask: Where would a fault reach far: sign-in and secrets, money, personal data, stored data, the road to production?
+- Recommended answer: the study's list of those paths; with nothing found, none.
+- Fills: `risky` in the values; the trust page, 3. Trustworthy.
 
 ## Added by the case
 
@@ -77,20 +91,15 @@ Ask them in this order. Each shows its words, its recommended answer and the cha
 
 - Ask: Who else commits here, and which rules come from the organisation?
 - Recommended answer: the study's list of authors in the last 90 days and the code-owners file it found.
-- Fills: People.
+- Fills: the project file, Assumptions and principles.
 
 ### The empty folder
 
 - Ask: Shall I start a git repository with a first commit, and where will the remote be?
-- Recommended answer: yes to the repository; the remote the human names, or none yet, which makes "a remote and a
-  required check" the first backlog item.
-- Fills: What comes first.
+- Recommended answer: yes to the repository; the remote the CEO names, or none yet, which makes "a remote" the first
+  line under Now what.
+- Fills: the project file, Now what.
 - Ask: Which stack do you wish for, where will it run, and what may it cost?
-- Recommended answer: none: the choice is the Architect's first consult. Write the answer as a constraint or a wish,
+- Recommended answer: none: the choice is the Architect's first design. Write the answer as a constraint or a wish,
   never as a decision.
-- Fills: Off-limits; an Unknown for the Architect's first consult.
-
-## What is not asked
-
-The Unknowns and the Changes of the charter are not asked. Unknowns come from the stop rule and from the stack answer above. Changes starts as
-"None yet." and gains a dated line, naming its decision file, each time the CEO's recorded word changes the charter.
+- Fills: the project file, Assumptions and principles; an Unknown for the Architect.

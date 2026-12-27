@@ -243,15 +243,14 @@ def test_the_audit_text_ties_to_the_script():
     ratio = re.search(r"characters divided by ([\d.]+), to the next whole number", flat)
     assert ratio and sl.Fraction(ratio.group(1)) == sl.CHARS_PER_TOKEN
     start = flat.index("**the start load,**")
-    paragraph = flat[start:flat.index("**No role skill", start)]  # the paragraph of section 1, run in every mode
-    assert "in every mode" in paragraph and "atrio_startload.py" in paragraph
+    paragraph = flat[start:flat.index("**5. The interpreter variable", start)]  # section 1, before anything is written
+    assert "before its first word" in paragraph and "atrio_startload.py" in paragraph
     assert "only on the CEO's word" in paragraph or "applies only on the CEO's word" in paragraph
     assert "the project's main checkout" in paragraph
     assert "that git tracks" in paragraph and "when git cannot answer" in paragraph  # the script's privacy rule
     assert "never from `CLAUDE.local.md`" in paragraph
-    for heading in ("6. **Show the CEO one page:**", "5. **The one page, then the writes.**"):  # modes A and B
-        page = flat[flat.index(heading):][:900]
-        assert "start load's total and any proposal" in page
+    page = flat[flat.index("## 3. The one page"):][:900]
+    assert "start load's total and any proposal" in page
 
 
 def _skill_flat(path=None):
@@ -260,26 +259,21 @@ def _skill_flat(path=None):
 
 
 def _fold_slices(flat):
-    a6 = flat[flat.index("6. **Show the CEO one page:**"):flat.index("7. **On go, this window applies")]
-    a7 = flat[flat.index("7. **On go, this window applies"):flat.index("8. **A fresh Opus reviewer")]
-    b5 = flat[flat.index("5. **The one page, then the writes.**"):flat.index("- **A re-run,**")]
-    return a6, a7, b5
+    page = flat[flat.index("## 3. The one page"):flat.index("## 4. The setup")]
+    setup = flat[flat.index("## 4. The setup"):flat.index("## 5. The report")]
+    return page, setup
 
 
 def check_the_fold_words(flat):
-    a6, a7, b5 = _fold_slices(flat)
+    page, setup = _fold_slices(flat)
     for words in ("each line it will change", "as it is and as it will be"):
-        assert words in a6
-    for words in ("git status --porcelain --ignored", "git diff", "the backup below aside",
-                  "the backup aside, as a fault", "any other changed line or file"):
-        assert words in a7
-    for words in ("each line it will change", "git status --porcelain --ignored", "git diff",
-                  "any other changed line or file"):
-        assert words in b5
+        assert words in page
+    for words in ("git status --porcelain --ignored", "git diff", "any other changed line or file"):
+        assert words in setup
 
 
-def test_the_fold_words_are_pinned_in_modes_a_and_b():
-    """The per-line page, the record-and-compare and the backup exception stay in the steps that state them."""
+def test_the_page_and_the_compare_are_pinned():
+    """The per-line page and the record-and-compare stay in the parts that state them."""
     check_the_fold_words(_skill_flat())
 
 
@@ -580,12 +574,12 @@ def test_only_paths_under_the_root_reach_git(world, monkeypatch):
     assert any("prefs.md" in line for line in _kept(lines))
 
 
-def test_each_numbered_step_of_mode_a_begins_its_own_line():
+def test_each_numbered_step_of_the_setup_begins_its_own_line():
     text = (HERE / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
-    start = text.index("## 2. Mode A")
-    body = text[start:text.index("\n## 3.", start)]
-    steps = [int(m.group(1)) for m in re.finditer(r"^(\d+)\. \*\*", body, re.M)]
-    assert steps == list(range(1, len(steps) + 1)) and len(steps) >= 7
+    start = text.index("## 4. The setup")
+    body = text[start:text.index("\n## 5.", start)]
+    steps = [int(m.group(1)) for m in re.finditer(r"^(\d+)\. ", body, re.M)]
+    assert steps == list(range(1, len(steps) + 1)) and len(steps) >= 9
     assert not re.search(r"\S[ ]+\d+\. \*\*", body), "a step marker sits mid-line"
 
 

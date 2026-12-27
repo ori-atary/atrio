@@ -5,33 +5,39 @@ description: >
   Architect, Team lead). At the hand-over line the role runs its old-to-new in place and ends it with `handed-off`,
   Claude Code compacts the window at the compaction point into a pointer-only summary, and the window boots again as
   the same role from its state file and ends its boot with `booted`, with no window closed. Use when the CEO runs
-  /compaction-roleopt, when /atrio finishes, or when asked to make a project's roles "hand over by themselves",
+  /compaction-roleopt, as a step of /atrio, or when asked to make a project's roles "hand over by themselves",
   "cycle in place" or "survive the night".
 ---
 
 # /compaction-roleopt
 
-The rules are in `docs/gauge.md` of the ATRIO repository: the lines, the cycle and what the gauge holds. Read it first.
-This skill installs them. Read `~/.claude/atrio/LOCAL.md` for the machine's interpreter (`<PY>` below) and launch lines.
-Work from the project's main checkout; `<p>` is its folder name in lower case.
+The rules are in the project's `docs/gauge.md`, which `/atrio` writes: the lines, the cycle and what the gauge holds.
+Read it first (with none there: the same page of the ATRIO repository). This skill installs them. Read `~/.claude/atrio/LOCAL.md` for the machine's interpreter (`<PY>` below) and launch lines.
+Work from the project's main checkout; `<p>` is the name the role commands begin with: `name` in
+`.claude/atrio/roles.json`, else the project's folder name in lower case.
 
 ## 1. Find the roles
 - List `.claude/skills/<p>-cto`, `<p>-architect`, `<p>-tl` and their `-oldtonew` folders.
 - A role without its skill is not set up: run `/atrio` first.
 
 ## 2. The gauge: one per project, never two
-- **The project already has its own context gauge** with in-place support (an `in_place_roles` style config):
+- **A project whose roles are not `/atrio`'s has its own context gauge** with in-place support (an `in_place_roles` style config):
   - put each role in it with the lines of `docs/gauge.md`;
   - check that its PreCompact hook is installed;
   - make the change through the project's own PR road.
 - **Otherwise, install the shared gauge** (`roleopt_gauge.py` beside this file):
-  1. Write `.claude/roleopt.json`:
+  1. `.claude/roleopt.json`. Where it is there and says `"words": "2.10"`, `atrio_adopt.py roles` wrote it: leave it
+     as it is and go to step 2. Else:
+     Write `.claude/roleopt.json`:
      ```json
-     {"autocompact": <the seats' auto-compact setting, in tokens>,
+     {"words": "2.10",
+      "autocompact": <the seats' auto-compact setting, in tokens>,
       "roles": {"<p>-cto": {"state_file": "<board>/state/cto.md", "boot_gate": true},
                 "<p>-architect": {"state_file": "<board>/state/architect.md", "boot_gate": true},
                 "<p>-tl": {"state_file": "<board>/state/tl.md", "boot_gate": true}}}
      ```
+     - `words` says which parts a state file has. `"2.10"` means the five of `docs/gauge.md`. Leave the key out where
+       the state files of this project still have the headings from before.
      - `autocompact` is the setting the gauge falls back to where a seat in the profile has none (use the seats' own
        number). The setting is section 3's, not this file's. `<board>` is the project's board folder.
      - `state_file` is the role's state file. It turns on gate 3, the hand-over, and puts the file's head into the
@@ -80,10 +86,12 @@ Work from the project's main checkout; `<p>` is its folder name in lower case.
      writing.
 
 ## 3. The skills
-Each role skill gets, by citation of `docs/gauge.md` and never a copy of it:
+Pages that `atrio_adopt.py roles` wrote need none of this (their launch lines stand in `LOCAL.md`): change nothing in
+them, and go to section 4.
+A role skill written by hand gets, by citation of `docs/gauge.md` and never a copy of it:
 - **a launch line:** the role's line from LOCAL.md (`--model` and `--autocompact`), then `/<p>-<role>`. The setting
   is the seat's `autocompact`: the effective range the CEO chose for the seat's model, plus the hand-over room, the
-  reserve and the harness gap of 34,000 tokens (STANDARD §8) as that section stood until 2.10, now `docs/gauge.md`. This skill holds no setting of its own, and the gauge
+  reserve and the harness gap of 34,000 tokens (`docs/gauge.md`). This skill holds no setting of its own, and the gauge
   learns no gap. Show the CEO the value, and write it to the seat's entry only on his word.
   A new project's starting point is 400,000, this repository's reference measurement on a
   1,000,000-token model, which puts the hand-over line at 330,000 (`docs/gauge.md`);
@@ -98,7 +106,7 @@ Each role skill gets, by citation of `docs/gauge.md` and never a copy of it:
     gauge by its path in the project, and never a machine path. On a refusal, do what it names and run it again.
 
 Each `-oldtonew` skill, under about 30 lines, gets:
-- the in-place steps, as in `.claude/skills/atrio-tl-oldtonew/SKILL.md` of the ATRIO repository, ending with the `handed-off` command its gauge line gives. On a refusal, fix
+- the in-place steps, as in `templates/roles/tl-oldtonew.md` of the `atrio` skill beside this one, ending with the `handed-off` command its gauge line gives. On a refusal, fix
   what it names and run it again;
 - after `handed-off`: work on from the state file in steps no longer than the step limit, and do not wait for the
   compaction;

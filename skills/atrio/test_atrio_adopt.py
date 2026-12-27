@@ -1212,3 +1212,49 @@ def test_the_roles_command_stops_with_a_line(demo, capsys):
     put(demo, CTO_PAGE, "ours\n")
     assert ad.main(["roles", "--project", str(demo)]) == 1
     assert capsys.readouterr().out.rstrip("\n").splitlines()[-1].startswith("STOP  these pages are there and differ")
+
+
+# ------------------------------------------------------------------------------ the list of files on the page
+
+def listed(page):
+    """The paths of the page's block of files, `{a,b}` written out, `<name>` and `<board>` as the made-up project's."""
+    text = page.read_text(encoding="utf-8").replace("\r\n", "\n")
+    block = re.search(r"```text\n((?:\s*\.claude/atrio/tools/.*?))\n\s*```", text, re.S).group(1)
+    out = []
+    for line in block.split():
+        paths = [line.replace("<name>", "demo").replace("<board>", "journal")]
+        while any("{" in p for p in paths):
+            paths = [head + one + tail for p in paths
+                     for head, many, tail in [re.match(r"([^{]*)\{([^}]*)\}(.*)", p).groups() if "{" in p
+                                              else (p, "", "")]
+                     for one in many.split(",")]
+        out += paths
+    return out
+
+
+@pytest.mark.real_checkout
+@pytest.mark.parametrize("page", [HERE / "SKILL.md", HERE.parent.parent / "docs" / "adopting.md"],
+                         ids=["the page of /atrio", "adopting.md"])
+def test_the_list_of_files_is_what_the_programs_write(tmp_path, monkeypatch, page):
+    """The programs run as `/atrio` calls them, and git is asked what is new or changed."""
+    monkeypatch.setenv("ATRIO_PY", sys.executable)
+    root = tmp_path / "demo"
+    root.mkdir()
+    atrio_paths.run_git(["init", "-q", "-b", "trunk"], cwd=str(root), check=True, capture_output=True)
+    put(root, "README.md", "demo\n")
+    commit(root)
+    # the two things the window writes itself before the programs run
+    put(root, ".gitignore", ".claude/settings.local.json\n")
+    ad.copy(str(root), out=quiet)
+    values(root)
+    roles(root)
+    code, out = arm_it(root)
+    assert code == 0, "\n".join(out)
+    status = atrio_paths.run_git(["status", "--porcelain", "--ignored", "--untracked-files=all"], cwd=str(root),
+                                 check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    found = {line[3:] for line in status.stdout.decode("utf-8").splitlines()}
+    wanted = set(listed(page))
+    record = ".claude/atrio_record_<date>.md"  # the window's own, written at the end
+    assert record in wanted
+    assert found == wanted - {record}
+

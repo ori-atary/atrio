@@ -798,7 +798,7 @@ def roles(project, replace=False, skill=HERE, out=print):
     if _bytes(path, PROFILE_FILE) is None:
         changes.append((path, profile_page.encode("utf-8")))
         lines.append("written    %s" % PROFILE_FILE)
-    else:  # the roles write on it: it is the project's own from the first day, `--replace` or not
+    else:  # filled in by the window: it is the project's own from the first day, `--replace` or not
         lines.append("kept       %s" % PROFILE_FILE)
     for rel, wanted in settings:
         path = os.path.join(project, *rel.split("/"))
