@@ -273,8 +273,9 @@ ask is CEO-42, and `new` says to bring that line up to date. A gap does no harm;
   comparison. An ask never committed at its revision is taken, and a note names it. `check` says nothing of either.
 - **An ask that was closed in the last commit and is open again at the same `rev`:** an answer to it as it was would
   count for it as it is, and a reader that saw it answered goes on taking it so. `close` looks for this with
-  `answered` only. `check` names it too. Once such a change is committed, nobody sees it any more: put the
-  file back as it was committed and bring the ask back with `reopen`, not by hand.
+  `answered` only. `check` names it too. Put the file back as it was when closed, and bring the ask
+  back with `reopen`. Do so before you commit: once such a change is committed, nobody sees it any more, and `reopen`
+  refuses the file, since it is open there.
 - **An ask whose file changed while the command ran,** and an answers file that lies inside the project.
 
 **A closed ask is brought back** with `reopen CEO-<n> --from <file with the reason>`. It is open under its number, with
