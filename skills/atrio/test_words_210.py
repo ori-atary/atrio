@@ -308,6 +308,24 @@ def parser_of(rel, monkeypatch):
     return found.value.args[0]
 
 
+def subcommands(parser):
+    """{name: its own parser}, empty for a program without any."""
+    return {name: sub for action in parser._actions if isinstance(action, argparse._SubParsersAction)
+            for name, sub in action.choices.items()}
+
+
+def takes(parser, words):
+    """Whether the program takes what a page gives. A command alone is only named there, `atrio_asks.py new`, so it need
+    only be one the program has; with anything behind it, it is an example that must work whole."""
+    if len(words) == 1 and subcommands(parser) and not words[0].startswith("-"):
+        return words[0] in subcommands(parser)
+    try:
+        parser.parse_args(words)
+    except SystemExit:
+        return False
+    return True
+
+
 def gauge_words():
     """(the gauge's commands, the flags its code holds): it reads its arguments by hand."""
     tree = ast.parse(read(GAUGE_PROGRAM))
@@ -372,10 +390,15 @@ def test_each_command_a_page_gives_is_one_its_program_takes(monkeypatch):
         if program == GAUGE_PROGRAM:
             assert words[0] in modes and {w for w in words if w.startswith("--")} <= flags, (page, arguments)
             continue
-        try:
-            parser_of(program, monkeypatch).parse_args(words)
-        except SystemExit:
-            pytest.fail("%s gives a command that %s does not take: %s" % (page, program, arguments))
+        assert takes(parser_of(program, monkeypatch), words), "%s gives a command that %s does not take: %s" % (
+            page, program, arguments)
+
+
+@pytest.mark.parametrize("arguments, taken", [
+    ("new", True), ("new decision words", True), ("nonesuch", False), ("new nonesuch words", False),
+    ("new decision", False), ("new --nonesuch", False)])
+def test_a_command_named_alone_must_be_there_and_one_with_arguments_must_work(monkeypatch, arguments, taken):
+    assert takes(parser_of("tools/atrio_asks.py", monkeypatch), arguments.split()) is taken
 
 
 @pytest.mark.skipif(not WORDS_210, reason=FROM_210)
@@ -387,8 +410,8 @@ def test_each_command_or_flag_a_page_names_alone_is_there(monkeypatch):
     modes, flags = gauge_words()
     assert alone & {"booted", "handed-off"} <= modes
     parsers = [parser_of(rel, monkeypatch) for rel in sorted({p for _, p, _ in commands_given()} - {GAUGE_PROGRAM})]
-    tasks = {name: sub for parser in parsers if parser.prog == "atrio_tasks.py" for action in parser._actions
-             if isinstance(action, argparse._SubParsersAction) for name, sub in action.choices.items()}
+    tasks = {name: sub for parser in parsers if parser.prog == "atrio_tasks.py"
+             for name, sub in subcommands(parser).items()}
     words = alone & {"new", "check", "show", "queue", "next", "take", "wait", "built", "pause", "go"}
     assert words and words <= set(tasks), "not a command of %s: %s" % (TASKS, sorted(words - set(tasks)))
     for parser in parsers + list(tasks.values()):
