@@ -41,16 +41,16 @@
          `--print-hooks` prints (the `PreToolUse` key into `.claude/settings.json`, the `hooks` block into each role
          skill's frontmatter), keeping every byte already in those files; then runs the check with no option and
          exits with its code: 0 means installed. It never rewrites a hook: one already there stops it at the gate.
-  board  writes the work mechanism's files from the templates in `templates/` beside this script (brief
-         atrio-20261214-8): the backlog, the CEO's page, one state file per role born with the hand-over's
-         headings, the architecture's standing-rules page, the four forms of the handoffs (a brief, its lane file, a
-         consult's answer and a review record, in the board's `templates/` folder), and the folders for briefs,
-         reviews and decisions. The
-         board's folder is `--board`, else the `records` path in `.claude/atrio.json`, else `board`. A file already
-         there is kept as it is, never replaced, so a project's own board is safe: a front page at the project root
-         stays there and no second one is written. It copies no profile section, no charter, no intake and no helper
-         template: the window pastes the profile's levels when the setup or the audit says (see TEMPLATES
-         below), and writes the charter from its template after the human confirms it. It also appends the
+  board  writes the pages that the roles read, from the templates in `templates/` beside this script, their gaps
+         filled from `.claude/atrio/roles.json`; it comes after `roles`. On the board: the project file, the CEO's
+         page, the list of finds, the order of the tasks (`tasks/BACKLOG.md`), one state file per role with the five
+         parts of its hand-over, the four forms of the handoffs (in the board's `templates/` folder), and the folders
+         for briefs, reviews and decisions. In `docs/`: the standing rules, the trust page, the glossary, the gauge's
+         page, and the folders `notes/` and `consults/`. The board's folder is `--board`, else the `records` path in
+         `.claude/atrio.json`, else `board`. A file already there is kept as it is, never replaced, so a project's own
+         board is safe: a front page at the project root stays there and no second one is written. It stops, and
+         writes nothing, where `.claude/roleopt.json` has the words from before 2.10. It copies no profile section, no
+         charter, no intake and no helper template: the window reads those (see TEMPLATES below). It also appends the
          seat files' ignore rule to `.gitignore` when that is missing. It lists what it wrote and kept.
   profile writes the installation profile, `atrio/LOCAL.md` in the Claude Code config folder (CLAUDE_CONFIG_DIR, else
          ~/.claude), from `LOCAL.example.md` beside this script, with the interpreter that runs it filled in, as
@@ -97,8 +97,13 @@ ROLES = ("cto", "architect", "tl")
 TEMPLATES = (
     ("BACKLOG.md", "board", "BACKLOG.md", False),
     ("BOARD.md", "board", "BOARD.md", False),
+    ("PROJECT.md", "board", "PROJECT.md", False),
+    ("order.md", "board", "tasks/BACKLOG.md", False),
     ("state.md", "board", "state/{role}.md", True),
     ("architecture.md", "project", "docs/architecture.md", False),
+    ("trust.md", "project", "docs/trust.md", False),
+    ("glossary.md", "project", "docs/glossary.md", False),
+    ("gauge.md", "project", "docs/gauge.md", False),
     ("brief.md", "board", "templates/brief.md", False),
     ("decision.md", None, None, False),
     ("lanes.md", "board", "templates/lanes.md", False),
@@ -111,6 +116,7 @@ TEMPLATES = (
     ("helper-note.md", None, None, False),  # read for the "Your helper" paragraph, never copied
 )
 BOARD_FOLDERS = ("briefs", "reviews", "decisions")
+DOCS_FOLDERS = ("docs/notes", "docs/consults")  # the role pages name them
 VALUES_FILE = ".claude/atrio/roles.json"
 VALUE_KEYS = ("name", "title", "board", "integration_branch", "required_check", "autocompact", "models", "paths",
               "risky", "this_project")
@@ -120,7 +126,9 @@ ROLE_PAGES = tuple((role + end, ".claude/skills/{name}-%s%s/SKILL.md" % (role, e
                    for role in ROLES for end in ("", "-oldtonew")) + tuple(
     (agent, ".claude/agents/{name}-%s.md" % agent, False)
     for agent in ("worker", "reviewer") + tuple(role + "-helper" for role in ROLES))
-MERGE_TOOL_PAGE = "/blob/%s/docs/merge-tool.md"  # under UPSTREAM: no project gets this page
+# under UPSTREAM: pages that a project's own pages name and that no project gets
+UPSTREAM_PAGES = {"merge_tool_page": "docs/merge-tool.md", "gauge_failures_page": "docs/gauge-failures.md",
+                  "seat_files_page": "docs/seat-files.md", "measured_page": "docs/consults/atrio-20261218-3.md"}
 GIT_TIMEOUT = 30
 CHECK_TIMEOUT = 600
 
@@ -378,9 +386,21 @@ def board_folder(project, board_dir=None):
     return folder
 
 
+def refuse_old_words(project):
+    """Stop where the gauge works by the words from before 2.10: it would refuse the state files written here."""
+    path = os.path.join(project, ".claude", "roleopt.json")
+    if os.path.lexists(path):
+        config = _read_json(path)
+        if not isinstance(config, dict) or config.get("words") != "2.10":
+            raise Stop('this project has the old words: .claude/roleopt.json does not say "words": "2.10". Nothing '
+                       "was written; its pages are moved over as a whole, not one by one")
+
+
 def board(project, board_dir=None, skill=HERE, out=print):
-    """Write the templates into the project; a file already there is kept. Returns (written, kept)."""
+    """Write the templates into the project, their gaps filled from VALUES_FILE; a file already there is kept.
+    Returns (written, kept)."""
     folder = board_folder(project, board_dir)
+    refuse_old_words(project)
     source = os.path.join(skill, TEMPLATES_DIR)
     missing = [t[0] for t in TEMPLATES if not os.path.isfile(os.path.join(source, t[0]))]
     if missing:
@@ -390,9 +410,11 @@ def board(project, board_dir=None, skill=HERE, out=print):
     # A front page at the project root stays where it is: the board never gets a second front door (the skill's mode A).
     root_page = os.path.isfile(os.path.join(project, "BOARD.md")) and not os.path.exists(
         os.path.join(project, folder, "BOARD.md"))
+    gaps = dict(role_gaps(role_values(project), skill), board=folder)
+    pages = _board_pages(folder, source, gaps)
     written, kept = [], []
     try:
-        _write_board(project, folder, source, written, kept, out, root_page)
+        _write_board(project, folder, pages, written, kept, out, root_page)
         _ignore_seats(project, written, kept, out)
     except OSError as exc:
         raise Stop("the board could not be written (%s); %d files were written before it stopped"
@@ -400,33 +422,40 @@ def board(project, board_dir=None, skill=HERE, out=print):
     return written, kept
 
 
-def _write_board(project, folder, source, written, kept, out, root_page=False):
+def _board_pages(folder, source, gaps):
+    """[(template, its path in the project, its text)], each filled before the first one is written."""
+    pages = []
     for name, where, path, per_role in TEMPLATES:
         if where is None:
             continue
+        with open(os.path.join(source, name), "rb") as handle:
+            text = handle.read().decode("utf-8")
+        for role in (ROLES if per_role else (None,)):
+            rel = path.format(role=role) if per_role else path
+            pages.append((name, "%s/%s" % (folder, rel) if where == "board" else rel,
+                          fill(text, dict(gaps, role=role) if per_role else gaps)))
+    return pages
+
+
+def _write_board(project, folder, pages, written, kept, out, root_page=False):
+    for name, rel, text in pages:
         if root_page and name == "BOARD.md":
             kept.append("BOARD.md")
             out("kept      BOARD.md (the project's front page, at its root; the check's cap on it reads it "
                 "there)")
             continue
-        with open(os.path.join(source, name), "rb") as handle:
-            text = handle.read().decode("utf-8").replace("\r\n", "\n")
-        for role in (ROLES if per_role else (None,)):
-            rel = path.format(role=role) if per_role else path
-            rel = "%s/%s" % (folder, rel) if where == "board" else rel
-            target = os.path.join(project, *rel.split("/"))
-            if os.path.exists(target):
-                kept.append(rel)
-                out("kept      %s" % rel)
-                continue
-            os.makedirs(os.path.dirname(target), exist_ok=True)
-            with open(target, "w", encoding="utf-8", newline="\n") as handle:
-                handle.write(text.replace("{role}", role) if per_role else text)
-            written.append(rel)
-            out("written   %s" % rel)
-    for name in BOARD_FOLDERS:
-        rel = "%s/%s" % (folder, name)
-        target = os.path.join(project, folder, name)
+        target = os.path.join(project, *rel.split("/"))
+        if os.path.exists(target):
+            kept.append(rel)
+            out("kept      %s" % rel)
+            continue
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        with open(target, "w", encoding="utf-8", newline="\n") as handle:
+            handle.write(text)
+        written.append(rel)
+        out("written   %s" % rel)
+    for rel in ["%s/%s" % (folder, name) for name in BOARD_FOLDERS] + list(DOCS_FOLDERS):
+        target = os.path.join(project, *rel.split("/"))
         if os.path.isdir(target):
             kept.append(rel + "/")
             out("kept      %s/" % rel)
@@ -599,8 +628,9 @@ def role_gaps(values, skill=HERE):
     gaps = {key: values[key] for key in ("name", "title", "board")}
     gaps.update({"%s_model" % k: v for k, v in values["models"].items()})
     gaps.update(branch=values["integration_branch"], standard="/".join(COPY_DIR[:-1] + (STANDARD,)),
-                tools="/".join(COPY_DIR), merge_tool_page=UPSTREAM + MERGE_TOOL_PAGE % ref,
+                tools="/".join(COPY_DIR),
                 gauge="~/.claude/%s/roleopt_gauge.py" % ("atrio/gauge" if plugin else "skills/compaction-roleopt"))
+    gaps.update({gap: "%s/blob/%s/%s" % (UPSTREAM, ref, page) for gap, page in UPSTREAM_PAGES.items()})
     return gaps
 
 
