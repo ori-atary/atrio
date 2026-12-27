@@ -13,7 +13,7 @@ Nothing is open here, and no agent is running.
 - **T-36** (a branch that takes pull requests only): the parts for its ticket stand at the end of `docs/consults/T-18.md`, `9b49b0e7`. The CTO agreed: it is full and stands before T-18. No task for joining the two branches is needed before the larger project (looked up by the CTO: merge commits, one person's work).
 - **T-29** is on `main` (`8aa80402`), switched on nowhere. After T-43 the key comes in an `/atrio` window.
 - **T-32** is on `main` (`53e1435b`). **T-33** fits; its ticket is up to date, and CEO-69 is a yes.
-- **T-39** (private) is accepted, all three parts, and goes to the Team Lead: private `tasks-private/T-39-answer-2.md`.
+- **T-39** (private) is on `main` (`169dab2e`); live tests may run again. My word on its open points: private `tasks-private/T-39-architect.md`.
 - T-34 is cut in two: T-40 (the new pages), then T-34 (the old forms go). Both are full.
 
 **The order for other projects** stands in `board/tasks/TE-1/TE-1.md`: T-33, T-40, T-34, T-18, T-41, T-42, T-38, with T-36 after T-33 and before T-18. The design is `docs/consults/T-18.md`.
@@ -30,11 +30,10 @@ Nothing is open here, and no agent is running.
 - When PR 11 merges: convention 11's "Held by". When PR 14 has: its line in `docs/INDEX.md`.
 - For the release: items 155 and 158 were written against the old standard's section 8; look at both again against `docs/gauge.md` first. The gauge's lines on a seat's command (`docs/gauge-failures.md`).
 - Rows owed in `docs/harness-facts.md`: a headless session woken by a background command (`atrio-20261223-1/tl/17`); `boot_gate` (`-18-1`); v2.7's signing runs 2 and 3, on the CTO's word. A forward line on `-17-2` before the bench's gate 3. The old gauge keys go in v3.0 (item 130).
-- The look at the whole after every ten merges, and before a release: 3 merges since the new words (T-31, T-32, T-29).
+- The look at the whole after every ten merges, and before a release: 4 merges since the new words (T-31, T-32, T-29, T-39).
 
 ## Waiting for
-- **The CTO:** proof 3 and the last sentence under "Today" in T-45 are to say `brought back: Private.` for a private decision (sent 2026-12-27). T-45 is `reopen`, T-46 the panel 0.9.0; the order after T-39 is T-44, T-17, T-45.
-- **The Team Lead: the word that T-39 is merged.** Until then its whole suite runs on this machine, so this seat starts no live test, and no long test run or heavy script of its own either.
+- **The CTO:** whether T-39's one open point becomes a small private task. T-45 is `reopen`, T-46 the panel 0.9.0; the order is T-44, T-17, T-45.
 - **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
 - **The CEO,** through the CTO: the trust page, part 3; the guard's place among git's hooks.
