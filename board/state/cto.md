@@ -3,27 +3,27 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 04:52 local: the measured runs of T-10 are over, all count; the bench TL writes the private result page, its path comes to me.
+Last event covered: 2026-12-27 04:55 local: T-10 is measured and built; I took the result as it stands, no further run; the CEO sees it on the morning page.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
 ## In work
 1. **T-17** is at the Team Lead. Then, in this order: T-45, then `next`: T-43, T-33 (CEO-69 yes), T-40, T-34, T-36, T-18, T-41, T-42, T-38; T-37 is the regular cleanup. No release before T-42. T-39 and T-44 are achieved.
-   **The benchmark runs of T-10** run at the fixed state 48f9c9e6; the practice went through. They are over; I wait for the path of the result page. While the measured runs last, no large suite and no live test on this PC: the Team Lead and the vscode TL know it; the bench TL tells start and end.
+   **T-10 is measured** (the result only on the private page `personal/three-bugs-2-10-result.md` in the benchmark's folder). It becomes `achieved` when the CEO has seen it. The PC is free again. The Architect owes one private page, `team-engine/tickets/T-10-speed.md`: where risky work gets faster; it goes into the summary of the road (5). Before any next round the bench TL mends the two faults of the set-up.
    **In the morning** the CEO expects one short report: what was merged, how the bug test went or why it has not run, what waits. As a private page, with two lines in the chat.
 2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the larger first, after T-36 (CEO-67), then the smaller. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
 3. **T-29** (only his own final word starts work) is `built`. After T-43 come the lines for his `/atrio` window (the ticket, without the one on suggestions; the standard's "No approval by one button" in section 1 no longer fits CEO-68: show him that line there), then one real talk.
 4. **T-17, the status command,** is shipped and full (`docs/consults/T-17.md`).
    **Live decisions** are shipped: T-45 (full, after T-17 and T-44) and T-46 (the vscode TL, told to begin; published only on his yes; installed at a quiet moment, since it can end open Claude windows). Until T-45 is built: whoever brings a decision back by hand raises `rev`. **From now on I go through the open decisions at each acceptance and each answer** and drop or update what no longer fits; the sentence for my page goes into the next `/atrio` window.
 5. **The summary of the road to the release** (on hold on his word, `2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`. In his form; a helper reads it for gaps; shown whole; "ship it". The bar stands (CEO-66: a number for "clearly faster" is mine, before anything is measured); it waits for 2 above. The guess of 3 or 4 January is void, he knows; a new date comes with it; two weeks is far too long for him. The new-user test in a clean copy is out on his word ("Guide": both projects have roles already): the real projects by T-42 are the test. That is my reading; the summary shows it to him.
-6. **T-10, the test on the three bugs with 2.10** (CEO-70 yes; ticket written): the bench TL prepares it; their plan is private in the benchmark's folder, `personal/three-bugs-2-10.md`. **The go is given** at 48f9c9e6: the practice first, then the measured runs (the number is fixed in T-10: half). The Architect reads the set-up once.
+6. **T-10:** see 1. Whether there is a second round, and when, goes to the CEO with the road.
 7. **Built, one proof missing:** T-1 (clicked choices), T-22 (false alarms, more days).
 8. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (his yes: CEO-6); three old briefs end or get a ticket before T-34: `atrio-20261224-3`, `atrio-20261225-1`, `atrio-20261225-2`.
 
 ## Waiting for
 - **The CEO:** CEO-72, publish panel 0.9.0 (show the pictures with it; the vscode TL pushes only on the CEO's own word typed in their window, so tell the CEO that; then a quiet moment to install).
   And CEO-53 (the old key file; private): they look on GitHub's page for classic keys when it was last used. Nothing in either of the two projects uses it (looked at by me: one document warns of it; both reach GitHub by SSH). On an answer: `atrio_asks.py take` or `close`, the record.
-- **The Architect:** nothing owed. T-41 and T-42 when they come near.
+- **The Architect:** the page on speed (1). T-41 and T-42 when they come near.
 - **The vscode TL:** nothing owed: all checks on e5a9cfe are done; the pictures are in `.claude/reviews/pictures-0.9.0/` of that repository. They wait for the CEO's word on CEO-72, typed in their window. Key result 1 of T-46 is met on a made-up project, 2 and 3 are the CEO's.
 - **His other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for him in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`); request 1 of brief `atrio-20261225-1`.
