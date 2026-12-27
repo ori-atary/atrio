@@ -6,6 +6,8 @@
                                                     read the CEO's answers message; without --write nothing changes
     atrio_asks.py close ID answered|withdrawn|overtaken --from FILE [--private IDs] [--plain IDs]
                                                     [--not-compared]
+    atrio_asks.py reopen ID --from FILE [--private IDs] [--plain IDs]
+                                                    a closed ask is open again, with the reason in FILE
     atrio_asks.py check [--write]                   what is wrong in the asks; --write first writes the bullets anew
 
 Every command takes --project DIR (default: the git root above the current folder). The records folder is the
@@ -58,6 +60,8 @@ SAID_PARTS = ("Why it matters", "Options", "Recommended", "Waits for it", "Goes 
 SAID_KEYS = ("reach", "undo")
 SLIP = ("the question, why it matters, an option, the recommendation, what waits or goes on, the options in full, For "
         "exactly, reach or undo changed since the last commit and rev did not: raise rev or commit a slip of the pen")
+BACK = "it was closed in the last commit and is open again at the same rev, so it looks answered: raise rev"
+BROUGHT_BACK = "brought back:"  # fixed words: other programs tell by them "back" from "changed"
 _TIME = re.compile(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}\Z")
 _NAME = re.compile(r"CEO-([1-9][0-9]*)\.md\Z")
 _ID = re.compile(r"CEO-([1-9][0-9]*)\Z")
@@ -315,7 +319,8 @@ class Ask:
         if known != [n for n in PARTS + EXTRA_PARTS if n in known]:
             self._fault("the parts are not in their order: %s" % ", ".join(PARTS + EXTRA_PARTS))
         shown = "\n".join([self.title] + [v for k, v in self.parts.items() if k != "Answer"])
-        if _UNFILLED.search(re.sub(r"`[^`\n]*`", "", shown)):
+        # how an ask had ended stands word for word under Changes: his brackets are no template's
+        if _UNFILLED.search(re.sub(r"`[^`\n]*`|(?m:^  > .*$)", "", shown)):
             self._fault("still holds a template line in angle brackets")
         self._judge_choice()
         self._judge_full()
@@ -572,8 +577,9 @@ def _write_bullets(project):
 # ------------------------------------------------------------------------------------------------------- check
 
 def _unrevised(project, asks):
-    """{number: "same", "changed" or "new"} of `asks` against the last commit; None where git did not answer (absent,
-    slow, or an error). "changed": the question, a part in SAID_PARTS or a key in SAID_KEYS differs and `rev` does not.
+    """{number: "same", "changed", "back" or "new"} of `asks` against the last commit; None where git did not answer
+    (absent, slow, or an error). "changed": the question, a part in SAID_PARTS or a key in SAID_KEYS differs and `rev`
+    does not. "back": it was closed there and is open now, at the same `rev`.
     "new": this revision was never committed, so there is nothing to compare it with."""
     if not asks:
         return {}
@@ -603,7 +609,8 @@ def _unrevised(project, asks):
             was, rest = Ask(rest[:size].decode("utf-8", "replace"), n), rest[size + 1:]
             if was.title and not any("template line" in m for _, m in was.faults) \
                     and was.keys.get("rev") == now.keys.get("rev"):
-                out[n] = "same" if said(was) == said(now) else "changed"
+                back = now.is_open() and not was.is_open()
+                out[n] = "back" if back else "same" if said(was) == said(now) else "changed"
         if missing:  # git says "missing" of a damaged object too: only a commit without the path is "new"
             listed = git("ls-tree", "--name-only", "HEAD", "--", *missing)
             if listed.returncode:  # an error, unless the branch has no commit yet: it has a name and stands nowhere
@@ -617,7 +624,7 @@ def _unrevised(project, asks):
 
 
 def _slipped(project, asks, write, go_on):
-    """The numbers of `asks` that changed with no new `rev`. It says where nothing could be compared; where git did not
+    """{number: what is wrong} of the `asks` that changed or came back with no new `rev`. It says where nothing could be compared; where git did not
     answer, a command that writes stops, unless the CTO goes on (`go_on`)."""
     found = _unrevised(project, asks)
     if found is None:
@@ -625,11 +632,16 @@ def _slipped(project, asks, write, go_on):
         if write and not go_on:
             raise Stop("nothing was written: %s; read the asks, then add --not-compared to go on" % why)
         print("note: %s%s" % (why, "" if go_on else "; --write will ask for --not-compared"))
-        return []
+        return {}
     new = ["CEO-%d" % n for n in found if found[n] == "new"]
     if new:
         print("note: never committed at this revision, so nothing to compare with: %s" % ", ".join(new))
-    return [n for n in found if found[n] == "changed"]
+    return _wrong(found)
+
+
+def _wrong(found):
+    """{number: the fault} of what `_unrevised` found."""
+    return {n: {"changed": SLIP, "back": BACK}[said] for n, said in found.items() if said in ("changed", "back")}
 
 
 def check_faults(project):
@@ -644,8 +656,8 @@ def check_faults(project):
             out.append(("%s/%s" % (rel, name), 1, "the file's name is not an ID (CEO-<n>.md)"))
     for n in sorted(asks):
         out += [("%s/CEO-%d.md" % (rel, n), at, message) for at, message in asks[n].faults]
-    changed = _unrevised(project, {n: a for n, a in asks.items() if a.is_open()}) or {}
-    out += [("%s/CEO-%d.md" % (rel, n), 1, SLIP) for n in sorted(changed) if changed[n] == "changed"]
+    wrong = _wrong(_unrevised(project, {n: a for n, a in asks.items() if a.is_open()}) or {})
+    out += [("%s/CEO-%d.md" % (rel, n), 1, wrong[n]) for n in sorted(wrong)]
     page = _page_rel(project)
     if page is None:
         return out
@@ -812,22 +824,24 @@ def _changed(path, text):
         return True
 
 
+def _kept_words(project, ask):
+    """(the ask's private file, what stands in it already), to write under it."""
+    kept = private_file(project, ask.n)
+    return kept, _plain(_read(kept)).rstrip("\n") + "\n\n" if os.path.exists(kept) else "# CEO-%d\n\n" % ask.n
+
+
 def _store(project, records, when):
     """Record [(path, old text, ask, state, public lines, private lines, what to say)] and return the numbers that were
     written. A private file that cannot be read stops the whole before the first write. Of each ask the private words
     go first, so that a failure leaves it open and never closed with its words lost. Its file is read again before each
     write: where it changed since it was judged, it is left as it is."""
-    def kept_words(ask):
-        kept = private_file(project, ask.n)
-        return kept, _plain(_read(kept)).rstrip("\n") + "\n\n" if os.path.exists(kept) else "# CEO-%d\n\n" % ask.n
-
     for record in records:
         if record[5]:
-            kept_words(record[2])
+            _kept_words(project, record[2])
     done = []
     for path, text, ask, state, public, lines, what in records:
         if lines and not _changed(path, text):
-            kept, old = kept_words(ask)
+            kept, old = _kept_words(project, ask)
             _write(kept, old + "\n".join(["## Answer (%s)" % when] + lines) + "\n", secret=True)
             print("written %s (private)" % kept)
         if _changed(path, text):
@@ -947,7 +961,7 @@ def cmd_take(project, args):
     for entry, path, old, ask in held:
         ident = entry["id"]
         if ask.n in slipped:
-            print("%s: refused: %s" % (ident, SLIP))
+            print("%s: refused: %s" % (ident, slipped[ask.n]))
             bad += 1
             continue
         for word in entry["words"]:
@@ -985,7 +999,8 @@ def cmd_take(project, args):
     return 1 if bad else 0
 
 
-def cmd_close(project, args):
+def _given(project, args, what):
+    """(the ask's number, the lines of the file given with --from) of `close` and `reopen`."""
     match = _ID.match(args.id)
     if not match:
         raise Stop("%s is not an ID (CEO-<n>)" % args.id)
@@ -997,15 +1012,83 @@ def cmd_close(project, args):
     _outside(project, args.source)
     words = _plain(_read(args.source)).strip("\n").split("\n")
     if not any(w.strip() for w in words):
-        raise Stop("%s is empty: the file holds his words, or why it ended without him" % args.source)
+        raise Stop("%s is empty: the file holds %s" % (args.source, what))
     may_write(project)
-    path, old, ask = _closable(project, int(match.group(1)))
+    return int(match.group(1)), words
+
+
+def _open_text(text, ask, reason, when):
+    """The ask's text as an open one at the next `rev`: under Changes the reason and, word for word, how it had ended."""
+    eol = "\r\n" if "\r\n" in text else "\n"
+    lines = text.replace("\r\n", "\n").split("\n")
+    end, rev = lines.index("---", 1), int(ask.keys["rev"]) + 1
+    front = [e for e in lines[1:end] if not e.startswith("closed:")]
+    front = ["state: open" if e.startswith("state:") else "rev: %d" % rev if e.startswith("rev:") else e for e in front]
+    body = lines[end:]
+    answer = next(i for i, e in enumerate(body) if e.startswith("## ") and e[3:].strip() == "Answer")
+    after = next((i for i in range(answer + 1, len(body)) if body[i].startswith("## ")), len(body))
+    body = body[:answer] + body[after:]
+    while body and not body[-1].strip():
+        body.pop()
+    if "Changes" not in ask.parts:
+        body += ["", "## Changes"]
+    body.append("- r%d (%s): %s %s" % (rev, when, BROUGHT_BACK, reason))
+    if ask.keys.get("private") != "yes":
+        body.append("  It had ended: %s, %s." % (ask.keys["state"], ask.keys["closed"]))
+        body += ["  > " + e for e in ask.parts["Answer"].split("\n")]
+    return eol.join(lines[:1] + front + body) + eol
+
+
+def cmd_reopen(project, args):
+    n, words = _given(project, args, "why it is brought back")
+    path = _path(project, "%s/CEO-%d.md" % (asks_rel(project), n))
+    if not os.path.isfile(path):
+        raise Stop("CEO-%d does not exist" % n)
+    old = _read(path)
+    ask = Ask(old, n)
+    if ask.is_open():
+        raise Stop("CEO-%d is not closed: there is nothing to bring back" % n)
+    if ask.faults or not re.fullmatch(r"[1-9][0-9]*", ask.keys.get("rev", "")):
+        raise Stop("CEO-%d's file cannot be opened as it stands (%s): mend it" % (
+            n, ask.faults[0][1] if ask.faults else "no rev: that is a number"))
+    private = ask.keys.get("private") == "yes"
+    reason, when = " ".join(" ".join(words).split()), _now()
+    money = None if private or args.private or args.plain else _money(args.id, words)
+    if money:
+        raise Stop(money)
+    said = "Private." if private else "The reason stands in the private folder." if args.private else reason
+    new = _open_text(old, ask, said, when)
+    faults = Ask(new, n).faults
+    if faults:  # a closed ask is judged by its end alone, an open one by the whole form
+        raise Stop("CEO-%d would not hold the form of an open ask (%s): nothing was written, mend it first" % (
+            n, faults[0][1]))
+    if private or args.private:
+        kept, before = _kept_words(project, ask)
+        ended = ["It had ended: %s, %s." % (ask.keys["state"], ask.keys["closed"])]
+        _write(kept, before + "\n".join(["## Brought back (%s)" % when] + words + ended) + "\n", secret=True)
+        print("written %s (private)" % kept)
+    if _changed(path, old):
+        raise Stop("CEO-%d: not written: its file changed while this command ran; read it and run again" % n)
+    _write(path, new)
+    print("written %s/CEO-%d.md" % (asks_rel(project), n))
+    print("CEO-%d: open again at r%d" % (n, int(ask.keys["rev"]) + 1))
+    if ask.keys["state"] == "answered":
+        print("CEO-%d: what he decided stands until he decides anew" % n)
+    _write_bullets(project)
+    print(reminder(project))
+    return 0
+
+
+def cmd_close(project, args):
+    n, words = _given(project, args, "his words, or why it ended without him")
+    path, old, ask = _closable(project, n)
     hidden = ask.keys.get("private") == "yes" or bool(args.private)
     money = None if hidden or args.plain else _money(args.id, words)
     if money:
         raise Stop(money)
-    if args.state == "answered" and _slipped(project, {ask.n: ask}, True, args.not_compared):
-        raise Stop("%s: refused: %s" % (args.id, SLIP))
+    wrong = _slipped(project, {ask.n: ask}, True, args.not_compared) if args.state == "answered" else {}
+    if wrong:
+        raise Stop("%s: refused: %s" % (args.id, wrong[ask.n]))
     when = _now()
     if args.state == "answered":
         if all(w.startswith(">") for w in words if w.strip()):
@@ -1100,6 +1183,11 @@ def _parser():
     one.add_argument("--from", dest="source", required=True, metavar="FILE",
                      help="his words (answered), or why it ended without him")
     ids(one, "private", "plain")
+    one = sub("reopen", cmd_reopen, "bring a closed ask back")
+    one.add_argument("id")
+    one.add_argument("--from", dest="source", required=True, metavar="FILE", help="why it is brought back")
+    for name in ("private", "plain"):
+        one.add_argument("--" + name, nargs="+", default=[], action=_Ids, metavar="ID")
     one = sub("check", cmd_check, "say what is wrong in the asks")
     one.add_argument("--write", action="store_true", help="first write the board's bullets anew")
     return parser
