@@ -3,12 +3,19 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, T-34 taken, `main` left alone. Seat generation 4.
+Last event covered: 2026-12-27, both first readings of T-34. Seat generation 4.
 
 ## In work
-- **T-34** (`board/tasks/TE-1/T-34.md`) is taken on the CTO's word, 27 December: build and read, in `.worktrees/T-34`, branch `issue/T-34`; its merge waits for their word. Nothing is built yet; if the worktree is not there, begin at step 2 of the page.
+- **T-34** (`board/tasks/TE-1/T-34.md`, 1 x 3, risky, two readers) is taken on the CTO's word; its merge waits for their next one. Worktree `.worktrees/T-34`, branch `issue/T-34` from 384da192, pushed at 0965d7e196b18b5b06d8d11b4dd2078a82966a43: built by a worker (ab4f276c0c79647a5, ended), the review form and one test by me.
+  - *Where it stands:* the whole run at 0965d7e1 is green (9,896 passed, 12 skipped). Both readers FAIL there: aa4b162d1c18d435c (first, 3 must-fixes) and ae33adc83a3eaae9d (second, on `fable`, 2), records in `board/reviews/issue-T-34-0965d7e1-*.md`. No agent runs.
+  - *Mended in the worktree, NOT committed yet:* all seven of the first one's findings (tests for `_heading`'s stop, the section's sign alone, `kind: go` with an `id`; the row in `docs/architecture.md`; the doubled and the dead test; `BEFORE_210`; the sentence in `docs/atrio-check.md`).
+  - *Still to mend, the second one's:* (1) a test that a `kind:` and `date:` header, and a `verdict:` header, over a title "# Charter: ..." and "# Lanes of brief ..." stay a decision and a review; (4) the sort in `board_faults` comes back, or a test with an ask's fault beside a log warning; (6) the comment near line 591 of `tools/atrio_check.py`, "the test that ties the template to the standard", is untrue; the copy in `skills/atrio/tools/` is made anew; (7) a test in `test_roleopt_board.py` that the gauge reads the real check's log warnings. Its 2, 3 and 5 are the first one's 3, 5 and 7.
+  - *Then, all in one commit:* see each new test red, the tests of the place, `premerge.py private`, push the branch, the whole run, the same two readers on the mends, then one line to the CTO: the merge waits for their word.
+  - *Into `area`, with a line in the result:* `docs/architecture.md`, `skills/atrio/standard_version.py`, `docs/notes/project-copy.md`. *Old tests changed that are on no list, for the result:* `test_a_new_project_gets_this_repositorys_lines_...` (lost its branch for the words before 2.10), `test_a_filled_review_record_holds_its_form` (`<TID>`), the `--board` help test (two more assertions).
+  - *For the result, not built:* `role_settings` still lets roles write `board/CHARTER.md` and `board/briefs/**`: a test holds it equal to our `.claude/atrio.json`, so both go in an `/atrio` window. The gauge's line "(a brief with no items: line)" names what no check writes now (`roleopt_gauge.py`, under `not`). `docs/manual.md`'s link to the charter's template is broken until T-18 (the ticket knows it). A request for a consult has no acceptance block to check any more; a departure is known by the word too.
+  - *No project is set up from this checkout between this merge and T-18.*
 - T-40 is on `main` at 2fdd7695 (from 2b5324f5), built; its result says what it left for T-18, T-34, the Architect and the list of finds.
-- **The CTO's order, 27 December: push NOTHING to `main` until they write, the board neither, and no merge before their word.** What is due for the board meanwhile (a review, this file) is written, and committed only after their word. The CEO's `/atrio` window comes next (it writes on `main`: `.claude/atrio.json`, the CTO's page, the standard, `test_role_templates.py`), then the VS Code extension. Building and reading go on. After that window: `skills/atrio/test_words_210.py` on `main`.
+- **The CTO's order, 27 December:** no merge before the CTO's word: the CEO's `/atrio` window comes first, then the VS Code extension. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed. After that window: `skills/atrio/test_words_210.py` on `main`.
 - T-33 is built: on `main` at d12ab6f0. What it left for T-34 and T-18 stands in its result ("For T-18") and in `docs/notes/project-copy.md`. T-46 is passed over: not full, and the extension's.
 - T-17 is built and waits for the CEO's one use on the phone, at the CTO's acceptance. T-43 (f8e3adc0) is switched on nowhere; its result holds the lines for the window.
 - T-29 (8aa80402) is switched on nowhere either.
@@ -20,7 +27,7 @@ Last event covered: 2026-12-27, T-34 taken, `main` left alone. Seat generation 4
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 
 ## Waiting for
-- From the CTO: the word that `main` is free again, and the one for the next merge.
+- From the CTO: the word for T-34's merge.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
