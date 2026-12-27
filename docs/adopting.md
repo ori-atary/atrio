@@ -43,7 +43,8 @@ holds it yet. How each part was built and tried is in [`docs/status-record.md`](
    - the block under "Values the tools read". Keep it valid JSON.
 4. **In your project,** open Claude Code at its root and type `/atrio` yourself. This is `main`'s `/atrio`; release
    `v2.8`'s writes a charter and briefs instead. A project that has roles, a gauge or ATRIO's settings files already is
-   not moved: `/atrio` says so and writes nothing
+   not moved: `/atrio` says so and writes nothing, unless you came for a change to the rules' own files or for a further
+   Team Lead
    ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md) is about release `v2.8`). In a project with none of
    them it:
    - asks whether your branch takes a push, and says first where the guard cannot be armed because the project has a
@@ -72,8 +73,8 @@ holds it yet. How each part was built and tried is in [`docs/status-record.md`](
 
 ### What a project gets
 
-Every file that the setup writes or changes, with `<name>` for what the role commands begin with and `<board>` for the
-board's folder:
+On `main`: every file of the project that the setup writes or changes, with `<name>` for what the role commands begin
+with and `<board>` for the board's folder:
 
 ```text
 .claude/atrio/tools/{atrio_guard,atrio_paths,merge,premerge,atrio_check}.py
@@ -237,7 +238,7 @@ Two words this page uses:
 | Part | Where it stands today |
 |---|---|
 | The standard, v2.10 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | In force in this repository and not released. `main`'s `/atrio` copies it into a new project. The newest release holds v2.8, in force since 2026-12-22. |
-| `/atrio`: set up a project's trio | On `main` written anew for v2.10: for a project with no roles. Its programs were run in made-up projects with no model; no live session has run it. Release `v2.8`'s text worked in trials, and no real project has been set up yet. |
+| `/atrio`: set up a project's trio | On `main` written anew for v2.10: it sets up a project with no roles, and makes the CEO's change to the rules' own files in one that has them. Its programs were run in made-up projects with no model; no live session has run it. Release `v2.8`'s text worked in trials, and no real project has been set up yet. |
 | Role pages from templates (`atrio_adopt.py roles`) | On `main`: writes the six role pages, the five agents, the two settings files and the project's profile from `.claude/atrio/roles.json`, after `copy`. Built and tested with no model; no release delivers it. |
 | The board `/atrio` writes, and the cap check | Built. On `main` the board step writes the pages of 2.10 from the values of `roles`. No release delivers that yet. |
 | `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows, which run `main`'s version. The version of `v2.8` is signed on Linux only; on Windows 11 two runs did not pass every check. `main`'s newer version has passed one such run, on Linux with the words of 2.10 switched on ([the record](../board/reviews/signing-words-2.10-linux-20261226-run2.md)); no release stands on it yet. |
@@ -313,7 +314,8 @@ skills/                      what a release delivers: install.py links every ski
     STANDARD.md              the standard: the organisation, its authority and its process
     RELEASE.md               the release's version, and a plain-words note per release for an adopter
     LOCAL.example.md         the public example of the installation profile
-    SKILL.md                 /atrio: sets a project up to the standard; takes a newer release; opens a further TL
+    SKILL.md                 /atrio: sets a project up to the standard; takes a newer release; opens a further TL;
+                             makes the CEO's change to the rules' own files
     atrio_adopt.py           what /atrio runs in a project: copies the programs and the standard into it, records
                              them, writes the role pages, the settings files, the profile and the board from the
                              templates, and arms

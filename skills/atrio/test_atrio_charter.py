@@ -205,6 +205,35 @@ def test_a_project_with_roles_and_the_two_things_to_know_stand_before_the_first_
     assert "`PreToolUse` hook" in before and "the merge tool refuses every merge" in before
 
 
+def test_a_change_the_ceo_names_has_its_road_in_any_project_with_roles():
+    first = flat(section("**1. ", "**2. "))
+    assert first.index("What did the CEO come for?") < first.index("roles already")
+    assert "section 8 alone, in any project that has roles, with `roles.json` or without" in first
+    road = flat(skill()[skill().index("## 8. A change on the CEO's word"):])
+    for words in ("as it is and as it will be", "On the yes", "`atrio_check.py`", "by their paths", "push",
+                  "the record", "template", "`.claude/atrio/roles.json`"):
+        assert words in road, words
+    assert "rules' own files" in flat(skill().split("---")[1])
+
+
+def test_what_the_window_writes_under_claude_is_held_to_the_merge_tools_text():
+    """One other sign in a file under `.claude/` stops every merge of the project."""
+    chars = ad._unit("merge").ALLOWED_TEXT_DEFAULT["chars"]
+    signs = [chr(int(c, 16)) for c in chars if int(c, 16) > 0x7E]
+    assert signs
+    for part in (section("6. **Fill in**", "7. **The gauge"), section("**The record:**", "**Then**")):
+        assert "allowed text" in flat(part) and "in words" in flat(part)
+        for sign in signs:
+            assert "`%s`" % sign in part, sign
+
+
+def test_the_setups_text_has_a_way_on_from_what_it_may_lack():
+    text = flat(skill())
+    assert "go on at section 4, step 9" in flat(section("**1. ", "**2. "))  # broke off after arming
+    assert "`autocompact` and `models`: from `LOCAL.md`; where it names none, ask." in text  # an older profile
+    assert "`atrio/LOCAL.md`" in flat(section("## 3. The one page", "```text"))  # a plugin install's page
+
+
 def test_a_further_team_lead_is_still_opened():
     part = flat(section("## 7. A further Team Lead", "3. **Tell the CEO:**"))
     for words in ('"named": true', "{seat}.md", "def seat_spec", "`write_allowlist`"):
@@ -212,9 +241,18 @@ def test_a_further_team_lead_is_still_opened():
     assert "`/<p>-tl second`" in skill()
 
 
+def gauge():
+    spec = importlib.util.spec_from_file_location(
+        "roleopt_gauge_tie", HERE.parent / "compaction-roleopt" / "roleopt_gauge.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 def test_the_compaction_skill_writes_booted_and_handed_off_and_a_config_with_no_percent():
     text = (HERE.parent / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8")
     assert "%" not in text, "the context plan's lines are named amounts of tokens (STANDARD §8)"
+    assert "the harness gap of {:,} tokens".format(gauge().GAP_DEFAULT) in flat(text)
     config = re.search(r"Write `\.claude/roleopt\.json`:\n\s*```json\n(.*?)```", text, re.S).group(1)
     for key in ('"autocompact"', '"state_file"', '"boot_gate": true'):
         assert key in config

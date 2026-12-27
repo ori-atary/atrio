@@ -698,7 +698,8 @@ def test_roles_writes_the_pages_and_settings_of_a_made_up_project(demo):
         assert "{{" not in text, rel
         assert not re.search(r"(?<![\w-])atrio-(cto|architect|tl|worker|reviewer)", text), rel
         # the profile says once what the standard's `tools/` is in a project
-        assert not re.search(r"(?<![\w./-])(board|tools|skills/atrio)/", text.replace("under `tools/`", "")), rel
+        assert not re.search(r"(?<![\w./-])(board|tools|skills/atrio)/",
+                             text.replace("under `tools/`", "") if rel == PROFILE else text), rel
         assert "`main`" not in text and "origin/main" not in text, rel
     agents = read(demo, ".claude/agents/demo-worker.md")
     assert "model: model-w\n" in agents and "model: model-r\n" in read(demo, ".claude/agents/demo-reviewer.md")
@@ -1071,7 +1072,7 @@ def test_roles_wants_the_copy_first(demo):
     assert tree(demo) == before
 
 
-@pytest.mark.parametrize("rule", [".claude/agents/", ".claude/atrio/roles.json", ".claude/roleopt.json"])
+@pytest.mark.parametrize("rule", [".claude/agents/", ".claude/atrio/roles.json", PROFILE, ".claude/roleopt.json"])
 def test_roles_refuses_a_file_git_ignores(demo, rule):
     put(demo, ".gitignore", rule + "\n")
     before = tree(demo)
@@ -1156,12 +1157,23 @@ def a_missing_template(_root, skill):
     (skill / "templates/roles/worker.md").unlink()
 
 
+def an_escaped_sign_in_the_check(root, _skill):
+    """The file of the values is plain ASCII, and no role page holds the test command: only the profile does."""
+    put(root, ".claude/atrio/roles.json", json.dumps(dict(VALUES, required_check=["caf\u00e9"])))
+
+
+def a_missing_profile_template(_root, skill):
+    (skill / "templates/profile.md").unlink()
+
+
 @pytest.mark.parametrize("written, fault, why", [
     (False, a_folder_for_a_settings_file, "roleopt.json could not be read"),
     (True, a_page_that_is_not_utf8, "demo-tl/SKILL.md is not UTF-8"),
     (False, a_raw_sign_in_the_values, "roles.json would hold the character U\\+00E9"),
     (False, an_unknown_gap, "unknown gap {{nobody}}"),
     (False, a_missing_template, "lacks templates/roles/worker.md"),
+    (False, an_escaped_sign_in_the_check, "PROFILE.md would hold the character U\\+00E9"),
+    (False, a_missing_profile_template, "lacks templates/profile.md"),
 ])
 def test_roles_stops_on_what_it_cannot_read_or_fill(demo, tmp_path, written, fault, why):
     """The harmless neighbour of each is a run above that writes, or renews, every page."""
@@ -1188,7 +1200,7 @@ def test_the_filled_pages_hold_only_what_the_merge_tool_takes(demo):
     roles(demo)
     merge = ad._unit("merge")
     allowed = merge.allowed_text({})
-    for rel in SKILL_PAGES + AGENT_PAGES + SETTINGS:
+    for rel in SKILL_PAGES + AGENT_PAGES + SETTINGS + [PROFILE]:
         assert merge.disallowed_characters(read(demo, rel), allowed) == [], rel
 
 

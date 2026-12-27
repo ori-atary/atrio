@@ -5,7 +5,8 @@ description: >
   start it (`disable-model-invocation`). It sets up a CTO, an Architect and a Team Lead in a project that has no roles
   yet: it asks only what the repository cannot say, shows one page that names every file before it writes, lets
   programs write the pages, and arms the guard only after its check passes. In a project that it set up it takes a
-  newer release or opens a further Team Lead. Close the window when it is done.
+  newer release or opens a further Team Lead. In any project with roles it makes a change that the CEO names to the
+  rules' own files. Close the window when it is done.
 disable-model-invocation: true
 ---
 
@@ -36,12 +37,17 @@ line: "Use no connector (MCP) tool and send no message. Your final answer is you
 ## 1. Before anything is written
 In this order. Each step only reads, but for the last.
 
-**1. Has the project roles already?** Look for: a skill under `.claude/skills/` that is or acts as a CTO,
+**1. What did the CEO come for?** Ask, unless they have said it. A change that they name to a rule's own file, or a
+page to follow: section 8 alone, in any project that has roles, with `roles.json` or without, and nothing else of this
+page. Else: has the project roles already? Look for: a skill under `.claude/skills/` that is or acts as a CTO,
 orchestrator, architect or team lead; `.claude/atrio.json`; `.claude/roleopt.json`; a context gauge of its own in a
 settings file.
 - `.claude/atrio/roles.json` is there and `.claude/roleopt.json` says `"words": "2.10"`: this command set it up. Do
   what the CEO came for: section 6 or 7. Did a setup break off before arming, run section 4 again: a step that has
-  run says `unchanged` or `kept`.
+  run says `unchanged` or `kept`. Did it break off after arming (the guard's hook is in `.claude/settings.json`, and
+  the setup is not committed or not pushed), run
+  `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`: on exit 0 go on at section 4, step 9, where the list of section
+  3 stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
 - **Anything else of the list: the project has roles already, and this command does not move them.** Say so to the CEO
   in plain words, name what you found, and stop. Nothing is written. (Section 7 alone may still be asked for.)
 
@@ -106,7 +112,8 @@ page, and write nothing but what it names. It holds:
 - the branch and the push: with a remote, that the setup's commit is pushed, and every commit the remote does not have
   yet, since the push publishes those too. With no remote, the merge tool does not work until there is one;
 - the empty folder's `git init`, and the empty first commit where there is none;
-- on a plugin install, the one file outside the project: the gauge's stable copy in the config folder.
+- on a plugin install, the two files outside the project, both in the config folder: `atrio/LOCAL.md`, which section 0
+  has written where there was none, and the gauge's stable copy, `atrio/gauge/roleopt_gauge.py`.
 
 ```text
 .claude/atrio/tools/{atrio_guard,atrio_paths,merge,premerge,atrio_check}.py
@@ -165,13 +172,15 @@ Record `git status --porcelain --ignored --untracked-files=all` first. Run each 
    - `board`: another name where `board/` holds a board of the project's own.
    - `required_check`: `{python}` as the first word is the machine's interpreter. No tests yet: the command the first
      ones will have; until then the merge tool refuses every merge.
-   - `autocompact` and `models`: from `LOCAL.md`.
+   - `autocompact` and `models`: from `LOCAL.md`; where it names none, ask.
 3. `"<PY>" -I "<skill>/atrio_adopt.py" copy`
 4. `"<PY>" -I "<skill>/atrio_adopt.py" roles`
 5. `"<PY>" -I "<skill>/atrio_adopt.py" board`
 6. **Fill in** what the programs cannot know, as the page showed it: `<board>/PROJECT.md` and `docs/trust.md` from the
    answers, each Unknown a line under "Open"; each "not written yet" of `.claude/atrio/PROFILE.md` from the study; a
-   root `BOARD.md`'s headings. `docs/architecture.md` stays the Architect's.
+   root `BOARD.md`'s headings. `docs/architecture.md` stays the Architect's. Under `.claude/` write only the merge
+   tool's allowed text (printable ASCII, tabs, line ends, `§`, `…`, `≠`, `→`), and any other sign in words: one stops
+   every merge.
 7. **The gauge's hooks:** run `/compaction-roleopt`. The pages and `.claude/roleopt.json` are written already; it adds
    the hooks and checks them.
 8. **Arm,** where step 1.3 allows it: `"<PY>" -I "<skill>/atrio_adopt.py" arm`. It runs the check before arming, writes
@@ -188,7 +197,9 @@ Tell the CEO, in four parts: **installed and verified** (only beside something y
 `.claude/` can end up in a package the project builds.
 
 **The record:** `.claude/atrio_record_<date>.md`, committed like the rest: what the CEO asked, in their words; each
-question and answer; what was written; what is left undone. It is all that remains of this window.
+question and answer; what was written; what is left undone. It is all that remains of this window. It holds only the
+merge tool's allowed text (printable ASCII, tabs, line ends, `§`, `…`, `≠`, `→`): write any other sign of the CEO's
+words in words, since one stops every merge.
 
 **Then** give the CEO the three launch lines of `LOCAL.md` with `/<name>-cto`, `/<name>-architect` and `/<name>-tl`,
 all in one permission mode, and say: talk to your CTO. Tell them to close this window: its authority ends there.
@@ -219,3 +230,15 @@ Only when the CEO asks for one, in a project that is already set up. Do this alo
 2. **Show each line** as it is and as it will be, and the push. On the yes, commit, push, and read the values back.
 3. **Tell the CEO:** open a new window with the Team Lead's launch line and type `/<p>-tl second` (a third one:
    `third`), nothing else behind the command. To close it: when its task is merged and its state file committed, tell the CTO and close that window. The same line opens it again.
+
+## 8. A change on the CEO's word
+The rules' own files change only in this window (STANDARD section 9): the standard, the role pages, the profile, the
+settings and the guard's lists. In any project that has roles. Do this alone.
+1. **Show each line** as it is and as it will be, and the push; a page to follow is read and shown the same way. Where
+   the changed page has a template in the project, or `.claude/atrio/roles.json` holds the value, show that line too.
+   Say where a later `roles --replace` would drop the change: of a role page it keeps the hook lines and the part "This
+   project", of an agent nothing.
+2. **On the yes,** write, under `.claude/` only the allowed text (section 5). Where the guard is armed, run the
+   project's `atrio_check.py` (in `.claude/atrio/tools/`, or in `tools/` where the programs live there): it must exit
+   0, else report each `FAIL` line before any commit.
+3. Commit the changed files by their paths and push, never by force, and write the record (section 5).

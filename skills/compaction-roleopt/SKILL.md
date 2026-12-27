@@ -21,7 +21,7 @@ Work from the project's main checkout; `<p>` is the name the role commands begin
 - A role without its skill is not set up: run `/atrio` first.
 
 ## 2. The gauge: one per project, never two
-- **A project whose roles are not `/atrio`'s has its own context gauge** with in-place support (an `in_place_roles` style config):
+- **Where a project whose roles are not `/atrio`'s has its own context gauge** with in-place support (an `in_place_roles` style config):
   - put each role in it with the lines of `docs/gauge.md`;
   - check that its PreCompact hook is installed;
   - make the change through the project's own PR road.

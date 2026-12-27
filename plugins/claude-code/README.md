@@ -4,7 +4,7 @@ Agents write the code. You keep the decisions. ATRIO gives Claude Code a persist
 you lead an engineering org instead of babysitting sessions.
 
 ATRIO is an operating standard and the tools that run it on Claude Code. This plugin brings its three skills: the
-entry command, which sets up the three roles in your project from a short intake and a one-page charter; the
+entry command, which sets up the three roles in your project from a short intake and one page that names every file; the
 hand-over setup, which keeps each role working across compactions in the same window; and the roadmap page your CTO
 shows you. It is experimental. The full project, its standard and its limits are at
 [github.com/ori-atary/atrio](https://github.com/ori-atary/atrio) and [atriostandard.com](https://atriostandard.com).
@@ -26,7 +26,7 @@ a scratch project, with no model; no role has run on either yet.
 
 | Command | What it does |
 |---|---|
-| `/atrio:atrio` | The CEO's own command: sets up the trio in the project you run it in, audits an existing one, or upgrades it. The model never starts it by itself. |
+| `/atrio:atrio` | The CEO's own command: sets up the trio in a project that has no roles; in a project it set up, takes a newer release or opens a further Team Lead; in any project with roles, makes your change to the rules' own files. The model never starts it by itself. |
 | `/atrio:compaction-roleopt` | Sets up, or checks, the hand-over cycle that lets each role survive a compaction. `/atrio:atrio` runs it for you. |
 | `/atrio:roadmap-page` | Builds the one-page roadmap from the project's own records. |
 
@@ -40,7 +40,7 @@ yes at the setup.
 
 **It runs** Python scripts from this plugin (`atrio_adopt.py`, `atrio_startload.py`, the guard's check, the context
 gauge `roleopt_gauge.py`, and the roadmap scripts) with the interpreter your profile names, and `git`. It uses
-sub-agents of your own Claude Code session to draft the role skills, which count against your own usage.
+a sub-agent of your own Claude Code session to study your project, which counts against your own usage.
 
 **It writes in your Claude Code folder** (`~/.claude`, or the folder `CLAUDE_CONFIG_DIR` names):
 - `atrio/LOCAL.md`, your private installation profile, created from `LOCAL.example.md` the first time when none
@@ -50,10 +50,13 @@ sub-agents of your own Claude Code session to draft the role skills, which count
 - `roleopt-state/`, the gauge's record of which window holds which role.
 
 **It writes in your project,** on your yes at the setup:
-- the charter, the board (backlog, the CEO's page, one state file per role, the hand-off forms and their folders),
-  `docs/architecture.md`, and a record of the setup window (`.claude/atrio_record_<date>.md`);
-- the three role skills and their hand-over skills under `.claude/skills/`;
-- `.claude/atrio.json` (each role's write rules and the merge road) and `.claude/roleopt.json` (the gauge's roles);
+- the board (the project file, the CEO's page, the list of finds, the order of the tasks, one state file per role, the
+  form of a review record and the folders for reviews and decisions), under `docs/` the architecture, trust, glossary
+  and gauge pages and the folders for notes and consults, and a record of the setup window
+  (`.claude/atrio_record_<date>.md`);
+- the three role skills and their hand-over skills under `.claude/skills/`, and five agents under `.claude/agents/`;
+- `.claude/atrio.json` (each role's write rules and the merge road), `.claude/roleopt.json` (the gauge's roles),
+  `.claude/atrio/roles.json` (the values that fill the pages) and `.claude/atrio/PROFILE.md` (the project's profile);
 - a copy of ATRIO's programs in `.claude/atrio/tools/`: the guard, its paths helper and its check, the merge tool and
   its search for private text, and those the roles call for tickets, questions to you, the log of decisions, review
   records, the meeting window and the token report; and a copy of the standard, `.claude/atrio/STANDARD.md`. A record

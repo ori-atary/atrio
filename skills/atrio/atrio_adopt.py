@@ -15,10 +15,11 @@
          as it is; one that differs is refused unless `--replace` (an upgrade, on the CEO's word). It refuses when git
          ignores any of them: the copy is tracked.
   roles  writes the six role pages, the five agents, `.claude/atrio.json` and `.claude/roleopt.json` from the
-         templates in `templates/roles/`, and the project's profile `.claude/atrio/PROFILE.md` from
-         `templates/profile.md` (a profile that is there is never replaced), and the values in `.claude/atrio/roles.json`, which the window writes and
-         which stays, so that a later release can fill the pages again. It comes after `copy`, whose files the pages
-         name. All is written or nothing. A page that is there and differs stops it, unless `--replace`, which renews
+         templates in `templates/roles/` and the values in `.claude/atrio/roles.json`, which the window writes and
+         which stays, so that a later release can fill the pages again; and the project's profile
+         `.claude/atrio/PROFILE.md` from `templates/profile.md` and the same values (a profile that is there is never
+         replaced). It comes after `copy`, whose files the pages name. All is written or nothing. A
+         page that is there and differs stops it, unless `--replace`, which renews
          pages and agents and takes over their hook lines and a role page's part "This project" as they are. A
          settings file that is there is never changed; a key that it lacks, or holds with another value, is named. It
          refuses when git ignores a file. Where the project has a front page `BOARD.md` at its root and none in the
