@@ -3,15 +3,16 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, T-18's mends are with a worker. Seat generation 4.
+Last event covered: 2026-12-27, T-18's mends are with both readers. Seat generation 4.
 
 ## In work
 - **T-18** (`board/tasks/TE-1/T-18.md`, 2 x 2, risky, design `docs/consults/T-18.md`) is taken. Worktree `.worktrees/T-18`, branch `issue/T-18` from 8cf77fbc, built by a worker.
-  - Built by worker `a8accc08764fe830f` (ended), pushed, head f15ce88cac2a53413a33677746920a1c85d3db94. Its run: all of `skills/` (1376) and the tests in `tools/` that read these texts (1974) pass. **Both readers say FAIL there,** both recorded in `board/reviews/`: the first (`a5d864e9ecea118bc`) with 3 must-fixes, the second, on `fable` (`ac0af5e99feaff462`), with 5. **Runs:** a fresh `atrio-worker`, `a96db5faa4349fdba`, makes the mends of both and the CTO's must in one commit since 27 December, night; it does not push.
-  - *Answered by the CTO* (in the ticket, "Decided by the CTO, 2026-12-27"): the audit goes until T-41; the four questions are right; **a must: `/atrio` needs a road for the CEO's own change of the rules,** asked first in step 1, with a test. It goes into the one commit of mends. The readers are told nothing of it before their first answer; if one names it, it may have read it in the ticket, where it stands since 21:09: ask before it counts for the trial of two readers.
+  - Built (worker `a8accc08764fe830f`) and mended once (worker `a96db5faa4349fdba`), both ended; pushed, head 583dbefa23bbbba12b7c5decff7925a7b0d80a34. At f15ce88c both readers said FAIL (3 and 5 must-fixes, recorded). **Both check the mends since 27 December, night:** the first `a5d864e9ecea118bc`, the second, on `fable`, `ac0af5e99feaff462`. A FAIL of one of them now is the first failed round.
+  - *The CTO's three points* are in the ticket, "Decided by the CTO, 2026-12-27"; the third is section 8 of `skills/atrio/SKILL.md`. Each reader is asked whether it knew them before its first answer: it goes into the result, for the trial.
+  - *Asked of the CTO, open:* a CEO's change of the copied standard in another project is a FAIL line of that project's check; my proposal: leave it, T-41 or T-42 decides how it is recorded.
   - *Left to T-41 by the CTO's line:* `docs/adopting-existing-roles.md`, `docs/releases.md`. The meeting does not see a root `BOARD.md`: told to the CTO for the list of finds. Ask both readers whether they found the CEO's road before they saw the CTO's lines in the ticket.
-  - *Next:* read the mends' diff, push, the same readers on them, the whole run, the two live starts, the result.
-  - *For the result, left by the worker for others:* old wording in `docs/manual.md` (broken link to `charter.md`), `docs/adopting-existing-roles.md`, `docs/releases.md`, `plugins/claude-code/README.md`, `README.md`, `docs/vision.md`; the row in `docs/architecture.md` that says "`roles` not yet"; `tools/atrio_meeting.py` reads only `<board>/BOARD.md`, not a front page at the root. In a new project every merge is refused until its first tests exist. The old tests that went or changed stand in the message of f15ce88c or are read from the diff of `skills/atrio/test_*.py`.
+  - *Next:* record both answers (`tools/record_review.py`), the whole run, the two live starts, the result with the old tests that went (from the diff of `skills/atrio/test_*.py`).
+  - *For the result, left for others:* old wording in `docs/manual.md` (broken link to `charter.md`), `docs/vision.md`; sections 13 and 14 in a row of `docs/architecture.md`. In a new project every merge is refused until its first tests exist.
   - *`area` widened by me* with `atrio_adopt.py`, `skills/atrio/templates/`, `test_atrio_templates.py`, `docs/notes/project-copy.md`: no program writes `.claude/atrio/PROFILE.md` today, and `NOT_WRITTEN` in `test_atrio_adopt.py` must lose it. Name it in the result.
   - *Mine:* the two live starts (capped, announced to the CTO), the whole run, two readers. The merge needs the CEO's go for both `SKILL.md` files at the exact head, and the CTO's word.
 - **From now until T-18 is merged no project is set up from this checkout** (T-34).
