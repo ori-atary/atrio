@@ -3,11 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, T-40 is built but for its docs and its readers. Seat generation 4.
+Last event covered: 2026-12-27, the CTO's line on the `/atrio` window. Seat generation 4.
 
 ## In work
-- **T-40** (`board/tasks/TE-1/T-40.md`, 1 x 2, risky, two readers; design: its own part "Decided by the Architect" and `docs/consults/T-18.md`, part C) is taken. Worktree `.worktrees/T-40`, branch `issue/T-40` from c34c30f4. Four steps are committed there, not pushed: templates, board step, tests, docs. The whole run is on in the background (`<scratch>/t40/p<i>.txt`, twelve parts); no agent and no merge runs.
-  - *Left:* a look through the diff against the ticket, the run's result, `premerge.py private`, push, two fresh readers (the second on `fable`).
+- **T-40** (`board/tasks/TE-1/T-40.md`, 1 x 2, risky, two readers; design: its own part "Decided by the Architect" and `docs/consults/T-18.md`, part C) is taken. Worktree `.worktrees/T-40`, branch `issue/T-40` from c34c30f4. Built: templates, board step, tests, docs, and the signing run's own old state file. The first whole run (3db2ffb9) had 12 red: 11 through `tools/signing/sign_fixture.py`, which borrowed the old template (mended), one past its own time limit on the busy machine (green alone).
+  - *Left:* `premerge.py private`, push, the whole run at the new head, two fresh readers (the second on `fable`), the merge.
+  - **Before the merge (the CTO, 27 December):** the CEO may run an `/atrio` window that writes on `main` (`.claude/atrio.json`, the CTO's page, the standard, `test_role_templates.py`). Look at `git log origin/main`: is that commit just in, wait for GitHub's check of it. Tell the CTO before a merge starts.
   - *For the result:* old tests gone with what they asked for: `test_state_file_asks_for_each_running_sub_agent_by_id_branch_and_phase`, `test_backlog_header_points_to_the_profile_and_repeats_no_level_meaning`, `test_backlog_items_carry_the_kits_fields`. Changed: `make_project` and the board step's first two tests; `template_page` in `test_atrio_check_board.py` puts the old heading in by itself; `test_the_default_headings_match_the_templates` has a new name and the list in its own file. `docs/gauge.md` has five gaps, not two: also the project's name and two pages that no project gets. An example `-> T-14` in the list of finds made a project's first ticket T-15; an old test caught it.
   - *My assumption, for the result:* the gaps come from `.claude/atrio/roles.json` through `role_values` and `role_gaps`, so `board` stops with "run `roles` first" where that file is missing, and writes nothing. Today's text of `/atrio` calls `board` without it, until T-18. `board` writes file by file with no way back; `write_all`, as in `roles`, gives all or nothing.
   - *Take care:* the fixed `write_allowlist` of `role_settings` and the paths class of each new page; the old forms (`brief`, `lanes`, `consult`, `review`) stay until T-34.
@@ -33,7 +34,7 @@ Last event covered: 2026-12-27, T-40 is built but for its docs and its readers. 
 - The security program's settings are the CEO's alone: no role changes them, looks for a way round them, or asks an agent to.
 
 ## Known and written nowhere
-- **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts side by side: `-p tools.check_parts --part <i>/<n>` behind the profile's command. Twelve parts at once took 14 minutes on 2026-12-26 (20 cores, 9,354 passed, 57 skipped), ten took 28 while the machine was busy: twelve, in the background. With another project's tests on the machine it took 32 on 2026-12-27; those are never ended.
+- **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts side by side: `-p tools.check_parts --part <i>/<n>` behind the profile's command. Twelve at once, in the background: 14 minutes, or 32 while another project's tests run (those are never ended).
 - **Worktrees:** 15 older ones stay, each with its reason in the list in `board/tasks/single/T-21.md`. `T-31` is merged; this window stood in it until 2026-12-26, so it goes with T-37, the next cleanup. No branch is deleted, the local `ceo-trio` ones neither, until the CTO says so. `t2-live`: the guard did not let me delete its probe, no other way is tried.
 - `tools/atrio_tasks.py` runs from a worktree with `--project <main checkout>` behind the command, not before it.
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither their names nor their numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
@@ -43,7 +44,6 @@ Last event covered: 2026-12-27, T-40 is built but for its docs and its readers. 
 - GitHub's API: only the merge tool asks it often; one call for a list of runs is fine.
 
 ## Lessons
-- Write each new order into this file when it comes, not at the turn's end.
 - Never put a write and the step that rests on it into one batch.
 - No shell command here may start or merely name the Claude program without need, nor run the interpreter with `-`: the guard refuses the whole call, and nothing in it runs (twice on 2026-12-26).
 - A search for a text inside another finds too much ("yes" in a long message): match whole texts or ids before a number is told.
@@ -58,7 +58,6 @@ Last event covered: 2026-12-27, T-40 is built but for its docs and its readers. 
 - Tell a reader in the brief: begin with the header itself, no code fence, no machine path; the recording program refused an answer for that (T-44).
 - After a guard's refusal never the same end by another command, not even for a plain mistake.
 - `[skip ci]` only on pushes that change `board/` alone. Name the head that a search or a reader read, always.
-- After a hand-over work on at once: an idle window does not compact by itself.
 - A worker's own list of what it did not build is where the holes are: of T-29's, one was a wrong yes. Read it against the ticket before any reader starts.
 - A guard on shell habits blocks a command that stages or commits and holds a search or a long text behind it: staging and committing in a command of its own, a long message from a file. What is blocked has done nothing, so nothing that rests on it goes into the same batch.
 - A commit with `[skip ci]` that changes a page or a skill can turn `main` red unseen: after a window of the CEO's run `skills/atrio/test_words_210.py` on `main`.
