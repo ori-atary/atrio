@@ -115,6 +115,19 @@ part of an entry (`source`, `ifWrong`, `checked`, `why`, `ifComes`, `weDo`) is s
 refuses anything else, in `status`, in `timeline` and in the fields of "The page". It also refuses a text of only
 blanks, and an empty text inside a list. `asOf` must be there; one after today is warned about.
 
+### The short form: a status that a program fills
+
+With `today` in `status` the page draws three parts and nothing else: the big picture, today, what needs you. A program
+fills it from the project's records (`examples/status-today.json`), and everything in it says how old it is. Of the
+fields above it takes `project` and `asks`; the others are refused beside it.
+
+| Field of `status` | What it is |
+|---|---|
+| `readAt` | The time at which the records were read, with its zone: `2026-04-14T18:30:00+02:00`, on the day `asOf`. |
+| `where` | `{lines: [..]}`, exactly three: `{label, text, age}`, and where they help `folded` (a folded list), `open` (what is open in the definition of done) and `after` (a closing sentence). |
+| `today` | `{period, finished, inWork, stuck}`. `period` says since when. The other three are each `{items: [{text, age}], notKnown: [..], age}`: an item holds an `age` where its own is another than the part's, and `notKnown` names what could not be read. |
+| `asks` | As above, in the order in which they are drawn: here a big one does not move up. Each that is not private also holds `age`, and `unread` names the asks that could not be read. |
+
 ### An ask
 
 `{id, rev, type, blocks, question, why, options, recommended, waits, goesOn, reach, undo}`, as the ask's file holds them.
@@ -146,5 +159,6 @@ The answers message `atrio_asks.py take` reads: `CEO answers (<project>): <entri
 for each answered ask `CEO-<n> r<rev>: <letter or words>` and his words, each line after `> `. Only a choice sends
 anything: an option, or "My own words", which typing chooses for him on an ask where he has picked nothing. Once he
 picks "Leave it open" himself, typing no longer changes the choice: his words stay in the box, are not sent, and the
-page says so. Nothing answered, nothing copied. Where the browser refuses the clipboard (a page opened from the disk may), the text is shown, selected. The page
+page says so. Nothing answered, nothing copied. Where the browser refuses the clipboard (a page opened from the disk may), the text is shown,
+selected, and the page says how it is copied by hand, on a phone too. The page
 sends nothing and stores nothing: a reload forgets the answers.

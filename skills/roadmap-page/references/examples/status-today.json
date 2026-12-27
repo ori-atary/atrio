@@ -1,0 +1,100 @@
+{
+  "title": "PADDLE status",
+  "asOf": "2026-04-14",
+  "dateFormat": "dmy",
+  "shape": "status",
+  "status": {
+    "project": "paddle",
+    "readAt": "2026-04-14T18:30:00+02:00",
+    "where": {
+      "lines": [
+        {
+          "label": "What \"Booking opens\" is for",
+          "text": "Members book a boat from their phone.",
+          "age": "approved on 02/04/2026"
+        },
+        {
+          "label": "How much of it is done",
+          "text": "5 of 8 tasks are built, 4 of these accepted.",
+          "age": "read on 14/04/2026 at 18:30"
+        },
+        {
+          "label": "What is still missing",
+          "text": "3 tasks are left.",
+          "folded": ["T-6: The sign-up page (in work)", "T-7: Reminders", "T-8: A trial with ten members"],
+          "open": ["Ten members booked a boat"],
+          "after": "No date has been given.",
+          "age": "read on 14/04/2026 at 18:30"
+        }
+      ]
+    },
+    "today": {
+      "period": "The last 24 hours: since 13/04/2026 at 18:30.",
+      "finished": {
+        "items": [{"text": "T-5: Larger dates in the calendar: built"}],
+        "age": "read on 14/04/2026 at 18:30"
+      },
+      "inWork": {
+        "items": [
+          {"text": "T-6: The sign-up page, with the Team Lead", "age": "last sign of life on 14/04/2026 at 17:55"}
+        ],
+        "notKnown": ["T-9: its ticket cannot be read"],
+        "age": "read on 14/04/2026 at 18:30"
+      },
+      "stuck": {"items": [], "age": "read on 14/04/2026 at 18:30"}
+    },
+    "asks": {
+      "items": [
+        {
+          "id": "CEO-4",
+          "rev": 2,
+          "type": "decision",
+          "blocks": true,
+          "age": "changed on 14/04/2026 at 09:10",
+          "question": "May one member hold two boats at once?",
+          "why": "It decides what the calendar allows.",
+          "options": [{"letter": "A", "text": "No"}, {"letter": "B", "text": "Yes, for a guest"}],
+          "recommended": {"letter": "B", "why": "members bring friends."},
+          "waits": "The booking rule.",
+          "goesOn": "The rest of the calendar.",
+          "reach": "piece",
+          "undo": "easy"
+        },
+        {
+          "id": "CEO-2",
+          "rev": 1,
+          "type": "decision",
+          "blocks": false,
+          "age": "asked on 13/04/2026 at 12:00",
+          "question": "Who may book a boat: members only, or anyone?",
+          "why": "It decides what the site asks of a visitor.",
+          "options": [
+            {
+              "letter": "A",
+              "text": "Members only",
+              "for": "Every paddler has signed the safety rules.",
+              "against": "Visitors in summer are turned away.",
+              "means": "A login for members.",
+              "costs": "Nothing beyond the plan."
+            },
+            {
+              "letter": "B",
+              "text": "Anyone, with a safety form",
+              "for": "Summer visitors can use empty boats.",
+              "against": "The club answers for people it does not know.",
+              "means": "A form, and a person who reads it.",
+              "costs": "About two evenings a week in summer."
+            }
+          ],
+          "recommended": {"letter": "A", "why": "it can be opened up later."},
+          "waits": "Nothing.",
+          "goesOn": "All of it.",
+          "reach": "outside",
+          "undo": "costly"
+        },
+        {"id": "CEO-9", "private": true}
+      ],
+      "unread": ["CEO-7: its file does not hold the form"]
+    }
+  }
+}

@@ -24,6 +24,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | Is this path governing, CEO-gated, code or docs? | [`path-classes.md`](path-classes.md); the lists are in [`.claude/atrio.json`](../.claude/atrio.json) |
 | Who holds a seat, how does a seat change hands, and what is a named Team Lead seat? | [`seat-files.md`](seat-files.md); how the CEO opens a second Team Lead: [`manual.md`](manual.md) |
 | How is a task ticket made, checked and shown, how is a task taken and ended, and how is the queue paused? | [`tasks.md`](tasks.md) |
+| Where does the status page get what it says, and what does it leave open? | [`status.md`](status.md) |
 | Why is the gauge silent, or its percentage not the status line's? | [`gauge-failures.md`](gauge-failures.md) |
 | What can the gauge hold a role to, how is each gate cleared, and is any gate on? | [`gauge-failures.md`](gauge-failures.md#the-gates), "The gates" |
 | What exit status does a hook command see on Windows? | [`harness-facts.md`](harness-facts.md#the-exit-status-a-hook-command-sees-on-windows), "The exit status a hook command sees on Windows" |
@@ -62,6 +63,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`path-classes.md`](path-classes.md) | how a path gets its class, and the named limits |
 | [`seat-files.md`](seat-files.md) | the seat file: format, claim, lock, limits |
 | [`tasks.md`](tasks.md) | task tickets: the folder, the form, the must-haves, how a Team Lead finds, takes and ends a task, and the queue's switch (`tools/atrio_tasks.py`) |
+| [`status.md`](status.md) | the CEO's status page: what each part of it rests on, how it is made and what it cannot do (`tools/atrio_status.py`) |
 | [`gauge-failures.md`](gauge-failures.md) | the gauge: where its capacity comes from, the cycle's states and event log, the six gates, and how a failure shows |
 | [`harness-facts.md`](harness-facts.md) | each Claude Code behaviour the standard rests on, with its source and version, and what is still open |
 | [`migrating-to-atrio.md`](migrating-to-atrio.md) | the rename to ATRIO: what changed, how to move over and back, what ran here |
