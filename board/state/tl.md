@@ -3,11 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27 03:00, T-44 merged at 48f9c9e6 and built. Seat generation 4.
+Last event covered: 2026-12-27, the CTO's word on T-44 (achieved) and on tonight's timed runs. Seat generation 4.
 
 ## In work
-- **T-17** (`board/tasks/TE-1/T-17.md`, 2 x 2, not risky, one full reading; design `docs/consults/T-17.md`) is next, then T-45; not taken yet. No agent runs.
-- T-44 is built and merged at 48f9c9e6, its worktree is gone; the CTO is told, for the benchmark waited for it. T-39 is accepted.
+- **T-17** (`board/tasks/TE-1/T-17.md`, 2 x 2, not risky, one full reading; design `docs/consults/T-17.md`) is in work: worktree `.worktrees/T-17`, branch `issue/T-17`, built by this window itself. Then T-45. No agent runs.
+- **From the CTO, 2026-12-27, for tonight (T-10):** the benchmark's Team Lead tells me "start" and "end" of timed runs. At "start" answer them as soon as no suite and no live test of mine runs. Between the two: build, read, run the tests of the place; no full suite, no live test, no merge. Standing still for long: tell the CTO. Now: neither "start" nor "end" has come.
+- T-44 (48f9c9e6) and T-39 are accepted as achieved.
 - **From the CTO, 2026-12-26, after T-29:** CEO-68 is answered (a suggested word that was taken over counts), so nobody needs to look at the panel's setting any more; T-43 changes `tools/final_word.py` once the Architect's design is in. CEO-69 is a yes: T-33 is free up to its merge. Order, newest word (the CTO, 2026-12-26, late), after T-44: **T-17, then T-45,** then what `next` gives; T-46 belongs to the extension's Team Lead.
 - T-29 is built and merged at 8aa80402, its worktree is gone; the result, what waits and what is open stand in `board/tasks/TE-1/T-29.md`. It is switched on nowhere: the key comes after T-43. No agent runs.
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
