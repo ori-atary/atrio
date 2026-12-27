@@ -344,6 +344,10 @@ def check_status(D, today, lines, err, warn, check_id):
         check_short(D, err)
         check_asks(D, P.get("asks") or {}, lines, err, warn, check_id)
         return
+    for path, there in (("readAt", P.get("readAt")), ("where.lines", (P.get("where") or {}).get("lines")),
+                        ("asks.unread", (P.get("asks") or {}).get("unread"))):
+        if there is not None:
+            err("status.%s is drawn only beside status.today" % path)
     where = section("where", ("text", "remains"))
     if where.get("remains") and not where.get("text"):
         warn('status.where has no text: the page says "not said"')
@@ -368,6 +372,11 @@ def check_short(D, err):
     P = D["status"]
     for key in sorted(k for k in P if k not in SHORT_PARTS and P[k] is not None):
         err("status.%s is not drawn beside status.today" % key)
+    for part_, drawn in (("where", {"lines"}), ("asks", {"items", "none", "unread"})):
+        for key in sorted(k for k, v in (P.get(part_) or {}).items() if k not in drawn and v is not None):
+            err("status.%s.%s is not drawn beside status.today" % (part_, key))
+    if D.get("timeline") is not None:
+        err("timeline is not drawn beside status.today")
     read = READ_AT_RE.match(P.get("readAt") or "")
     if not read or read.group(1) != D.get("asOf"):
         err("status.readAt is the time of reading with its zone (2026-04-14T18:30:00+02:00), on the day asOf")

@@ -802,6 +802,8 @@ def test_the_short_form_with_nothing_to_decide_says_so_and_never_beside_what_it_
     (("today", "finished", "items", 0, "text"), 5, "a text"), (("asks", "items", 0, "age"), None, "asks.items[0] has no age"),
     (("asks", "none"), True, "says it is empty"), (("asks",), {"items": []}, "does not say so"),
     (("asks", "items", 0, "rev"), 0, "rev"), (("risks",), {"notRecorded": True}, "status.risks is not drawn"),
+    (("where", "text"), "Fine.", "status.where.text is not drawn"),
+    (("asks", "stale"), {"asOf": "2026-04-01", "olderThan": "x"}, "status.asks.stale is not drawn"),
     (("asks", "items", 2, "age"), "asked today", "private")])
 def test_check_refuses_a_short_form_that_would_say_less_or_something_false(path, value, word):
     plan = today()
@@ -815,6 +817,18 @@ def test_check_refuses_a_short_form_that_would_say_less_or_something_false(path,
             filled(plan)
     else:
         assert any(word in e for e in err_of(plan)), err_of(plan)
+
+
+def test_each_form_refuses_what_only_the_other_one_draws():
+    plan = today()
+    plan["timeline"] = status()["timeline"]
+    assert "timeline is not drawn beside status.today" in err_of(plan)
+    for path, value in ((("readAt",), "2026-04-14T18:30:00+02:00"), (("where", "lines"), []),
+                        (("asks", "unread"), ["CEO-7: its file does not hold the form"])):
+        plan = status()
+        at = plan["status"] if len(path) == 1 else plan["status"][path[0]]
+        at[path[-1]] = value
+        assert err_of(plan) == ["status.%s is drawn only beside status.today" % ".".join(path)]
 
 
 @pytest.mark.parametrize("key", ["where", "happened", "assumptions", "matters", "risks", "road", "asks", "short"])

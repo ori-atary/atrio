@@ -207,7 +207,7 @@ def keep(world, when, link=None):
 @pytest.mark.parametrize("last, names, period", [
     (30, ["T-2", "T-3"], "Since your last status, on %s." % st._when(ago(30))),
     (2, ["T-3"], "The last 24 hours: since %s." % st._when(ago(24))),
-    (None, ["T-3"], "The last 24 hours: since %s." % st._when(ago(24)))])
+    (None, ["T-3"], "The last 24 hours: since %s. No earlier status is known." % st._when(ago(24)))])
 def test_the_period_is_a_day_or_since_the_last_status_if_that_is_longer_ago(steps, last, names, period):
     if last is not None:
         keep(steps, ago(last))
@@ -355,6 +355,31 @@ def test_the_first_epic_in_work_in_the_backlogs_order_is_the_big_picture(full):
         (full.root / "board" / "tasks" / tid / (tid + ".md")).unlink()
     full.put("board/tasks/BACKLOG.md", "")
     assert {line["text"] for line in full.status()["where"]["lines"]} == {"Not known: no epic is in work."}
+
+
+@pytest.mark.parametrize("broken, said", [
+    ("no header\n", "the ticket of TE-1 cannot be read"),
+    (epic(tasks="[T-1]").replace("state: in work", "state: In work"), "the ticket of TE-1 cannot be read"),
+    (None, "TE-1 has no ticket")])
+@pytest.mark.parametrize("second", [False, True])
+def test_an_epic_that_cannot_be_read_is_named_and_the_one_behind_it_is_not_shown_instead(full, broken, said, second):
+    full.put("board/tasks/BACKLOG.md", "- TE-1\n- TE-2\n" if second else "- TE-1\n")
+    if second:
+        full.put("board/tasks/TE-2/TE-2.md", epic("TE-2", tasks="[]").replace("Shelves", "Lamps"))
+    if broken is None:
+        (full.root / "board/tasks/TE-1/TE-1.md").unlink()
+    else:
+        full.put("board/tasks/TE-1/TE-1.md", broken)
+    lines = full.status()["where"]["lines"]
+    assert {line["text"] for line in lines} == {"Not known: %s." % said} and "Lamps" not in json.dumps(lines)
+
+
+def test_tickets_that_git_leaves_out_of_an_archive_are_not_known(steps):
+    steps.put(".gitattributes", "board/ export-ignore\nboard/tasks/ export-ignore\n")
+    steps.commit(26)
+    assert steps.status()["today"]["finished"]["items"] == []
+    assert steps.status()["today"]["finished"]["notKnown"] == [
+        "what was finished: git does not hand out the tickets of that time"]
 
 
 def test_without_git_the_page_is_made_and_names_what_only_git_knows(full, monkeypatch):

@@ -152,15 +152,22 @@ def _open_boxes(epic):
 
 def big_picture(project, board, read):
     """The three lines on the first epic in work, in the backlog's order."""
-    epic = next((board.by_id[tid] for tid in tasks._entries(board)
-                 if tid in board.by_id and board.by_id[tid].epic and board.by_id[tid].state == "in work"), None)
-    name = epic.title or epic.tid if epic else "the work"
-    lines = [{"label": label, "text": "Not known: no epic is in work.", "age": read}
-             for label in ("What %s is for" % name, "How many of its tasks are done", "What is still missing")]
+    epic, why = None, "no epic is in work"
+    for tid in tasks._entries(board):
+        found = board.by_id.get(tid)
+        if not tasks.is_epic_id(tid) or (found and not _unreadable(found) and found.state != "in work"):
+            continue
+        if found is None or _unreadable(found):  # it may be the one in work, so none behind it is taken for that
+            why = "%s has no ticket" % tid if found is None else "the ticket of %s cannot be read" % tid
+        else:
+            epic = found
+        break
     if board.backlog_fault:
-        for line in lines:
-            line["text"] = "Not known: the backlog %s." % board.backlog_fault
-    if epic is None or board.backlog_fault:
+        epic, why = None, "the backlog " + board.backlog_fault
+    name = epic.title or epic.tid if epic else "the work"
+    lines = [{"label": label, "text": "Not known: %s." % why, "age": read}
+             for label in ("What %s is for" % name, "How many of its tasks are done", "What is still missing")]
+    if epic is None:
         return lines
     what, done, missing = lines
     objective = _flat(epic.parts.get("Objective", []))
@@ -223,9 +230,12 @@ def finished(project, folder, board, start):
         with tempfile.TemporaryDirectory(prefix="atrio-status-") as temp:
             packed = os.path.join(temp, "then.tar")
             tasks._git(project, "archive", "--format=tar", "--output=" + packed, commit, "--", folder)
-            with tarfile.open(packed) as tar:
-                tar.extractall(temp, filter="data")
-            old = tasks.Board(os.path.join(temp, *folder.split("/")))  # the same reader for both times
+            try:
+                with tarfile.open(packed) as tar:
+                    tar.extractall(temp, filter="data")
+                old = tasks.Board(os.path.join(temp, *folder.split("/")))  # the same reader for both times
+            except (tarfile.TarError, Stop):  # empty where .gitattributes leaves the folder out of an archive
+                return [], ["what was finished: git does not hand out the tickets of that time"]
         if old.tickets:
             return _finished(board, old)
     first = _commits(project, "--first-parent", "--reverse", "HEAD", "--", folder)
@@ -437,7 +447,8 @@ def plan_of(project, now):
     waiting = asks._ordered(every)
     read = "read on " + _when(now)
     period = "Since your last status, on %s." if last == start else "The last 24 hours: since %s."
-    period = period % _when(start) + ("" if known else " When your last status was cannot be read.")
+    period = period % _when(start) + (
+        " When your last status was cannot be read." if not known else " No earlier status is known." if last is None else "")
     try:
         done = finished(project, folder, board, start)
     except Stop:
