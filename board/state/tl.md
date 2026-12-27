@@ -3,10 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, T-34's merge; T-36 is taken. Seat generation 4.
+Last event covered: 2026-12-27, T-36's proof 5 is tried. Seat generation 4.
 
 ## In work
-- **T-36** (`board/tasks/TE-1/T-36.md`, 1 x 2, risky, two readers; design: its own part "Decided by the Architect", `docs/consults/T-18.md`, part E and the last part) is taken on the CTO's word, 27 December. Nothing is built, and no worktree is there: begin at step 2 of the page. Its proof 5 is tried first: does the guard let this window move `work` forward to `main`? In a made-up remote, never here.
+- **T-36** (`board/tasks/TE-1/T-36.md`, 1 x 2, risky, two readers; design: its own part "Decided by the Architect", `docs/consults/T-18.md`, part E and the last part) is taken on the CTO's word, 27 December. Worktree `.worktrees/T-36`, branch `issue/T-36` from cb1947c6, nothing committed in it yet.
+  - *Proof 5, tried* (`<scratch>/t36/try5.py`, a made-up project with the guard's own function): a role window with its seat may `git push origin origin/main:refs/heads/work`, `git merge --ff-only origin/main` and `git pull --ff-only origin main`. So the Team Lead moves `work` forward, no person is needed. The guard does not stop a role's own push to `main` or a forced one either: only the remote refuses, and the page says so.
+  - *The places:* the message is in `board_only_move`, `tools/merge.py` near line 1940 (and its copy in `skills/atrio/tools/`); `no_push_to` in `role_settings`, `skills/atrio/atrio_adopt.py` near line 533; `VALUE_KEYS` there asks for every key today, `protected_branch` may be left out; `docs/merge-tool.md` near line 933 and `docs/atrio-check.md` line 69 speak of `no_push_to`.
+  - *Next:* the tests first (proofs 1 to 4, with a real remote that has a hook), then the code, then the way on `docs/merge-tool.md` and `docs/adopting.md`.
 - T-34 is on `main` at 95257eb0 (from 3d4f1ed0), built; its result names every test that went and what is left. **From now until T-18 no project is set up from this checkout.**
 - T-40 is on `main` at 2fdd7695 (from 2b5324f5), built; its result says what it left for T-18, T-34, the Architect and the list of finds.
 - **The CTO's order, 27 December:** build T-36; no further merge before the CTO's word: the CEO's `/atrio` window comes first, then the VS Code extension. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed. After that window: `skills/atrio/test_words_210.py` on `main`.
