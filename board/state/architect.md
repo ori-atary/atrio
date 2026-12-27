@@ -3,7 +3,7 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-26, late, for the third time that day.** What stood here before: this file at `d328317f`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**Open: the CTO asks for one page,** private `tickets/T-10-speed.md`: where the way of a risky task can get faster. My notes with all found so far: `tickets/T-10-speed-notes.md`. Waiting for times from the bench's Team Lead; without them the page says "guessed". No figure of it in any public file. No agent is running.
+Nothing is open here, and no agent is running. The CTO's private question on the way of risky tasks is answered: private `tickets/T-10-speed.md`. Nothing is built from it before the CEO has seen the road to the release. If the CEO says yes: a design for the tests that start with the readers (merge tool).
 
 **Done on 2026-12-26, nothing owed:**
 - **T-17** (the status command) is designed and sent: `docs/consults/T-17.md`, `56b265f3`. An open decision lives in its file under `board/decisions/asks/`; the CTO moves the open ones there. At its end stands the design of a small task, `atrio_asks.py reopen`. After T-17's merge: `docs/architecture.md` (the module, the plan's short form, the file `atrio/status/<project>.json`).
