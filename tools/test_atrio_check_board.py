@@ -1,12 +1,10 @@
 """Tests for the board's records in tools/atrio_check.py (brief atrio-20261216-2, Lane Records; backlog item 111).
 
-`--board` reports a stale record with its file, its line and its owner; `--record` fails a lane file with a lane that
-has no state line and a new brief with no `items:` line. Each test builds a small board in a temp folder; the
-same-day tests use a temp git repository and fixed commit times.
+`--board` reports a stale record with its file, its line and its owner, the faults before the warnings. Each test builds
+a small board in a temp folder; the same-day tests use a temp git repository and fixed commit times.
 """
 import datetime
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -17,10 +15,8 @@ sys.path.insert(0, str(TOOLS))
 import atrio_check as ck  # noqa: E402
 import atrio_paths  # noqa: E402
 import atrio_status  # noqa: E402
-import test_atrio_check as tc  # noqa: E402  (its record builders)
 
 NEW = "2026-12-18"
-LANES = "board/briefs/atrio-20261299-3/lanes.md"
 GIT = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
        "GIT_COMMITTER_EMAIL": "t@example.invalid", "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
 
@@ -236,162 +232,6 @@ def test_board_a_page_edited_and_not_yet_committed_counts_as_newest(tmp_path, ca
     assert code == 0, out
 
 
-# ----------------------------------------------------------------------------------------- --board: briefs, lanes
-
-
-def brief_text(date, items=None, kind=None):
-    head = "---\nid: atrio-20261299-1\nfrom: CTO\nto: TL\ndate: %s\nform: short\nclass: standard\n" % date
-    head += "kind: %s\n" % kind if kind else ""
-    head += "items: %s\n" % items if items is not None else ""
-    return head + "---\n# Brief atrio-20261299-1: x\n"
-
-
-def test_board_a_brief_without_items_is_a_warning_whatever_its_date(tmp_path, capsys):
-    put(tmp_path, "board/briefs/atrio-20261299-1.md", brief_text(NEW))
-    put(tmp_path, "board/briefs/atrio-20261299-2.md", brief_text("2026-12-17"))  # no date logic: stale as well
-    put(tmp_path, "board/briefs/atrio-20261299-4.md", brief_text(NEW, items="[1, 2]"))
-    put(tmp_path, "board/briefs/atrio-20261299-5.md", brief_text(NEW, items="[]"))  # a brief of no backlog item
-    put(tmp_path, "board/briefs/atrio-20261299-6.md", brief_text(NEW, kind="consult"))  # a request, not a brief
-    code, out = board_run(tmp_path, capsys)
-    warned = [e for e in out.splitlines() if e.startswith("WARN")]
-    assert code == 0 and len(warned) == 2 and "STALE" not in out, out
-    assert "board/briefs/atrio-20261299-1.md:8:" in warned[0] and "items: absent" in warned[0]
-    assert "atrio-20261299-2.md" in warned[1] and "(owner: CTO)" in warned[0] + warned[1]
-    assert "ok    board records: none stale (2 warnings)" in out
-
-
-ACCEPTED = ("\n## Product acceptance (CTO), 2026-12-14 02:41\n"
-          "**Accepted,** on the TL's report and its evidence.\n- **Met:** x\n")
-
-
-def area_brief(n, to, area=None, tail="", kind=""):
-    head = "---\nid: atrio-20261299-%d\nfrom: CTO\nto: %s\nitems: []\n%s" % (n, to, kind)
-    head += "area: %s\n" % area if area else ""
-    return head + "---\n# Brief atrio-20261299-%d: x\n" % n + tail
-
-
-def shared_lines(root, capsys, *briefs):
-    for n, args in enumerate(briefs, 1):
-        put(root, "board/briefs/atrio-20261299-%d.md" % n, area_brief(n, *args[:2], **(args[2] if args[2:] else {})))
-    code, out = board_run(root, capsys)
-    assert code == 0 and "STALE" not in out, out
-    return [e for e in out.splitlines() if e.startswith("WARN")]
-
-
-@pytest.mark.parametrize("first, second, shared", [
-    ("[tools/a.py]", "[docs, tools/a.py]", "tools/a.py"),
-    ("[tools]", "[tools/a.py]", "tools/a.py"),
-    ("[./tools/sub/a.py]", "[tools\\sub/**]", "./tools/sub/a.py")])
-def test_board_two_seats_that_share_a_path_are_warned_once(tmp_path, capsys, first, second, shared):
-    warned = shared_lines(tmp_path, capsys, ("TL", first), ("TL backend", second))
-    assert warned == ["WARN  board/briefs/atrio-20261299-2.md:6: area: %s is shared with "
-                      "board/briefs/atrio-20261299-1.md; both briefs are in work, this one to: TL backend, that one "
-                      "to: TL (owner: CTO)" % shared]
-
-
-@pytest.mark.parametrize("first, second", [
-    (("TL a", "[tools]"), ("TL a", "[tools]")),                  # one seat
-    (("TL", "[tools]"), ("TL b", "[tool, tools.md]")),           # no shared path
-    (("TL", "[tools]"), ("TL b", None)),                         # no area:
-    (("TL", "[tools]"), ("Architect", "[tools]")),               # not a Team Lead's seat
-    (("TL", "[tools]"), ("bench TL", "[tools]")),
-    (("TL", "[tools]"), ("TL b", "[tools]", {"tail": ACCEPTED})),
-    (("TL", "[tools]"), ("TL b", "[tools]", {"kind": "kind: consult\n"}))])
-def test_board_areas_that_are_no_clash_are_not_warned(tmp_path, capsys, first, second):
-    assert shared_lines(tmp_path, capsys, first, second) == []
-
-
-@pytest.mark.parametrize("first, second, shared", [
-    ("[tools]", "[/tools/a.py]", "/tools/a.py"),                  # a leading /
-    ("[tools/a.py]", "[.]", "tools/a.py"),                        # each of these is the whole repository
-    ("[tools/a.py]", "[./]", "tools/a.py"),
-    ("[tools/a.py]", "[/]", "tools/a.py"),
-    ("[tools/a.py]", "[*]", "tools/a.py"),
-    ("[tools/a.py]", "[**]", "tools/a.py"),
-    ("[tools/a.py]", "[/**]", "tools/a.py"),
-    ('[""]', "[tools/a.py]", "tools/a.py"),
-    ("[.]", "[**]", "**"),
-    ("[Tools/A.py]", "[tools/a.py]", "tools/a.py"),               # letter case
-    ("[tools/]", "[tools/a.py]", "tools/a.py"),                   # a closing /
-    ("['tools/a.py']", '["tools"]', "tools/a.py"),                # quotes
-    ("tools", "tools/a.py", "tools/a.py")])                       # a value that is not a list
-def test_board_an_area_is_read_as_the_paths_it_means(tmp_path, capsys, first, second, shared):
-    warned = shared_lines(tmp_path, capsys, ("TL", first), ("TL backend", second))
-    assert len(warned) == 1 and "area: %s is shared with" % shared in warned[0], warned
-
-
-@pytest.mark.parametrize("first, second", [
-    ("[]", "[tools]"), ("[]", "[.]"), ("[none]", "[none]"), ("[None]", "[.]"), ("[tools, ]", "[docs, ]")])
-def test_board_an_empty_area_or_none_is_no_area(tmp_path, capsys, first, second):
-    assert shared_lines(tmp_path, capsys, ("TL", first), ("TL backend", second)) == []
-
-
-@pytest.mark.parametrize("named", ["tl-backend", "TL-Backend", "TL backend"])
-def test_board_both_forms_of_a_named_seat_are_one_seat(tmp_path, capsys, named):
-    warned = shared_lines(tmp_path, capsys, (named, "[tools]"), ("TL", "[tools]"))
-    assert len(warned) == 1 and "this one to: TL, that one to: TL backend" in warned[0], warned
-    put(tmp_path, "board/briefs/atrio-20261299-2.md", area_brief(2, "TL backend", "[tools]"))
-    assert "WARN" not in board_run(tmp_path, capsys)[1]
-
-
-def test_board_three_briefs_at_once_are_warned_pair_by_pair(tmp_path, capsys):
-    warned = shared_lines(tmp_path, capsys, ("TL", "[tools]"), ("TL a", "[tools]"), ("TL b", "[tools]"))
-    named = [re.findall(r"atrio-20261299-(\d)\.md", line) for line in warned]
-    assert named == [["2", "1"], ["3", "1"], ["3", "2"]], warned
-
-
-def test_board_a_shared_area_is_not_cut_off_by_other_warnings(tmp_path, capsys):
-    for n in range(10, 10 + ck.MAX_STALE_SHOWN + 1):
-        put(tmp_path, "board/briefs/atrio-20261299-%d.md" % n, brief_text(NEW))
-    put(tmp_path, "board/briefs/atrio-20261299-90.md", area_brief(90, "TL", "[tools]"))
-    put(tmp_path, "board/briefs/atrio-20261299-91.md", area_brief(91, "TL backend", "[tools]"))
-    put(tmp_path, LANES, lane_file(["- **Lane S**: `issue/s`."], []))
-    lines = board_run(tmp_path, capsys)[1].splitlines()
-    assert lines[0].startswith("STALE"), lines
-    assert lines[1].startswith("WARN") and "area: tools is shared with" in lines[1], lines
-    assert any(e.startswith("WARN  and ") for e in lines), lines
-
-
-def test_board_a_brief_with_its_acceptance_recorded_is_history_and_not_warned(tmp_path, capsys):
-    put(tmp_path, "board/briefs/atrio-20261299-1.md", brief_text(NEW) + ACCEPTED)  # accepted, no items: line
-    put(tmp_path, "board/briefs/atrio-20261299-2.md", brief_text(NEW) + ACCEPTED.replace(", 2026-12-14 02:41", ""))
-    put(tmp_path, "board/briefs/atrio-20261299-3.md", brief_text(NEW) + ACCEPTED.replace("Accepted,", "Sent back,"))
-    put(tmp_path, "board/briefs/atrio-20261299-4.md", brief_text(NEW))  # no acceptance part at all
-    put(tmp_path, "board/briefs/atrio-20261299-5.md", brief_text(NEW) + "\nProduct acceptance is due.\n"
-        + "**Accepted,** said in passing\n")  # no heading: not accepted
-    code, out = board_run(tmp_path, capsys)
-    warned = [e for e in out.splitlines() if e.startswith("WARN")]
-    assert code == 0 and len(warned) == 3, out
-    assert [n for n in "345" if "atrio-20261299-%s.md" % n in out] == ["3", "4", "5"], out
-    assert "atrio-20261299-1.md" not in out and "atrio-20261299-2.md" not in out, out
-    assert "ok    board records: none stale (3 warnings)" in out
-
-
-def test_board_a_real_fault_with_warnings_exits_1_and_counts_only_the_fault(tmp_path, capsys):
-    for n in range(3):
-        put(tmp_path, "board/briefs/atrio-20261299-%d.md" % (10 + n), brief_text(NEW))
-    put(tmp_path, LANES, lane_file(["- **Lane S**: `issue/s`."], []))
-    code, out = board_run(tmp_path, capsys)
-    lines = out.splitlines()
-    assert code == 1 and "FAIL  board records: 1 stale" in out, out
-    assert lines[0].startswith("STALE") and all(e.startswith("WARN") for e in lines[1:4]), out
-
-
-def test_board_the_closing_line_counts_a_fault_and_a_warning_apart(tmp_path, capsys):
-    put(tmp_path, "board/briefs/atrio-20261299-10.md", brief_text(NEW))  # one warning: no items: line
-    put(tmp_path, LANES, lane_file(["- **Lane S**: `issue/s`."], []))  # one fault: a lane with no state line
-    code, out = board_run(tmp_path, capsys)
-    assert code == 1 and "FAIL  board records: 1 stale (1 warning)" in out, out
-
-
-def test_board_the_faults_sort_before_the_warnings(tmp_path):
-    for n in range(6):
-        put(tmp_path, "board/briefs/atrio-20261299-%d.md" % (10 + n), brief_text(NEW))
-    put(tmp_path, LANES, lane_file(["- **Lane S**: `issue/s`."], []))
-    levels = [fault[4] for fault in ck.board_faults(str(tmp_path))]
-    assert levels == ["STALE"] + ["WARN"] * 6
-
-
 class _Zone:
     """A decision committed at 03:45 UTC, read on a machine east and west of UTC."""
 
@@ -602,73 +442,65 @@ def test_no_date_logic_remains_for_items():
     assert "ITEMS_FROM" not in text and not hasattr(ck, "ITEMS_FROM")
 
 
-def lane_file(entries, states):
-    return ("# Lanes of brief atrio-20261299-3\n\n**Challenge.** x\n\n## Lanes\n\n" + "\n".join(entries)
-            + "\n\n## Lane states\n" + "\n".join(states) + "\n")
-
-
-def test_board_a_lane_with_no_state_line_is_stale_for_the_tl(tmp_path, capsys):
-    put(tmp_path, LANES, lane_file(["- **Lane T**: `issue/t`.", "- **Lane S**: `issue/s`."],
-                                   ["- 2026-12-18 09:00 UTC Lane T: opened."]))
-    code, out = board_run(tmp_path, capsys)
-    stale = [e for e in out.splitlines() if e.startswith("STALE")]
-    assert code == 1 and len(stale) == 1, out
-    assert "%s:8:" % LANES in stale[0] and "Lane S" in stale[0] and "(owner: TL)" in stale[0], out
-
-
-def test_board_every_lane_with_a_state_line_holds(tmp_path, capsys):
-    put(tmp_path, LANES, lane_file(["- **Lane T**: `issue/t`."], ["- 2026-12-18 09:00 UTC Lane T: opened."]))
-    assert board_run(tmp_path, capsys)[0] == 0
-
-
-def test_board_the_output_is_capped(tmp_path, capsys):
-    for n in range(ck.MAX_STALE_SHOWN + 5):
-        put(tmp_path, "board/briefs/atrio-20261299-%d.md" % (100 + n), brief_text(NEW))
-    code, out = board_run(tmp_path, capsys)
-    assert code == 0 and out.count("WARN") == ck.MAX_STALE_SHOWN + 1 and "and 5 more" in out, out
-
-
 def test_board_is_a_mode_of_the_check_and_documented_in_its_help(capsys):
     assert ck.main(["--help"]) == 2  # argparse's help ends the run; its text names the mode
     assert "--board" in capsys.readouterr().out
 
 
-# ---------------------------------------------------------------------------------------------- --record: the forms
+# ------------------------------------------------------------------------- --board: warnings, counted and capped
 
 
-def lanes_record(states, entries=("- **Lane A**: `issue/a`.", "- **Lane B**: `issue/b`.")):
-    return tc._lanes(states="## Lanes\n\n" + "\n".join(entries) + "\n\n## Lane states\n" + "\n".join(states))
+def warnings_of_the_log(monkeypatch, count):
+    """The log of decisions only warns: `count` of its findings, whatever the project holds."""
+    monkeypatch.setattr(ck.atrio_log, "check_faults", lambda project: [
+        ("board/decisions/d%d.md" % n, "behind") for n in range(count)])
 
 
-def test_record_a_lane_without_a_state_line_fails_with_its_line_and_owner(tmp_path, capsys):
-    code, out = tc._lanes_file(tmp_path, capsys, lanes_record(["- 2026-12-18 09:00 UTC Lane A: opened."]))
-    assert code == 1 and "Lane B is in" in out and "(owner: TL)" in out and "line 8:" in out, out
+def stale_page_and_warnings(tmp_path, monkeypatch, count):
+    put(tmp_path, "board/BOARD.md", page("2026-12-17 09:00"))
+    put(tmp_path, "board/decisions/2026-12-18-new.md", decision(NEW))
+    warnings_of_the_log(monkeypatch, count)
 
 
-def test_record_every_lane_with_a_state_line_passes(tmp_path, capsys):
-    states = ["- 2026-12-18 09:00 UTC Lane A: opened.", "- 2026-12-18 09:05 UTC Lane B: opened."]
-    code, out = tc._lanes_file(tmp_path, capsys, lanes_record(states))
-    assert code == 0, out
+def test_board_warnings_alone_exit_0_and_are_counted(tmp_path, capsys, monkeypatch):
+    (tmp_path / "board").mkdir()
+    for count, said in ((1, "(1 warning)"), (2, "(2 warnings)")):
+        warnings_of_the_log(monkeypatch, count)
+        code, out = board_run(tmp_path, capsys)
+        assert code == 0 and out.count("WARN  ") == count and "STALE" not in out, out
+        assert "ok    board records: none stale %s\n" % said in out, out
+    assert "WARN  board/decisions/d0.md:1: behind (owner: CTO)" in out, out
 
 
-def test_record_a_lane_file_without_a_lanes_list_passes_as_before(tmp_path, capsys):
-    assert tc._lanes_file(tmp_path, capsys, tc._lanes())[0] == 0
+def test_board_a_fault_stands_before_the_warnings_and_is_counted_apart(tmp_path, capsys, monkeypatch):
+    stale_page_and_warnings(tmp_path, monkeypatch, 3)
+    code, out = board_run(tmp_path, capsys)
+    lines = out.splitlines()
+    assert code == 1 and lines[0].startswith("STALE") and all(e.startswith("WARN") for e in lines[1:4]), out
+    assert "FAIL  board records: 1 stale (3 warnings)" in out, out
+    assert [fault[4] for fault in ck.board_faults(str(tmp_path))] == ["STALE"] + ["WARN"] * 3
 
 
-@pytest.mark.parametrize("items, warned", [(None, True), ("[89, 83]", False), ("[]", False), ("89, 83", True)])
-def test_record_a_brief_without_an_items_list_warns_and_does_not_fail(tmp_path, capsys, items, warned):
-    for date in (NEW, "2026-12-15"):  # no cutoff: either date
-        code, out = tc._brief_file(tmp_path, capsys, tc._brief().replace("date: 2026-12-15", "date: " + date)
-                                   .replace("class: standard\n", "class: standard\n%s" % (
-                                       "items: %s\n" % items if items is not None else "")))
-        assert code == 0 and "holds the form of a brief" in out, out
-        assert ("WARN" in out and "items:" in out and "(owner: CTO)" in out and "line " in out) == warned, out
-        assert "FAIL" not in out
+def test_board_the_output_is_capped_and_the_cut_takes_warnings(tmp_path, capsys, monkeypatch):
+    stale_page_and_warnings(tmp_path, monkeypatch, ck.MAX_STALE_SHOWN + 4)
+    code, out = board_run(tmp_path, capsys)
+    lines = out.splitlines()
+    assert code == 1 and lines[0].startswith("STALE  board/BOARD.md"), out
+    assert len(lines) == ck.MAX_STALE_SHOWN + 2 and lines[-2] == "WARN  and 5 more", out
 
 
-def test_record_the_filled_brief_template_passes_with_its_items_line(tmp_path, capsys):
-    template = (TOOLS.parent / "skills" / "atrio" / "templates" / "brief.md").read_text(encoding="utf-8")
-    assert "items: [<backlog item ids>]" in template.replace("\r\n", "\n").split("---")[1]
-    filled = tc._brief().replace("class: standard\n", "class: standard\nitems: [1]\n")
-    code, out = tc._brief_file(tmp_path, capsys, filled)
-    assert code == 0 and "WARN" not in out, out
+def test_board_says_nothing_of_briefs_and_lane_files(tmp_path, capsys):
+    """A project from before 2.10 keeps those lines: it runs its own copy of the check until it is moved."""
+    for n, seat in enumerate(("TL", "TL backend"), 1):
+        put(tmp_path, "board/briefs/atrio-20261299-%d.md" % n,
+            "---\nid: atrio-20261299-%d\nfrom: CTO\nto: %s\narea: [tools]\n---\n# Brief\n" % (n, seat))
+    put(tmp_path, "board/briefs/atrio-20261299-3/lanes.md",
+        "# Lanes of brief atrio-20261299-3\n\n## Lanes\n\n- **Lane S**: `issue/s`.\n\n## Lane states\n")
+    code, out = board_run(tmp_path, capsys)
+    assert code == 0 and out == "ok    board records: none stale\n", out
+
+
+def test_board_is_a_mode_of_the_check_and_documented_in_its_help(capsys):
+    assert ck.main(["--help"]) == 2  # argparse's help ends the run; its text names the mode
+    said = capsys.readouterr().out
+    assert "--board" in said and "brief" not in said and "charter" not in said

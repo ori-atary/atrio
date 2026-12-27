@@ -44,14 +44,14 @@
   board  writes the pages that the roles read, from the templates in `templates/` beside this script, their gaps
          filled from `.claude/atrio/roles.json`; it comes after `roles`. On the board: the project file, the CEO's
          page, the list of finds, the order of the tasks (`tasks/BACKLOG.md`), one state file per role with the five
-         parts of its hand-over, the four forms of the handoffs (in the board's `templates/` folder), and the folders
-         for briefs, reviews and decisions. In `docs/`: the standing rules, the trust page, the glossary, the gauge's
+         parts of its hand-over, the form of a review record (in the board's `templates/` folder), and the folders
+         for reviews and decisions. In `docs/`: the standing rules, the trust page, the glossary, the gauge's
          page, and the folders `notes/` and `consults/`. The board's folder is `--board`, else the `records` path in
          `.claude/atrio.json`, else `board`. A file already there is kept as it is, never replaced, so a project's own
          board is safe: a front page at the project root stays there and no second one is written. It stops, and
          writes nothing, where that folder is not the one in the values, and where `.claude/roleopt.json` has the
-         words from before 2.10. It copies no profile section, no
-         charter, no intake and no helper template: the window reads those (see TEMPLATES below). It also appends the
+         words from before 2.10. It copies neither the form of a decision
+         record nor the intake: the window reads those (see TEMPLATES below). It also appends the
          seat files' ignore rule to `.gitignore` when that is missing. It lists what it wrote and kept.
   profile writes the installation profile, `atrio/LOCAL.md` in the Claude Code config folder (CLAUDE_CONFIG_DIR, else
          ~/.claude), from `LOCAL.example.md` beside this script, with the interpreter that runs it filled in, as
@@ -89,11 +89,8 @@ TEMPLATES_DIR = "templates"
 ROLES = ("cto", "architect", "tl")
 # The templates, as a list: (file in templates/, where it goes, its path there, per role?). `where` is "board" (the
 # board's folder), "project" (the project's root) or None (never copied by `board`: the window reads the file and
-# writes from it). `profile-section.md` is appended to the profile by the window: in the setup, with the study's
-# proposal for the levels marked as a proposal, which the CEO confirms on the setup's one page; in the audit, on the
-# CEO's go. `charter.md` and `intake.md` are read at the intake (brief atrio-20261216-2): the window writes the
-# charter to `<board>/CHARTER.md` only after the human confirms the one page. A later template is one more entry.
-# The forms of the handoffs (brief atrio-20261214-11) sit in the board's `templates/` folder: the merge tool parses
+# writes from it). `intake.md` is read at the intake (brief atrio-20261216-2). A later template is one more entry.
+# The form of a review record (brief atrio-20261214-11) sits in the board's `templates/` folder: the merge tool parses
 # every .md file directly inside the reviews and decisions folders, so a template never goes in one of those.
 TEMPLATES = (
     ("BACKLOG.md", "board", "BACKLOG.md", False),
@@ -105,18 +102,11 @@ TEMPLATES = (
     ("trust.md", "project", "docs/trust.md", False),
     ("glossary.md", "project", "docs/glossary.md", False),
     ("gauge.md", "project", "docs/gauge.md", False),
-    ("brief.md", "board", "templates/brief.md", False),
     ("decision.md", None, None, False),
-    ("lanes.md", "board", "templates/lanes.md", False),
-    ("consult.md", "board", "templates/consult.md", False),
     ("review.md", "board", "templates/review.md", False),
-    ("profile-section.md", None, None, False),
-    ("charter.md", None, None, False),
     ("intake.md", None, None, False),
-    ("helper.md", None, None, False),  # read by the window for the helper definitions, never copied
-    ("helper-note.md", None, None, False),  # read for the "Your helper" paragraph, never copied
 )
-BOARD_FOLDERS = ("briefs", "reviews", "decisions")
+BOARD_FOLDERS = ("reviews", "decisions")
 DOCS_FOLDERS = ("docs/notes", "docs/consults")  # the role pages name them
 VALUES_FILE = ".claude/atrio/roles.json"
 VALUE_KEYS = ("name", "title", "board", "integration_branch", "required_check", "autocompact", "models", "paths",

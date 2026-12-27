@@ -20,11 +20,10 @@ check's own folder.
                     file, a warning and never a failure; it always exits 0. The boot line that runs it comes with /atrio's
                     SKILL.md (lane W2's sibling, W1); this file only offers the mode.
   --record FILE     the form of one record (brief atrio-20261214-11, lane R; consult atrio-20261214-12), see
-                    FORMS below. The form is picked from the record's own header or title: a brief, a review
-                    record, a consult's answer, a lane file (and the report in it), a decision file (a go or a
-                    waiver the way the merge tool reads it), the project's charter, an ask to the CEO (its rules are
-                    atrio_asks.py's) and the file of a request. A brief's acceptance is
-                    checked as part of the brief.
+                    FORMS below. The form is picked from the record's own header or title: a review record, a
+                    consult's answer, a request for a consult, a decision file (a go or a waiver the way the merge
+                    tool reads it), an ask to the CEO (its rules are atrio_asks.py's) and the file of a request. A
+                    brief, a lane file and a charter are named as forms no longer known (GONE).
                     It judges, and shows form and never truth: one line per fault, then one line that says the
                     record holds its form or does not. Exit 0 the record holds its form (a WARN line is not a
                     fault), 1 it does not, or its form is not recognised, or the file is not UTF-8 text, 2 usage
@@ -34,18 +33,14 @@ check's own folder.
                     item 111): BOARD.md's refresh time (its `Refreshed:` line, else the first dated line under
                     `## Refresh time`) against the newest decision, go or grant in <board>/decisions/ (dated by its
                     `date:` line, else its file name; on the page's own day, against the latest git time of every
-                    decision dated that day, so a later commit of the page is no refresh), every brief has an `items:`
-                    line (a WARN line, as under --record, never a failure) unless its product acceptance is recorded,
-                    and every lane in a lane file's "## Lanes" list has a state line. A WARN line too for two briefs,
-                    neither with a recorded acceptance, to different Team Lead seats, whose `area:` lines share a path;
-                    these lead the WARN lines. One `STALE` line per fault:
-                    file, line, what is stale, and its owner (the CTO for the page; the TL for lane files), then the
-                    WARN lines. A refresh time is local time; a zone after it (`Z`, `UTC`, `+02:00`), other text after
-                    the date that is not a clock, or a clock out of range cannot be read and is a STALE line. Exit 0
-                    nothing is stale, 1 a record is stale. The gauge's boot line and prompt hook run it and print what
-                    it finds. Where the asks' folder `<board>/decisions/asks/` exists and atrio_asks.py is beside this
-                    check, each fault of the asks is a STALE line too, and one line `asks  <the reminder>` gives the
-                    open asks.
+                    decision dated that day, so a later commit of the page is no refresh). Where the asks' folder
+                    `<board>/decisions/asks/` exists and atrio_asks.py is beside this check, each fault of the asks
+                    is stale too, and one line `asks  <the reminder>` gives the open asks. Where atrio_log.py is
+                    beside it, what the log of decisions finds is a WARN line. One `STALE` line per fault: file,
+                    line, what is stale, and its owner, then the WARN lines. A refresh time is local time; a zone
+                    after it (`Z`, `UTC`, `+02:00`), other text after the date that is not a clock, or a clock out of
+                    range cannot be read and is a STALE line. Exit 0 nothing is stale, 1 a record is stale. The
+                    gauge's boot line and prompt hook run it and print what it finds.
 
 The modes that print their own lines and stand beside the hook checks sit in one table, `SIDE_MODES`: flag name ->
 (the flag's argparse keywords, a function(project, value) returning the exit code). A later mode, one that takes an
@@ -492,12 +487,8 @@ def check(project, scratch, before=False):
 # The caps the rules fix, and no other: a role's state file, "at most about 150 lines" (the hand-over); the CEO's
 # page, "about 60 lines" (the board). A project holds a cap by a check at each role's boot. Nothing else is numbered: a
 # role skill's size and `/atrio`'s own "about 80 lines" are no cap of a project file, so they are not checked.
-# The charter, `<board>/CHARTER.md`, "about 60 lines": the standard's v2.7 rule for it (not merged when this was
-# written; consult atrio-20261216-1, part 2), held here as the CEO's page is.
 STATE_CAP = 150
 PAGE_CAP = 60
-CHARTER_CAP = 60  # the charter, "about 60 lines" (consult atrio-20261216-1, part 2; the standard's v2.7 rule for it)
-CHARTER_NAME = "CHARTER.md"  # the project's charter inside the board folder
 BOARD_DEFAULT = atrio_paths.RECORDS_PATH_DEFAULT  # "board"
 PAGE_NAME = "BOARD.md"  # the CEO's page inside the board folder (board/decisions/2026-12-11-board-kit-shape.md)
 
@@ -554,9 +545,6 @@ def caps_lines(project):
         targets.append((PAGE_NAME, os.path.join(project, PAGE_NAME), PAGE_CAP))
     else:
         targets.append(("%s/%s" % (board, PAGE_NAME), page, PAGE_CAP))
-    charter = os.path.join(base, CHARTER_NAME)
-    if os.path.isfile(charter):  # a project that has not run the v2.7 start has none: no line, not a "not found"
-        targets.append(("%s/%s" % (board, CHARTER_NAME), charter, CHARTER_CAP))
     out = []
     for rel, path, cap in targets:
         size = _count_lines(path)
@@ -600,18 +588,9 @@ def run_caps(project, _value=True):
 # check can hold"). It picks the form from the record itself and checks that the record holds it: its parts are
 # there and say something, and what the merge tool reads, it reads the way the merge tool does. It judges: a record
 # that does not hold its form exits 1. It shows form and never truth. A new form is one checker function and one
-# entry in FORMS, and its tests; it is never a new mode. The part names below are the templates' words (brief -10,
-# section 3; consult -12, section 2); the test that ties the templates to the standard ties these names too.
-BRIEF_SHORT = ("Status and authority", "Grounding", "The short version", "Definition of Done", "Out of scope",
-               "Decisions for the CEO")
-BRIEF_FULL = ("Definitions", "Findings to fix first", "Hard lines", "Operations and privacy", "Weak spots")
-LANE_FULL = ("Reused", "Method and architecture", "Contracts between lanes", "Testing", "Phases and estimate")
-REPORT_PARTS = ("Definition of Done", "Merged", "Cost", "Docs made untrue", "Findings outside the lanes", "Not done")
-ACCEPT_PARTS = ("Met", "Limits accepted", "Spend", "Findings filed")
+# entry in FORMS, and its tests; it is never a new mode. The part names of a review are the template's words (brief
+# -10, section 3; consult -12, section 2); the test that ties the template to the standard ties these names too.
 REVIEW_HEADINGS = ("Must fix", "Should fix", "Nice to have", "Evidence")
-GROUNDING_MARKS = ("exists", "designed", "new", "inferred", "unverified")
-SHORT_BRIEF_LINES = 60  # "a short brief far over its size (about 40 lines)": a warning above this
-DECISIONS_CAP = 3  # the CTO brings the CEO at most three decisions in the routine case
 RECORD_NOT_CHECKED = ("Not checked: that anything the record says is true, that a mark is honest, that its advice or "
                       "findings are sound, and where it is filed.")
 _DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
@@ -621,10 +600,16 @@ _DATE = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
 _PLACEHOLDER = re.compile(r"<(?![\s=])[^<>]{1,800}?(?<![\s=-])>")
 _BOLD_START = re.compile(r"^(?:[-*]\s+)?\*\*([^*\n]+)\*\*")
 _HEADING_START = re.compile(r"^#{1,6}\s")
-# The bold labels that open a part of some form. A line that starts with other bold text (a fact, a decision) is
-# inside the part it sits in, not the start of the next one.
-PART_NAMES = frozenset(BRIEF_SHORT + BRIEF_FULL + LANE_FULL + REPORT_PARTS + ACCEPT_PARTS + (
-    "Challenge", "Messages", "What this change does", "Read", "Not checked"))
+# The bold labels that open a part of a record. A line that starts with other bold text (a fact, a decision) is inside
+# the part it sits in, not the start of the next one. The labels of the brief and the lane file, which are no forms any
+# more, stay: an older review is read by this list, and a shorter one would read it otherwise.
+PART_NAMES = frozenset((
+    "What this change does", "Read", "Not checked", "Messages", "Challenge",
+    "Status and authority", "Grounding", "The short version", "Definition of Done", "Out of scope",
+    "Decisions for the CEO", "Definitions", "Findings to fix first", "Hard lines", "Operations and privacy",
+    "Weak spots", "Reused", "Method and architecture", "Contracts between lanes", "Testing", "Phases and estimate",
+    "Merged", "Cost", "Docs made untrue", "Findings outside the lanes", "Not done", "Met", "Limits accepted", "Spend",
+    "Findings filed"))
 
 
 def _part_end(line):
@@ -635,7 +620,6 @@ def _part_end(line):
         return False
     name = re.sub(r"\s*[.:]\s*$", "", bold.group(1).strip())
     return name in PART_NAMES or name.startswith(("Stage 1", "Verdict"))
-_SPEND = re.compile(r"\d[\d.,]*\s?[MmKkBb]?\b[^\d\n]*?\bagainst\b[^\d\n]*\d[\d.,]*\s?[MmKkBb]?\b\W*[A-Za-z]{3,}")
 
 
 def _split_front(text):
@@ -749,264 +733,31 @@ def _bad_date(value):
     return not _DATE.match(value)
 
 
-def _items(text):
-    """The top-level list items of `text` (a `-`, `*` or `1.` item at the least indent), each as its own text."""
-    marker = re.compile(r"^(\s*)(?:[-*]|\d+[.)])\s")
-    lines = text.split("\n")
-    indents = [len(m.group(1)) for m in map(marker.match, lines) if m]
-    if not indents:
-        return []
-    top, items = min(indents), []
-    for entry in lines:
-        match = marker.match(entry)
-        if match and len(match.group(1)) == top:
-            items.append(entry)
-        elif items:
-            items[-1] += "\n" + entry
-    return items
+# -- the request for a consult
 
-
-# -- the brief
-
-def _grounding(faults, text):
-    facts = _items(text or "")
-    if not facts:
-        faults.append(("FAIL", "Grounding: no fact line, each with its mark"))
-    for fact in facts:
-        flat = " ".join(fact.split())
-        marks = [m for m in GROUNDING_MARKS
-                 if re.search(r"\(%s(?:\)|[:;, ])" % m, flat) or re.search(r"\(%s from\b" % m, flat)]
-        if len(marks) != 1:
-            faults.append(("FAIL", "Grounding: a fact without exactly one mark (%s): %s" % (
-                ", ".join(GROUNDING_MARKS), flat[:60])))
-        elif marks[0] in ("inferred", "unverified") and "check:" not in flat:
-            faults.append(("FAIL", "Grounding: a %s fact that does not say how it is checked (check:): %s" % (
-                marks[0], flat[:60])))
-
-
-def _decisions(faults, text):
-    if text is None or not text.strip():
-        return
-    if re.match(r"(?i)\W*none\b", text):
-        return
-    items = _items(text)
-    for item in items or [text]:
-        if "Default:" not in item:
-            faults.append(("FAIL", "Decisions for the CEO: a decision without \"Default:\": %s" % " ".join(
-                item.split())[:60]))
-    if len(items) > DECISIONS_CAP:
-        faults.append(("WARN", "Decisions for the CEO: %d decisions, past the CTO's routine cap of %d" % (
-            len(items), DECISIONS_CAP)))
-
-
-def _brief_acceptance(faults, lines):
-    start = next((at for at, e in enumerate(lines) if e.startswith("## Product acceptance")), None)
-    if start is None:
-        return
-    head = lines[start]
-    if not re.fullmatch(r"## Product acceptance \(CTO\), \d{4}-\d{2}-\d{2} \d{2}:\d{2}\s*", head):
-        faults.append(("FAIL", "the acceptance's heading does not carry its time: ## Product acceptance (CTO), "
-                               "yyyy-mm-dd hh:mm"))
-    body = []
-    for later in lines[start + 1:]:
-        if later.startswith("## "):
-            break
-        body.append(later)
-    _placeholders(faults, "\n".join([head] + body), "the acceptance")
-    first = next((e for e in body if e.strip()), "")
-    if not re.match(r"\*\*(Accepted|Sent back),\*\*\s+on\b", first) or "report" not in first.lower():
-        faults.append(("FAIL", "the acceptance does not open with \"Accepted\" or \"Sent back\" on a named report"))
-    for name in ACCEPT_PARTS:
-        _need(faults, _part(body, name), "the acceptance's \"%s\"" % name)
-    spend = _part(body, "Spend")
-    if spend and not _SPEND.search(spend):
-        faults.append(("FAIL", "the acceptance's Spend line: two numbers (measured against estimated) and a unit"))
-
-
-OWNER_CTO, OWNER_TL = "owner: CTO", "owner: TL"
-
-
-def _items_fault(keys, front):
-    """(line, message) when a brief has no `items: [..]` line in its front matter, else None. A consult's request is
-    not a brief of backlog items. It is a warning, never a failure, in every project (the CTO's /cto/35). The line
-    is the front matter's closing `---`."""
-    if keys.get("kind") == "consult":
-        return None
-    value = keys.get("items")
-    if value is not None and re.fullmatch(r"\[[^\[\]]*\]", value):
-        return None
-    at = len(front or []) + 2
-    return at, ("front matter: items: %s; a brief names the backlog items it carries, as a list like items: [89, 83]"
-                % ("absent" if value is None else "is not a list"))
-
-
-# `to:` of a brief: TL, or a named seat as `TL <name>` or `tl-<name>`
-_SEAT_TO = re.compile(r"TL(?:[\s-]+([a-z][a-z0-9]{0,15}))?", re.I)
-_WHOLE_AREA = ("", ".", "*", "**")  # an `area:` entry that reads as one of these means the whole repository
-
-
-def _area_of(text):
-    """(seat, {path as compared: path as written}, line of `area:`) of a brief in work that is addressed to a Team
-    Lead's seat and lists an area; else None. In work: not a consult's request, and no recorded acceptance."""
-    front, _ = _split_front(text or "")
-    keys = _keys(front)
-    seat = _SEAT_TO.fullmatch(keys.get("to", ""))
-    if not seat or keys.get("kind") == "consult" or _accepted(text):
-        return None
-    paths = {}
-    for entry in keys.get("area", "").strip("[]").split(","):
-        given = entry.strip()
-        written = given.strip("`'\"").replace("\\", "/")
-        compared = re.sub(r"^(?:\./|/)+|(?:/\**)+$", "", written).casefold()
-        if given and compared != "none":  # `[none]`, like `[]`, is no area
-            paths["" if compared in _WHOLE_AREA else compared] = written or given
-    if not paths:
-        return None
-    at = next(i for i, entry in enumerate(front) if entry.startswith("area:")) + 2
-    return "TL %s" % seat.group(1).lower() if seat.group(1) else "TL", paths, at
-
-
-def _shared_areas(areas):
-    """[(file, line, message)]: one for each pair of briefs of different seats whose areas share a path, a file in a
-    folder included. `areas` is [(file, what `_area_of` gave)]; the line is the later brief's."""
-    out = []
-    for n, (rel, (seat, paths, at)) in enumerate(areas):
-        for other, (its_seat, its_paths, _at) in areas[:n]:
-            if seat == its_seat:
-                continue
-            shared = sorted({paths[a] if len(a) >= len(b) else its_paths[b] for a in paths for b in its_paths
-                             if a == b or not a or not b or a.startswith(b + "/") or b.startswith(a + "/")})
-            if shared:
-                out.append((rel, at, "area: %s is shared with %s; both briefs are in work, this one to: %s, that one "
-                                     "to: %s" % (", ".join(shared), other, seat, its_seat)))
-    return out
-
-
-ACCEPTANCE_HEADING = re.compile(r"^## Product acceptance \(CTO\)(?:\W.*)?$")
-
-
-def _accepted(text):
-    """True when a brief records its product acceptance: a `## Product acceptance (CTO)` heading (the template's
-    form, a date may follow) whose first paragraph begins `**Accepted`. The last such heading counts. A brief sent
-    back, or with no such part, is not accepted. An accepted brief is history, not a brief to be given `items:`."""
-    lines = (text or "").split("\n")
-    verdict = None
-    for at, entry in enumerate(lines):
-        if ACCEPTANCE_HEADING.match(entry):
-            first = next((e for e in lines[at + 1:] if e.strip()), "")
-            verdict = first.startswith("**Accepted")
-    return bool(verdict)
-
-
-def _lane_gaps(text):
-    """[(line, message)] for each lane in the lane file's "## Lanes" list that has no state line under "## Lane
-    states". A lane file with no such list has none to check (an older form)."""
-    if merge is None:
-        return []
-    lanes = merge.lane_list(text)
-    have = merge.lane_states(text) if lanes else {}
-    return [(at, 'Lane %s is in "## Lanes" and has no state line under "## Lane states" (a bullet that starts with '
-                 'its UTC time, then "Lane %s:")' % (name, name))
-            for name, _branch, at in lanes or [] if name not in have]
-
-
-def check_brief(text, path):
+def check_consult_request(text, path):
+    """A request with `kind: consult` is short: only its header and its title are checked, and no line of the
+    template left before the first `## ` part. The answer, in docs/consults/, is checked as a consult."""
     faults = []
     front, rest = _split_front(text)
     keys = _keys(front)
-    if front is None:
-        return [("FAIL", "no front matter between two --- lines")]
-    kind = keys.get("kind")
-    # A brief with `kind: consult` is a short request for an answer (consult -12): only its header and its title are
-    # checked here, not the parts of a brief. The answer, in docs/consults/, is checked as a consult.
-    need = ("id", "from", "to", "date") if kind == "consult" else ("id", "from", "to", "date", "form")
-    for key in need:
+    for key in ("id", "from", "to", "date"):
         if not keys.get(key):
             faults.append(("FAIL", "front matter: %s: absent" % key))
     stem = os.path.splitext(os.path.basename(path))[0]
     if keys.get("id") and not _named_by(keys["id"], stem):
-        # a project's own legacy brief keeps its own name (B-7-export.md): the id, then a dash and more, is its name
+        # a project's own legacy request keeps its own name (B-7-export.md): the id, then a dash and more, is its name
         faults.append(("FAIL", "front matter: id %s is not the file's name %s (a name may add to the id a dash and a "
                                "suffix that does not begin with a digit and does not make it another id)"
                                % (keys["id"], stem)))
     if keys.get("date") and _bad_date(keys["date"]):
         faults.append(("FAIL", "front matter: date is not yyyy-mm-dd"))
     _placeholders(faults, "\n".join(front), "the front matter", front=True)
-    missing = _items_fault(keys, front)
-    if missing:
-        faults.append(("WARN", "line %d, %s (%s)" % (missing + (OWNER_CTO,))))
     title = next((e for e in rest if e.strip()), "")
-    word = "Consult" if kind == "consult" else "Brief"
-    if not re.match(r"# %s %s(?=[: ]|$)" % (word, re.escape(keys["id"]) if keys.get("id") else r"\S+"), title):
-        faults.append(("FAIL", "the title is not \"# %s <id>: ...\" with the front matter's id" % word))
+    if not re.match(r"# Consult %s(?=[: ]|$)" % (re.escape(keys["id"]) if keys.get("id") else r"\S+"), title):
+        faults.append(("FAIL", "the title is not \"# Consult <id>: ...\" with the front matter's id"))
     cut = next((at for at, e in enumerate(rest) if e.startswith("## ")), len(rest))
-    head = rest[:cut]
-    if kind != "consult":
-        form = keys.get("form")
-        if form not in (None, "short", "full"):
-            faults.append(("FAIL", "front matter: form is neither short nor full"))
-        elif form == "short" and keys.get("class") == "high-assurance":
-            faults.append(("FAIL", "a high-assurance brief is never the short form"))
-        names = BRIEF_SHORT + (BRIEF_FULL if form == "full" else ())
-        for name in names:
-            _need(faults, _part(head, name), name)
-        status = _part(head, "Status and authority") or ""
-        if status.strip():
-            if not re.search(r"Not\s+authori[sz]ed:\s*\S", status):
-                faults.append(("FAIL", "Status and authority: \"Not authorised:\" with words after it is absent"))
-            budget = re.search(r"(?i)\bbudget\b(.*)", status, re.S)
-            if not budget or not (re.search(r"\d[\d.,]*\s?[MmKkBb]?\b\W*[A-Za-z]{3,}", budget.group(1))
-                                  or re.match(r"(?is)\W*(none|no\b)", budget.group(1))):
-                faults.append(("FAIL", "Status and authority: the budget with its unit (a number and a word), or "
-                                       "\"none\", is absent"))
-        _grounding(faults, _part(head, "Grounding"))
-        _decisions(faults, _part(head, "Decisions for the CEO"))
-        if form == "short" and len([e for e in head if e.strip()]) > SHORT_BRIEF_LINES:
-            faults.append(("WARN", "a short brief of %d lines, far over its size of about 40: cut it, or set "
-                                   "form: full" % len([e for e in head if e.strip()])))
-    _placeholders(faults, "\n".join(head))
-    _brief_acceptance(faults, rest)
-    return faults
-
-
-# -- the lane file and its report
-
-def _report(faults, lines):
-    body = _heading(lines, "Report")
-    if body is None:
-        return
-    blines = body.split("\n")
-    for name in REPORT_PARTS:
-        _need(faults, _part(blines, name), "the report's \"%s\"" % name)
-    cost = _part(blines, "Cost")
-    if cost and not _SPEND.search(cost):
-        faults.append(("FAIL", "the report's Cost line: two numbers (measured against estimated) and a unit"))
-
-
-def check_lanes(text, path):
-    faults = []
-    lines = text.split("\n")
-    title = next((e for e in lines if e.strip()), "")
-    match = re.match(r"# Lanes of brief (\S+)", title)
-    if not match:
-        return [("FAIL", "the title is not \"# Lanes of brief <id>\"")]
-    folder = os.path.basename(os.path.dirname(os.path.abspath(path)))
-    lid = match.group(1).rstrip(",;:")
-    if os.path.basename(path) == "lanes.md" and not _named_by(lid, folder):
-        faults.append(("FAIL", "the title's brief id %s is not the folder's name %s" % (match.group(1), folder)))
-    cut = next((at for at, e in enumerate(lines) if e.startswith("## ")), len(lines))
-    head = lines[:cut]
-    _need(faults, _part(head, "Challenge"), "Challenge")
-    full = [name for name in LANE_FULL if _part(head, name) is not None]
-    if full:  # a full brief's lane file holds all five of its parts, or none
-        for name in LANE_FULL:
-            _need(faults, _part(head, name), name)
-    if _heading(lines, "Lane states") is None:
-        faults.append(("FAIL", "Lane states: the heading is absent"))
-    for at, message in _lane_gaps(text):
-        faults.append(("FAIL", "line %d: %s (%s)" % (at, message, OWNER_TL)))
-    _report(faults, lines)
-    _placeholders(faults, text)
+    _placeholders(faults, "\n".join(rest[:cut]))
     return faults
 
 
@@ -1048,7 +799,8 @@ def check_consult(text, path):
     if questions and not re.search(r"^\*\*Not answered here[^*\n]*\*\*|^#{2,3} Not answered here", text, re.M):
         faults.append(("FAIL", "Not answered here: absent (a consult with question sections holds it; the one-question "
                                "short form may leave it out)"))
-    if asked and re.search(r"\u00a7\s?2\b", asked.group(0)) and answer:  # a departure from a standing rule
+    # a departure from a standing rule: known by the word, and in older consults by the section's sign
+    if asked and re.search(r"(?i)\bdeparture\b|\u00a7\s?2\b", asked.group(0)) and answer:
         if not re.search(r"(?i)rule is changed|exception is recorded|(?:^|\W)no\b", answer):
             faults.append(("FAIL", "a departure from a standing rule states none of: the rule changed, an "
                                    "exception recorded, no"))
@@ -1159,81 +911,6 @@ def check_decision(text, path):
     return faults
 
 
-# -- the project's charter
-
-# The nine fields of `skills/atrio/templates/charter.md` (consult atrio-20261216-1, part 2): the title with its
-# confirmation line, then eight parts under `##` headings. The test that ties the template to these names is
-# `skills/atrio/test_atrio_charter.py`.
-CHARTER_FIELDS = ("What it is", "For whom", "What \"working\" means", "Off-limits", "What comes first", "People",
-                  "Unknowns", "Changes")
-_CHARTER_MARKED = re.compile(r"\((?:the CEO's words|from the study, confirmed)\)\s*\.?\s*$")
-_CHARTER_UNKNOWN_FULL = re.compile(r"(?:[-*]\s+)?Unknown: to be settled by \S.*, by \S.*\(\S[^()]*\)\s*\.?\s*$")
-_CHARTER_NONE = re.compile(r"(?:[-*]\s+)?None(?: yet)?\.?\s*$", re.I)
-_CHARTER_CHANGE = re.compile(r"(?:[-*]\s+)?(\d{4}-\d{2}-\d{2})\b.*\.md\b")
-
-
-def _units(text):
-    """The content lines of a part: each line that does not start with a space or tab, with the indented lines after
-    it folded in (a wrapped list item is one line of the charter)."""
-    units = []
-    for entry in text.split("\n"):
-        if not entry.strip():
-            continue
-        if entry[0] in " \t" and units:
-            units[-1] += " " + entry.strip()
-        else:
-            units.append(entry.strip())
-    return units
-
-
-def check_charter(text, path):
-    faults = []
-    lines = text.split("\n")
-    title = next((e for e in lines if e.strip()), "")
-    if not re.match(r"# Charter:\s*\S", title):
-        return [("FAIL", "the title is not \"# Charter: <the project>\"")]
-    first = next((n for n, e in enumerate(lines) if e.startswith("## ")), len(lines))
-    under = [e for e in lines[lines.index(title) + 1:first]]
-    while under and not under[0].strip():
-        under.pop(0)
-    head = []  # the paragraph under the title only: up to the first blank line, so the preamble never counts
-    for entry in under:
-        if not entry.strip():
-            break
-        head.append(entry)
-    head = " ".join(head)
-    dated = re.search(r"\d{4}-\d{2}-\d{2}", head)
-    if not dated or _bad_date(dated.group(0)) or not re.search(r"[\w.-]+/[\w./-]+|\S+\.md\b", head):
-        faults.append(("FAIL", "the line under the title: absent, or without the date of the confirmation and the "
-                               "path of the record"))
-    if "recorded word" not in head:
-        faults.append(("FAIL", "the line under the title does not say the charter changes only on the CEO's "
-                               "recorded word"))
-    for name in CHARTER_FIELDS:
-        body = _need(faults, _heading(lines, name), name)
-        if not body or not body.strip():
-            continue
-        for unit in _units(body):
-            flat = " ".join(unit.split())
-            if name == "Changes":
-                changed = _CHARTER_CHANGE.match(flat)
-                if not _CHARTER_NONE.match(flat) and (not changed or _bad_date(changed.group(1))):
-                    faults.append(("FAIL", "Changes: a line that is neither \"None yet\" nor a dated line naming its "
-                                           "decision file (.md): %s" % flat[:60]))
-            elif name == "Unknowns":
-                if not _CHARTER_NONE.match(flat) and not _CHARTER_UNKNOWN_FULL.match(flat):
-                    faults.append(("FAIL", "Unknowns: a line that is not \"Unknown: to be settled by <role>, by "
-                                           "<milestone> (<backlog id>)\": %s" % flat[:60]))
-            elif not _CHARTER_MARKED.search(flat) and not _CHARTER_UNKNOWN_FULL.match(flat):
-                faults.append(("FAIL", "%s: a line without its source mark, (the CEO's words), (from the study, "
-                                       "confirmed) or an Unknown line: %s" % (name, flat[:60])))
-    _placeholders(faults, text, "the charter")
-    size = len(text.rstrip("\n").split("\n"))
-    if size > CHARTER_CAP:
-        faults.append(("WARN", "%d lines, over the cap of about %d" % (size, CHARTER_CAP)))
-    return faults
-
-
 # -- an ask to the CEO, and the file of a request
 
 REQUEST_STATES = ("waiting", "in work", "done", "dropped")
@@ -1272,13 +949,16 @@ def check_request(text, path):
 
 
 FORMS = {"ask": ("an ask to the CEO", check_ask), "request": ("a request's file", check_request),
-         "brief": ("a brief", check_brief), "review": ("a review record", check_review),
-         "consult": ("a consult's answer", check_consult), "lanes": ("a lane file", check_lanes),
-         "decision": ("a decision file", check_decision), "charter": ("the project's charter", check_charter)}
+         "review": ("a review record", check_review), "consult": ("a consult's answer", check_consult),
+         "consult request": ("a request for a consult", check_consult_request),
+         "decision": ("a decision file", check_decision)}
+# The forms before 2.10 that nobody writes any more. Such a record is still told apart, so that the line says what it
+# is, and a brief's header (kind: and date:) is not judged as a decision file.
+GONE = {"brief": "a brief", "lanes": "a lane file", "charter": "a charter"}
 
 
 def record_form(text):
-    """The form a record's own header or title names, or None."""
+    """The form a record's own header or title names (a key of FORMS or of GONE), or None."""
     front, rest = _split_front(text.replace("\r\n", "\n"))
     keys = _keys(front)
     title = next((e for e in rest if e.strip()), "")
@@ -1292,7 +972,7 @@ def record_form(text):
     if keys.get("kind") in ("go", "waiver"):
         return "decision"
     if "id" in keys or title.startswith("# Brief "):
-        return "brief"
+        return "consult request" if keys.get("kind") == "consult" else "brief"
     if "kind" in keys and "date" in keys:
         return "decision"
     if title.startswith("# Lanes of brief"):
@@ -1323,6 +1003,10 @@ def run_record(project, value):
     if form is None:
         _say("FAIL  %s: no form recognised (its header or title names none of: %s)" % (
             value, ", ".join(sorted(FORMS))))
+        return 1
+    if form in GONE:
+        _say("FAIL  %s: %s, a form this check no longer knows: it is not judged, and may stay as it is" % (
+            value, GONE[form]))
         return 1
     label, checker = FORMS[form]
     try:
@@ -1362,6 +1046,7 @@ MARK_LEAD = re.compile(r"^\s*(?:[-*+>]\s+)*")
 MARK_INLINE = re.compile(r"\*+|`+|(?<![\w])_+|_+(?![\w])")
 CODED_LABEL = re.compile(r"^[\s>*+\-_]*`[^`]*Refreshed:")
 MAX_STALE_SHOWN = 50
+OWNER_CTO = "owner: CTO"  # every record --board reads is the CTO's
 
 
 def _stamp(project, rel):
@@ -1411,7 +1096,7 @@ def _read_tail(day, rest):
     date alone. Text that is not `<one space or T>hh:mm[:ss]` is unreadable, and so is a clock out of range."""
     match = READABLE.match(rest)
     if not match and _zone_in(rest) is None:
-        return None, None, None  # nothing after the date, or only `local` (the template's `<date> local.`)
+        return None, None, None  # nothing after the date, or only `local` (`<date> local.`, as pages before 2.10 have it)
     if not match:
         return None, None, ('the refresh time "%s" cannot be read; write yyyy-mm-dd hh:mm local time'
                             % (day + rest.rstrip()))
@@ -1451,8 +1136,8 @@ def _not_local(word):
 
 def _refresh_of(page):
     """(line number, date, time or None, the zone as written or None, the fault text or None) of the page's refresh
-    time: its first `Refreshed: <date> [<time> [local]]` line, else the first line under the shipped template's
-    `## Refresh time` heading that begins with a date; None when it has neither. A plain line of either form is
+    time: its first `Refreshed: <date> [<time> [local]]` line, else the first line under the heading of pages from
+    before 2.10, `## Refresh time`, that begins with a date; None when it has neither. A plain line of either form is
     looked for first; only a page with none is read with its Markdown stripped, so a marked-up line (a quote, an
     example) never hides a plain one. The zone is the word after the time when it is anything but `local` (`Z`,
     `UTC`, `+02:00`, ...): only the machine's local clock can be read."""
@@ -1511,9 +1196,9 @@ def _decision_date(name, text):
 
 
 def board_faults(project):
-    """[(file, line, message, owner, level)]: one per stale record, level "STALE" or "WARN" (a brief with no `items:`
-    line is a warning). The faults come first, the warnings after, each group in the order found. Every record is
-    read from the project's own files."""
+    """[(file, line, message, owner, level)]: one per stale record, level "STALE" or "WARN". Every fault stands before
+    every warning, so the cap, which cuts from the end, takes a warning first: the page and the asks give the faults
+    and come first, the log only warns. Every record is read from the project's own files."""
     board = board_folder(project)
     base = os.path.join(project, *board.split("/"))
     out = []
@@ -1576,29 +1261,6 @@ def board_faults(project):
                 out.append((page_rel, at, "refreshed %s, older than %s/decisions/%s (dated %s), a decision, go or "
                                           "grant newer than it" % (shown, board, culprit[1], culprit[0]), OWNER_CTO,
                             "STALE"))
-    # the briefs: `items:` is in the front matter; and each lane file's lanes have state lines
-    briefs = os.path.join(base, "briefs")
-    try:
-        entries = sorted(os.listdir(briefs))
-    except OSError:
-        entries = []
-    areas = []
-    for name in entries:
-        full = os.path.join(briefs, name)
-        rel = "%s/briefs/%s" % (board, name)
-        if name.endswith(".md") and os.path.isfile(full):
-            text = _read_text(full)
-            front, _ = _split_front(text or "")
-            missing = _items_fault(_keys(front), front) if front is not None else None
-            if missing and not _accepted(text):  # an accepted brief is history; its missing items: is not a warning
-                out.append((rel, missing[0], missing[1], OWNER_CTO, "WARN"))
-            area = _area_of(text)
-            if area:
-                areas.append((rel, area))
-        elif os.path.isfile(os.path.join(full, "lanes.md")):
-            text = _read_text(os.path.join(full, "lanes.md"))
-            for at, message in _lane_gaps(text or ""):
-                out.append((rel + "/lanes.md", at, message, OWNER_TL, "STALE"))
     if atrio_asks is not None:
         try:
             out += [fault + (OWNER_CTO, "STALE") for fault in atrio_asks.check_faults(project)]
@@ -1611,8 +1273,7 @@ def board_faults(project):
         except Exception as exc:  # noqa: BLE001
             out.append((board + "/decisions/log", 1, "the log could not be checked (%s)" % type(exc).__name__,
                         OWNER_CTO, "WARN"))
-    out = [fault + (OWNER_CTO, "WARN") for fault in _shared_areas(areas)] + out  # first: the cap cuts from the end
-    return sorted(out, key=lambda fault: fault[4] == "WARN")
+    return out
 
 
 def board_lines(project):
@@ -1667,17 +1328,17 @@ def run_board(project, _value=True):
 # function(project, value) -> exit code). `value` is what the flag parsed to: True for a switch, the text for a flag
 # that takes an argument (`--record`). A later mode is one function and one entry here.
 SIDE_MODES = {"caps": ({"action": "store_true",
-                        "help": "warn when a role's state file, the CEO's page or the charter is over its size cap; "
+                        "help": "warn when a role's state file or the CEO's page is over its size cap; "
                                 "always exit 0"},
                        run_caps),
-              "record": ({"metavar": "FILE", "help": "check that one record holds its form (brief, review record, "
-                                                     "consult, lane file, decision, charter); exit 1 when it does not"},
+              "record": ({"metavar": "FILE", "help": "check that one record holds its form (review record, consult, "
+                                                     "request for a consult, decision, ask, request); exit 1 when it "
+                                                     "does not"},
                          run_record),
               "board": ({"action": "store_true",
                          "help": "report the board's stale records and each one's owner: BOARD.md's refresh time "
-                                 "against the newest decision, go or grant; a brief with no items: line; a lane "
-                                 "with no state line; two briefs with no recorded acceptance, for different Team Lead "
-                                 "seats, whose area: paths are shared (a warning); exit 1 when one is stale"},
+                                 "against the newest decision, go or grant, the asks, and what the log of decisions "
+                                 "finds (a warning); exit 1 when one is stale"},
                         run_board)}
 
 
