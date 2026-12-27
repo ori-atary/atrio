@@ -1937,7 +1937,9 @@ def board_only_move(repo, tested, new, config, base=BASE):
             tested[:8], new[:8])
     lines = git_text(["rev-list", "--parents", "%s..%s" % (tested, new)], repo).splitlines()
     if not lines:
-        return None, "%s/%s did not move, so origin refused the push for another reason" % (REMOTE, base)
+        return None, ("%s/%s did not move, so origin refused the push for another reason. If this branch takes pull "
+                      "requests only, name another one in integration_branch (.claude/atrio.json); ATRIO's "
+                      "docs/merge-tool.md says how" % (REMOTE, base))
     for line in lines:
         commit, *parents = line.split()
         if not parents:
@@ -1973,10 +1975,6 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
     withdrawn, say) is a refusal (exit 2). With a project's own required check there is no re-merge: the marked
     tests are a pytest marker of the built-in suite, so the tool cannot run only the tests that read the board."""
     base = tested.settings.integration
-    if tested.settings.check != DEFAULT_CHECK:
-        say("not merged again on a new base: the required check is the project's own command, so the tool cannot "
-            "rerun only the tests that read the board. Re-run the same command; it runs the full check.")
-        return EXIT_PUSH_REJECTED
     for attempt in range(1, REMERGE_LIMIT + 1):
         fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
         if fetched.returncode != 0:
@@ -1984,6 +1982,10 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
                 REMOTE, base, fetched.stderr.decode("utf-8", "replace").strip()))
             return EXIT_PUSH_REJECTED
         new_base = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
+        if tested.settings.check != DEFAULT_CHECK and new_base != tested.base:
+            say("not merged again on a new base: the required check is the project's own command, so the tool cannot "
+                "rerun only the tests that read the board. Re-run the same command; it runs the full check.")
+            return EXIT_PUSH_REJECTED
         count, why = board_only_move(repo, tested.base, new_base, tested.config, base)
         if why:
             say("not merged again on the new base: %s. Re-run the same command; it runs the full check." % why)

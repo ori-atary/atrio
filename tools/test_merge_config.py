@@ -237,6 +237,26 @@ def test_no_re_merge_with_the_projects_own_check(tmp_path, monkeypatch, capsys):
     out = capsys.readouterr().out
     assert "the required check is the project's own command" in out and "rebuild" not in out, out
     assert fx.origin_main() != seen["tested"] and fx.worktrees() == 1
+    assert "pull requests only" not in out, out  # it lost against another push: that is another matter
+
+
+def refuse_pushes_to(fx, branch):
+    """From here on the remote takes no push to `branch`, as one that takes pull requests only."""
+    hook = fx.remote / "hooks" / "update"
+    hook.write_text('#!/bin/sh\n[ "$1" != "refs/heads/%s" ] || { echo "%s takes pull requests only" >&2; exit 1; }\n'
+                    % (branch, branch), encoding="utf-8", newline="\n")
+    hook.chmod(0o755)
+
+
+def test_a_push_that_a_protected_branch_refuses_names_the_way_out(tmp_path, monkeypatch, capsys):
+    fx = adopter(tmp_path, required_check=OWN_CHECK)
+    _head, run = tm.in_process_merge(fx, monkeypatch, lambda path: "all 3 project checks ok")
+    refuse_pushes_to(fx, "main")
+    before = git(fx.remote, "for-each-ref")
+    assert run() == mt.EXIT_PUSH_REJECTED
+    out = capsys.readouterr().out
+    assert "did not move" in out and "name another one in integration_branch" in out, out
+    assert git(fx.remote, "for-each-ref") == before and fx.worktrees() == 1
 
 
 def test_the_built_in_check_still_re_merges_in_an_adopting_project(tmp_path, monkeypatch, capsys):

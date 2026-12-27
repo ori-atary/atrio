@@ -1848,6 +1848,7 @@ def test_a_push_rejected_with_no_move_keeps_exit_3(fx, monkeypatch, capsys):
     assert run() == mt.EXIT_PUSH_REJECTED
     out = capsys.readouterr().out
     assert "did not move" in out and fx.origin_main() == before
+    assert "takes pull requests only, name another one in integration_branch" in out
 
 
 @pytest.mark.parametrize("change,needle", [
