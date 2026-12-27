@@ -136,14 +136,15 @@ answer before it, and no other answer may have begun before that message. It is 
 `<date>-answer-<question>.md`, with no contract word; a message marked as not typed counts, and the record says so.
 
 Named limits. **One tap can start work:** what stands in the way of a slip is that the summary must have been shown
-whole just before. A tap in the VS Code panel leaves no mark, so no record there says that the word was tapped. A
-program that sends text in the CEO's name, such as a button of an extension, may look like the CEO. After `/clear` the
-summary is shown again. The hash shows a changed record, not one that was made up whole, and a shell can write any
-file: this stops slips. A `made:` written by hand into the past is believed. A later version of a summary is known only
-by its title or its `Now what`. A word stays good although a later message takes it back: the program prints what the
-CEO typed after the word, and the CTO reads it before going on. The marks of a transcript are not in Claude Code's docs
-(`docs/harness-facts.md`): when they change, every word is refused, and the way back is to take the key out.
-`final_word.py` is not among the files that `/atrio` copies into another project.
+whole just before. Whether a tap in the VS Code panel leaves a mark was not tried, and none was found; so a record
+without the line `marked:` does not say that the word was typed. A program that sends text in the CEO's name, such as a
+button of an extension, may look like the CEO. After `/clear` the summary is shown again. The hash shows a changed
+record, not one that was made up whole, and a shell can write any file: this stops slips. A `made:` written by hand
+into the past is believed. A later version of a summary is known only by its title or its `Now what`. A word stays good
+although a later message takes it back: the program prints what the CEO typed after the word, and the CTO reads it
+before going on. The marks of a transcript are not in Claude Code's docs (`docs/harness-facts.md`): when they change,
+every word is refused, and the way back is to take the key out. `final_word.py` is not among the files that `/atrio`
+copies into another project.
 
 ## Check and show
 

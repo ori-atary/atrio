@@ -495,6 +495,12 @@ def test_a_word_that_was_not_typed_counts_and_the_record_says_so(world, capsys, 
     assert at.record_of(str(world.root), world.records()[0].name, directive=True) == (SUMMARY, None)
 
 
+def test_a_tap_in_the_terminal_needs_no_sentatms(world, capsys):
+    text = written(world, capsys, SHOWN, typed(20, "ship it", entry="cli", sentAtMs=None,
+                                               promptSource="suggestion_accepted"))
+    assert "marked: not typed (suggestion_accepted)" in text and "typed: %s\n" % stamp(21) in text
+
+
 @pytest.mark.parametrize("more", [{}, {"textNotTyped": True}, {"promptSource": "suggestion_accepted"}])
 def test_a_word_that_may_come_from_a_link_is_refused(world, capsys, more):
     out = refused(world, capsys, "not typed (mayBeFromLink)", SHOWN, typed(20, "ship it", mayBeFromLink=True, **more))
