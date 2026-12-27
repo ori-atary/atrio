@@ -3,17 +3,17 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 05:56 local: T-45 is achieved; T-17 is on main and waits for a short window of the CEO, whose page is ready.
+Last event covered: 2026-12-27 07:09 local: the CEO switched the status command on (1cdecfe4); that page turned one test red, so T-48 goes first, then T-43 merges.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself (begun today, T-9 is achieved); then a short road to the release.
 
 ## In work
-1. **T-43** is at the Team Lead. Then `next`: T-33 (CEO-69 yes), T-40, T-34, T-36, T-18, T-41, T-42, T-38; T-37 is the regular cleanup. No release before T-42. T-39, T-44 and T-45 are achieved.
+1. **T-48** first (main is red, my fault), then T-43, passed by both readers, merges. Then `next`: T-33 (CEO-69 yes), T-40, T-34, T-36, T-18, T-41, T-42, T-38; T-37 is the regular cleanup. No release before T-42. T-39, T-44 and T-45 are achieved.
    **T-10 is measured** (the result only on the private page `personal/three-bugs-2-10-result.md` in the benchmark's folder). It becomes `achieved` when the CEO has seen it. The PC is free again. The Architect's private page `team-engine/tickets/T-10-speed.md` says where risky work gets faster: in the summary of the road (5), and item 208. Before any next round the bench TL mends the two faults of the set-up.
    **The morning page is up** (private, slug ca0656cd-f0e5-4e56-a6f7-dc4f2790b8a7, copy in private `team-engine/morning-1227/`): the result, the night, CEO-72 and CEO-53. As of 05:00; when T-17 or T-45 is merged before the CEO has read it, mend its part "What else happened overnight".
 2. **His two other projects** have roles, a board and a gauge of their own, so T-42 is their way, after T-41; T-35 (old ATRIO words) left 2.10. T-41 and T-42 become full from the Architect's private answer (`team-engine/tickets/T-35.md`, top part) when they come near; then each real project is set up by a task in that project, the larger first, after T-36 (CEO-67), then the smaller. **Three questions for the CEO stand there** (where the new board lies; may the role pages be held in the repository; which open work comes along and when the project can stand still): they go into the summary of the road (5), not to him one by one.
 3. **T-29** (only his own final word starts work) is `built`. After T-43 come the lines for his `/atrio` window (the ticket, without the one on suggestions; the standard's "No approval by one button" in section 1 no longer fits CEO-68: show him that line there), then one real talk.
-4. **T-17, the status command,** waits for the CEO: a short `/atrio` window (its page: private `team-engine/window-status/page.md`, with the two sentences for my page), then one try on the phone. If T-43 is in before the CEO opens it, T-29's lines go into the same window. After it: the Team Lead takes "is not in yet" out of `docs/status.md`; the line "Last status" in `BOARD.md` goes.
+4. **T-17, the status command,** is switched on since 06:01, 27 December. It waits for one try of the CEO on the phone. The Team Lead takes "is not in yet" out of `docs/status.md` with T-43 or later; the line "Last status" in `BOARD.md` goes.
    **Live decisions:** T-46 waits for CEO-72, then a quiet moment to install, since it can end open Claude windows. A decision comes back only by `atrio_asks.py reopen`. **I go through the open decisions at each acceptance and each answer** and drop or update what no longer fits.
 5. **The summary of the road to the release:** the draft is `~/atrio-meetings/atrio/papers/Executive summary The road to 2.10.md`; read twice for gaps, ready. I show it whole once the CEO has read the morning page, with the private sheet beside it (`Beside the road to 2.10 (private).md`: what the test means for it, three questions that get their numbers then). No benchmark result in it, the final text is public. (on hold on his word, `2026-12-26-hold-on-the-release-of-2-10.md`). Notes: `~/atrio-meetings/atrio/papers/Meeting notes release 2.10.md`. In his form; a helper reads it for gaps; shown whole; "ship it". The bar stands (CEO-66: a number for "clearly faster" is mine, before anything is measured); it waits for 2 above. The guess of 3 or 4 January is void, he knows; a new date comes with it; two weeks is far too long for him. The new-user test in a clean copy is out on his word ("Guide": both projects have roles already): the real projects by T-42 are the test. That is my reading; the summary shows it to him.
 6. **T-10:** see 1. Whether there is a second round, and when, goes to the CEO with the road.
@@ -51,10 +51,11 @@ Last event covered: 2026-12-27 05:56 local: T-45 is achieved; T-17 is on main an
 - **About 31 December:** count again for the context rule (CEO-23), private `reload-count/`.
 - **For the Architect, later:** misses by context size; two README diagrams; items 176, 177; the records' branch (`atrio-20261222-22/cto/30`).
 - **For the release:** items 153, 155, 158, 200; the note names item 180's two limits; the site (brief `-18`); the performance page. To weigh: items 194, 196 to 199, 201; the retro's ten findings (private `retro/`). On his yes: the go record for `AGENTS.md`, the retro skill.
-- **Next `/atrio` window of his:** the page in 4; item 199 later.
+- **Next `/atrio` window of his:** T-29's lines, brought up to date in T-43's result; item 199 later.
 - **Old work of the Team Lead without a ticket:** `board/state/tl.md`, "In work". Messages have no ids since 2.10; the older ones are in this file's history (10ff2d6f).
 
 ## Lessons
+- A page for an `/atrio` window: I run `skills/atrio/test_words_210.py` on the new text in a copy first, and the window commits without `[skip ci]` (T-48).
 - T-32 was accepted without a merge in the made-up project, and no merge goes through there (T-44). For whatever other projects get, I try the whole road, up to a merge.
 - I asked the CEO for a number that they had left to me (CEO-71). Before a question goes to the CEO: is it theirs, and not answered already? Three times the same reminder at the end of a message is too much.
 - A record cites a decision only after I have opened it: I named one for the engine that did not say so.

@@ -2,6 +2,7 @@
 
 One line for each epic and for each task without one, in the order in which they are taken. The tasks of an epic stand in the epic. Written by the CTO. The older finds, not yet tickets, are in `board/BACKLOG.md`.
 
+- T-48 a page may name a command without its arguments (main is red without it)
 - T-24 the merge tool can use a read-only key
 - T-39
 - T-31 the name map's test holds the end of a record's name (the small task that T-9 waits for)
