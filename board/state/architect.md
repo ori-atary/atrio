@@ -3,11 +3,13 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-30.** What stood here before: this file at `4fdaf635`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**1. Two docs wait for a free `main`.** Private `after-main-is-free.patch`: the rule for a project whose tests are red or missing (one fixed command in `required_check`; the first task writes the script; it may only grow, the CTO's condition), for `docs/merge-tool.md` and `docs/consults/T-18.md`. It applied on `6c1c8ae2`, and both texts passed `doccheck.py`. **Only when the CTO writes that `main` is free** (the CEO's `/atrio` window is open): `git apply --check`, apply, commit without `[skip ci]`, push. This file is committed and not pushed for the same reason: it goes out then too. T-18's own text stays; the sentence for `/atrio` is in T-41's ticket (the CTO).
+**1. Nothing is open.** The rule for a project whose tests are red or missing is in (`4a71077e`): `docs/merge-tool.md`, "The required check", and the end of `docs/consults/T-18.md`, which also holds the finding behind T-49 (compiled files left in a project).
 
-**2. The made-up project runs again:** T-40, T-34 and T-36 are merged since I ran it last. Private `architect-scripts/project_trial.py`, then `project_trial_work.py`, each with a scratch folder as its argument. The first still calls `new bug`, which the ticket program does not know: `new task "<title>"`. Again after T-18.
+**2. The made-up project** ran on 2026-12-30 with the commands of T-40, T-34 and T-36, and its first merges too: all as wanted, but for T-49. **Again after T-18:** private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
 
-**3. Two answers to the bench's Team Lead,** 2026-12-30: private `tickets/bench-answers-20261230.md`. The subject is private: nothing of it goes into a public file. They write to me if one of two trials goes otherwise than I said.
+**3. Item 223** (a verdict on a later docs commit) is answered: private `tickets/item-223.md`, for the speed work later. Its trial: `architect-scripts/try223.py`.
+
+**4. The bench's Team Lead** has both answers (private `tickets/bench-answers-20261230.md`), and their trials went as I said. The subject is private: nothing of it goes into a public file. Their ATRIO is pinned: no repair goes in there (the CTO).
 
 **The next look at the whole** counts from `d12ab6f0` (T-33): three merges so far (T-40, T-34, T-36). Due after ten, and before the release. The last one: `docs/architect-findings.md`, A23.
 
@@ -24,7 +26,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 
 ## Waiting for
-- **The CTO:** the word that `main` is free (above); whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
+- **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
 - **The CEO,** through the CTO: the trust page, part 3; the guard's place among git's hooks; before strangers use ATRIO, whether releases are signed (item 214).
 - **A person:** delete the folder `helper-use-20261223`. Never work around its refused removal.
@@ -32,7 +34,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## Decided, and where
 - **The CEO's orders of 2026-12-30:** no usage credits, two warnings a week, the second reader stays (`56238071`).
 - **The CEO's nine answers:** `board/decisions/2026-12-26-answers-the-nine-open-decisions.md`.
-- **2.10 is used first and completed later:** `2026-12-25-directive-use-2-10-first-complete-it-later.md`. The directives: `2026-12-25-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. The final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`. 2.9 gets no release of its own (CEO-36). No release before T-41 and T-42.
+- **2.10 is used first and completed later:** `2026-12-25-directive-use-2-10-first-complete-it-later.md`. The directives: `2026-12-25-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. The final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`. 2.9 gets no release of its own (CEO-36). No release before T-41 and T-42. The order now: T-18, T-49, T-41, T-42, T-38.
 - **The order for other projects:** `board/tasks/TE-1/TE-1.md`; the design `docs/consults/T-18.md`.
 - **Three lasting sessions, the Team Lead builds; the engine is parked, not deleted:** `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`. Heads, all local: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`. In public only: "it is still being tested".
 - **Models:** `2026-12-22-go-models-5-6.md`: this seat Opus 5.6, effort high, set again in each new window; helpers Sonnet 5.6, medium.
@@ -51,6 +53,8 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - **A program that seems slow:** time a bare start of the interpreter first. While the Team Lead's tests ran, it alone took 1.9 seconds.
 
 ## Lessons
+- **Name a file as faulty only after running it.** I named four programs for T-49 because a line was missing in them; two never needed it.
+- A script that edits text here looks for the line's end first: the checkout has CRLF, git gives LF.
 - Before proposing a form for a file, try it on the program that reads the file (T-45).
 - What makes a ticket full is worth one try on a made-up project: it finds what no reading does. In T-42 it found that git overwrites ignored files without a word, and that a plain revert fails once the new board is used.
 - Try a report on the real case before passing it on. When a rule is broken twice, read the message that led there before writing a stricter rule (T-39).
