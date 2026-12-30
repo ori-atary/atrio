@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-27 22:13 local: T-18's mends are at 583dbefa with both readers; the Team Lead's question on a changed copy of the standard is answered in the ticket (yes, and one sentence more in sections 6 and 8). The way is free for the CEO's second window, its page has no hold.
+Last event covered: 2026-12-30 20:32 local: the CEO is back, the plan's use is reset; T-18 goes on at the Team Lead since 20:30 (nothing ran from 27 December 22:13 on). CEO-73 is answered: yes.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -18,8 +18,12 @@ Last event covered: 2026-12-27 22:13 local: T-18's mends are at 583dbefa with bo
 8. **Built, one proof missing:** T-1 (clicked choices), T-22 (false alarms, more days).
 9. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (yes: CEO-6).
 
+10. **The CEO's orders of 30 December** (`2026-12-30-no-usage-credits-and-the-order-after-t-18.md`): T-18, T-41, T-42, T-38. No usage credits for any work. I warn at 75% and 90% of the week, and say so before anything large. Ask the three questions on the other projects again just before T-42.
+11. **Private work with the bench TL:** private folder `swe-marathon/` (the CEO's decision, my brief, both pins). No run before the CEO's go. The bench TL answers with one page on point 1; then I bring the CEO the short plan with its six points. Nothing of it in public.
+12. **The road again:** a new version of the summary in the meeting's `papers/` with new dates and a step for correctness, read for gaps, then shown whole. The CEO's answer of 30 December was not "ship it".
+
 ## Waiting for
-- **The CEO:** CEO-53, the old key file (private: they look on GitHub's page for classic keys when it was last used; nothing in either of the two projects uses it); the second window (go given); the road; CEO-73, the second reader stays (it is also the answer to try from the phone, T-17).
+- **The CEO:** CEO-53, the old key file (private: they look on GitHub's page for classic keys when it was last used; nothing in either of the two projects uses it); the second window (go given); the road.
 - **The Architect:** nothing owed. The next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for the CEO in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`).
@@ -39,7 +43,7 @@ Last event covered: 2026-12-27 22:13 local: T-18's mends are at 583dbefa with bo
 - **Pages for the CEO** are private HTML, built in the scratchpad with the Write tool, a copy in private.
 - **NEVER COMMIT:** brief `atrio-20261222-24`, consult `atrio-20261222-20`, the four untracked decisions of 2026-12-22 and 23 with `long-test` in their names. The long test's verdict is for the CTO, the Architect and the TL alone.
 - **Never write the names of the two other projects in this repository;** `premerge.py private` stops it.
-- **Without the CEO's word:** no merge of the engine, no change of the standard or the role pages, nothing public, no benchmark data in public. Gaps in the guard stay private. The API key stays closed. The plan's extra usage may be used (CEO-11): one line when a run first passes the limit.
+- **Without the CEO's word:** no merge of the engine, no change of the standard or the role pages, nothing public, no benchmark data in public. Gaps in the guard stay private. The API key stays closed. No usage credits (30 December, replaces CEO-11).
 - **The panel's two quiet settings** (CEO-14) come out after the last timed run; then the CEO gets the line that signs out.
 - **About 31 December:** count again for the context rule (CEO-23), private `reload-count/`.
 - **For the release:** items 153, 155, 158, 180, 200 (README, vision and manual tell the old way); the site (brief `-18`); the performance page. To weigh: items 194, 196 to 199, 201; the retro's ten findings (private `retro/`).

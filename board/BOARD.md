@@ -1,14 +1,15 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-27 20:06 local.
+Refreshed: 2026-12-30 20:32 local.
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused. The CTO's messages to him end with these, those that block work first. Each is a file in `board/decisions/asks/`; a program writes this list from the files.
 
 - CEO-53 r1 (no request): A private question: see the CTO's window. So what: private.
-- CEO-73 r1 (no request): Does each risky task keep its second reader, on the other model? Options: (A) Yes, keep it for every risky task, (B) No, one reader is enough from now on. Recommended: Yes, keep it for every risky task. So what: You allowed it as a trial over five risky tasks, They are done, In four of the five the second reader found a real fault that the first one had not seen: a crash, a lost answer, checks without a test, In the fifth both found nothing; these faults would have reached your projects, Against it: a second reading takes longer, and five tasks can't show whether the other model finds the faults or simply a second look; Nothing, Until you answer, the second reader stays; All work.
+
+Answered on 2026-12-30: CEO-73, yes (`asks/CEO-73.md`); no usage credits, two warnings a week, the order after T-18 (`2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
 
 Answered on 2026-12-27: CEO-72, yes (`asks/CEO-72.md`); the final word on live decisions (`2026-12-27-directive-live-decisions.md`).
 
@@ -18,8 +19,8 @@ The asks before CEO-35, each with its record, are in this file's history (the ve
 
 ## Next for the CEO
 
-- **Then the status command, the benchmark's three bugs as a check of 2.10, and a week of real use.** So what: it shows whether he gets what he meant, and what is missed gets built.
-- **The release of 2.10 is on hold** since 14:47 on 26 December, on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). The CTO brings him one summary of the road to it, with a new date, and asks for the contract word. So what: nothing goes out before his bar is passed.
+- **The second `/atrio` window** switches on the check of your final word; the line is in the CTO's window. So what: from then on only your own word starts new work. After it the VS Code extension and the week of real use.
+- **The release of 2.10 is on hold** since 14:47 on 26 December, on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). The CTO brings him one summary of the road to it, with new dates and one step that makes ATRIO more correct, and asks for the contract word. So what: nothing goes out before his bar is passed.
 
 Done items are in `board/decisions/` and this file's history.
 
@@ -60,7 +61,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 ## Spend against grant
 
-Kept inside since 2026-12-22 (`2026-12-22-budgets-go-quiet-estimates-stay.md`, changed in one point by CEO-51). The CEO is warned once, when the plan's weekly use reaches its last tenth.
+Kept inside since 2026-12-22 (`2026-12-22-budgets-go-quiet-estimates-stay.md`, changed in one point by CEO-51). The CEO is warned at 75% and at 90% of the plan's weekly use, and no usage credits are used (`2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
 
 ## The CEO's page
 

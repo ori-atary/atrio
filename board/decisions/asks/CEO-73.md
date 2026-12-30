@@ -4,11 +4,12 @@ id: CEO-73
 rev: 1
 short: keep the second reader
 type: decision
-state: open
+state: answered
 request: none
 blocks: no
 private: no
 asked: 2026-12-27 13:04
+closed: 2026-12-30 20:32
 ---
 # Does each risky task keep its second reader, on the other model?
 
@@ -27,3 +28,6 @@ Nothing. Until you answer, the second reader stays.
 
 ## Goes on without it
 All work.
+
+## Answer
+> A: "yes, keep the second reader for risky tasks" (the CEO, typed in the CTO's window, 2026-12-30, about 20:31)
