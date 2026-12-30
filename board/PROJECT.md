@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2026-12-30, 22:45, after the check of the final word was switched on. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2026-12-30, 22:39, after the check of the final word was switched on. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
