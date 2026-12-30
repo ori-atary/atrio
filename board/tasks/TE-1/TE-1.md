@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-41, T-42, T-38]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-42, T-38]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -45,3 +45,4 @@ T-45 and T-46 were added on 2026-12-27 on the CEO's "ship it" (`2026-12-27-direc
 T-44 was added on 2026-12-26, a fault that T-32 brought: it stands before T-10 and T-33, which need it.
 T-43 was added on 2026-12-26 on the CEO's answer to CEO-68, and T-36 moved before T-18: on the answer to CEO-67 the larger project comes first and takes pull requests only, and `/atrio`'s text (T-18) is then written once.
 T-29 was added on 2026-12-26 on the CEO's word; its place after T-17 is the CTO's proposal, and the Architect's design comes first.
+T-49 was added on 2026-12-30, a repair of what other projects were promised (item 203 of the finds): it stands before T-41, so that no other project gets the fault. The order of the CEO's for the rest stays (`2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).

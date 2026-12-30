@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-30 20:32 local.
+Refreshed: 2026-12-30 22:45 local.
 
 ## Decisions waiting
 
@@ -19,8 +19,8 @@ The asks before CEO-35, each with its record, are in this file's history (the ve
 
 ## Next for the CEO
 
-- **The second `/atrio` window** switches on the check of your final word; the line is in the CTO's window. So what: from then on only your own word starts new work. After it the VS Code extension and the week of real use.
-- **The release of 2.10 is on hold** since 14:47 on 26 December, on his word (`2026-12-26-hold-on-the-release-of-2-10.md`). The CTO brings him one summary of the road to it, with new dates and one step that makes ATRIO more correct, and asks for the contract word. So what: nothing goes out before his bar is passed.
+- **The check of your final word is switched on** since your yes on 30 December (5a8653b3); it counts from 31 December. So what: only your own "ship it" or "do it", said to a whole summary, starts new work. The first real talk that ends in it opens the week of real use.
+- **The release of 2.10 is on hold** since 14:47 on 26 December, on your word (`2026-12-26-hold-on-the-release-of-2-10.md`). The second version of the road to it is finished: the CTO shows it whole and asks for the final word. So what: nothing goes out before your bar is passed.
 
 Done items are in `board/decisions/` and this file's history.
 
@@ -35,8 +35,8 @@ Done items are in `board/decisions/` and this file's history.
 | `T-10` | The three benchmark bugs with 2.10 | Measured; the result is private and comes to you on the morning page of 27 December |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
-| `T-29` | Only your own final word turns talk into work | Finished, with the tapped word (T-43); switched on in a short `/atrio` window of yours, then one real talk |
-| `T-32`, `T-33`, `T-40`, `T-34`, `T-18`, `T-41`, `T-42`, `T-36`, `T-38` | Other projects get 2.10 | T-32, T-33 and T-40 are achieved: programs, standard, role pages and the board's pages go into a project, tried in made-up ones; T-34 is achieved: the old forms are gone; T-36 is achieved: a branch that takes pull requests only; T-18 is in work; T-42 is new: a project with roles of its own. T-35, for projects on old ATRIO words, left 2.10 |
+| `T-29`, `T-43` | Only your own final word turns talk into work, a tapped one too | Switched on, 30 December; one real talk shows it, then both are accepted |
+| `T-18`, `T-49`, `T-41`, `T-42`, `T-38` | Other projects get 2.10 (T-32, T-33, T-34, T-36, T-40 and T-44 are achieved) | T-18 is built and read by two; two live tries, then your go for two pages. T-49 is new, a small repair: two programs leave files behind that hold a machine path. Then T-41, T-42, T-38 |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
 
