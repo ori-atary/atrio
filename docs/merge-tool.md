@@ -918,6 +918,16 @@ tool's own interpreter, so no tracked file holds a machine path. A project's own
 is the judge of what passing means, and the last line it prints goes into the merge commit. The built-in suite
 keeps its stricter rule (exit 0 and a `N passed` line).
 
+**A project whose build or tests are still red, or missing.** Without the key the tool runs this repository's suite there
+and refuses every merge. So the set-up names one fixed command of the project, for example `["{python}", "tests/check.py"]`,
+and nobody changes `atrio.json` for it later. The first task writes that script. The command runs on the joined code, so
+the branch's own script counts for that first merge already. The script asks for what holds by now, and each task adds the
+tests it makes pass. **It may only grow:** the team writes the check that lets its own work in, and the tool can't see
+that a check was weakened. Taking a test out or weakening one is a must-fix for the reader, unless the ticket asks for it.
+Decided: the Architect and the CTO, 2026-12-30. Tried that day in a made-up project on Windows: a first merge that brought
+its own check went in, one that failed it was refused, and a later one made it ask for more. **Not `bash` as the first word
+on Windows:** started from a program, that name finds the Linux subsystem's and not Git's, and every merge is refused.
+
 **The time limit.** One run of the required check may take 90 minutes (`SUITE_TIMEOUT` in `tools/merge.py`, 5400
 seconds). Past that the tool stops it and refuses the merge with exit 2, "timed out after 5400 s", and nothing is
 pushed. The limit is there to end a run that hangs, not to judge a slow machine. It was 60 minutes until 2026-12-22
