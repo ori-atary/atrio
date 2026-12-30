@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-30, both readers of T-18 go on with the mends. Seat generation 4.
+Last event covered: 2026-12-30, the CEO's orders of that day; both readers of T-18 read. Seat generation 4.
 
 ## In work
 - **T-18** (`board/tasks/TE-1/T-18.md`, 2 x 2, risky, design `docs/consults/T-18.md`) is taken. Worktree `.worktrees/T-18`, branch `issue/T-18` from 8cf77fbc, built by a worker.
@@ -15,6 +15,7 @@ Last event covered: 2026-12-30, both readers of T-18 go on with the mends. Seat 
   - *For the result, left for others:* old wording in `docs/manual.md` (broken link to `charter.md`), `docs/vision.md`; sections 13 and 14 in a row of `docs/architecture.md`. In a new project every merge is refused until its first tests exist.
   - *`area` widened by me* with `atrio_adopt.py`, `skills/atrio/templates/`, `test_atrio_templates.py`, `docs/notes/project-copy.md`: no program writes `.claude/atrio/PROFILE.md` today, and `NOT_WRITTEN` in `test_atrio_adopt.py` must lose it. Name it in the result.
   - *Mine:* the two live starts (capped, announced to the CTO), the whole run, two readers. The merge needs the CEO's go for both `SKILL.md` files at the exact head, and the CTO's word.
+- **The CEO's orders of 30 December** (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`): after T-18 come T-41, T-42, T-38; no usage credits for any work; the second reader of risky tasks stays for good, the trial is over, so no result compares the two readers for it any more.
 - **From now until T-18 is merged no project is set up from this checkout** (T-34).
 - **The CTO's order, 27 December:** no merge without the CTO's word. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window). After that window: `skills/atrio/test_words_210.py` on `main`.
 - T-46 is passed over: not full, and the extension's.
