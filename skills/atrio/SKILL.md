@@ -207,7 +207,9 @@ all in one permission mode, and say: talk to your CTO. Tell them to close this w
 ## 6. A newer release, in a project this command set up
 A release on the machine changes no project; the CEO chooses it here. Show what `"<PY>" -I "<skill>/atrio_adopt.py"
 drift` says and each section of `<skill>/RELEASE.md` newer than the version in `.claude/atrio/tools/upstream.json`.
-Then, on their yes to a page as in section 3:
+Make a page as in section 3 that also names each line of the CEO's own that would go: in the standard, which
+`copy --replace` puts back whole (`drift` says `FAIL` on it where it was changed, and git shows the lines), and in the
+role and agent pages (section 8). Then, on their yes:
 1. `"<PY>" -I "<skill>/atrio_adopt.py" copy --replace`, then `roles --replace` and `board` of the same program.
    `roles` keeps the hook lines, the part "This project" and the profile, renews each agent whole, and never changes a
    settings file: it names the keys that differ, and each is changed by hand only on the CEO's word.
@@ -236,9 +238,13 @@ The rules' own files change only in this window (STANDARD section 9): the standa
 settings and the guard's lists. In any project that has roles. Do this alone.
 1. **Show each line** as it is and as it will be, and the push; a page to follow is read and shown the same way. Where
    the changed page has a template in the project, or `.claude/atrio/roles.json` holds the value, show that line too.
-   Say where a later `roles --replace` would drop the change: of a role page it keeps the hook lines and the part "This
-   project", of an agent nothing.
-2. **On the yes,** write, under `.claude/` only the allowed text (section 5). Where the guard is armed, run the
-   project's `atrio_check.py` (in `.claude/atrio/tools/`, or in `tools/` where the programs live there): it must exit
-   0, else report each `FAIL` line before any commit.
+   Say what a newer release (section 6) would drop: `roles --replace` keeps of a role page the hook lines and the part
+   "This project", of an agent nothing; `copy --replace` puts the release's standard back, and a change to the
+   project's copy, `.claude/atrio/STANDARD.md`, is gone.
+2. **On the yes,** write: only the allowed text (section 5) under `.claude/`, in a file that `ceo_gated` in
+   `.claude/atrio.json` names, and in an instruction file (`CLAUDE.md`, `AGENTS.md`). Where the guard is armed, run
+   the project's `atrio_check.py` (in `.claude/atrio/tools/`, or in `tools/` where the programs live there). One
+   `FAIL` line may stand: after a change to it, `the project's own copy of the standard` differs from its record. That
+   is true and stops no merge; tell the CEO, and go on. On any other `FAIL` line put each line back as it was, then
+   report it. Nothing stays written and uncommitted.
 3. Commit the changed files by their paths and push, never by force, and write the record (section 5).

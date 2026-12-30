@@ -65,7 +65,8 @@ a sub-agent of your own Claude Code session to study your project, which counts 
   front matter, and eight gauge entries (and the interpreter's path in the `env` block) in
   `.claude/settings.local.json`. These run on every matching tool call in that project, not only in role windows.
   The plugin itself ships no hooks;
-- one ignore rule in `.gitignore` for the roles' seat files;
+- up to two ignore rules in `.gitignore`: one for the roles' seat files, and one for `.claude/settings.local.json`
+  where git does not ignore it yet;
 - in a folder that is not yet a Git repository, `git init` and an empty first commit.
 
 **It sends:** the merge tool runs `git fetch` and `git push` against your project's own remote when a role lands

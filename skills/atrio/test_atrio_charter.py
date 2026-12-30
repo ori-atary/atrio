@@ -216,6 +216,28 @@ def test_a_change_the_ceo_names_has_its_road_in_any_project_with_roles():
     assert "rules' own files" in flat(skill().split("---")[1])
 
 
+def test_no_change_of_the_ceos_stays_uncommitted_or_is_lost_unread():
+    """The check fails on a changed copy of the standard by design; every other FAIL takes the change back first."""
+    road = skill()[skill().index("## 8. A change on the CEO's word"):]
+    before, write = flat(road[:road.index("2. **On the yes,**")]), flat(road[road.index("2. **On the yes,**"):])
+    said = "the project's own copy of the standard"
+    assert '"%s"' % said in (HERE / "tools" / "atrio_check.py").read_text(encoding="utf-8")
+    kept, back = write.index("`%s`" % said), write.index("On any other `FAIL` line")
+    assert kept < back < write.index("put each line back as it was, then report")
+    assert "Nothing stays written and uncommitted" in write
+    for place in ("under `.claude/`", "`ceo_gated`", "instruction file"):  # check_invisible_text reads all three
+        assert place in write[:kept], place
+    assert "`copy --replace`" in before and "`roles --replace`" in before
+    newer = flat(section("## 6. A newer release", "## 7. "))
+    assert "each line of the CEO's own that would go" in newer[:newer.index("1. ")]
+
+
+def test_the_plugins_page_names_both_ignore_rules():
+    page = (HERE.parent.parent / "plugins" / "claude-code" / "README.md").read_text(encoding="utf-8")
+    line = flat(re.search(r"^- [^\n]*`\.gitignore`.*?;$", page, re.M | re.S).group(0))
+    assert "seat files" in line and "`.claude/settings.local.json`" in line
+
+
 def test_what_the_window_writes_under_claude_is_held_to_the_merge_tools_text():
     """One other sign in a file under `.claude/` stops every merge of the project."""
     chars = ad._unit("merge").ALLOWED_TEXT_DEFAULT["chars"]
