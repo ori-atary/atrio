@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-27, the CTO's last decision on T-18; both readers check the mends. Seat generation 4.
+Last event covered: 2026-12-30, both readers of T-18 go on with the mends. Seat generation 4.
 
 ## In work
 - **T-18** (`board/tasks/TE-1/T-18.md`, 2 x 2, risky, design `docs/consults/T-18.md`) is taken. Worktree `.worktrees/T-18`, branch `issue/T-18` from 8cf77fbc, built by a worker.
@@ -11,7 +11,7 @@ Last event covered: 2026-12-27, the CTO's last decision on T-18; both readers ch
   - *The CTO's three points* are in the ticket, "Decided by the CTO, 2026-12-27"; the third is section 8 of `skills/atrio/SKILL.md`. Each reader is asked whether it knew them before its first answer: it goes into the result, for the trial.
   - *Answered by the CTO* (last decision in the ticket): the FAIL line stays, T-41 decides the record. **Still to build:** sections 6 and 8 of `skills/atrio/SKILL.md` also say that `copy --replace` takes the CEO's own change to the standard away again. With whatever the readers bring, or alone; then the same readers look at it. Not before both have answered.
   - *Left to T-41 by the CTO's line:* `docs/adopting-existing-roles.md`, `docs/releases.md`. The meeting does not see a root `BOARD.md`: told to the CTO for the list of finds. Ask both readers whether they found the CEO's road before they saw the CTO's lines in the ticket.
-  - *Next:* record both answers (`tools/record_review.py`), the whole run, the two live starts, the result with the old tests that went (from the diff of `skills/atrio/test_*.py`).
+  - *The CTO's order, 30 December:* both answers on the mends (the plan's limit had cut both readers off; they go on since 30 December; is one gone, a fresh reader with its record), recorded; then the one sentence for sections 6 and 8 with what they bring, and the same readers on it; the whole run; **one line to the CTO BEFORE the first of the two live starts;** the result with the old tests that went (from the diff of `skills/atrio/test_*.py`). No usage credits: if the plan's limit comes near, stop at a commit and tell the CTO. The CEO's second `/atrio` window has not run yet.
   - *For the result, left for others:* old wording in `docs/manual.md` (broken link to `charter.md`), `docs/vision.md`; sections 13 and 14 in a row of `docs/architecture.md`. In a new project every merge is refused until its first tests exist.
   - *`area` widened by me* with `atrio_adopt.py`, `skills/atrio/templates/`, `test_atrio_templates.py`, `docs/notes/project-copy.md`: no program writes `.claude/atrio/PROFILE.md` today, and `NOT_WRITTEN` in `test_atrio_adopt.py` must lose it. Name it in the result.
   - *Mine:* the two live starts (capped, announced to the CTO), the whole run, two readers. The merge needs the CEO's go for both `SKILL.md` files at the exact head, and the CTO's word.
