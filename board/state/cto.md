@@ -15,7 +15,7 @@ Last event covered: 2026-12-30 22:45 local. The CEO's window for the final word 
 5. **Private work with the bench TL:** private `swe-marathon/plan-notes.md` is the record, the newest part last. A live merge was seen. Missing before the real runs: the runner's mends with a fresh reading, one compaction seen (after T-18's live starts), the CEO's go. Nothing of it in public.
 6. **The week's percentage:** the CEO wants a warning at 75% and 90%, and a word before anything large. It can be read for nothing, by a TL only (private `plan-notes.md`): ask a TL each day and before anything large.
 7. **T-46, the VS Code extension 0.9.0:** published. It is installed after T-18's merge, once all roles have saved: New Window, Install from VSIX, the file in the extension's folder; "Restart Extensions" ends the Claude panels. I tell the CEO and the TLs the moment.
-8. **T-10 is measured:** private page `personal/three-bugs-2-10-result.md` in the benchmark's folder. The CEO answered to it on 30 December: it can be accepted now.
+8. **T-10 is accepted** (30 December).
 9. **T-17:** awaited is one answer from the phone, on the next open decision that is not private. Item 213.
 10. **The CEO's two other projects** come by T-42, the larger first (CEO-67). I ask the three questions of the private sheet again just before T-42. Items 219 and 222 before that.
 11. **Built, one proof missing:** T-1 (clicked choices), T-22 (false alarms, more days).

@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-30 22:42 local.
+Refreshed: 2026-12-30 22:44 local.
 
 ## Decisions waiting
 
@@ -32,7 +32,7 @@ Done items are in `board/decisions/` and this file's history.
 | `T-24` | The merge tool uses the key of CEO-52 | Achieved: the key is there, and GitHub answers with 5,000 questions an hour in place of 60 |
 | `T-17` | The status command (`2026-12-26-directive-the-status-command.md`) | Switched on with your yes on 27 December, 06:01; waits for one try on your phone |
 | `T-45`, `T-46` | Live decisions: brought back by a command, and the VS Code extension 0.9.0 (`2026-12-27-directive-live-decisions.md`) | The command is achieved; the extension 0.9.0 is published as a trial version on GitHub; it goes onto your PC at a quiet moment |
-| `T-10` | The three benchmark bugs with 2.10 | Measured; the result is private and comes to you on the morning page of 27 December |
+| `T-10` | The three benchmark bugs with 2.10 | Achieved: you have seen the private result; what follows from it stands in the road |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `T-29`, `T-43` | Only your own final word turns talk into work, a tapped one too | Switched on, 30 December; one real talk shows it, then both are accepted |
