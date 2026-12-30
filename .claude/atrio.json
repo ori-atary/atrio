@@ -1,5 +1,6 @@
 {
   "integration_branch": "main",
+  "final_word_from": "2026-12-31",
   "paths": {
     "code": [
       "skills/**/*.py",
@@ -46,6 +47,7 @@
     "tools/atrio_guard.py",
     "tools/atrio_meeting.py",
     "tools/atrio_paths.py",
+    "tools/final_word.py",
     "tools/merge.py",
     "tools/merge_github.py",
     "tools/premerge.py",

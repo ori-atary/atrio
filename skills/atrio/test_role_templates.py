@@ -30,6 +30,7 @@ ADVICE = ("A change of a role page under .claude/ changes its template in skills
 ONLY_WHERE = "elsewhere nothing refuses, and the role would stop for nothing"
 START = ("1. With the Write tool", "1. Only where `.claude/settings.json` names the guard: with the Write tool")
 PUBLIC_FILE = ("The file is public:", "The file is in the repository:", "not every repository is public")
+FINAL_WORD = "final_word.py is not among the files that a project gets"
 # (template, what our page says, what the template says instead, why)
 NAMED = [(role, *START, ONLY_WHERE) for role in ad.ROLES] + [
     ("tl", "the rest runs on the public check.", "the rest where `PROFILE.md` says.",
@@ -42,6 +43,19 @@ NAMED = [(role, *START, ONLY_WHERE) for role in ad.ROLES] + [
      "`<PY> tools/merge.py issue/<TID> <full head> --brief <TID>` (`docs/merge-tool.md`): it runs the project's test "
      "command on the joined code. A private task adds `--local-branch`.",
      "merge_github.py knows only this repository's check"),
+    ("cto", "run `<PY> -I tools/final_word.py directive <the file Executive summary X>`: it writes the directive into"
+            " `",
+     "take `Executive summary X` from the meeting's folder, unchanged, into `", FINAL_WORD),
+    ("cto", "` from what the CEO said, and nobody writes one by hand. Was the word said in the separate window: "
+            "`tools/final_word.py directive <file> --meeting`; must it not be public: `tools/final_word.py "
+            "directive <file> --private \"<neutral title>\"`. The summary begins `# Executive summary: X` and "
+            "stands whole in the chat, a line `---` before and after it. When the program refuses, do what it "
+            "says, and ask at most once more for the word. Then the project file",
+     "`. Then the project file", FINAL_WORD),
+    ("cto", "Record it in one line; if new work comes from it, or an epic's objective or key results change by it: "
+            "`<PY> -I tools/final_word.py answer \"<your question>\"`. A task without an epic names in `from:` "
+            "the record it comes from, or `repair: <what was promised>`.",
+     "Record it in one line.", FINAL_WORD),
 ] + [(role + "-oldtonew", *PUBLIC_FILE) for role in ad.ROLES] + [
     ("reviewer", "copied into a public place.", "copied into the repository.", "not every repository is public"),
 ]
@@ -50,6 +64,7 @@ NAMED = [(role, *START, ONLY_WHERE) for role in ad.ROLES] + [
 NAMED_KEYS = {
     "paths": "each project's own folders; the fixed patterns have a test of their own",
     "allowed_text": "the signs this repository's own files hold",
+    "final_word_from": "final_word.py is not among the files that a project gets",
     "merge_road": "a note for the reader of our file; no program reads it",
     "records": "ours stands at the default, `board`",
     "required_check": "ours leaves it out: the merge tool's default is this repository's own suite, and --on-github is "
