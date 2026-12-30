@@ -239,12 +239,14 @@ settings and the guard's lists. In any project that has roles. Do this alone.
 1. **Show each line** as it is and as it will be, and the push; a page to follow is read and shown the same way. Where
    the changed page has a template in the project, or `.claude/atrio/roles.json` holds the value, show that line too.
    Say what a newer release (section 6) would drop: `roles --replace` keeps of a role page the hook lines and the part
-   "This project", of an agent nothing; `copy --replace` puts the release's standard back, and a change to the
-   project's copy, `.claude/atrio/STANDARD.md`, is gone.
-2. **On the yes,** write: only the allowed text (section 5) under `.claude/`, in a file that `ceo_gated` in
-   `.claude/atrio.json` names, and in an instruction file (`CLAUDE.md`, `AGENTS.md`). Where the guard is armed, run
-   the project's `atrio_check.py` (in `.claude/atrio/tools/`, or in `tools/` where the programs live there). One
-   `FAIL` line may stand: after a change to it, `the project's own copy of the standard` differs from its record. That
-   is true and stops no merge; tell the CEO, and go on. On any other `FAIL` line put each line back as it was, then
-   report it. Nothing stays written and uncommitted.
-3. Commit the changed files by their paths and push, never by force, and write the record (section 5).
+   "This project", of an agent the hook lines only; `copy --replace` puts the release's standard back, and a change to
+   the project's copy, `.claude/atrio/STANDARD.md`, is gone.
+2. **On the yes,** write: only the allowed text (section 5) in a file that `governing` or `ceo_gated` in
+   `.claude/atrio.json` names (all of `.claude/` is governing), and in an instruction file (`CLAUDE.md`,
+   `AGENTS.md`). Where the guard is armed, run the project's `atrio_check.py` (in `.claude/atrio/tools/`, or in
+   `tools/` where the programs live there). One `FAIL` line may stand: after a change to it, `the project's own copy of
+   the standard` differs from its record. That is true and stops no merge; tell the CEO, and go on. On any other `FAIL`
+   line put each line back as it was, then report it. Nothing that git tracks stays written and uncommitted.
+3. Write the record (section 5). It also names each changed file that git ignores, such as
+   `.claude/settings.local.json`: that change holds on this machine only and is not committed. Commit the record and
+   the other changed files by their paths and push, never by force.

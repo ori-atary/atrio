@@ -224,10 +224,13 @@ def test_no_change_of_the_ceos_stays_uncommitted_or_is_lost_unread():
     assert '"%s"' % said in (HERE / "tools" / "atrio_check.py").read_text(encoding="utf-8")
     kept, back = write.index("`%s`" % said), write.index("On any other `FAIL` line")
     assert kept < back < write.index("put each line back as it was, then report")
-    assert "Nothing stays written and uncommitted" in write
-    for place in ("under `.claude/`", "`ceo_gated`", "instruction file"):  # check_invisible_text reads all three
+    assert "Nothing that git tracks stays written and uncommitted" in write
+    commit = write[write.index("3. Write the record"):]  # git add refuses an ignored path
+    assert "names each changed file that git ignores" in commit and "the other changed files by their paths" in commit
+    for place in ("`governing`", "`ceo_gated`", "instruction file"):  # check_invisible_text reads all three
         assert place in write[:kept], place
     assert "`copy --replace`" in before and "`roles --replace`" in before
+    assert "of an agent the hook lines only" in before  # atrio_adopt.renewed
     newer = flat(section("## 6. A newer release", "## 7. "))
     assert "each line of the CEO's own that would go" in newer[:newer.index("1. ")]
 
