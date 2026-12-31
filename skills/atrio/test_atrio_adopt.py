@@ -2247,6 +2247,8 @@ def test_settings_of_atrio_and_a_values_file_that_are_damaged_are_called_so(thei
     text = own(theirs)
     assert ".claude/atrio.json: cannot be read" in text
     assert ".claude/atrio/roles.json: cannot be read" in text and "no values file" not in text
+    put(theirs, ".claude/atrio.json", "{}")
+    assert ".claude/atrio.json: no values to compare with, so every entry is shown" in own(theirs)
 
 
 def test_the_hooks_of_a_settings_file_that_cannot_be_read_are_not_called_none(theirs):
@@ -2304,3 +2306,303 @@ def test_drop_own_refuses_a_standard_that_git_does_not_track(ruled, tmp_path):
     atrio_paths.run_git(commit_only, cwd=str(ruled), check=True, capture_output=True)
     with pytest.raises(ad.Stop, match="commit it first"):
         replace(ruled, HERE, drop_own=True)
+
+
+def test_keep_says_which_standard_the_record_now_holds(ruled):
+    assert keep(ruled) == ["unchanged  %s (the standard is the release's)" % RECORD_FILE]
+    change(ruled)
+    assert keep(ruled) == ["written    %s (the standard is the project's own)" % RECORD_FILE]
+    assert keep(ruled, LATER) == ["unchanged  %s (the project's own since 2030-01-05)" % RECORD_FILE]
+    (ruled / STANDARD).write_bytes((HERE / "STANDARD.md").read_bytes())
+    assert keep(ruled) == ["written    %s (the standard is the release's again)" % RECORD_FILE]
+
+
+GOOD_OWN = {"STANDARD.md": {"date": "2030-01-05", "release": "a" * 64}}
+
+
+@pytest.mark.parametrize("more", [
+    {"rules": None, "own": GOOD_OWN},
+    {"rules": {"STANDARD.md": 5}, "own": GOOD_OWN},
+    {"own": {"STANDARD.md": {"date": "2030-01-05", "release": 5}}},
+])
+def test_an_own_key_beside_odd_values_refuses_and_does_not_break_off(ruled, more):
+    put(ruled, RECORD_FILE, json.dumps(dict(recorded(ruled), **more)))
+    before = snapshot(ruled)
+    with pytest.raises(ad.Stop, match="the key own can't be read"):
+        ad.copy(str(ruled), out=quiet)
+    assert snapshot(ruled) == before
+
+
+def test_drop_own_puts_the_releases_standard_where_the_own_one_is_gone(ruled):
+    change(ruled)
+    keep(ruled)
+    (ruled / STANDARD).unlink()
+    replace(ruled, HERE, drop_own=True)
+    assert (ruled / STANDARD).read_bytes() == (HERE / "STANDARD.md").read_bytes() and "own" not in recorded(ruled)
+
+
+def test_a_second_copy_leaves_files_with_other_line_endings_as_they_are(ruled):
+    for name in ad.UNIT:
+        path = ruled / COPY / name
+        data = path.read_bytes()
+        unix = data.replace(b"\r\n", b"\n")
+        path.write_bytes(unix if b"\r\n" in data else unix.replace(b"\n", b"\r\n"))  # the other kind than here
+    before = snapshot(ruled)
+    ad.copy(str(ruled), out=quiet)
+    assert snapshot(ruled) == before
+
+
+def test_a_kept_standard_is_the_only_file_that_replace_calls_kept(ruled, tmp_path):
+    change(ruled)
+    keep(ruled)
+    lines = replace(ruled, standard_release(tmp_path, "8.2", b""))
+    assert [line.split()[1] for line in lines if line.startswith("kept")] == [STANDARD]
+    assert "copied     %smerge.py" % COPY in lines
+
+
+@pytest.mark.parametrize("record", [{"version": "1"}, {"files": []}])
+def test_drift_fails_on_a_record_that_lists_no_files(ruled, record):
+    put(ruled, RECORD_FILE, json.dumps(record))
+    out = []
+    assert not ad.drift(str(ruled), out=out.append)
+    assert out[3:] == ["FAIL  %s: absent or unreadable" % RECORD_FILE]
+
+
+def test_drift_holds_a_file_that_the_record_does_not_name_against_it(ruled):
+    rec = recorded(ruled)
+    del rec["files"]["merge.py"]
+    put(ruled, RECORD_FILE, json.dumps(rec))
+    out = []
+    assert not ad.drift(str(ruled), out=out.append)
+    assert "FAIL  merge.py: differs from the record; equals this skill's" in out
+
+
+def test_drift_calls_the_standard_alone_the_projects_own(ruled):
+    change(ruled)
+    keep(ruled)
+    out = []
+    assert ad.drift(str(ruled), out=out.append)
+    assert [line.split()[1] for line in out if "the project's own since" in line] == ["STANDARD.md:"]
+    assert "ok    merge.py: equals the record; equals this skill's" in out
+
+
+def a_folder_for_the_standard(root):
+    (root / STANDARD).unlink()
+    (root / STANDARD).mkdir()
+
+
+def test_a_folder_where_the_standard_belongs_is_damage(demo):
+    roles(demo)
+    a_folder_for_the_standard(demo)
+    assert first_lines(demo)[0] == "this project: a mix (damaged: %s)" % STANDARD
+
+
+def test_a_damaged_values_file_is_named_once(demo):
+    roles(demo)
+    put(demo, ".claude/atrio/roles.json", "{}")
+    line = first_lines(demo)[0]
+    assert line.startswith("this project: a mix (damaged: .claude/atrio/roles.json: missing key"), line
+    assert line.count("roles.json") == 1 and "nothing was written" not in line
+
+
+def test_the_marks_without_one_role_page_are_a_mix(demo):
+    roles(demo)
+    for rel in ad.role_page_files(str(demo)):
+        (demo / rel).unlink()
+    assert first_lines(demo)[0].startswith("this project: a mix (missing: a role page")
+
+
+MORE_NOT_A_PROGRAM = [
+    "/opt/a=b/%s" % PIECES[2],  # a sign before the last separator: no path for certain
+    "~/kZ9qPw+Vm7aa/%s" % PIECES[2],
+    '"/opt/%s %s"' % PIECES[:2],  # a space in the last part
+    "/opt/%s%s" % (PIECES[2], "x" * 64),  # longer than any program's name
+    "'q\\%s'; echo q\\%s" % (PIECES[2], PIECES[2]),  # quoted at first, so a text there
+]
+
+
+@pytest.mark.parametrize("command", MORE_NOT_A_PROGRAM)
+def test_no_name_is_shown_for_a_path_that_is_not_one_for_certain(theirs, command):
+    assert one_hook(theirs, command) == "no program name"
+
+
+def front(*lines):
+    return ad._hooks_of_front("name: x\n" + "".join(line + "\n" for line in lines))
+
+
+def test_a_frontmatter_hook_is_read_as_it_is_written():
+    assert front("hooks : {Stop: [a]}") == [("?", None, "command", None)]
+    assert front("x: {hooks: {}}") == [("?", None, "command", None)]  # named, though not at the line's start
+    assert front("description: none") == []
+
+    def commands(value):
+        return [hook[3] for hook in front("hooks:", "  Stop:", "    - hooks:", "        - command: " + value)]
+    assert commands("e /opt/tool e") == ["e /opt/tool e"]  # the same letter at both ends is no quote
+    assert commands('"$A" run x') == ['"$A" run x']  # a quote at one end only stays
+    assert commands("'a ''b'''") == ["a 'b'"]
+    assert commands('"a \\"b\\""') == ['a "b"']
+
+
+def test_a_blank_line_in_a_frontmatter_hides_and_shows_no_hook():
+    assert front("hooks:", "", "  Stop:", "    - hooks:", "        - command: a") == [("Stop", None, "command", "a")]
+    assert front("hooks:", "  Stop:", "    - hooks:", "        - command: |", "            first", "",
+                 "            command: not-one") == [("Stop", None, "command", "|")]
+
+
+def test_an_empty_command_before_compacting_is_named_as_a_gauge(theirs):
+    put(theirs, ".claude/agents/hooked.md", "---\nhooks:\n  PreCompact:\n    - hooks:\n        - command:\n---\nx\n")
+    commit(theirs)
+    assert "4. hook 1, in .claude/agents/hooked.md: a gauge of its own" in in_the_way(own(theirs))
+
+
+def test_an_empty_group_of_settings_is_still_named(theirs):
+    put(theirs, ".claude/settings.json", json.dumps({"env": {}}))
+    assert ".claude/settings.json, names only: env" in part(own(theirs), "settings")
+
+
+def test_a_setting_of_another_shape_than_atrios_is_shown_whole(demo):
+    roles(demo)
+    config = json.loads(read(demo, ".claude/atrio.json"))
+    config["write_allowlist"] = "all"
+    config["protected_branches"] = 5
+    config["integration_branch"] = ["a"]
+    config["our_key"] = {"c": 3}
+    config["paths"]["docs"] = {"b": 2}
+    put(demo, ".claude/atrio.json", json.dumps(config))
+    text = part(own(demo), "settings")
+    for line in ('write_allowlist: "all"', "protected_branches: 5", 'integration_branch: ["a"]', 'our_key: {"c": 3}',
+                 'paths.docs: {"b": 2}'):
+        assert "  " + line in text, line
+    assert "cannot be read" not in text
+
+
+def test_only_what_is_there_is_said_to_be_unreadable(theirs):
+    text = own(theirs)
+    assert "cannot be read" not in text and "  the project's own" not in part(text, "pages")
+    assert "not there" not in part(text, "pages")
+
+
+def test_own_in_a_project_without_a_page_says_none(bare):
+    assert part(own(bare), "pages").rstrip().split("\n")[-1] == "none"
+
+
+def test_own_names_as_a_handover_page_only_that_of_a_role(theirs):
+    skill_pages(theirs, {"p-tl-oldtonew": OWN_PAGE, "p-tl-reviewer": OWN_PAGE, "notes-oldtonew": OWN_PAGE})
+    text = part(own(theirs), "pages")
+    assert ".claude/skills/p-tl-oldtonew/SKILL.md: " in text
+    assert "p-tl-reviewer" not in text and "notes-oldtonew" not in text
+
+
+def test_a_page_without_frontmatter_and_another_page_with_this_project_are_compared_whole(demo):
+    roles(demo)
+    worker = ".claude/agents/demo-worker.md"
+    put(demo, TL_PAGE, "Only this.\n## This project\nHere.\n")
+    put(demo, worker, read(demo, worker) + "## This project\nOurs.\n")
+    text = own(demo)
+    assert "here: Only this." in page_of(text, TL_PAGE)
+    assert 'under "This project"' not in page_of(text, worker) and "here: Ours." in page_of(text, worker)
+
+
+@pytest.mark.parametrize("rules", [{}, {"STANDARD.md": "a" * 64}])
+def test_own_takes_a_record_that_does_not_fit_the_standard_there(ruled, rules):
+    put(ruled, RECORD_FILE, json.dumps(dict(recorded(ruled), rules=rules)))
+    if rules:
+        (ruled / STANDARD).unlink()
+    assert "change is not recorded" not in own(ruled)
+
+
+def test_own_says_nothing_of_a_record_that_is_not_there(ruled):
+    assert "the copy's record" not in own(ruled)  # nor of one that can be read
+    (ruled / RECORD_FILE).unlink()
+    assert "the copy's record" not in own(ruled)
+
+
+def test_own_goes_on_when_git_cannot_hash_the_pages(theirs, monkeypatch):
+    real = ad._git
+    monkeypatch.setattr(ad, "_git", lambda args, cwd: None if args[0] == "hash-object" else real(args, cwd))
+    assert "held by git" in part(own(theirs), "pages")
+
+
+def test_own_shows_no_change_where_nothing_changed(theirs):
+    assert "with changes" not in own(theirs)
+
+
+def test_an_instruction_file_that_is_not_utf8_is_said_once(theirs):
+    (theirs / "CLAUDE.md").write_bytes(b"\xff\n")
+    text = in_the_way(own(theirs))
+    assert "CLAUDE.md is not strict UTF-8" in text and "CLAUDE.md: not UTF-8" not in text
+
+
+def test_a_file_that_is_gone_from_the_disk_is_read_from_git_alone(theirs):
+    (theirs / ".claude/commands/ship.md").unlink()
+    assert "cannot be read" not in in_the_way(own(theirs))
+
+
+def test_a_link_is_not_followed_for_its_contents(theirs, monkeypatch):
+    put(theirs, ".claude/linked.txt", "a \u2014 b\n")  # not committed: only the file on the disk could show the dash
+    real = os.path.islink
+    monkeypatch.setattr(os.path, "islink", lambda path: str(path).endswith("linked.txt") or real(path))
+    assert "linked.txt" not in in_the_way(own(theirs))
+
+
+def test_a_name_that_the_rules_cannot_place_counts_as_governing(theirs, monkeypatch):
+    real = ad._git_list
+    monkeypatch.setattr(ad, "_git_list", lambda project, *args: (real(project, *args) or []) + ["a\\..\\b"]
+                        if args else real(project, *args))
+    assert in_the_way(own(theirs)).strip() == "none of the six things that are looked for"
+
+
+def test_the_guards_hook_before_compacting_is_no_gauge(theirs):
+    put(theirs, ".claude/settings.json", json.dumps({"hooks": hooks(("PreCompact", None, GUARD_COMMAND))}))
+    commit(theirs)
+    assert "4. " not in in_the_way(own(theirs))
+
+
+def test_a_copy_says_whether_it_wrote_the_record(project):
+    out = []
+    ad.copy(str(project), out=out.append)
+    assert out[-1].startswith("written    %s (version " % RECORD_FILE)
+    out = []
+    ad.copy(str(project), out=out.append)
+    assert out[-1] == "unchanged  %s" % RECORD_FILE
+
+
+@pytest.mark.parametrize("record", [None, [], {"rules": []}])
+def test_replace_keeps_a_changed_standard_where_the_record_cannot_vouch_for_it(ruled, record):
+    change(ruled)
+    if record is None:
+        (ruled / RECORD_FILE).unlink()
+    else:
+        put(ruled, RECORD_FILE, json.dumps(record))
+    before = snapshot(ruled)
+    with pytest.raises(ad.Stop, match="nobody ran `keep`"):
+        replace(ruled, HERE)
+    assert snapshot(ruled) == before
+
+
+def test_two_role_pages_of_three_that_name_the_standard_are_said_so(bare):
+    skill_pages(bare, {"p-cto": OLD_PAGE, "p-architect": OLD_PAGE, "p-tl": OWN_PAGE})
+    assert first_lines(bare)[0] == "this project: a mix (3 role pages; 2 of them name ATRIO's standard)"
+
+
+def test_no_script_is_shown_behind_a_program_that_is_no_interpreter(theirs):
+    put(theirs, ".claude/hooks/tell.py", "print()\n")
+    assert one_hook(theirs, "curl .claude/hooks/tell.py") == "program curl"
+
+
+def test_attributes_are_asked_of_instruction_files_alone(theirs):
+    put(theirs, ".gitattributes", ".claude/agents/helper.md filter=ours\n")
+    commit(theirs)
+    assert "has the attribute" not in in_the_way(own(theirs))
+
+
+def test_two_other_working_copies_are_counted_as_two(theirs, tmp_path):
+    for name in ("one", "two"):
+        atrio_paths.run_git(["worktree", "add", "-q", "--detach", str(tmp_path / name)], cwd=str(theirs), check=True,
+                            capture_output=True)
+    assert "6. 2 other working copies: " in in_the_way(own(theirs))
+
+
+def test_an_empty_settings_file_has_no_name_to_show(theirs):
+    put(theirs, ".claude/settings.json", "{}")
+    assert "names only" not in part(own(theirs), "settings")

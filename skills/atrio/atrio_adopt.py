@@ -565,8 +565,7 @@ def project_kind(project):
         try:
             role_values(project)
         except Stop as stop:
-            why = str(stop).replace("; nothing was written", "")
-            damaged.append(why if why.startswith(VALUES_FILE) else "%s (%s)" % (VALUES_FILE, why))
+            damaged.append(str(stop).replace("; nothing was written", ""))  # which names the file
     pages = {rel: _page_text(project, rel) for rel in role_page_files(project)}
     damaged += [rel for rel, text in pages.items() if text is None]
     if damaged:
@@ -717,7 +716,7 @@ def _front_matter(project, rel):
 
 def _hooks_of_front(front):
     """[(event, matcher, type, command)] of a frontmatter's `hooks`. Read by its lines, since there is no YAML reader
-    here: a command it cannot read is None, and then no word of it is shown."""
+    here: hooks that it cannot read at all are one with the command None, and no word of them is shown."""
     block = _HOOKS.search(front)
     if not block:
         return [("?", None, "command", None)] if re.search(r"\bhooks[\"']?[ \t]*:", front) else []
@@ -740,7 +739,7 @@ def _hooks_of_front(front):
         elif name == "matcher":
             matcher = value
         elif name == "command":
-            found.append((event, matcher, "command", value or None))
+            found.append((event, matcher, "command", value))
         elif name == "type" and value != "command":
             found.append((event, matcher, value, None))
     return found or [("?", None, "command", None)]
@@ -921,8 +920,8 @@ def _committed(project, pages):
     note of each file's time into the index, optional locks or not."""
     listed = _git(["ls-tree", "-r", "-z", "HEAD"], project) or ""  # none: a repository with no commit
     held = {name: meta.split()[2] for meta, _, name in (one.partition("\t") for one in listed.split("\0")) if name}
-    held = {rel: held[rel] for rel in pages if rel in held and os.path.isfile(os.path.join(project, *rel.split("/")))}
-    now = (_git(["hash-object", "--"] + list(held), project) or "").split("\n") if held else []
+    held = {rel: held[rel] for rel in pages if rel in held}
+    now = (_git(["hash-object", "--"] + list(held), project) or "").split("\n")
     return set(held), {rel for rel, sha in zip(held, now) if held[rel] != sha}
 
 
@@ -1057,7 +1056,7 @@ def _refused_files(project):
             klass = atrio_paths.classify(rel, {"paths": classes})
         except atrio_paths.PathError:
             klass = "governing"
-        if instruction or klass in merge.REQUIRED_PATTERNS:
+        if klass in merge.REQUIRED_PATTERNS:  # every instruction file is
             looked.append((rel, instruction))
             instructions += [rel] if instruction else []
     blobs = merge.read_blobs(project, sorted({held[rel][1].decode("ascii") for rel, _i in looked if rel in held}))
