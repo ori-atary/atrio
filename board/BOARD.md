@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-30 22:44 local.
+Refreshed: 2026-12-31 08:51 local.
 
 ## Decisions waiting
 
@@ -36,7 +36,7 @@ Done items are in `board/decisions/` and this file's history.
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `T-29`, `T-43` | Only your own final word turns talk into work, a tapped one too | Switched on, 30 December; one real talk shows it, then both are accepted |
-| `T-18`, `T-49`, `T-41`, `T-42`, `T-38` | Other projects get 2.10 (T-32, T-33, T-34, T-36, T-40 and T-44 are achieved) | T-18 is built and read by two; two live tries, then your go for two pages. T-49 is new, a small repair: two programs leave files behind that hold a machine path. T-50 is a second small repair after it. Then T-41, T-42, T-38 |
+| `T-18`, `T-49`, `T-41`, `T-42`, `T-38` | Other projects get 2.10 (T-32, T-33, T-34, T-36, T-40 and T-44 are achieved) | T-18 is achieved, on `main` since 31 December, 08:49, with your go for the two pages: a new project can take up 2.10. T-49 is being built, a small repair: two programs leave files behind that hold a machine path. T-50 is a second small repair after it. Then T-41, T-42, T-38 |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
 
