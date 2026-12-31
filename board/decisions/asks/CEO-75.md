@@ -4,11 +4,12 @@ id: CEO-75
 rev: 1
 short: what an organisation knows
 type: decision
-state: open
+state: answered
 request: none
 blocks: no
 private: no
 asked: 2026-12-31 09:17
+closed: 2026-12-31 11:12
 ---
 # Shall ATRIO ask each project what its organisation knows, before the release?
 
@@ -28,3 +29,7 @@ Nothing.
 
 ## Goes on without it
 All work.
+
+## Answer
+Choice: A, A small task before your two other projects move: every setup asks what comes from outside (what is forbidden, what must be reused, who must approve, where it is written down), and the reader is sent to those rules. With the docs comes one page, "What ATRIO needs to know", with one filled example.
+> An option that should be presented can be - no organisation restrictions
