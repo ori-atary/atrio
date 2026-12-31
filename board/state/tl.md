@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 10:30, the worker of T-41 has read and planned and built nothing yet; its two questions are answered. Seat generation 4.
+Last event covered: 2026-12-31, 10:35, handed over in place; the worker of T-41 builds since then by its plan. Seat generation 4.
 
 ## In work
-- **T-41** (`board/tasks/TE-1/T-41.md`, 2 x 2, risky, design `docs/consults/T-41.md` to its last part). Worktree `.worktrees/T-41`, branch `issue/T-41`, head a80c3b2e, an empty commit whose message is the worker's plan; not pushed. Worker `aeff8124f491364f8`, idle; brief `<scratch>/t41-brief.md`, my answers at its end.
-  - **First after the hand-over:** write to that worker: "your plan is good; my answers stand at the end of the brief; build it now, from its first step". Is the id refused, a fresh `atrio-worker` with the same brief and the branch.
+- **T-41** (`board/tasks/TE-1/T-41.md`, 2 x 2, risky, design `docs/consults/T-41.md` to its last part). Worktree `.worktrees/T-41`, branch `issue/T-41`, head a80c3b2e, an empty commit whose message is the worker's plan; not pushed. Brief `<scratch>/t41-brief.md`, my answers at its end.
+  - *The worker builds since 10:35* (`aeff8124f491364f8`, resumed with my answers). When its report comes: go on at "Next". Has it ended without one, or is its id refused: a fresh `atrio-worker` with the same brief and the branch.
   - **Next:** read the worker's list of what it did not build against the ticket and the design; push after the private search; two readers (the second on `fable`); the public check; **the CEO's go for `skills/atrio/SKILL.md` at the exact head, through the CTO**; the merge.
 - **T-18** (8723d197) **and T-49** (372e3730) are merged and built, not accepted yet. `<scratch>/t18-live` stays until T-18 is accepted.
 - **The order (the CTO, 31 December):** the bench TL's second run has been going since 09:32, to 14:32 at the latest. T-41 is built meanwhile; T-50's whole run and merge come after their END.
