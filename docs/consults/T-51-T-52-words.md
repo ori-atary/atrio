@@ -1,12 +1,13 @@
-# The new words for risky work: T-51 and T-52
+# The new words for risky work, and one line for T-59
 
-A draft for the CEO's one window, by the Architect, 2026-12-31. The words marked **T-51** can still change after the trial on T-42; those marked **T-52** stand. Nothing of it is in force. The reasons: `docs/consults/T-51.md` and `docs/consults/T-52.md`.
+A draft for the CEO's one window, by the Architect, 2026-12-31. The words marked **T-51** can still change after the trial on T-42; those marked **T-52** and **T-59** stand. Nothing of it is in force. The reasons: `docs/consults/T-51.md`, `docs/consults/T-52.md` and the ticket of T-59.
 
 ## What changes for you
 1. **A risky task is held against what a single session would have built.** You see in the ticket what that session did better, and what became of it.
 2. **You hear that a task is finished before the papers are written.** For a few minutes the project file is behind what you were told.
 3. **A window that you open is ready, and waits for you.** It begins no work that it found by itself. The Team Lead still takes the next task from your queue.
 4. Two readers work at the same time, and the Team Lead prepares while a design is written. You notice only that it takes less time.
+5. **The reader holds each change against what the organisation around a project demands,** too. Your answers at the set-up stand in the project's profile, under "Hard rules" (T-59).
 
 **What stays:** no code before the design, two readers for risky work, both check the mends, your yes to these rules and to each release.
 
@@ -141,6 +142,14 @@ Our own pages and their templates for other projects get the same words. What is
   > **For a risky task write the plain session's text too:** what the CEO and the CTO want of it, its limits, the rules of the project and the machine; nothing that you found out or decided. The CTO holds it against the ticket.
 
 ### Reader
+
+- **T-59**, in place of
+
+  > Does it go against a decision (`board/decisions/`) or a border (`docs/architecture.md`)?
+
+  comes:
+
+  > Does it go against a decision (`board/decisions/`), a border (`docs/architecture.md`) or a rule that the project or the organisation around it sets (`.claude/atrio/PROFILE.md`, "Hard rules")? Where a rule stands elsewhere and only its place is named, read it there; if you can't, say so under what you did not check.
 
 - **T-52**, in place of
 
