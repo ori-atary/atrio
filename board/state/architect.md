@@ -12,7 +12,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - **After the trial on T-42:** bring the words page up to date. `architect-scripts/words_51_52.py` makes it (`check`, `page`, `apply`); change the words there, never on the page. T-51 then builds `tools/atrio_plain.py` from the trial script, before the CEO's window: the Team Lead's page names it, and two tests ask for it.
 - **The CTO decides on T-42's numbers** whether the comparison runs beside the two readers once T-55 has its three tasks. My advice: yes, else it eats what two readers at once save.
 
-**3. T-41 is being built.** How a project's own change to its standard is recorded (`keep`, the key `own`, `--drop-own`) stands at the end of `docs/consults/T-41.md` (`2400aa0d`); read in the code, not tried. When it is merged: rule 2 and the row on `upstream.json` in `docs/architecture.md`.
+**3. T-41 is being built.** How a project's own change to its standard is recorded (`keep`, the key `own`, `--drop-own`) stands at the end of `docs/consults/T-41.md` (`2400aa0d`); read in the code, not tried. Below it: a hook's command is not shown in full, since a secret may stand in it. When it is merged: rule 2 and the row on `upstream.json` in `docs/architecture.md`.
 
 **4. T-50** (private, from my `tickets/item-223.md`) comes after T-41. The bench's ATRIO is pinned: no repair goes in there, and nothing of its subject into a public file.
 
