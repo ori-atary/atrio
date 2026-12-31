@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 18:23 local. T-41 at 2b1cc3a5: the first reader PASS, the fresh second one FAIL with three small must-fixes, its first FAIL, so one failed round stands, not two. The Team Lead mends; then both check.
+Last event covered: 2026-12-31 19:32 local. T-41 mended at af3f5e93 (one failed round stands); the public check of the head before was red by two tests, mended. The Team Lead hands over in place, then both readers check. The CEO's final word on "One job stays whole" is awaited; "ship it" still counts after short messages of mine, "do it" only as the very next one.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
