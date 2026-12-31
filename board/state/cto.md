@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 23:27 local. The CEO's go for T-41 is recorded (`board/decisions/`, go-t-41); the Team Lead merges c89716e3. T-50: whole run green, both readers read. "Restart now" for VS Code only when no merge and no reader runs; the CEO has the steps. CEO-76 is open.
+Last event covered: 2026-12-31 23:30 local. The CEO's go for T-41 is recorded; on the CEO's question the Architect read the finished page too: it fits. The Team Lead merges c89716e3 now. T-50: its first reader says FAIL (its first; sentences of the docs), the second reads. "Restart now" for VS Code only when no merge and no reader runs; the CEO has the steps. CEO-76 is explained to the CEO, the answer is open.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -23,6 +23,7 @@ Last event covered: 2026-12-31 23:27 local. The CEO's go for T-41 is recorded (`
 9. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (yes: CEO-6).
 
 ## Waiting for
+- **Before each question for a go on a page of the CEO's:** the Architect has read the finished text, and the question says so (the CEO asked, T-41).
 - **The CEO:** CEO-76, then one line to the Architect (A: the sentence goes onto the page of words with a label of its own); whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
 - **The Team Lead:** T-50, being built; T-41's merge after the go. It tells me when anything holds it up for more than 15 minutes.
 - **The bench TL:** nothing owed.
