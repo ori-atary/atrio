@@ -666,12 +666,13 @@ def _program_name(project, command, word):
     name = re.split(r"[/\\]", rest)[-1]
     if not _PROGRAM.fullmatch(name):
         return None
-    if root:
+    if root and root.group().strip("~."):
+        return name  # behind a variable or a drive, quoted or not
+    # a word in quotes is a text to PowerShell, and a key may begin with a slash: so it stands there without them
+    bare = re.search(r"(?<![^\s;])%s(?![^\s;&|<>()])" % re.escape(word), command)
+    if bare and bare.start() == command.find(word) and (root or not re.search(r"[/\\]", word)):
         return name
-    if "/" in word or "\\" in word:  # not rooted: surely a path only where the project has that file
-        return name if _project_file(project, word) else None
-    # a bare word that stands in quotes is a text to PowerShell, not a program
-    return name if re.search(r"(?<![^\s;])%s(?![^\s;&|<>()])" % re.escape(word), command) else None
+    return name if _project_file(project, word) else None  # else surely a path only where the project has that file
 
 
 def _script(project, words):
@@ -698,8 +699,8 @@ def _program(project, command):
         return None, None
     while words and _ASSIGNMENT.match(words[0]):
         word = words.pop(0)
-        if word.count("{") != word.count("}"):
-            return None, None  # `A=${B:-some words}` falls apart at its spaces
+        if word.count("{") != word.count("}") or _ASSIGNMENT.fullmatch(word):
+            return None, None  # `A=${B:-some words}` falls apart at its spaces; behind `A= ` the value may stand
     if not words or words[1:2] and words[1].startswith("="):  # `$t = x` sets a variable and runs nothing
         return None, None
     name = _program_name(project, command, words[0])
@@ -1102,7 +1103,7 @@ def _in_the_way(project, hooks, out):
     out("== what stands in the way of a move")
     points = []
     asked = _git_list(project) is not None
-    ignored = ["%s" % rel for rel in role_page_files(project)
+    ignored = [rel for rel in role_page_files(project)
                if _git(["check-ignore", "-q", rel], project) is not None]
     points.append((1, ignored, "git ignores this role page, so git gives no way back"))
     if not asked:

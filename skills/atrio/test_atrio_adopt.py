@@ -2418,6 +2418,12 @@ MORE_NOT_A_PROGRAM = [
     '"/opt/%s %s"' % PIECES[:2],  # a space in the last part
     "/opt/%s%s" % (PIECES[2], "x" * 64),  # longer than any program's name
     "'q\\%s'; echo q\\%s" % (PIECES[2], PIECES[2]),  # quoted at first, so a text there
+    "'%s'; echo %s" % (PIECES[2], PIECES[2]),
+    "'/a/%s' | ./send.ps1" % PIECES[2],  # a key may begin with a slash, and a quoted text is no path for certain
+    '"~/a/%s", 1 | ./send.ps1' % PIECES[2],
+    "'./a/%s' -replace 'a', 'b'" % PIECES[2],
+    "A= %s run" % PIECES[2],  # a slip of the pen: the value stands behind the space
+    "A= /a/%s run" % PIECES[2],
 ]
 
 
