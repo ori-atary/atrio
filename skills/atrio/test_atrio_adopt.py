@@ -1478,9 +1478,13 @@ def test_own_on_2_10_shows_what_differs_from_atrios_text_above_and_below_this_pr
 
 
 def test_the_hooks_that_arming_wrote_are_no_difference_of_a_page(demo):
+    """The hooks are written by the same functions as `arm` uses, without its run of the check: that run starts the
+    guard under time limits, and this test has no use for it. Arming as a whole is tried elsewhere."""
     roles(demo)
-    code, out = arm_it(demo)
-    assert code == 0, "\n".join(out)
+    check, rel = ad._unit("atrio_check"), COPY + "atrio_guard.py"
+    changes = [ad.settings_with_hooks(str(demo), {"PreToolUse": [check.settings_entry(rel)]})[:2]]
+    changes += [ad.role_with_hooks(str(demo), "demo-" + seat, check.role_hooks(rel, "demo-" + seat)) for seat in SEATS]
+    ad.write_all(changes)
     text = own(demo)
     assert "  ATRIO's text, nothing added" in page_of(text, CTO_PAGE)
     assert GUARD_COMMAND in part(text, "settings")  # the guard's hook is shown whole
