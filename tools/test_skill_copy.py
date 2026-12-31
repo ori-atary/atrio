@@ -6,6 +6,7 @@ search for private text, the setup check and the programs that the role pages ca
 names the guard. This test fails when the two differ, compared with CRLF folded to LF (a Windows checkout may hold
 either), and when the skill's folder holds anything but the unit.
 """
+import ast
 import os
 import subprocess
 import sys
@@ -73,6 +74,18 @@ def test_a_program_of_the_copy_leaves_no_compiled_file(name, tmp_path):
                           encoding="utf-8", errors="replace", timeout=60)
     assert "Traceback" not in proc.stderr, proc.stderr  # one that fell over at an import would leave nothing either
     assert sorted(os.listdir(str(tmp_path))) == sorted(UNIT)
+
+
+@pytest.mark.real_checkout
+@pytest.mark.parametrize("name", UNIT)
+def test_a_program_that_imports_a_neighbour_writes_no_compiled_file(name):
+    """The start above ends at the usage error: an import inside a function runs only when the program does its work."""
+    source = (COPY / name).read_text(encoding="utf-8")
+    nodes = list(ast.walk(ast.parse(source)))
+    imported = {alias.name for node in nodes if isinstance(node, ast.Import) for alias in node.names}
+    imported |= {node.module for node in nodes if isinstance(node, ast.ImportFrom)}
+    if imported & {each[:-len(".py")] for each in UNIT}:
+        assert "\nsys.dont_write_bytecode = True" in source
 
 
 def test_folding_takes_crlf_to_lf_only(tmp_path):
