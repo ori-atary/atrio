@@ -49,6 +49,7 @@ import sys
 import tempfile
 import unicodedata
 
+sys.dont_write_bytecode = True  # it runs from a project's copy too, and leaves no __pycache__ there
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atrio_paths  # noqa: E402
 
