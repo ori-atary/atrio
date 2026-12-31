@@ -56,7 +56,8 @@ Else go by the kind:
   its own in a settings file. With one of these and no `.claude/atrio/roles.json`, the project has roles already, and
   this command does not move them: say so, name what you found, and stop. Nothing is written. Else go on: a setup that
   broke off before `roles` is of this kind too, and section 4 runs again. Show what `own` lists under "what stands in
-  the way of a move". What stands under its point 2 would stop every merge: mend it on the CEO's word before the setup.
+  the way of a move". What stands under its point 2 would stop every merge: put its mend on the page of section 3, so
+  that it is made on the CEO's yes and committed with the setup.
 - **On old ATRIO words, with roles of its own, or a mix:** this command does not move it. Say why, with `drift`'s third
   line and, for a mix, what its first line names. Show what `own` lists under "what stands in the way of a move". Then
   end there. Nothing is written. (Section 7 alone may still be asked for.)
@@ -162,7 +163,8 @@ as lines to add.
 Record `git status --porcelain --ignored --untracked-files=all` first. Run each command from the project's root. A
 `STOP` line ends the step: read it, and mend what it names, on the CEO's word where that changes what the page said.
 
-1. **The repository.** With none, `git init`. With no commit, `git commit --allow-empty -m "Start"`. Where
+1. **The repository.** With none, `git init`; then run `own` (section 1, step 1), which needs a repository, and add the
+   mends for its point 2 to the page, on the CEO's word. With no commit, `git commit --allow-empty -m "Start"`. Where
    `git check-ignore -q .claude/settings.local.json` fails, add that path to `.gitignore`. Where the branch takes pull
    requests only: `git checkout -b work <branch>` and `git push -u origin work`; the main checkout stays on `work`.
 2. **The values,** written to `.claude/atrio/roles.json`; the head of `<skill>/atrio_adopt.py` says what each means.

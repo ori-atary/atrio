@@ -1663,6 +1663,12 @@ def a_dash_that_only_git_still_holds(root):
     put(root, ".claude/agents/helper.md", "mended, not committed\n")
 
 
+def test_a_file_that_git_holds_as_it_lies_there_is_named_once(theirs):
+    a_dash_in_an_agent(theirs)
+    commit(theirs)
+    assert in_the_way(own(theirs)).count(".claude/agents/helper.md: U+2014") == 1
+
+
 def another_working_copy(root):
     atrio_paths.run_git(["worktree", "add", "-q", "-b", "side", str(root.parent / "side")], cwd=str(root), check=True,
                         capture_output=True)
@@ -2032,7 +2038,10 @@ NOT_A_PROGRAM = [
 PROGRAMS = [
     ("curl -s https://x.invalid", "curl"),
     ('A=1 "C:/Program Files/Git/bin/bash.exe" -c x', "bash.exe"),
-    (r'"C:\tools\notify.exe" --quiet', "notify.exe"),
+    ("C:/tools/notify.exe --quiet", "notify.exe"),
+    ("'/opt/py/python3.14' -V", "python3.14"),
+    ('"$HOME/bin/node" x.js', "node"),
+    ("$ATRIO_PY -I x", "$ATRIO_PY"),
     ("/usr/local/bin/notify", "notify"),
     ("~/bin/notify", "notify"),
     ("./notify.sh", "notify.sh"),
@@ -2424,6 +2433,14 @@ MORE_NOT_A_PROGRAM = [
     "'./a/%s' -replace 'a', 'b'" % PIECES[2],
     "A= %s run" % PIECES[2],  # a slip of the pen: the value stands behind the space
     "A= /a/%s run" % PIECES[2],
+    "'$%s' | ./send.ps1" % PIECES[2],  # in quotes nothing is certain, whatever the text begins with
+    "\\$%s run" % PIECES[2],
+    "'$a/%s' | ./send.ps1" % PIECES[2],
+    "'${a}/%s' | ./send.ps1" % PIECES[2],
+    "'$a\\%s' | ./send.ps1" % PIECES[2],
+    "'x:/%s' | ./send.ps1" % PIECES[2],
+    '"$a/%s" | ./send.ps1' % PIECES[2],
+    '"C:\\a\\%s" --quiet' % PIECES[2],
 ]
 
 
@@ -2523,10 +2540,81 @@ def test_own_says_nothing_of_a_record_that_is_not_there(ruled):
     assert "the copy's record" not in own(ruled)
 
 
-def test_own_goes_on_when_git_cannot_hash_the_pages(theirs, monkeypatch):
+def git_in(root, *args):
+    atrio_paths.run_git(list(args), cwd=str(root), check=True, capture_output=True)
+
+
+def test_own_calls_no_page_held_when_git_cannot_say_whether_it_changed(theirs, monkeypatch):
     real = ad._git
-    monkeypatch.setattr(ad, "_git", lambda args, cwd: None if args[0] == "hash-object" else real(args, cwd))
-    assert "held by git" in part(own(theirs), "pages")
+    monkeypatch.setattr(ad, "_git", lambda args, cwd: None if "status" in args else real(args, cwd))
+    text = own(theirs)
+    assert "held by git" not in part(text, "pages")
+    assert ".claude/agents/helper.md: 2 lines, git could not be asked" in text
+    assert "1. git could not be asked whether it ignores a role page" in in_the_way(text)
+
+
+def test_a_page_that_git_calls_clean_is_not_called_changed(theirs):
+    """Committed with CRLF, then read in a checkout with the usual setting of Git for Windows."""
+    (theirs / ".claude/agents/helper.md").write_bytes(b"one\r\ntwo\r\n")
+    git_in(theirs, "-c", "core.autocrlf=false", "add", "-A")
+    git_in(theirs, "-c", "core.autocrlf=false", "commit", "-qm", "crlf")
+    git_in(theirs, "config", "core.autocrlf", "true")
+    assert ".claude/agents/helper.md: 2 lines, held by git\n" in own(theirs)
+
+
+def test_one_changed_page_of_very_many_is_named(theirs):
+    names = [".claude/agents/%s-%03d.md" % ("a" * 100, number) for number in range(300)]  # no command line holds them
+    for name in names:
+        put(theirs, name, "x\n")
+    commit(theirs)
+    put(theirs, names[170], "changed\n")
+    text = own(theirs)
+    assert names[170] + ": 1 line, held by git, with changes that are not committed" in text
+    assert text.count("changes that are not committed") == 1 and names[171] + ": 1 line, held by git\n" in text
+
+
+def test_a_new_page_is_named_where_git_is_set_to_hide_new_files(theirs):
+    put(theirs, ".claude/agents/new.md", "x\n")
+    git_in(theirs, "config", "status.showUntrackedFiles", "no")
+    assert ".claude/agents/new.md: 1 line, not committed" in own(theirs)
+
+
+def test_a_page_that_was_moved_is_said_by_its_new_name(theirs):
+    commit(theirs)
+    git_in(theirs, "mv", ".claude/agents/helper.md", ".claude/agents/moved.md")
+    assert ".claude/agents/moved.md: 2 lines, staged and never committed" in own(theirs)
+
+
+def test_own_leaves_gits_index_alone_when_only_the_time_of_a_page_changed(theirs):
+    commit(theirs)
+    index = theirs / ".git/index"
+    os.utime(theirs / ".claude/agents/helper.md", (1000000000, 1000000000))  # git would note the new time there
+    before = index.read_bytes()
+    assert ".claude/agents/helper.md: 2 lines, held by git\n" in own(theirs)
+    assert index.read_bytes() == before
+
+
+def test_a_page_in_the_middle_of_a_merge_is_not_called_clean(theirs):
+    page = ".claude/agents/both.md"
+    git_in(theirs, "branch", "side")
+    put(theirs, page, "here\n")
+    commit(theirs)
+    git_in(theirs, "checkout", "-q", "side")
+    put(theirs, page, "there\n")
+    commit(theirs)
+    assert atrio_paths.run_git(["merge", "-q", "-"], cwd=str(theirs), capture_output=True).returncode  # both added it
+    assert page + ": 5 lines, held by git, with changes that are not committed" in own(theirs)
+
+
+def test_a_page_in_a_repository_of_its_own_is_not_called_held(theirs):
+    inner = theirs / ".claude/skills/p-architect"
+    put(inner, "SKILL.md", "x\n")
+    git_in(inner, "init", "-q")
+    git_in(inner, "add", "-A")
+    git_in(inner, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "inner")
+    assert ".claude/skills/p-architect/SKILL.md: 1 line, not committed" in own(theirs)
+    git_in(theirs, "add", "-A")  # git takes it as a submodule now
+    assert ".claude/skills/p-architect/SKILL.md: 1 line, not held by this repository" in own(theirs)
 
 
 def test_own_shows_no_change_where_nothing_changed(theirs):

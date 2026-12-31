@@ -31,8 +31,8 @@ Three lists, from `atrio_adopt.py own`. It judges nothing.
 - **Pages:** each role page, agent and command, with its lines, its headings and whether git holds it. No program can
   say which sentence of an old page is yours, so read them with the window.
 - **Settings:** what `.claude/atrio.json` and `.claude/roleopt.json` hold beyond ATRIO's, and each hook with a number.
-  Of a hook that is not ATRIO's only the program's name is shown, and a script of your project behind it. Of all other
-  settings only the names. A secret may stand in the rest.
+  Of a hook that is not ATRIO's only the program's name is shown, where that is certain, and a script of your project
+  behind it. Of all other settings only the names. A secret may stand in the rest.
 - **What stands in the way of a move:**
   1. A role page that git ignores. There is no way back by git.
   2. A file that the merge tool refuses at each merge, so every merge would stop:

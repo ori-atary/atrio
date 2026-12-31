@@ -58,11 +58,12 @@
          role page, agent and command with its lines, headings and whether git holds it; on 2.10 also the lines that
          differ from the templates filled with the project's values. The settings: what atrio.json and roleopt.json
          hold beyond ATRIO's, each hook with a number (the guard's and the shared gauge's with their command, of
-         another only the program's name and a script of the project behind it), and of all other settings only the
-         names. What stands in the way of a move: a role page that git ignores; a file the merge tool refuses at each
-         merge (a sign it does not allow, an instruction file with an `@` that may be an import or with a `filter` or
+         another only the program's name, where that is certain, and a script of the project behind it), and of all
+         other settings only the names. What stands in the way of a move: a role page that git ignores; what the merge
+         tool refuses at each merge (an atrio.json that it does not take, a sign it does not allow, a submodule in a
+         governed place, an instruction file with an `@` that may be an import or with a `filter` or
          `working-tree-encoding` attribute); a hook or setting at which `arm` stops; a gauge of its own; records on
-         another branch; other working copies.
+         another branch; other working copies. What it could not read or ask git, it says.
   arm    runs the copy's check `--before-arming` and goes on only on its exit 0; writes exactly what
          `--print-hooks` prints (the `PreToolUse` key into `.claude/settings.json`, the `hooks` block into each role
          skill's frontmatter), keeping every byte already in those files; then runs the check with no option and
@@ -625,7 +626,8 @@ _GAUGE_COMMAND = re.compile(
     r'|[a-z-]+ \|\| exit 1)')
 _SHARED_GAUGE = re.compile(r"(?:compaction-roleopt|atrio[/\\]+gauge)[/\\]+roleopt_gauge\.py")
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\+?=")
-# A program's name is shown only where the first word is made of nothing but what a program's path is made of: letters,
+# A program's name is shown only where the first word stands there without quotes, or names a file of the project or a
+# known interpreter; and only where it is made of nothing but what a program's path is made of: letters,
 # digits, `_`, `.`, `-`, the two separators, in front of the first one a variable, a drive or `~`, and a space in such a
 # rooted path alone. No other sign belongs to one: an assignment, a key, a list or a text of any shell is written with
 # `=`, `+`, `:`, quotes or brackets, and each of these gives no name.
@@ -657,8 +659,12 @@ def _project_file(project, word):
 
 def _program_name(project, command, word):
     """The name of the program that `word`, the first of the command, stands for; None where it is not surely one."""
+    def stands(quote):
+        """The word's first place in the command is one of its own, in these quotes or in none."""
+        place = re.search(r"(?<![^\s;])%s%s%s(?![^\s;&|<>()])" % (quote, re.escape(word), quote), command)
+        return bool(place) and place.start() + len(quote) == command.find(word)
     if re.fullmatch(_VARIABLE, word):
-        return word  # a variable's name is no value
+        return word if stands("") or stands('"') else None  # a variable's name is no value; in ' ' it is a text
     root = _PATH_ROOT.match(word)
     rest = word[root.end():] if root else word
     if not _PATH_REST.fullmatch(rest):
@@ -666,13 +672,10 @@ def _program_name(project, command, word):
     name = re.split(r"[/\\]", rest)[-1]
     if not _PROGRAM.fullmatch(name):
         return None
-    if root and root.group().strip("~."):
-        return name  # behind a variable or a drive, quoted or not
-    # a word in quotes is a text to PowerShell, and a key may begin with a slash: so it stands there without them
-    bare = re.search(r"(?<![^\s;])%s(?![^\s;&|<>()])" % re.escape(word), command)
-    if bare and bare.start() == command.find(word) and (root or not re.search(r"[/\\]", word)):
+    if stands("") and (root or not re.search(r"[/\\]", word)):
         return name
-    return name if _project_file(project, word) else None  # else surely a path only where the project has that file
+    # In quotes it may be a text, whatever it begins with: PowerShell reads it so. Then the name must be known already.
+    return name if _INTERPRETER.fullmatch(name) or _project_file(project, word) else None
 
 
 def _script(project, words):
@@ -916,14 +919,29 @@ def _difference(ours, theirs, role_page):
     return out or ["  ATRIO's text, nothing added"]
 
 
-def _committed(project, pages):
-    """(the pages that the last commit holds, those of them that differ from it). Not by `git diff`, which writes git's
-    note of each file's time into the index, optional locks or not."""
-    listed = _git(["ls-tree", "-r", "-z", "HEAD"], project) or ""  # none: a repository with no commit
-    held = {name: meta.split()[2] for meta, _, name in (one.partition("\t") for one in listed.split("\0")) if name}
-    held = {rel: held[rel] for rel in pages if rel in held}
-    now = (_git(["hash-object", "--"] + list(held), project) or "").split("\n")
-    return set(held), {rel for rel, sha in zip(held, now) if held[rel] != sha}
+def _held_by_git(project, pages):
+    """{page: what git says of it}, or None where git could not be asked. By git's own status, never worked out here:
+    git alone knows how it holds a file's line ends. Not by `git diff`, which writes git's note of each file's time
+    into the index, optional locks or not."""
+    tracked = _git_list(project)
+    status = _git(["--no-optional-locks", "status", "--porcelain=v2", "-z", "--no-renames", "--untracked-files=all",
+                   "--ignored=traditional", "--", ".claude"], project)
+    if tracked is None or status is None:
+        return None
+    states = {}  # a page out of the index that lies there still comes twice: the second time as what it is now
+    for entry in filter(None, status.split("\0")):
+        if entry[0] in "?!":
+            states[entry[2:]] = "not committed" if entry[0] == "?" else "ignored by git"
+        else:  # `1 XY sub mH ...`, and `u` with two fields more; mH is the mode in the last commit
+            fields = entry.split(" ", 10 if entry[0] == "u" else 8)
+            states[fields[-1]] = ("staged and never committed" if fields[3] == "000000" and entry[0] == "1"
+                                  else "held by git, with changes that are not committed")
+    whole = tuple(name for name in states if name.endswith("/"))  # a repository inside this one is one entry
+    said = {}
+    for rel in pages:
+        around = next((name for name in whole if rel.startswith(name)), rel)
+        said[rel] = states.get(around, "held by git" if rel in tracked else "not held by this repository")
+    return said
 
 
 def _own_pages(project, kind, values, skill, out):
@@ -933,8 +951,7 @@ def _own_pages(project, kind, values, skill, out):
                 if rel.split("/")[-2].endswith("-oldtonew") and _is_role(rel.split("/")[-2][:-len("-oldtonew")])]
     pages = sorted(set(roles_there + handover + _files(project, ".claude/agents", "**/*.md")
                        + _files(project, ".claude/commands", "**/*.md")))
-    tracked = _git_list(project)
-    committed, changed = _committed(project, pages)
+    held = _held_by_git(project, pages)
     ours = {}
     if kind == "on 2.10":
         ours = {rel: (text, role_page) for _t, rel, text, role_page
@@ -946,15 +963,8 @@ def _own_pages(project, kind, values, skill, out):
     for rel in pages:
         text = _page_text(project, rel)
         lines = _page_lines(text)
-        if tracked is None:
-            held = "git could not be asked"
-        elif rel not in tracked:
-            held = "ignored by git" if _git(["check-ignore", "-q", rel], project) is not None else "not committed"
-        elif rel in committed:
-            held = "held by git" + (", with changes that are not committed" if rel in changed else "")
-        else:
-            held = "staged and never committed"
-        out("%s: %s, %s" % (rel, _counted(len(lines), "line") if text is not None else "not UTF-8", held))
+        out("%s: %s, %s" % (rel, _counted(len(lines), "line") if text is not None else "not UTF-8",
+                            "git could not be asked" if held is None else held[rel]))
         found = _headings(text) if text else []
         if found:
             out("  headings: " + "; ".join(found))
@@ -1102,11 +1112,10 @@ def _in_the_way(project, hooks, out):
     """The six things that stand in the way of a move, each with its reason."""
     out("== what stands in the way of a move")
     points = []
-    asked = _git_list(project) is not None
-    ignored = [rel for rel in role_page_files(project)
-               if _git(["check-ignore", "-q", rel], project) is not None]
+    held = _held_by_git(project, role_page_files(project))
+    ignored = [rel for rel, said in (held or {}).items() if said == "ignored by git"]
     points.append((1, ignored, "git ignores this role page, so git gives no way back"))
-    if not asked:
+    if held is None:
         points.append((1, ["git could not be asked whether it ignores a role page"], "so none is called clean"))
     points.append((2, _refused_files(project),
                    "the merge tool checks this at each merge, so every merge would stop once the project is set up"))
