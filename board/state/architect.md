@@ -5,20 +5,20 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 **No page is half written, no agent runs, nobody waits for an answer of mine.**
 
-**1. Push nothing outside `board/` until the Team Lead writes that T-49's merge has ended** (asked 2026-12-31, about 09:55).
+**1. T-49 is merged** (`372e3730`), docs may be pushed again. Its reader's line for `docs/trust.md` I left out: two tests in `tools/test_skill_copy.py` hold it for every program that travels.
 
 **2. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). My designs are in, and the CTO agreed: `docs/consults/T-51.md` (a plain session builds beside the team), `T-52.md` (four changes of words, no program), `T-58.md` (one program). The words of T-51 and T-52, old beside new: `T-51-T-52-words.md`, a draft; the CTO reads it whole before the CEO does.
 - **Private `plain/`:** for T-42, T-58 and T-38 each a start sheet and the plain session's task; `compare.md` is the order for the comparing reader. The script: `architect-scripts/plain_trial.py`. Tried: copy, check, pair. **Not tried: the start.** The Team Lead's probe comes first; if it is not plain, they write to me, and I design again.
 - **After the trial on T-42:** bring the words page up to date. `architect-scripts/words_51_52.py` makes it (`check`, `page`, `apply`); change the words there, never on the page. T-51 then builds `tools/atrio_plain.py` from the trial script, before the CEO's window: the Team Lead's page names it, and two tests ask for it.
 - **The CTO decides on T-42's numbers** whether the comparison runs beside the two readers once T-55 has its three tasks. My advice: yes, else it eats what two readers at once save.
 
-**3. T-41 comes after T-49.** How a project's own change to its standard is recorded (`keep`, the key `own`, `--drop-own`) stands at the end of `docs/consults/T-41.md` (`2400aa0d`); read in the code, not tried. When it is merged: rule 2 and the row on `upstream.json` in `docs/architecture.md`.
+**3. T-41 is being built.** How a project's own change to its standard is recorded (`keep`, the key `own`, `--drop-own`) stands at the end of `docs/consults/T-41.md` (`2400aa0d`); read in the code, not tried. When it is merged: rule 2 and the row on `upstream.json` in `docs/architecture.md`.
 
 **4. T-50** (private, from my `tickets/item-223.md`) comes after T-41. The bench's ATRIO is pinned: no repair goes in there, and nothing of its subject into a public file.
 
 **5. The made-up project** ran on 2026-12-31 with T-18 in it: all as wanted. Again after T-41 and T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
 
-**The next look at the whole** counts from `d12ab6f0` (T-33): four merges so far (T-40, T-34, T-36, T-18). Due after ten, and before the release. The last one: `docs/architect-findings.md`, A23.
+**The next look at the whole** counts from `d12ab6f0` (T-33): five merges so far (T-40, T-34, T-36, T-18, T-49). Due after ten, and before the release. The last one: `docs/architect-findings.md`, A23.
 
 **Later, each on its cause:**
 - T-38 and T-42 share `skills/atrio/SKILL.md`: not at the same time. Their trials, private `architect-scripts/`: `bring_trial.py`, `bring_back.py`, `fetch_trial.py` (needs the network); `gauge_swap.py` again before each release.
@@ -32,7 +32,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 
 ## Waiting for
-- **The Team Lead:** that T-49's merge has ended (above); the probe's result before T-42; the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
+- **The Team Lead:** the probe's result before T-42; the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
 - **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The CEO,** through the CTO: the trust page, part 3; the guard's place among git's hooks; before strangers use ATRIO, whether releases are signed (item 214).
 - **A person:** delete the folder `helper-use-20261223` and my probe folder `atrio-plain-probe` at the root of the second drive. Never work around a refused removal.
