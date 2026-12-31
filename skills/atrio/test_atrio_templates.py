@@ -360,8 +360,7 @@ def test_the_two_record_forms_open_with_the_headers_their_programs_read():
 
 
 OLD_WORDS = re.compile(r"estimate|charter|\bP[0-3]\b|\blanes?\b|\bbriefs?\b|high-assurance|\u00a7", re.I)
-# the intake asks by the old words until it is written anew (ticket T-18)
-WITH_OLD_WORDS = {"intake.md", "glossary.md: It replaces the brief.", "review.md: brief: <TID>",
+WITH_OLD_WORDS = {"glossary.md: It replaces the brief.", "review.md: brief: <TID>",
                   "roles/reviewer.md: brief: <TID>"}
 
 

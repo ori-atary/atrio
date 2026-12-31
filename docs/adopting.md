@@ -6,9 +6,10 @@ How to install ATRIO, what works today and what does not, and where things live 
 This page is the detail behind it. Why ATRIO exists is in [`docs/vision.md`](vision.md).
 
 **What to know before you start.** ATRIO is experimental. Nobody outside its author's own work has adopted it, and
-its real use is on Windows 11. `/atrio` has set up practice projects so far, and no real project yet.
+its real use is on Windows 11. `/atrio` has set up practice projects so far, and no real project yet. Its text on `main`
+was written anew for v2.10 and has run in no live session yet.
 
-**As of 2026-12-26,** for release `v2.8`. `main` is ahead of that release: where a line below speaks of `main`, no release
+**As of 2026-12-27,** for release `v2.8`. `main` is ahead of that release: where a line below speaks of `main`, no release
 holds it yet. How each part was built and tried is in [`docs/status-record.md`](status-record.md).
 
 ## Install
@@ -40,19 +41,25 @@ holds it yet. How each part was built and tried is in [`docs/status-record.md`](
    - your machine's rules, for example which Python to use;
    - the launch line of each role: its model, its effort and its auto-compact setting;
    - the block under "Values the tools read". Keep it valid JSON.
-4. **In your project,** open Claude Code at its root and type `/atrio` yourself. If the project already has its own
-   roles or its own board, read [`docs/adopting-existing-roles.md`](adopting-existing-roles.md) first. Otherwise `/atrio`:
-   - may first write one machine setting, on your yes, and ask you to open a new window and type `/atrio` again;
-   - studies the project, then asks only what the repository cannot say, each question with a recommended answer;
+4. **In your project,** open Claude Code at its root and type `/atrio` yourself. This is `main`'s `/atrio`; release
+   `v2.8`'s writes a charter and briefs instead. A project that has roles, a gauge or ATRIO's settings files already is
+   not moved: `/atrio` says so and writes nothing, unless you came for a change to the rules' own files or for a further
+   Team Lead
+   ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md) is about release `v2.8`). In a project with none of
+   them it:
+   - asks whether your branch takes a push, and says first where the guard cannot be armed because the project has a
+     `PreToolUse` hook of its own;
+   - may write one machine setting, on your yes, and ask you to open a new window and type `/atrio` again;
+   - studies the project, then asks only what the repository cannot say, each question with a recommended answer, four
+     of them for the trust page;
    - measures what a session loads before its first word, and proposes a cut where that is large;
-   - shows you one page with everything it will write or change, and waits for your yes;
-   - writes the charter, the board, the project's profile, the three role skills and the worker, reviewer and helper
-     definitions, commits them, and pushes them if the page said so;
-   - copies the guards and the merge tool into the project, and arms the guards on a go of its own, after a check;
+   - shows you one page with every file it will write or change ([below](#what-a-project-gets)), and waits for your yes;
+   - lets programs copy the tools and the standard into the project, write the role pages and the board, hooks the
+     gauge in and arms the guard after a check, commits, and pushes if the page said so;
    - ends with a report: installed and verified, installed but unverified, unavailable, policy only.
 
-   **Look for the guard in that report.** In a trial on 2026-12-22 one setup ended with the guard not armed. If yours
-   says so, ask for it in the same window.
+   **Look for the guard in that report.** In a trial on 2026-12-22, with the older text, one setup ended with the guard
+   not armed. If yours says so, ask for it in the same window.
 5. **Launch the three role windows** with the commands the report gives you, all three in the same permission mode:
 
    ```text
@@ -63,6 +70,40 @@ holds it yet. How each part was built and tried is in [`docs/status-record.md`](
    seat. Where the guard is armed, the role then tests it with one write that must be refused.
 6. **Talk to your CTO.** Start with something small and well understood. [`docs/vision.md`](vision.md#getting-started), "Getting started", has an
    example of a first request.
+
+### What a project gets
+
+On `main`: every file of the project that the setup writes or changes, with `<name>` for what the role commands begin
+with and `<board>` for the board's folder:
+
+```text
+.claude/atrio/tools/{atrio_guard,atrio_paths,merge,premerge,atrio_check}.py
+.claude/atrio/tools/{atrio_asks,atrio_log,atrio_tasks,record_review,atrio_spend,atrio_meeting}.py
+.claude/atrio/tools/upstream.json
+.claude/atrio/STANDARD.md
+.claude/atrio/roles.json
+.claude/atrio/PROFILE.md
+.claude/atrio.json
+.claude/roleopt.json
+.claude/skills/<name>-{cto,architect,tl}/SKILL.md
+.claude/skills/<name>-{cto,architect,tl}-oldtonew/SKILL.md
+.claude/agents/<name>-{worker,reviewer,cto-helper,architect-helper,tl-helper}.md
+<board>/{PROJECT,BOARD,BACKLOG}.md
+<board>/tasks/BACKLOG.md
+<board>/state/{cto,architect,tl}.md
+<board>/templates/review.md
+<board>/{reviews,decisions}/.gitkeep
+docs/{architecture,trust,glossary,gauge}.md
+docs/{notes,consults}/.gitkeep
+.gitignore
+.claude/settings.local.json
+.claude/settings.json
+.claude/atrio_record_<date>.md
+```
+
+`settings.local.json` holds this machine's own settings and is not committed. `settings.json` comes with arming only.
+A file that is there already is kept, never replaced; `.gitignore` and the two settings files of Claude Code get lines
+added. A `BOARD.md` at the project's root stays the CEO's page, and no second one is written.
 
 ### In the VS Code panel
 
@@ -116,7 +157,8 @@ for a link the installer made while the clone or the config folder was reached u
 - **Upgrade the machine:** `git pull --tags` in the clone, then the installer again. The new release goes beside the old
   one and the links move. A `git pull` alone changes nothing on the machine.
 - **Go back:** `<python> install.py --release <older tag>`.
-- **Upgrade a project:** a separate choice. Run `/atrio` in it; a project never moves because the machine did
+- **Upgrade a project:** a separate choice. Run `/atrio` in it (`main`'s text does it for a project that it set up
+  itself); a project never moves because the machine did
   ([`docs/releases.md`](releases.md#how-an-upgrade-goes), "How an upgrade goes").
 - **Remove:** `<python> install.py --uninstall`. It removes our links only, and lists what stays: the release folders, the
   profile and its backups, the gauge's state folder, and in each project the hook entries in
@@ -144,7 +186,7 @@ ATRIO's merge tool pushes, so it needs a branch that takes a push. Where yours t
 on a branch of their own beside it, and a person brings that one over with a pull request, merged as a merge commit.
 The steps, and the limit where several people change the protected branch, are in
 [`docs/merge-tool.md`](merge-tool.md#a-branch-that-takes-pull-requests-only), "A branch that takes pull requests only".
-On `main`, tried on made-up projects; `/atrio` does not ask about it yet, and no release delivers it.
+On `main`, tried on made-up projects; `/atrio` asks about it before it writes anything. No release delivers it.
 
 ### As a Claude Code plugin
 
@@ -195,15 +237,15 @@ Two words this page uses:
 
 | Part | Where it stands today |
 |---|---|
-| The standard, v2.10 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | In force in this repository only, and not released: `/atrio`'s own text does not know its words yet, and names templates that this checkout no longer has, so no project is set up from this checkout until that text is written anew. The newest release holds v2.8, in force since 2026-12-22. |
-| `/atrio`: set up or audit a project's trio | Works in trials: one audit in this repository, setups in scratch and practice projects. No real project has been set up by it yet. |
-| Role pages from templates (`atrio_adopt.py roles`) | On `main`: writes the six role pages, the five agents and the two settings files from `.claude/atrio/roles.json`, after `copy`. Built and tested with no model; `/atrio` does not run it yet, and no release delivers it. |
-| The board `/atrio` writes, and the cap check | Built; tried in scratch projects with the words of 2.8. On `main` the board step writes the pages of 2.10 and asks for the values of `roles` first; `/atrio`'s text does not give them yet, so there the step stops and writes nothing. No release delivers that yet. |
+| The standard, v2.10 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | In force in this repository and not released. `main`'s `/atrio` copies it into a new project. The newest release holds v2.8, in force since 2026-12-22. |
+| `/atrio`: set up a project's trio | On `main` written anew for v2.10: it sets up a project with no roles, and makes the CEO's change to the rules' own files in one that has them. Its programs were run in made-up projects with no model; no live session has run it. Release `v2.8`'s text worked in trials, and no real project has been set up yet. |
+| Role pages from templates (`atrio_adopt.py roles`) | On `main`: writes the six role pages, the five agents, the two settings files and the project's profile from `.claude/atrio/roles.json`, after `copy`. Built and tested with no model; no release delivers it. |
+| The board `/atrio` writes, and the cap check | Built. On `main` the board step writes the pages of 2.10 from the values of `roles`. No release delivers that yet. |
 | `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows, which run `main`'s version. The version of `v2.8` is signed on Linux only; on Windows 11 two runs did not pass every check. `main`'s newer version has passed one such run, on Linux with the words of 2.10 switched on ([the record](../board/reviews/signing-words-2.10-linux-20261226-run2.md)); no release stands on it yet. |
 | Seat files, written by the gauge | In daily use here. A second, named Team Lead seat has run one cycle alone, in a scratch project; two Team Leads at once have not been tried. |
 | The path-class module ([`tools/atrio_paths.py`](../tools/atrio_paths.py)) | In use here: it tells the guards and the merge tool what kind of file a path is. |
 | The role guard and the sub-agent guard ([`tools/atrio_guard.py`](../tools/atrio_guard.py)) | Armed in this repository since 2026-12-12. They stop drift and accidents; they are not a security boundary. |
-| The guards and the merge tool in another project | Built; `/atrio` copies and arms them in scratch and practice projects. A project that has a PreToolUse hook of its own cannot be armed yet. |
+| The guards and the merge tool in another project | Built; `/atrio` copies and arms them in scratch and practice projects. A project that has a PreToolUse hook of its own cannot be armed yet, and `/atrio` says so before it writes. |
 | `/roadmap-page`: a CTO's roadmap page for its CEO | Built and tested. It makes one page that opens with no network. |
 | The installer ([`install.py`](../install.py), [`install.ps1`](../install.ps1)) | Works on Windows 11. On Linux and macOS its tests pass. |
 | Releases ([`docs/releases.md`](releases.md), [`skills/atrio/RELEASE.md`](../skills/atrio/RELEASE.md)) | Six are out, from `v2.6` on 2026-12-15 to `v2.8` on 2026-12-22. |
@@ -253,8 +295,7 @@ far each invariant has been seen to hold differs:
   ([`docs/atrio-guard.md`](atrio-guard.md#named-limits), "Named limits").
 
 **The Team Lead writes code here,** in a worktree only, since 2026-12-25: this repository's config names its role in
-`worktree_code` ([`docs/atrio-guard.md`](atrio-guard.md)). `/atrio` does not set that key, so in another project code stays with
-the worker.
+`worktree_code` ([`docs/atrio-guard.md`](atrio-guard.md)). On `main` the role step sets the same key for a new project.
 
 Shell commands get a drift guard that reads the command's text, never more. I5 rests on the merge tool, the only merge road here since 2026-12-12 ([`docs/merge-tool.md`](merge-tool.md) counts its merges); the
 guard's page calls that a drift guard. I7 is no longer a rule. In another project all of this is in place only once `/atrio`
@@ -273,15 +314,16 @@ skills/                      what a release delivers: install.py links every ski
     STANDARD.md              the standard: the organisation, its authority and its process
     RELEASE.md               the release's version, and a plain-words note per release for an adopter
     LOCAL.example.md         the public example of the installation profile
-    SKILL.md                 /atrio: sets a project up to the standard, or audits it
+    SKILL.md                 /atrio: sets a project up to the standard; takes a newer release; opens a further TL;
+                             makes the CEO's change to the rules' own files
     atrio_adopt.py           what /atrio runs in a project: copies the programs and the standard into it, records
-                             them, arms, and writes the board from the templates; its step `roles`, which /atrio does
-                             not take yet, writes the role pages and the two settings files
+                             them, writes the role pages, the settings files, the profile and the board from the
+                             templates, and arms
     templates/               the pages a project's roles read, which the board step fills: the project file, the
                              CEO's page, the finds, the order of the tasks (order.md), a state file, the standing
                              rules, the trust page, the glossary, the gauge's page and the review record's form;
-                             and the intake and the decision record's form, which the /atrio window reads and the
-                             board step never copies
+                             the profile, which the step `roles` fills; and the intake and the decision record's
+                             form, which the /atrio window reads and the board step never copies
       roles/                 this repository's role pages and agents with gaps, which the step `roles` fills
     atrio_startload.py       measures what a session loads before its first word; /atrio runs it
     standard_version.py      says which words of the standard this checkout holds, for the tests only
@@ -380,5 +422,6 @@ pytest.ini                   one test marker, for the tests that read this check
 NOTICE, LICENSE              Apache-2.0, and the notice for the ideas adapted from Ponytail
 ```
 
-A project that adopts the standard gets its own [`.claude/`](../.claude) and board from `/atrio`, shaped like the ones above.
+A project that adopts the standard gets its own [`.claude/`](../.claude) and board from `/atrio`, shaped like the ones above
+([What a project gets](#what-a-project-gets)).
 It does not copy `skills/`: those stay here and reach it through the link.

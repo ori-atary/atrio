@@ -99,9 +99,8 @@ The boundaries:
 11. **No file written into a project names a plugin's own folder,** because that folder moves at every update. What a
     project must reach on the machine is copied to a stable path under `atrio/` in the config folder, and the project
     names that path: since T-32 only the gauge, `gauge/roleopt_gauge.py`. The standard is no longer among them: each
-    project has its own (rule 2), and a copy that lies in the config folder from before is left alone. The text of
-    `/atrio` still names the old place until ticket T-18. Held by: `tools/plugin_check.py`, for the gauge's hooks across
-    an update and for no standard in the config folder. Decided: the CEO's go on the plugin,
+    project has its own (rule 2), and a copy that lies in the config folder from before is left alone. Held by:
+    `tools/plugin_check.py`, for the gauge's hooks across an update and for no standard in the config folder. Decided: the CEO's go on the plugin,
     `2026-12-21-go-plugin-pr6.md`; for the standard, CEO-4 (finding A21).
 12. **The public check is evidence, not a gate, unless a merge run asks for it.** It holds no secret, signs in nowhere
     and calls no model. A merge rests on the tool's own required check, or, with `--on-github`, on this check of exactly
@@ -209,17 +208,17 @@ such a task is risky (STANDARD section 2).
 |---|---|---|---|
 | `.claude/atrio.json`: the path lists, `main_only`, `allowed_text`, the write allowlists, the Team Lead's `worktree_code`, the read-only agent types, the sub-agent entries, the merge tool's three keys, and `final_word_from`, the day from which the CEO's final word is asked for | the CEO's `/atrio` window | the guard, the merge tool, the setup check; `final_word_from` the guard and `atrio_tasks.py` | `path-classes.md`, `atrio-guard.md`, `merge-tool.md`, `tasks.md` |
 | The seat file: `session_id` and `replaced` | the gauge | the guard | `seat-files.md` |
-| The name `{seat}` in a role's `state_file` and in its `write_allowlist` patterns, filled with the window's own seat | `/atrio`, when it opens a second Team Lead (v2.8) | the gauge; the guard | `seat-files.md` |
+| The name `{seat}` in a role's `state_file` and in its `write_allowlist` patterns, filled with the window's own seat | `atrio_adopt.py roles`; `/atrio`, when it opens a second Team Lead in a project from before 2.10 | the gauge; the guard | `seat-files.md` |
 | The installation profile's block "Values the tools read" | the CEO | the gauge; the guard, for its `forbidden_commands` entry (since `e212cc8`), the guard's one file outside the project | `gauge-failures.md`, `atrio-guard.md` |
-| `.claude/roleopt.json` | `/compaction-roleopt` | the gauge | `gauge-failures.md` |
+| `.claude/roleopt.json` | `atrio_adopt.py roles`; `/compaction-roleopt` | the gauge | `gauge-failures.md` |
 | The front matter of a verdict, a waiver and a go | the TL; the CTO | the merge tool | `merge-tool.md`, "Record formats" |
 | The merge tool's command line and its exit codes 0 to 5 | - | the TL, the role skills | `merge-tool.md`, "Use" |
 | The guard's entries (`role`, `subagent`, `session`), its hook command and the form of its refusal | - | the tracked hooks, the merge tool's probe, the setup check | `atrio-guard.md`, `atrio-check.md` |
 | The gauge's modes and commands (`prompt`, `post-tool`, `pre-compact`, `session-start`, `stop`, `pre-tool`; `status`, `seats`, `handed-off`, `booted`, `check`, `hooks`, `stable-copy`) | - | the local hooks, the role skills | `gauge-failures.md`, `seat-files.md` |
-| The setup check's modes (`--before-arming`, `--print-hooks`, `--caps`, `--record FILE`) and its exit codes | - | `/atrio`, `atrio_adopt.py`, a role skill's boot, a role before it points to a record | `atrio-check.md` |
+| The setup check's modes (`--before-arming`, `--print-hooks`, `--caps`, `--record FILE`) and its exit codes | - | `/atrio`, `atrio_adopt.py`; a role skill from before 2.10, at its boot | `atrio-check.md` |
 | A record's form: the header keys and the part names of a review record, a consult's answer, a request for a consult and a decision file | the record's one writer (the CTO, the TL, the Architect) | the setup check's record mode; for a review's, a go's and a waiver's header, the merge tool | `atrio-check.md`, "The record mode"; `merge-tool.md`, "Record formats" |
 | A record of the CEO's word: its header, with `by:` and the hash of its text | `final_word.py` alone | `atrio_tasks.py`, for an epic's `approved:` and a task's `from:` | `tasks.md`, "The CEO's final word" |
-| `atrio_adopt.py`'s commands (`copy`, `roles`, `drift`, `arm`, `board`, `profile`) and its lists of templates | - | `/atrio` (`roles` not yet) | `status-record.md`, "The guards and the merge tool in another project" |
+| `atrio_adopt.py`'s commands (`copy`, `roles`, `drift`, `arm`, `board`, `profile`) and its lists of templates | - | `/atrio` | `status-record.md`, "The guards and the merge tool in another project" |
 | A project's `.claude/atrio/roles.json`, the values that fill its role pages and settings | the `/atrio` window | `atrio_adopt.py roles` | the head of `atrio_adopt.py`, `notes/project-copy.md` |
 | A board template's headings, which carry the standard's words (§8, §13 rule 6, §14 rule 1) | a lane, tied by a test | `atrio_adopt.py board`; the cap check reads `BOARD.md` by name | `adopting.md`, `atrio-check.md` |
 | `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio`; `upstream.json` also the setup check | `releases.md`, `adopting.md` |
