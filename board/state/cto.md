@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 11:41 local. T-41's first reading: FAIL from both readers, the worker mends.
+Last event covered: 2026-12-31 13:57 local. T-41 is still being mended; the second private run has ended (13:55), its grade is awaited.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -15,8 +15,8 @@ Last event covered: 2026-12-31 11:41 local. T-41's first reading: FAIL from both
    - *One `/atrio` window* for the words of T-51, T-52 and T-59: `docs/consults/T-51-T-52-words.md`. **I have not read that page yet;** I do before the CEO sees it. It comes after T-42 and T-51's program. The two sentences for the worker's page are ours, and the CEO decides on them there.
 2. **T-41 is being mended** (risky; six and seven must-fixes, the weightiest: a secret of a project could be shown in part; no failed round). After both readers have passed it the Team Lead sends the exact head. Then I read `skills/atrio/SKILL.md` whole at that head and ask the CEO for the go, with the link; on the yes a go file like `2026-12-31-go-t-18-the-two-pages.md`. **Do not ask before.** While T-41 waits for that go, the Team Lead takes T-50 (private repair, prepared; its whole test run needs this PC, so not beside a private run).
 3. **After that:** T-42, T-38, T-58, T-57, T-59, T-51, T-52, T-53 to T-56. The order: `board/tasks/TE-1/TE-1.md`. No release before T-42.
-4. **Private work with the bench TL:** private `swe-marathon/plan-notes.md` is the record, the newest part last. The first run is done and counts; the CEO has its result. The second began at 09:32 on 31 December and ends by 14:32. At its end: compare by the private limits, by the wall clock, and tell the CEO both side by side, privately. Beside a run: merges with `--on-github` and tests of one place, yes; a whole test run on this PC, no.
-5. **The VS Code extension 0.9.0 (T-46)** is published. It is installed when no private run is going (ask the bench TL), between two tasks, once all roles have saved: New Window, Install from VSIX, the file in the extension's folder; "Restart Extensions" ends the Claude panels. I tell the CEO and the TLs the moment. A good one: after 14:32 today.
+4. **Private work with the bench TL:** private `swe-marathon/plan-notes.md` is the record, the newest part last. The first run is done and counts; the CEO has its result. The second ended at 13:55 on 31 December and is being graded. With the grade: compare by the private limits, by the wall clock, and tell the CEO both side by side, privately. Beside a run: merges with `--on-github` and tests of one place, yes; a whole test run on this PC, no.
+5. **The VS Code extension 0.9.0 (T-46)** is published. It is installed when no private run is going (ask the bench TL), between two tasks, once all roles have saved: New Window, Install from VSIX, the file in the extension's folder; "Restart Extensions" ends the Claude panels. I tell the CEO and the TLs the moment. **It waits for the Team Lead's line that T-41 is at a safe step** (work pushed, readers not yet started; agreed 31 December); a restart before that ends the worker.
 6. **The plan's week:** 8% on 31 December, 09:31. The CEO wants a warning at 75% and 90%, and a word before anything large. A TL reads it for nothing: ask once a day.
 7. **The CEO's two other projects (T-53)** come after the new words, the larger first (CEO-67); T-57, T-58 and T-59 before them. I ask the three questions of the private sheet again just before T-42.
 8. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone on an open decision that is not private; CEO-74 and CEO-75 were answered from a page, ask whether from the phone), T-22 (false alarms, more days).
@@ -25,7 +25,7 @@ Last event covered: 2026-12-31 11:41 local. T-41's first reading: FAIL from both
 ## Waiting for
 - **The CEO:** whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
 - **The Team Lead:** T-41's head after both readers. It tells me when anything holds it up for more than 15 minutes.
-- **The bench TL:** one line at the end of the second run, or if something stops it.
+- **The bench TL:** the grade of the second run.
 - **The Architect:** nothing owed. The next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for the CEO in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`).
