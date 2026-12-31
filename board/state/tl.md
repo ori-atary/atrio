@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 23:03, T-50 at ef21723d: the first reader says FAIL (0762883c), the second still reads; T-41 waits for the CEO's go. Seat generation 4.
+Last event covered: 2026-12-31, 23:30, **T-41 is NOT merged before the CTO says so,** though the CEO's go is recorded (349f9970): the CEO wants the Architect to have read the finished page first. T-50's second reader still reads. Seat generation 4.
 
 ## In work
 - **T-50** (private; `<private>/team-engine/tickets/`: ticket, design `item-223.md`, the Architect's answer at the end of `T-50-questions-architect.md`, `T-50-result-draft.md`, a habit of mine that holds until the merge). Worktree `.worktrees/T-50`, branch `issue/T-50`, **local only, never pushed**, head **ef21723d17c6273044cc7a64e2e4c847d8665d0c**, nothing uncommitted.
@@ -12,8 +12,8 @@ Last event covered: 2026-12-31, 23:03, T-50 at ef21723d: the first reader says F
   - *Second reader* `a495348f2a3e590bc`, on `fable`: **still running since 22:53.** Its text comes into `T-50-reading-second-ef21723d.md`.
   - **Next:** its answer recorded (`tools/record_review.py <id>`, read for anything private before the commit); then one commit with the mends for both, the tests of the place, the whole run here again if the program changed (one line to the CTO and the Architect before), and both readers on the difference (brief: `<scratch>/t50-reader.md`). One line to the CTO when no reader runs: the restart waits for that.
   - Both passed: I merge it myself, `--local-branch` in place of `--on-github`. T-41 goes first if its go is there, and also if this merge would make T-41's head stale.
-- **T-41** `waits:` for the CEO's go on `skills/atrio/SKILL.md` (may come tomorrow; one line from the CTO). Worktree `.worktrees/T-41`, branch `issue/T-41`, head **c89716e381834ecb6f5c3c500304958f0333c1ff**, pushed; both readers PASS with nothing left over, the public check 15 of 15.
-  - *After the go:* `take T-41 --go`, `drift` and `own` once more on `<scratch>/t18-live/lantern` at that head, the merge with `--on-github` before anything else, one line to the Architect (two places in `docs/architecture.md`), then `<scratch>/t18-live` goes.
+- **T-41: no merge yet.** The CEO's go is recorded (349f9970, for c89716e3), and the CEO wants the Architect to have read the page before it. The CTO tells me when the answer is there. The ticket's `waits:` still names the go alone: the program changes it only when T-50 is put down. Worktree `.worktrees/T-41`, branch `issue/T-41`, head **c89716e381834ecb6f5c3c500304958f0333c1ff**, pushed; both readers PASS with nothing left over, the public check 15 of 15.
+  - *After the CTO's word:* put T-50 down with `wait` if it is still in work, then `take T-41 --go`, `drift` and `own` once more on `<scratch>/t18-live/lantern` at that head, the merge with `--on-github` before anything else, one line to the Architect (two places in `docs/architecture.md`), then `<scratch>/t18-live` goes.
   - *Into the result:* the commits that touch the CEO's page: ad3fc81b, 8734508e, 24dc4aaf, 2b1cc3a5, 11713fd0 (mine, at least the last by a script, against the rule) and 520e49f3 (a worker's); one failed round and the CTO's cut (b46acf48); what each reader found that the other did not (the second: the value of a git attribute, a damaged copy's record, a nested key); its two lines for `docs/trust.md` (a secret in a test has a slash, a plus, an equals sign; of a project's settings the name is shown, never the value); a test that failed once by chance, cause not proven; the area grew three times on the day of the take; "put that rule into `this_project.tl`" goes a half-sentence beyond the CTO's decision; `drift`'s line "recorded: version ..." prints four fields as they stand, by design. Nothing in public about agents in sub-folders (find 229).
 - **The VS Code extension 0.9.0:** the restart ends this window's panel. The CTO gives the moment, only when no merge and no reader runs.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
@@ -26,7 +26,7 @@ Last event covered: 2026-12-31, 23:03, T-50 at ef21723d: the first reader says F
 - Old work, not begun without a word from the CTO, each needs a ticket first: the old tests' list (`<private>/team-engine/larger-a-answer-2.md`); short piece 73 (failed twice, a half-done mend in `.worktrees/atrio-20261223-1-short73`: one table for all fields that the page's script reads was missing); PR 11 (f0d628ba, its text must be corrected), 13, 14's merge run, 16's review (df53066f); MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
 
 ## Waiting for
-- From the CEO, through the CTO: the go for T-41. From the CTO: the moment of the restart.
+- From the CTO: the word for T-41's merge, after the Architect's reading; the moment of the restart.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
