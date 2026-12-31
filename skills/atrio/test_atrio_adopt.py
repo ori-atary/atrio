@@ -2052,3 +2052,55 @@ def test_hooks_in_odd_shapes_are_numbered_and_show_nothing_of_theirs(theirs):
     assert ".claude/settings.local.json, hooks: in a form that is not read here" in text
 
 
+@pytest.mark.parametrize("name", ["kubectl", "systemctl", "octo", "subtl", "team-leader"])
+def test_a_name_that_only_ends_in_a_roles_letters_is_no_role_page(bare, demo, name):
+    skill_pages(bare, {name: OWN_PAGE})
+    assert first_lines(bare)[0].startswith("this project: without a trio"), name
+    roles(demo)
+    skill_pages(demo, {name: OWN_PAGE})
+    assert first_lines(demo)[0] == "this project: on 2.10 (3 role pages)"
+
+
+@pytest.mark.parametrize("name", ["cto", "p-tl", "p_architect", "our-team-lead", "orchestrator"])
+def test_a_roles_name_whole_or_after_a_hyphen_is_a_role_page(bare, name):
+    skill_pages(bare, {name: OWN_PAGE})
+    assert first_lines(bare)[0].startswith("this project: with roles of its own (1 role page"), name
+
+
+@pytest.mark.parametrize("mark", [
+    lambda r: put(r, STANDARD, "rules\n"),
+    lambda r: put(r, ".claude/atrio/roles.json", json.dumps(VALUES)),
+    lambda r: put(r, ".claude/roleopt.json", '{"words": "2.10"}'),
+    lambda r: put(r, ".claude/skills/p-tl/SKILL.md", "## This project\n"),
+], ids=["a standard", "values", "words", "a part"])
+@pytest.mark.parametrize("page", [OWN_PAGE, OLD_PAGE], ids=["own pages", "old pages"])
+def test_one_mark_beside_pages_of_another_kind_makes_a_mix(bare, mark, page):
+    skill_pages(bare, {"p-cto": page, "p-tl": page})
+    mark(bare)
+    assert first_lines(bare)[0].startswith("this project: a mix (missing: "), first_lines(bare)
+
+
+def test_all_marks_and_no_role_page_is_a_mix_and_a_folder_for_the_standard_is_damage(demo):
+    roles(demo)
+    for rel in SKILL_PAGES:
+        (demo / rel).unlink()
+    assert first_lines(demo)[0].startswith("this project: a mix (missing: a role page")
+    (demo / STANDARD).unlink()
+    (demo / STANDARD).mkdir()
+    assert first_lines(demo)[0] == "this project: a mix (damaged: .claude/atrio/STANDARD.md)"
+
+
+def test_atrios_own_repository_is_not_told_to_put_anything_right(bare):
+    put(bare, "skills/atrio/STANDARD.md", "rules\n")
+    assert first_lines(bare)[2] == "so: this command neither sets it up nor moves it."
+
+
+def test_a_skill_with_no_standard_still_says_where_an_own_one_stands(ruled, tmp_path):
+    change(ruled)
+    keep(ruled)
+    skill = release(tmp_path, "8.2", b"")
+    (skill / "STANDARD.md").unlink()
+    out = []
+    ad.drift(str(ruled), skill=str(skill), out=out.append)
+    assert any("another than the one it was made from" in line for line in out)
+    assert out[1].startswith("this machine: ATRIO's words unknown")

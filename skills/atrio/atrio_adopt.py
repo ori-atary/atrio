@@ -521,7 +521,8 @@ def _files(project, rel, pattern):
 
 
 def _is_role(name):
-    return name.endswith(ROLE_SUFFIXES)
+    """A role's name, whole or after a hyphen or an underscore: `p-tl` is one, `kubectl` is not."""
+    return any(name == role or name.endswith(("-" + role, "_" + role)) for role in ROLE_SUFFIXES)
 
 
 def role_page_files(project):
@@ -607,7 +608,8 @@ def where_it_stands(project, skill=HERE, out=print):
     kind, why = project_kind(project)
     out("this project: %s (%s)" % (kind, why))
     out("this machine: ATRIO's words %s (%s)" % (machine_words(skill), origin(skill)[0]))
-    out("so: " + TOLD[kind])
+    out("so: " + (TOLD_OWN_REPOSITORY if os.path.isfile(os.path.join(project, *OWN_REPOSITORY.split("/")))
+                  else TOLD[kind]))
 
 
 # ------------------------------------------------------------------------------------------ what is the project's own
