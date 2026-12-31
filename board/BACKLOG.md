@@ -6,7 +6,7 @@ What anybody finds along the way, one line each, until it gets a ticket or is dr
 **In flight:**
 - `atrio-20261223-1`, the team engine (item 174), before all else; `atrio-20261222-24`, the long test (item 175).
 - `atrio-20261223-3`, beside the engine: items 172, 173 and 123. `atrio-20261222-22`, the Architect's designs (items 176, 177, 179).
-- `atrio-20261223-2`, the panel (item 178). `atrio-20261222-14`, the benchmark's stage 1a. `atrio-20261222-6`, only its pull requests 11, 13, 14 and 16.
+- `atrio-20261223-2`, the panel (item 178). `atrio-20261222-6`, only its pull requests 11, 13, 14 and 16.
 
 **Parked, to be re-ranked:** `ceo-trio-20261211-2` (public adoption readiness: lane T accepted; lanes P, V and R not
 run since 2026-12-12) and `atrio-20261212-2` (the Architect's design of the next standard revision, overtaken in part
@@ -246,6 +246,8 @@ the merge tool's guard probe).
 | 230 | P2 | -> T-60 (CEO-76, A). **When has a round failed?** (T-41, 2026-12-31): the standard says "FAIL again on the mends of its own findings". What if the FAIL is about the mends of the other reader's findings, or an old fault seen late? The Team Lead had to ask. Wanted: one clear sentence. For an `/atrio` window. | S |
 | 231 | P2 | **`drift` prints four fields of a project's copy record as they stand** (T-41, 2026-12-31): by its design, and no fault. Look with T-42 whether they are checked before they are printed. | S |
 | 232 | P3 | **A test failed once by chance in T-41's runs, cause not proven** (the Team Lead, 2026-12-31). A second time makes it a task: a test that fails by chance holds up every merge. | S |
+| 233 | P1 | **Four gaps of the benchmark's stage 1a, before its next run** (`board/briefs/atrio-20261222-14.md`, `/cto/48`): the version pin and the clean-up of its machine, one run from the checklist's template, the measured prices in the plan, the rule on shared test files in the pre-registration. For the benchmark's Team Lead, when the benchmark goes on. | M |
+| 234 | P2 | **The role pages of the two sub-projects follow the old standard** (a helper's reading, 2027-01-01): they wait for briefs, cite sections that are gone or moved, and miss the second reader and the stop after two failed rounds. What each needs is written down in the private folder. For the CEO's `/atrio` window of about 6 or 7 January; until then a task for one of them comes with a line that says which rules hold. | S |
 | 199 | P3 | **A role's start does not say that the gauge counts only the Read tool** (the CTO and the Architect, 2026-12-26): both read their state file in the shell first, and `booted` refused once. Wanted: half a sentence in the start of the three role pages; they change only in an `/atrio` window. | S |
 | 38 | P3 | -> T-31. **The name map's new test does not pin its `$` anchor** (`board/briefs/atrio-20261212-3/lanes.md`, finding 1, the review's Nice 1): add `.claude/atrio_audit_x.md.bak` as a live case. Fold it into item 27's fast lane. | S |
 | 21 | P3 | **The installer's hint in the rare both-folders case, and one docstring** (the TL's finding from lane N1-tail). Fold it into the next installer lane. | S |
