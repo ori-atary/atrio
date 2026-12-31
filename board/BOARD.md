@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-31 16:15 local.
+Refreshed: 2026-12-31 19:41 local.
 
 ## Decisions waiting
 
@@ -9,7 +9,7 @@ Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-n
 
 - CEO-53 r1 (no request): A private question: see the CTO's window. So what: private.
 
-Answered on 2026-12-31: CEO-74, B (`asks/CEO-74.md`); CEO-75, A (`asks/CEO-75.md`); T-59, yes (`2026-12-31-answer-shall-every-setup-ask-what-the-organisation-demands-with-no.md`).
+Answered on 2026-12-31: the final word on "One job stays whole" (`2026-12-31-directive-one-job-stays-whole.md`); CEO-74, B (`asks/CEO-74.md`); CEO-75, A (`asks/CEO-75.md`); T-59, yes (`2026-12-31-answer-shall-every-setup-ask-what-the-organisation-demands-with-no.md`).
 
 Answered on 2026-12-30: CEO-73, yes (`asks/CEO-73.md`); no usage credits, two warnings a week, the order after T-18 (`2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
 
@@ -22,6 +22,7 @@ The asks before CEO-35, each with its record, are in this file's history (the ve
 ## Next for the CEO
 
 - **The road to 2.10 is a directive** since your "ship it" on 31 December (`2026-12-31-directive-the-road-to-2-10-second-version.md`). So what: the week of real use begins on 1 January, and after each finished task I ask you two short things.
+- **"One job stays whole" is a directive** since your "ship it" on 31 December (`2026-12-31-directive-one-job-stays-whole.md`). So what: nothing changes yet; you see the finished words in the same `/atrio` window as those for the two readers.
 - **The release of 2.10 is on hold** since 14:47 on 26 December, on your word (`2026-12-26-hold-on-the-release-of-2-10.md`). So what: nothing goes out before your bar is passed.
 
 Done items are in `board/decisions/` and this file's history.
@@ -39,6 +40,7 @@ Done items are in `board/decisions/` and this file's history.
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
 | `T-29`, `T-43` | Only your own final word turns talk into work, a tapped one too | Achieved: your "ship it" of 31 December was the first real one |
 | `T-51` to `T-56` | The road: more correct, faster, your two other projects, docs and website, the measure, the release | Tickets made; the Architect designs T-51 and T-52 first |
+| `T-60`, `T-61` | A job that one session can build stays whole, and one private comparison (`2026-12-31-directive-one-job-stays-whole.md`) | Tickets made; the Architect writes the words while T-42 is built |
 | `T-18`, `T-49`, `T-41`, `T-42`, `T-38` | Other projects get 2.10 (T-32, T-33, T-34, T-36, T-40 and T-44 are achieved) | T-18 is achieved, on `main` since 31 December, 08:49, with your go for the two pages: a new project can take up 2.10. T-49 is achieved: ATRIO's programs leave nothing behind that holds a machine path. T-41 is built; both readers found faults at the first reading, and one more in the mends; they are being put right. After that it will need your go for one page. T-50 is a second small repair beside it. Then T-42, T-38 |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).

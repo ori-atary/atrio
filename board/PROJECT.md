@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2026-12-31, 10:17, after T-49. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2026-12-31, 19:41, after the directive "One job stays whole". The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -43,6 +43,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - The bar for the release: as correct as a single session, clearly faster than the old ATRIO, 9 of 10 finished tasks as the CEO meant them (CEO-66).
 - The larger of the CEO's two other projects gets 2.10 first (CEO-67).
 - **The road to the release, in eight steps** (`decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`, T-51 to T-56): the approved tasks to the end; a plain session beside the team on risky work; four changes for speed; a week of real use from 1 January; both other projects on 2.10; the bar measured on real work; docs and website; the release.
+- **A job that one session can build stays whole** (`decisions/2026-12-31-directive-one-job-stays-whole.md`, T-60 and T-61): cut only for a reason, one full reading at the end, nothing changed after a reader has passed it, questions before the building. In force only when the CEO has said yes to the finished words.
 - The release of 2.10 is on hold (`decisions/2026-12-26-hold-on-the-release-of-2-10.md`). The repository stays public until public readiness.
 - 2.10 is used first and completed later (`decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`): five more tasks, then the CEO works the new way; five tasks leave 2.10.
 - Information is written once, where the work happens, by the program that does the work. Everyone reads from there, the status command and the panel too.
