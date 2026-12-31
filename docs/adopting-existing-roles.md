@@ -48,7 +48,8 @@ Three lists, from `atrio_adopt.py own`. It judges nothing.
      - a `.claude/atrio.json` that the merge tool will not work with.
   3. A `PreToolUse` hook of your own, a hook in a skill or an agent, or `disableAllHooks`. The guard cannot be armed.
   4. A context gauge of your own, with its hooks in a settings file. Two must never run side by side. If its hooks
-     stand in a page, it is not named here: look at the lines with `hooks:` in the first list.
+     stand in a page, it is not named here: look at the lines with `hooks:` in the first list, and at the pages named
+     under point 3.
   5. Records on another branch. The tickets' program refuses them.
   6. Other working copies. They keep the old pages.
 

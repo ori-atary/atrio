@@ -1777,6 +1777,14 @@ def test_each_thing_in_the_way_is_named_and_its_neighbour_is_not(theirs, point, 
     assert any(named in line for line in lines), found
 
 
+@pytest.mark.parametrize("name", ["filter", "working-tree-encoding"])
+def test_an_attribute_is_named_and_its_value_is_not(theirs, name):
+    attributes("CLAUDE.md %s=%s):%s" % (name, SECRET, PIECES[1]))(theirs)
+    text = own(theirs)
+    assert "2. 'CLAUDE.md' has the attribute %s set: the checked-out text can differ" % name in in_the_way(text)
+    assert not any(piece in text for piece in PIECES), text
+
+
 def arm_stops(root):
     """What the setup's check says before arming of the hooks alone, and whether the hooks can be written then."""
     check = ad._unit("atrio_check")

@@ -1014,8 +1014,9 @@ def _refused_files(project):
         theirs = [] if data is None else _refused_data(rel, data, instruction, allowed)
         found += here + [line + " (as git holds it)" for line in theirs if line not in here]
     try:  # by the attributes that git holds, as at a merge
-        found += merge.check_instruction_attributes(project, [(rel.encode("utf-8"), None, None)
-                                                              for rel in instructions])
+        said = merge.check_instruction_attributes(project, [(rel.encode("utf-8"), None, None) for rel in instructions])
+        # the merge tool quotes the attribute's value in brackets; here only its name is shown
+        found += [re.sub(r"( has the attribute \S+ set) \(.*\): ", r"\1: ", line, flags=re.S) for line in said]
     except merge.GitError:
         found.append("git could not be asked for the attributes of the instruction files")
     return found
