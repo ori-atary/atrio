@@ -19,7 +19,9 @@ again.
 - **How to go back:** in your ATRIO clone run `<python> install.py --release v2.8`. Then close each role window and
   open it again.
 
-**A project with roles of its own** cannot be brought over yet either (ATRIO's task T-42).
+**A project with roles of its own** comes to 2.10 with `/atrio` (its section "A project with roles of its own"):
+its old pages and its own gauge's lines go on your word, its board stays as history, what git does not hold is saved
+first, and one command takes the move back. No real project has made this move yet.
 
 **What you can do with it already:**
 - `/atrio` first says where a project stands: on 2.10, on old ATRIO words, with roles of its own, a mix, or without a
