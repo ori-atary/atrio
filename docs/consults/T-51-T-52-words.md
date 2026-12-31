@@ -9,6 +9,8 @@ A draft for the CEO's one window, by the Architect, 2026-12-31. The words marked
 4. Two readers work at the same time, and the Team Lead prepares while a design is written. You notice only that it takes less time.
 5. **The reader holds each change against what the organisation around a project demands,** too. Your answers at the set-up stand in the project's profile, under "Hard rules" (T-59).
 
+**The last addition is a decision of its own.** The worker, the fresh agent that builds a large task, would hear of those rules only from the reader, after it has built. So we add two sentences to its page. They were not in what you said yes to for T-59; they stand last below, under "Worker", and can be left out by themselves.
+
 **What stays:** no code before the design, two readers for risky work, both check the mends, your yes to these rules and to each release.
 
 **The price:** each risky task uses more of your week, and the comparison takes time that the readers save. Whether a risky task gets faster as a whole, T-55 measures.
@@ -162,3 +164,9 @@ Our own pages and their templates for other projects get the same words. What is
 - **T-51**, before "**Your answer** to a change begins with these lines," comes:
 
   > **When you are told "compare A and B":** two builders got the same task, and you are not told who they are. You get the task and three folders: `start`, `A` and `B`. Look at nothing else, neither in the repository nor on the board, and do not guess whose is whose. Look for faults in both with the same care, those too that the task does not name. **Try each fault you find in one in the other as well.** It counts only if you saw it happen, or can name the line and the input. Serious is what loses or leaks data, does the wrong thing without a word, breaks what worked, or makes a key result untrue. Your answer, without a header: a table with the fault, how you saw it, serious or not, A, B; the count for each; what each does better, with its place; what you did not look at. Never which one to take.
+
+### Worker
+
+- **T-59, added by us, not in the CEO's yes**, after "... must not run on this machine, stand in `.claude/atrio/PROFILE.md`." comes:
+
+  > Its "Hard rules" hold for your change too: what the project and the organisation around it forbid, demand or want reused. Where only the place of a rule is named, read it there; if you can't, say so at the end.
