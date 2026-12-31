@@ -1,6 +1,6 @@
-# The new words for the CEO's one window: T-51, T-52, T-59 and T-60
+# The new words for the CEO's one window: T-51, T-52, T-59, T-60 and CEO-76
 
-A draft by the Architect, 2026-12-31. The words marked **T-51** can still change after the trial on T-42; the others stand. Nothing of it is in force. The reasons: `docs/consults/T-51.md`, `docs/consults/T-52.md`, `docs/consults/T-60.md` and the ticket of T-59.
+A draft by the Architect, 2026-12-31, with your answer to CEO-76 and what you added to it. The words marked **T-51** can still change after the trial on T-42; the others stand. Nothing of it is in force. The reasons: `docs/consults/T-51.md`, `docs/consults/T-52.md`, `docs/consults/T-60.md`, the ticket of T-59 and `board/decisions/asks/CEO-76.md`.
 
 ## What changes for you
 1. **A job stays one task if one session can build it whole** (T-60). It is cut only for one of three reasons, and the reason stands in the ticket. So you get fewer and larger tasks, and wait less for each job.
@@ -10,12 +10,13 @@ A draft by the Architect, 2026-12-31. The words marked **T-51** can still change
 5. **You hear that a task is finished before the papers are written** (T-52). For a few minutes the project file is behind what you were told.
 6. **A window that you open is ready, and waits for you** (T-52). It begins no work that it found by itself. The Team Lead still takes the next task from your queue.
 7. **The reader holds each change against what the organisation around a project demands,** too (T-59). Your answers at the set-up stand in the project's profile, under "Hard rules".
+8. **The same thing gets no third try** (CEO-76, with what you added). A fault of the same kind that is found again after it was mended sends the task back to the CTO at once, whoever found it. And it is clear when a round of mends has failed: when something found before is not gone, or a mend broke something new. An old fault that is seen only now is mended too, but is no failed round. After two failed rounds a task goes back to the CTO as before.
 
 Two readers work at the same time, and the Team Lead prepares while a design is written (T-52). You notice only that it takes less time.
 
 **What stays:** no code before the design, two readers for risky work, the same readers check the mends, your yes to these rules and to each release.
 
-**The price:** a fault in one part of a large task is found at the end and not in between. Small flaws stay a little longer. Each risky task uses more of your week for the comparison. Whether tasks get faster as a whole, T-55 and T-61 measure.
+**The price:** a fault in one part of a large task is found at the end and not in between. Small flaws stay a little longer. A task goes back to the CTO more often: one mend that did not hold is enough, where it took two until now. Old faults of different kinds, found one after another, do not send it back by themselves; the CTO can step in at any time. Each risky task uses more of your week for the comparison. Whether tasks get faster as a whole, T-55 and T-61 measure.
 
 ## What was added, and you decide on by itself
 **For the worker (T-59).** The worker, the fresh agent that builds a large task, would hear of the "Hard rules" only from the reader, after it has built. So we add two sentences to its page. They were not in what you said yes to; they stand last below, under "Worker", and can be left out by themselves.
@@ -24,6 +25,8 @@ Two readers work at the same time, and the Team Lead prepares while a design is 
 - *A large task is tried as a whole before its merge,* together with the reading. An epic is tried afterwards. So what is found still comes into the one round of mends.
 - *The Team Lead tries each key result before the reading.* Today that comes after it, when nothing should change any more.
 - *The plain session starts when the questions are answered,* so that both build the same thing.
+
+**A way out for the CTO (CEO-76).** Your words are that the same thing gets no third try. The CTO adds one exception: when the mend was right and only missed a place, such as a second copy of the same sentence, the CTO may let it be finished once, with the reason in the ticket. After two failed rounds this way is closed. These sentences have a label of their own below and can be left out by themselves.
 
 ## What must be there before the window
 - The trial on T-42 is over, and its result is in the ticket of T-51.
@@ -34,7 +37,7 @@ Two readers work at the same time, and the Team Lead prepares while a design is 
 *Tried on 2026-12-31 in a copy:* each old sentence stands once in our page and once in its template, and with the new words all tests of the pages are green, but for the two that look for `tools/atrio_plain.py`.
 
 ## The words
-Our own pages and their templates for other projects get the same words. How the two parts that change most read then, whole, stands at the end of this page. What is quoted with "..." is only the end or the beginning of the sentence. The words of **T-60** build on those of T-51 and T-52, so some of them change a sentence that is itself new here.
+Our own pages and their templates for other projects get the same words. How the two parts that change most read then, whole, stands at the end of this page. What is quoted with "..." is only the end or the beginning of the sentence. The words of **T-60** build on those of T-51 and T-52, so some of them change a sentence that is itself new here. Those of **CEO-76** stand by themselves and can go in with or without the others.
 
 ### The standard, its opening
 
@@ -120,6 +123,26 @@ Our own pages and their templates for other projects get the same words. How the
 
   > with a reason in the ticket.
   >    - **Then the merge:**
+
+- **CEO-76**, in place of
+
+  > **A round has failed** when a reader says FAIL again on the mends of its own findings. The first FAIL of each reader is no failed round: finding things is its work.
+
+  comes:
+
+  > **A round has failed** when a reader says FAIL after the mends because something found before, by whichever reader, is not gone, or because a mend broke something new. An old fault that is seen only now is no failed round, and neither is the first FAIL of each reader: finding things is their work.
+
+- **CEO-76**, in place of
+
+  > **After the second failed round nothing is merged:** the CTO makes the task smaller,
+
+  comes:
+
+  > **The same thing gets no third try:** when a fault of the same kind is found again after it was mended, by whichever reader, then the way is wrong and not the case, also where no round has failed. Of the same kind means that one mend at the root would have removed both. **Then, and after the second failed round, nothing is merged:** the CTO makes the task smaller,
+
+- **CEO-76, added by the CTO, not in the CEO's words**, after "Leaving the must-fix open is no way out then." comes:
+
+  > Was the mend right and only missed a place, the CTO may let it be finished once, with the reason in the ticket, but not after the second failed round.
 
 ### Team Lead
 
@@ -210,6 +233,26 @@ Our own pages and their templates for other projects get the same words. How the
   > - *Large (6 or 9):* start one more fresh `atrio-reviewer` together with the readers, on the same head, with the words "try the whole". What it finds comes into the same round, and it checks those mends. Its answer goes beside the ticket as `whole-<TID>.md`, unchanged and with its id.
   > - *A failed round.* Does a reader say FAIL again on the mends, the round has failed:
 
+- **CEO-76**, in place of
+
+  > Does a reader say FAIL again on the mends, the round has failed:
+
+  comes:
+
+  > Does a reader say FAIL after the mends, the answer says of each must-fix which it is. Is one not gone, or broken by a mend, the round has failed, whoever found it. One that was there before and is seen only now is mended and does not count. After a failed round:
+
+- **CEO-76**, in place of
+
+  > After the second failed round the CTO decides: smaller, another way, or dropped.
+
+  comes:
+
+  > **Mend nothing more** after the second failed round, or when a fault of the same kind is found again after it was mended: the CTO decides: smaller, another way, or dropped. A reader says it of what they found themselves; only you see what all of them found, so hold that side by side.
+
+- **CEO-76, added by the CTO, not in the CEO's words**, after "the CTO decides: smaller, another way, or dropped." comes:
+
+  > For the same thing found again the CTO may also let the mend be finished once. Nobody mends before the answer.
+
 ### CTO
 
 - **T-52**, in place of
@@ -259,6 +302,18 @@ Our own pages and their templates for other projects get the same words. How the
 - **T-60**, after "... into the ticket, and one line to their window." comes:
 
   > They ask everything at once before they build, so answer all of it at once. **What comes after that,** from you too, or from the Architect, and only adds a wish, is a task of its own: you decide which it is, and tell the CEO. A stop, safety, lost data and what was already promised count at once.
+
+- **CEO-76**, in place of
+
+  > **After two failed rounds** a task comes back to you:
+
+  comes:
+
+  > **After two failed rounds, or when a fault of the same kind is found again after it was mended,** a task comes back to you:
+
+- **CEO-76, added by the CTO, not in the CEO's words**, after "It is not merged with the must-fix open." comes:
+
+  > Was the mend right and only missed a place, you may let it be finished once, with the reason in the ticket; after two failed rounds you may not.
 
 ### Architect
 
@@ -340,6 +395,10 @@ Our own pages and their templates for other projects get the same words. How the
 
   > **With a large task** it is the same, before the merge: its ticket in place of the epic's, and a copy of the head you were given. Asked again after the mends, look only whether what you found is gone.
 
+- **CEO-76**, after "Did the mend break something new?" comes:
+
+  > Say of each must-fix which it is: not gone, broken by a mend, or there before and seen only now. Say too when it is of the same kind as one you found before, so that one mend at the root would have removed both.
+
 ### Worker
 
 - **T-59, added by us, not in the CEO's yes**, after "... must not run on this machine, stand in `.claude/atrio/PROFILE.md`." comes:
@@ -366,4 +425,4 @@ Our own pages and their templates for other projects get the same words. How the
 - *Risky: two readers,* started together on the same head, the second on the model that `LOCAL.md` names for it (none named: the same model). Tell each only whether it is the first or the second; the second runs the tests of the place, not all. If one stops at "should it be there", stop the other. When both have answered, mend everything in one round. Then each gets the new head and its own findings, nothing of the other's, and checks what changed.
 - *The comparison* begins with them, or as soon as the plain session has ended: a third fresh `atrio-reviewer` gets the pair that `atrio_plain.py` makes, and the words "compare A and B". Mend only when it has answered too: what it found comes into the same round. Under `## Beside a plain session` in the ticket goes one line for each point where the plain version was better: the commit that mends it, or why it stays out. A serious fault counts as a must-fix, a small one like a should-fix. Is the plain version better as a whole, ask the CTO before you mend.
 - *Large (6 or 9):* start one more fresh `atrio-reviewer` together with the readers, on the same head, with the words "try the whole". What it finds comes into the same round, and it checks those mends. Its answer goes beside the ticket as `whole-<TID>.md`, unchanged and with its id.
-- *A failed round.* Does a reader say FAIL again on the mends, the round has failed: look for the rule that is wrong, not for the next case. **Set `risky: yes` in the ticket** then, and whenever the reader calls it risky: then the second reader is due, and the design comes before you build on. The merge tool asks for two readers only where a file is on the list `risky`; for every other risky task it is on you. After the second failed round the CTO decides: smaller, another way, or dropped.
+- *A failed round.* Does a reader say FAIL after the mends, the answer says of each must-fix which it is. Is one not gone, or broken by a mend, the round has failed, whoever found it. One that was there before and is seen only now is mended and does not count. After a failed round: look for the rule that is wrong, not for the next case. **Set `risky: yes` in the ticket** then, and whenever the reader calls it risky: then the second reader is due, and the design comes before you build on. The merge tool asks for two readers only where a file is on the list `risky`; for every other risky task it is on you. **Mend nothing more** after the second failed round, or when a fault of the same kind is found again after it was mended: the CTO decides: smaller, another way, or dropped. For the same thing found again the CTO may also let the mend be finished once. Nobody mends before the answer. A reader says it of what they found themselves; only you see what all of them found, so hold that side by side.

@@ -49,12 +49,14 @@ The boundaries:
 2. **What a project gets moves together: eleven programs and the standard.** `atrio_adopt.py copy` puts the programs
    into the project's `.claude/atrio/tools/` and the standard, byte for byte, to `.claude/atrio/STANDARD.md`, with one
    record of their hashes. All of them are written or none, and a newer release on the machine changes none of them
-   until `--replace`. `tools/` is the programs' home; `skills/atrio/tools/` is a delivered copy: a change is made in
+   until `--replace`. **A standard that the CEO changed there is recorded as the project's own** (`atrio_adopt.py keep`,
+   the record's key `own`): `--replace` leaves it where the release changed no word of the rules, and else stops, until the
+   CEO takes the release's (`--drop-own`). A program is never a project's own. `tools/` is the programs' home; `skills/atrio/tools/` is a delivered copy: a change is made in
    `tools/` and copied, never the other way. The list stands in `atrio_adopt.py` and in `atrio_check.py`, both as
    `UNIT`. `tools/merge_github.py` is not on it: it knows only this repository's check. Held by: tests, for the two
    lists and for the copy's bytes. Decided: `consults/atrio-20261214-1-tl-1.md` (forward line of 2026-12-14); the CTO's
    brief `atrio-20261214-1`; for the standard the CEO, `board/decisions/2026-12-23-yes-to-seven-asks.md` (CEO-4); built
-   in ticket T-32 (`53e1435b`), and in no release yet.
+   in ticket T-32 (`53e1435b`), the key `own` in T-41 (`a06371b0`), and in no release yet.
 3. **A release delivers `skills/` and nothing else.** Every folder there that holds a `SKILL.md` is a skill and is
    linked; anything a project needs from this repository travels inside a skill folder. Decided: brief
    `atrio-20261214-2`; `releases.md`. Since 2026-12-21 (`882976c`) a plugin is a second carrier of the same folder:
@@ -221,7 +223,7 @@ such a task is risky (STANDARD section 2).
 | `atrio_adopt.py`'s commands (`copy`, `roles`, `drift`, `own`, `keep`, `arm`, `board`, `profile`) and its lists of templates | - | `/atrio` | `status-record.md`, "The guards and the merge tool in another project" |
 | A project's `.claude/atrio/roles.json`, the values that fill its role pages and settings | the `/atrio` window | `atrio_adopt.py roles` | the head of `atrio_adopt.py`, `notes/project-copy.md` |
 | A board template's headings, which carry the standard's words (§8, §13 rule 6, §14 rule 1) | a lane, tied by a test | `atrio_adopt.py board`; the cap check reads `BOARD.md` by name | `adopting.md`, `atrio-check.md` |
-| `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json` | a release's branch; the installer; `atrio_adopt.py` | the installer, `/atrio`; `upstream.json` also the setup check | `releases.md`, `adopting.md` |
+| `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json`, with the key `own` where the standard is the project's own | a release's branch; the installer; `atrio_adopt.py`, its commands `copy` and `keep` | the installer, `/atrio`; `upstream.json` also the setup check | `releases.md`, `adopting.md` |
 | The installer's command line | - | the README, adopters | `adopting.md`, `releases.md` |
 | A decision for the CEO, `<records>/asks/CEO-<n>.md`: its header, its parts, and the fixed words `brought back:` | `atrio_asks.py`; the CTO, for its text | the log, the status page, the setup check, the VS Code panel | `atrio-check.md` |
 | `atrio/status/<project>.json` in the config folder: when the CEO last read a status, and its link | `atrio_status.py shown` | `atrio_status.py page` | `status.md` |
