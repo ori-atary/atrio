@@ -3,15 +3,14 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 09:50, both readers passed T-49 at its last head, its merge runs. Seat generation 4.
+Last event covered: 2026-12-31, 10:20, T-49 is merged and built, T-41 is taken and with its worker. Seat generation 4.
 
 ## In work
-- **T-49** (`board/tasks/TE-1/T-49.md`, 1 x 1, risky). Worktree `.worktrees/T-49`, branch `issue/T-49`, head **7edd13f33cb9133e89c647e0b3f41ce4176a6d26**. Both readers PASS there, recorded (`a194c252`, `a91a95be`); its public check is green (run 52922804687).
-  - **The merge was started again at about 09:50** (`--on-github`), because a docs push came into the first run: ask git whether it went through. No push to `main` until it ends; the CTO and the Architect know it.
-  - **Next:** the result into the ticket (drafted: `<scratch>/res49.py`, arguments: the ticket, the merge commit, the minutes), `built T-49 --went 1x1`, one line to the CTO, the worktree removed.
-- **The order after T-49 (the CTO, 31 December):** the bench TL's second run has been going since 09:32, to 14:32 at the latest. So T-41 comes first, its tests on GitHub; T-50's whole run and merge after their END; T-50 is prepared where I would wait.
-- **T-50** is read: ticket and design privately under its number. Same file as T-49, so it begins after that merge. Its whole run is here, not on GitHub, 14 to 32 minutes.
-- **T-41** is read, with `docs/consults/T-41.md`, whose last part is the Architect's answer on a CEO's own change to a project's standard (`keep`, `own`, `--drop-own`; a table with every case). `drift` stops at its first line where a project has no copy of the tools, so the lines on the kind come before that point.
+- **T-41** (`board/tasks/TE-1/T-41.md`, 2 x 2, risky, design `docs/consults/T-41.md` to its last part). Worktree `.worktrees/T-41`, branch `issue/T-41` from 372e3730, not pushed yet. Built by one `atrio-worker` since 10:20 (`aeff8124f491364f8`), brief: `<scratch>/t41-brief.md`.
+  - **Next:** read the worker's list of what it did not build against the ticket and the design; push after the private search; two readers (the second on `fable`); the public check; **the CEO's go for `skills/atrio/SKILL.md` at the exact head, through the CTO**; the merge.
+- **T-49 is merged** (372e3730, 31 December, 10:15) and built, not accepted yet.
+- **The order (the CTO, 31 December):** the bench TL's second run has been going since 09:32, to 14:32 at the latest. T-41 is built meanwhile; T-50's whole run and merge come after their END.
+- **T-50** is read: ticket and design privately under its number. Its whole run is here, not on GitHub, 14 to 32 minutes. The program lets a seat have one task in work, so it is taken when T-41 is built or has a line `waits:` (for the CEO's go); until then it is only prepared.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for (31 December).
 - **T-18 is merged** (8723d197, 31 December, 08:49) and built, not accepted yet. `<scratch>/t18-live` stays until it is. Its worktree is gone.
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`; the CTO's words to me, 31 December):
@@ -30,7 +29,7 @@ Last event covered: 2026-12-31, 09:50, both readers passed T-49 at its last head
   - PR 14's merge run; PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (its text must be corrected); PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; v2.8's final spend was never told.
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 - **The PC, agreed with the bench TL and the CTO on 31 December.** From their START to their END: no whole test run and no live start of mine; a merge with `--on-github` and the tests of a place may run, and I note when, for their report. The first run ended at 09:29.
-  - Owed to the bench TL at their END: one list of all test times since 09:32, my readers' too (`<scratch>/bench-times.txt`; none so far). No single run over two minutes: `test_known_skips.py`, `test_merge.py`, `test_premerge.py` and `test_atrio_adopt.py` as whole files are slow, GitHub runs them.
+  - Owed to the bench TL at their END: one list of all test times since 09:32, my readers' too (`<scratch>/bench-times.txt`). No single run over two minutes: `test_known_skips.py`, `test_merge.py`, `test_premerge.py` and `test_atrio_adopt.py` as whole files are slow, GitHub runs them.
 
 ## Waiting for
 - From the CTO: the acceptance of T-18.
@@ -38,7 +37,7 @@ Last event covered: 2026-12-31, 09:50, both readers passed T-49 at its last head
 
 ## Decided, and where
 - What 2.10 is and what left it: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `board/decisions/2026-12-25-directive-atrio-2-10.md`, `board/tasks/TE-1/TE-1.md`. ATRIO's own rules and releases need the CEO's second yes.
-- T-1 to T-9, T-11, T-12, T-17, T-18, T-20 to T-22, T-24, T-25, T-27, T-29, T-31, T-32, T-33, T-34, T-36, T-37, T-39, T-40, T-43, T-44, T-45, T-48: built, heads and results in their tickets. T-9, T-21, T-31, T-36, T-37, T-39, T-44, T-45 and T-48 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
+- T-1 to T-9, T-11, T-12, T-17, T-18, T-20 to T-22, T-24, T-25, T-27, T-29, T-31, T-32, T-33, T-34, T-36, T-37, T-39, T-40, T-43, T-44, T-45, T-48, T-49: built, heads and results in their tickets. T-9, T-21, T-31, T-36, T-37, T-39, T-44, T-45 and T-48 are accepted. T-8's live proof: `board/reviews/signing-words-2.10-linux-20261226-run2.md`; its limit is accepted, `T-8/cto/3`.
 - Older lanes, contracts, minutes: `board/briefs/<brief>/lanes.md`.
 - **Never pushed, for good:** every branch of the parked engine (There 0d3ecb9b, Never 505dc40b, Reply 44ea8c57 and 4c5d45ba, Owed 2298b6d1, Delivery 23a238a5; backup `<private>/team-engine/backup-20261224/`), request 1's older branches and records, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no figure of the benchmark goes into anything pushed. Nothing starts on the engine, and none of its tests runs on Windows.
 - **The bounds of the lab and the benchmark** (the CTO's and the bench TL's words): no lab run spends on the benchmark's key, only the CTO opens it, and no sign-in file is copied, moved or made. On the Linux machine only the folder of T-8's live run is ours; nobody lists, reads or starts anything else there. In the benchmark's repository I read only the one file named to me (`SIDE_C_NEEDS.md`). Nobody who builds, designs or reviews the engine sees a task or a result of the long test.
