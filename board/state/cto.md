@@ -3,12 +3,12 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 09:18 local. "Ship it" to the road; T-51 to T-56 are made; T-18, T-29 and T-43 are accepted. An outside consultation is assessed on a private page; CEO-74 and CEO-75 wait. The first private run is under way.
+Last event covered: 2026-12-31 09:20 local. "Ship it" to the road; T-51 to T-56 are made; T-18, T-29 and T-43 are accepted. An outside consultation is assessed on a private page; CEO-74 and CEO-75 wait. The first private run is under way.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
 ## In work
-1. **The road is shipped** (31 December, 09:14): `board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`; tasks T-51 to T-56 in TE-1. The week of real use begins on 1 January: after each finished task I ask the CEO two things (what you meant? could you tell someone what and why?) and write the answers under its `## Acceptance`. **Today, before it begins:** the old tasks for the speed measure go into T-55, "The old tasks" (a helper looks them up). **Not begun before its design is there:** T-42, the trial of T-51. The CEO said on 31 December that the seven days need not be strict: that is CEO-74. On an answer: `<PY> -I tools/final_word.py answer "<the question>"`, then T-55.
+1. **The road is shipped** (31 December, 09:14): `board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`; tasks T-51 to T-56 in TE-1. The week of real use begins on 1 January: after each finished task I ask the CEO two things (what you meant? could you tell someone what and why?) and write the answers under its `## Acceptance`. The old tasks for the speed measure stand in T-55: the new middle value must be at most 1 h 15. **Not begun before its design is there:** T-42, the trial of T-51. The CEO said on 31 December that the seven days need not be strict: that is CEO-74. On an answer: `<PY> -I tools/final_word.py answer "<the question>"`, then T-55.
 2. **T-18 is accepted** (31 December). The CEO is asked whether it is what they meant; the answer is one line under its `## Acceptance`. No release before T-42.
 3. **T-49 is being built** (a repair, full); then T-50 (private repair, full; text and design in private `team-engine/tickets/`), then T-41, T-42, T-38, all full. The CEO was told of both repairs.
 4. **GitHub's checks** of 5a8653b3 (the window), 4a71077e and T-18's 852f6a61 are green on all three systems (31 December, after hours of delay at GitHub). The way back of the window's change is `final_word_from` out of `.claude/atrio.json` (governing).
