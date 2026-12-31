@@ -3,7 +3,7 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-31.** What stood here before: this file at `a67f42cd`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**No page is half written, no agent runs, nobody waits for an answer of mine.**
+**0. New, 31 December, from the CTO: design T-60** ("One job stays whole", `board/decisions/2026-12-31-directive-one-job-stays-whole.md`, tickets T-60 and T-61, `d449a671`), by the time T-42 is built. Wanted: `docs/consults/T-60.md`; the words in `words_51_52.py` and on the same page; T-51's words held against point 2 (one round of mends for readers and comparison); what becomes of the refusal of size 6 and 9 in `tools/atrio_tasks.py`; every other place of the old rule; `area` and `not`; whether the order fits. The path then goes to the CTO.
 
 **1. T-49 is merged** (`372e3730`), docs may be pushed again. Its reader's line for `docs/trust.md` I left out: two tests in `tools/test_skill_copy.py` hold it for every program that travels.
 
