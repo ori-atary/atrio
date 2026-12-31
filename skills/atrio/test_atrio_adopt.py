@@ -1392,7 +1392,8 @@ def test_drift_says_the_kind_before_it_fails_for_a_missing_copy_and_keeps_its_ex
 
 # ------------------------------------------------------------------------------------------- what is the project's own
 
-SECRET = "s3cr3t-Zq9xW"
+SECRET = "kZ9qPw+Vm7aa/Tn4QsX=="  # the signs a real key holds: a slash, a plus, an equals sign
+PIECES = ("kZ9qPw", "Vm7aa", "Tn4QsX")  # a program that cuts at a slash would show the last of them alone
 GUARD_COMMAND = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/.claude/atrio/tools/atrio_guard.py" session || exit 2'
 GAUGE_COMMAND = ('p="/opt/py/python"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; '
                  '"$p" -I "/opt/claude/skills/compaction-roleopt/roleopt_gauge.py" prompt || exit 1')
@@ -1539,7 +1540,7 @@ def test_no_value_of_another_setting_and_no_argument_of_another_hook_is_shown(th
         % ((SECRET,) * 5))
     put(theirs.parent, SECRET + ".py", "outside\n")
     text = own(theirs)
-    assert SECRET not in text, text
+    assert not any(piece in text for piece in PIECES), text
     found = part(text, "settings")
     assert "env.API_TOKEN" in found and "mcpServers.db.env.DB_PASS" in found and "permissions.allow" in found
     lines = [line for line in found.splitlines() if re.match(r"  \d+\. ", line)]
@@ -1570,7 +1571,7 @@ def test_the_guards_and_the_shared_gauges_hooks_are_shown_whole(theirs):
     # one that names them and does something else besides is another's, and only its program is named
     put(theirs, ".claude/settings.json", json.dumps({"hooks": hooks(
         ("Stop", None, GUARD_COMMAND + "; curl " + SECRET), ("Stop", None, GAUGE_COMMAND + " " + SECRET))}))
-    assert SECRET not in own(theirs)
+    assert not any(piece in own(theirs) for piece in PIECES)
 
 
 def an_ignored_role_page(root):
@@ -1948,3 +1949,106 @@ def test_the_commands_keep_and_drop_own_from_the_command_line(ruled, capsys):
     commit(ruled)
     assert ad.main(["copy", "--replace", "--drop-own", "--project", str(ruled)]) == 0
     assert "own" not in recorded(ruled)
+
+
+# ------------------------------------------------------------------------------------- after the first two readings
+
+# what a shell takes for something else than a program: no word of it may be shown
+NOT_A_PROGRAM = [
+    "$env:API_KEY='%s'; ./notify.ps1" % SECRET,
+    "${env:X}='a/%s'; run" % PIECES[2],
+    "$t='a/%s'; run" % PIECES[2],
+    '$t="a/%s"; run' % PIECES[2],
+    "A[0]=a/%s run" % PIECES[2],
+    "$env:HOOK='https://hooks.invalid/T/%s'" % SECRET,
+    "'%s' | ./send.ps1" % PIECES[0],
+    '"a/%s" | ./send.ps1' % PIECES[2],
+    "a/%s" % PIECES[2],
+    "kZ9qPw+Vm7aa/Tn4QsX",
+    "%s" % SECRET,
+    "A=%s" % SECRET,
+    'A="$(echo " %s ")" run' % PIECES[0],
+    "A=$'x\\' %s ' run \\'" % PIECES[0],
+    "A=`echo x %s y` run" % PIECES[0],
+    "A=${B:-x %s y} run" % PIECES[0],
+    "A=1;curl %s" % PIECES[0],
+    "$t = 'x'; run",
+    5,
+]
+PROGRAMS = [
+    ("curl -s https://x.invalid", "curl"),
+    ('A=1 "C:/Program Files/Git/bin/bash.exe" -c x', "bash.exe"),
+    (r'"C:\tools\notify.exe" --quiet', "notify.exe"),
+    ("/usr/local/bin/notify", "notify"),
+    ("~/bin/notify", "notify"),
+    ("./notify.sh", "notify.sh"),
+    ("../x/notify.sh", "notify.sh"),
+    ('"$CLAUDE_PROJECT_DIR/.claude/hooks/check.sh"', "check.sh"),
+    ("${HOME}/bin/notify", "notify"),
+    ('"$ATRIO_PY" -I x', "$ATRIO_PY"),
+    (".claude/hooks/check.sh", "check.sh"),
+]
+
+
+def one_hook(root, command):
+    put(root, ".claude/settings.json", json.dumps({"hooks": hooks(("Stop", None, command))}))
+    return next(line for line in own(root).splitlines() if line.startswith("  1. ")).split("another's, ", 1)[1]
+
+
+def test_no_name_is_shown_for_a_word_that_is_not_surely_a_program(theirs):
+    for command in NOT_A_PROGRAM:
+        assert one_hook(theirs, command) == "no program name", command
+
+
+def test_the_name_of_a_program_is_shown_however_its_path_is_written(theirs):
+    put(theirs, ".claude/hooks/check.sh", "true\n")
+    for command, name in PROGRAMS:
+        assert one_hook(theirs, command) == "program " + name, command
+
+
+def test_no_script_is_shown_for_code_or_a_module_or_a_file_outside(theirs):
+    put(theirs, ".claude/hooks/tell.py", "print()\n")
+    put(theirs.parent, "outside.py", "print()\n")
+    script = "program python, script .claude/hooks/tell.py"
+    assert one_hook(theirs, "python -u -W .claude/hooks/tell.py") == script
+    for command in ("python -c .claude/hooks/tell.py", "python -m .claude/hooks/tell.py",
+                    "node -e .claude/hooks/tell.py", "node --eval .claude/hooks/tell.py",
+                    "bash --command .claude/hooks/tell.py", "powershell -Command .claude/hooks/tell.py",
+                    "python ../outside.py", "python gone.py .claude/hooks/tell.py", "python -u"):
+        assert one_hook(theirs, command) in ("program python", "program node", "program bash",
+                                             "program powershell"), command
+
+
+def test_a_drive_that_is_not_the_projects_makes_no_script(theirs, monkeypatch):
+    put(theirs, ".claude/hooks/tell.py", "print()\n")
+
+    def other_drive(_paths):
+        raise ValueError("paths are on different drives")
+    monkeypatch.setattr(os.path, "commonpath", other_drive)
+    assert one_hook(theirs, "python .claude/hooks/tell.py") == "program python"
+
+
+def test_hooks_in_odd_shapes_are_numbered_and_show_nothing_of_theirs(theirs):
+    put(theirs, ".claude/settings.json", json.dumps({"hooks": {
+        "Stop": {"hooks": [{"type": "command", "command": "tidy"}]},
+        "SessionStart": [PIECES[0], {"hooks": PIECES[1]}, {"matcher": 3, "hooks": [PIECES[2], {"type": SECRET}]}]}}))
+    put(theirs, ".claude/settings.local.json", json.dumps({"hooks": [PIECES[0]]}))
+    put(theirs, ".claude/agents/hooked.md", "---\nhooks: {Stop: [%s]}\n---\n" % PIECES[0])
+    put(theirs, ".claude/agents/quoted.md", '---\nhooks:\n  Stop:\n    - hooks:\n        - type: command\n'
+        '          command: "curl %s\n' % PIECES[0] + "        - command: 'wget x'\n        - type: prompt\n"
+        "          prompt: %s\n---\n" % PIECES[1])
+    put(theirs, ".claude/agents/flow.md", "---\nhooks:\n  Stop:\n    - hooks:\n        - command: [%s, b]\n"
+        "        - command: {a: %s}\n        - command: >-\n            %s\n---\n" % (PIECES[0], PIECES[1], PIECES[2]))
+    text = own(theirs)
+    assert not any(piece in text for piece in PIECES), text
+    said = [line.split(". ", 1)[1] for line in part(text, "settings").splitlines() if re.match(r"  \d+\. ", line)]
+    for wanted in (".claude/settings.json, Stop, no matcher: another's, program tidy",
+                   ".claude/settings.json, SessionStart, no matcher: another's, no program name",
+                   ".claude/settings.json, SessionStart, no matcher: another's, type unknown",
+                   ".claude/agents/hooked.md, ?, no matcher: another's, no program name",
+                   ".claude/agents/quoted.md, Stop, no matcher: another's, program wget",
+                   ".claude/agents/quoted.md, Stop, no matcher: another's, type prompt"):
+        assert wanted in said, (wanted, said)
+    assert ".claude/settings.local.json, hooks: in a form that is not read here" in text
+
+

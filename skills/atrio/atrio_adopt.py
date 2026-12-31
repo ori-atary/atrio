@@ -511,6 +511,7 @@ TOLD = {
     "a mix": "it is not moved: put right what is named, or leave the project on what it has.",
     "without a trio": "/atrio sets it up. Has it roles under other names, say so.",
 }
+TOLD_OWN_REPOSITORY = "this command neither sets it up nor moves it."  # ATRIO's: nothing named there can be put right
 
 
 def _files(project, rel, pattern):
@@ -623,7 +624,14 @@ _GAUGE_COMMAND = re.compile(
     r'|[a-z-]+ \|\| exit 1)')
 _SHARED_GAUGE = re.compile(r"(?:compaction-roleopt|atrio[/\\]+gauge)[/\\]+roleopt_gauge\.py")
 _ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\+?=")
-_PROGRAM = re.compile(r"\$\{?[A-Za-z_]\w*\}?|[A-Za-z0-9_.+-]{1,64}|\[")
+# A program's name is shown only where the first word is made of nothing but what a program's path is made of: letters,
+# digits, `_`, `.`, `-`, the two separators, in front of the first one a variable, a drive or `~`, and a space in such a
+# rooted path alone. No other sign belongs to one: an assignment, a key, a list or a text of any shell is written with
+# `=`, `+`, `:`, quotes or brackets, and each of these gives no name.
+_VARIABLE = r"\$[A-Za-z_]\w*|\$\{[A-Za-z_]\w*\}"
+_PATH_ROOT = re.compile(r"(?:%s|[A-Za-z]:|~|\.\.?)?(?=[/\\])" % _VARIABLE)
+_PATH_REST = re.compile(r"[A-Za-z0-9_./\\ -]+")
+_PROGRAM = re.compile(r"[A-Za-z0-9_.-]{1,64}")
 _INTERPRETER = re.compile(r"\$.*|(?:python[0-9.]*w?|py|node|deno|bun|bash|sh|zsh|pwsh|powershell|ruby|perl)(?:\.exe)?",
                           re.I)
 _SETTINGS_FILES = (".claude/settings.json", ".claude/settings.local.json")
@@ -633,29 +641,53 @@ def _shown(value):
     return json.dumps(value, ensure_ascii=True)
 
 
+def _project_file(project, word):
+    """The file of the project that `word` names, as a path from its root, or None."""
+    path = re.sub(r"\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR", lambda _m: project, word)
+    try:
+        root = os.path.realpath(project)
+        full = os.path.realpath(os.path.join(root, path))
+        if os.path.isfile(full) and os.path.commonpath([root, full]) == root:
+            return os.path.relpath(full, root).replace(os.sep, "/")
+    except (OSError, ValueError):  # another drive, or a word that is no path at all
+        pass
+    return None
+
+
+def _program_name(project, command, word):
+    """The name of the program that `word`, the first of the command, stands for; None where it is not surely one."""
+    if re.fullmatch(_VARIABLE, word):
+        return word  # a variable's name is no value
+    root = _PATH_ROOT.match(word)
+    rest = word[root.end():] if root else word
+    if not _PATH_REST.fullmatch(rest):
+        return None
+    name = re.split(r"[/\\]", rest)[-1]
+    if not _PROGRAM.fullmatch(name):
+        return None
+    if root:
+        return name
+    if "/" in word or "\\" in word:  # not rooted: surely a path only where the project has that file
+        return name if _project_file(project, word) else None
+    # a bare word that stands in quotes is a text to PowerShell, not a program
+    return name if re.search(r"(?<![^\s;])%s(?![^\s;&|<>()])" % re.escape(word), command) else None
+
+
 def _script(project, words):
     """The project's file that an interpreter's first word after its options names, or None. No other argument."""
     for word in words:
         if re.fullmatch(r"-[A-Za-z]*[cem]|--eval|--command|-Command", word):
             return None  # what follows is code or a module's name
-        if word.startswith("-"):
-            continue
-        path = re.sub(r"\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR", lambda _m: project, word)
-        try:
-            root = os.path.realpath(project)
-            full = os.path.realpath(os.path.join(root, path))
-            if os.path.isfile(full) and os.path.commonpath([root, full]) == root:
-                return os.path.relpath(full, root).replace(os.sep, "/")
-        except (OSError, ValueError):
-            pass
-        return None
+        if not word.startswith("-"):
+            return _project_file(project, word)
     return None
 
 
 def _program(project, command):
     """(the program's name, a script of the project behind an interpreter) of a command; (None, None) where the command
     cannot be taken apart for certain. A name is never a guess: a wrong one could be a secret."""
-    if not isinstance(command, str) or any(sign in command for sign in ("$(", "`", "<(", "$'")):
+    # inside these a shell reads quotes in its own way, so the words here would not be its words
+    if not isinstance(command, str) or any(sign in command for sign in ("$(", "`", "$'")):
         return None, None
     lexer = shlex.shlex(command, posix=True, punctuation_chars=True)  # `A=1;run` is three words and a sign
     lexer.whitespace_split = True
@@ -667,10 +699,10 @@ def _program(project, command):
         word = words.pop(0)
         if word.count("{") != word.count("}"):
             return None, None  # `A=${B:-some words}` falls apart at its spaces
-    if not words:
+    if not words or words[1:2] and words[1].startswith("="):  # `$t = x` sets a variable and runs nothing
         return None, None
-    name = re.split(r"[/\\]", words[0])[-1]
-    if not _PROGRAM.fullmatch(name):
+    name = _program_name(project, command, words[0])
+    if not name:
         return None, None
     return name, _script(project, words[1:]) if _INTERPRETER.fullmatch(name) else None
 
@@ -701,10 +733,8 @@ def _hooks_of_front(front):
         scalar = key.start(1) if value else None
         if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
             value = value[1:-1].replace("''", "'") if value[0] == "'" else value[1:-1].replace('\\"', '"')
-        elif value[:1] in ("\"", "'", "|", ">", "{", "["):
-            value = None
         if indent == level:
-            event, matcher = name if re.fullmatch(r"[A-Za-z]+", name) else "?", None
+            event, matcher = name, None
         elif name == "matcher":
             matcher = value
         elif name == "command":
