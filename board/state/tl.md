@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 01:41, T-50 waits for T-67; T-42's worker builds; the plain session's probe waits for the Architect's word. Seat generation 4.
+Last event covered: 2027-01-01, 01:44, T-42 is built twice at once, by the worker and by the plain session; T-50 waits for T-67. Seat generation 4.
 
 ## In work
 - **T-42** (`board/tasks/TE-1/T-42.md`, design `docs/consults/T-42.md`), taken at 01:35. Worktree `.worktrees/T-42`, branch `issue/T-42`, from 2197ba2d06ec4e6b2d8005a5a708c9ef729466ee, not pushed yet.
   - The worker `a8b1167f0a98e98fc` builds the whole of it (brief `<scratch>/t42-worker.md`), since it is too large for my window and changes both `SKILL.md`, which are the CEO's.
-  - **The plain session** (`docs/consults/T-51.md`, `<private>/team-engine/plain/T-42/start.md`): its copy stands, from the same commit. The probe ran at 01:39 and the check says NOT PLAIN, for one reason: seven plugins that are built into the program itself. All else is clean. Asked the Architect; on a yes rename `stream.jsonl` to `probe.jsonl` and do step 3, on anything else what they say. I read nothing of what it builds before both readers have passed ours.
+  - **The plain session** (`docs/consults/T-51.md`, `<private>/team-engine/plain/T-42/start.md`) has run since 01:42, from the same commit, as a background command of this window; after a minute the check said PLAIN. When it ends: `check` once more, git's log only, then `keep` (step 5). Broken off by the plan's limit or a crash: once more with `--resume`. I read nothing of what it builds before both readers have passed ours. No run of the benchmark beside it.
   - In its live try `/atrio`'s new first step (T-41) is seen too; until then T-41 stays `built`. After T-42 comes T-66.
 - **T-50 is off my seat** (the CTO, 01:40): `planned`, needs T-67, whose first real try its merge is. Private; `<private>/team-engine/tickets/`, `T-50-result.md` with three marks `@@` to fill. **Keep:** worktree `.worktrees/T-50`, branch `issue/T-50`, **local only, never pushed**, head **cb8766588167c35f09ff0413380fb0b72395fded**, both readers' PASS (f71c94f3, 7924559c), the whole run green there (10,019 passed, 12 skipped). Its merge took more than 90 minutes in one process; I ended it at 01:39, nothing was pushed. The next merge run says that it clears a dead run's folder: that one is mine, and right.
 - **T-67** (the suite in parts) is the second Team Lead's first task. Mine only if T-42 truly waits for something not in my hands: `wait` it with that reason first. One seat has one task in work; no second worker beside it.
