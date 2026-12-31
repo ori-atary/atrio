@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 09:34 local. The design of T-51 is agreed; T-57 and T-58 are made. T-41 goes before T-50 (its whole run needs the PC). T-55 names the eleven old tasks and those left out (2f6fed56). "Ship it" to the road; T-51 to T-56 are made; T-18, T-29 and T-43 are accepted. An outside consultation is assessed on a private page; CEO-74 and CEO-75 wait. The first private run is under way.
+Last event covered: 2026-12-31 09:37 local. T-52 and T-58 have their designs too. The design of T-51 is agreed; T-57 and T-58 are made. T-41 goes before T-50 (its whole run needs the PC). T-55 names the eleven old tasks and those left out (2f6fed56). "Ship it" to the road; T-51 to T-56 are made; T-18, T-29 and T-43 are accepted. An outside consultation is assessed on a private page; CEO-74 and CEO-75 wait. The first private run is under way.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -24,7 +24,7 @@ Last event covered: 2026-12-31 09:34 local. The design of T-51 is agreed; T-57 a
 ## Waiting for
 - **The CEO:** whether T-18 is what they meant; CEO-74 (may the week end early) and CEO-75 (what a setup asks about the organisation; on A or B one new task by `final_word.py answer`, the page part goes with T-54); one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
 - **The Team Lead:** T-49. While it waits it reads T-41; it tells me when anything holds it up for more than 15 minutes.
-- **The Architect:** the design of T-52 (today); start sheets for T-38 and T-58; one line of design for T-58. The next look at the whole after ten more merges (last one at d12ab6f0).
+- **The Architect:** nothing owed on the road: T-51, T-52, T-58, the words for the window (`docs/consults/T-51-T-52-words.md`; I have not read that page yet) and three start sheets are there. The next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for the CEO in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`).
 
