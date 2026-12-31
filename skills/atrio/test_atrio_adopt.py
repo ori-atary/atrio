@@ -2526,8 +2526,10 @@ def test_own_says_nothing_of_a_record_that_is_not_there(ruled):
     assert "the copy's record" not in own(ruled)
 
 
-def git_in(root, *args):
-    atrio_paths.run_git(list(args), cwd=str(root), check=True, capture_output=True)
+def git_in(root, *args, check=True):
+    """With a name of its own: a machine that has none for git refuses to commit and to merge."""
+    return atrio_paths.run_git(["-c", "user.name=h", "-c", "user.email=h@example.com"] + list(args), cwd=str(root),
+                               check=check, capture_output=True).returncode
 
 
 def test_own_calls_no_page_held_when_git_cannot_say_whether_it_changed(theirs, monkeypatch):
@@ -2588,7 +2590,7 @@ def test_a_page_in_the_middle_of_a_merge_is_not_called_clean(theirs):
     git_in(theirs, "checkout", "-q", "side")
     put(theirs, page, "there\n")
     commit(theirs)
-    assert atrio_paths.run_git(["merge", "-q", "-"], cwd=str(theirs), capture_output=True).returncode  # both added it
+    assert git_in(theirs, "merge", "-q", "-", check=False) == 1  # both added it, so git stops in the middle
     assert page + ": 5 lines, held by git, with changes that are not committed" in own(theirs)
 
 
@@ -2597,7 +2599,7 @@ def test_a_page_in_a_repository_of_its_own_is_not_called_held(theirs):
     put(inner, "SKILL.md", "x\n")
     git_in(inner, "init", "-q")
     git_in(inner, "add", "-A")
-    git_in(inner, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "inner")
+    git_in(inner, "commit", "-qm", "inner")
     assert ".claude/skills/p-architect/SKILL.md: 1 line, not committed" in own(theirs)
     git_in(theirs, "add", "-A")  # git takes it as a submodule now
     assert ".claude/skills/p-architect/SKILL.md: 1 line, not held by this repository" in own(theirs)
