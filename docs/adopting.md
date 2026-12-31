@@ -42,11 +42,13 @@ holds it yet. How each part was built and tried is in [`docs/status-record.md`](
    - the launch line of each role: its model, its effort and its auto-compact setting;
    - the block under "Values the tools read". Keep it valid JSON.
 4. **In your project,** open Claude Code at its root and type `/atrio` yourself. This is `main`'s `/atrio`; release
-   `v2.8`'s writes a charter and briefs instead. A project that has roles, a gauge or ATRIO's settings files already is
-   not moved: `/atrio` says so and writes nothing, unless you came for a change to the rules' own files or for a further
-   Team Lead
-   ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md) is about release `v2.8`). In a project with none of
-   them it:
+   `v2.8`'s writes a charter and briefs instead. It first says where your project stands. A project that it set up with
+   the words of 2.10 is on 2.10: there it takes a newer release or makes what you came for. A project on old ATRIO words,
+   with roles of its own, or a mix is not moved: `/atrio` says why, shows what would stand in the way of a move, and
+   writes nothing, unless you came for a change to the rules' own files or for a further Team Lead
+   ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md) says what such a project is told). A project without
+   a trio it sets up, but where it finds a role under another name, a gauge or `.claude/roleopt.json` there, it stops as
+   well. In a project that it sets up, it:
    - asks whether your branch takes a push, and says first where the guard cannot be armed because the project has a
      `PreToolUse` hook of its own;
    - may write one machine setting, on your yes, and ask you to open a new window and type `/atrio` again;
@@ -258,7 +260,7 @@ Two words this page uses:
 | The signing run's harness ([`tools/signing/`](../tools/signing)) | In use here: it runs and judges the live test that signs a release. No release delivers it. |
 | The plugins ([`plugins/`](../plugins)) | Built, not released. The one for Codex is packaging only: no ATRIO skill has run under Codex. |
 | The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS, in parts side by side, at each push to `main` or an `issue/` branch that changes anything outside [`board/`](../board), and on each pull request. It is evidence, not a gate, except for a merge run with `--on-github`, which waits for it. |
-| A guide for a project with an older trio ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md)) | Written. No such project has taken that road yet. |
+| A guide for a project with an older trio ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md)) | Written: what `main`'s `/atrio` tells such a project. It cannot bring one over yet. |
 
 ### Tests
 
@@ -383,7 +385,7 @@ docs/                        the architecture docs, kept by the Architect
   manual.md                  "Working with a trio": the one page for a project's CEO
   adopting.md                this page
   status-record.md           how each part was built and tried: the history behind this page's status
-  adopting-existing-roles.md for a project that already runs its own roles: what /atrio does there, step by step
+  adopting-existing-roles.md for a project that already runs its own roles: what /atrio tells it, and what would stop a move
   harness-facts.md           the Claude Code behaviours the standard rests on, with sources
   seat-files.md              the seat file: format, claim, lock, limits
   gauge-failures.md          the gauge: where its capacity comes from, and how a failure shows
