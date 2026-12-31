@@ -3,17 +3,17 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 23:50 local. The CEO asked how to raise the pace; the answer offers a second Team Lead.
+Last event covered: 2026-12-31, shortly after the hand-over. The Architect's answer on what goes side by side is in the tickets: T-63 and T-64 are new, T-38 and T-51 cut.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
 ## In work
 1. **More pace** (the CEO, 31 December, about 23:40: "keep the work going on in parallel but still safe and sound").
-   - *Offered, waits for the CEO:* a second Team Lead, `/atrio-tl second`, for T-57, T-58, then T-62; two or three days. The repository is set up for it (config, gauge, pages); two at once were never tried here. Typing the line is the yes. **When it opens:** one line to it with that order (T-58 only after the plain session has been tried on T-42), one to the first Team Lead, and the restart below moves to the next morning.
-   - *Asked of the Architect:* can the programs of T-38 and T-51 go in alone beside T-42, their lines on the shared pages later? Can find 229 be designed now? On the answer: tickets, order, one line to the Team Lead.
+   - *Offered, waits for the CEO:* a second Team Lead, `/atrio-tl second`, for T-57, T-58, T-62, T-38, T-64, then find 229; some days. The Architect has nothing against it. The repository is set up for it (config, gauge, pages); two at once were never tried here. Typing the line is the yes. **When it opens:** one line to it with that order (T-58 only after the plain session has been tried on T-42), one to the first Team Lead, and the restart below moves to the next morning.
+   - *What must hold:* one whole test run on this PC, one merge and one plain session at a time, each after a line to the other. T-62 is private: its whole run is here. The Architect cuts T-38's plain task and designs find 229.
 2. **T-41 is being merged** at c89716e3, with the CEO's go. *Until it is in, nobody pushes outside `board/`.* Then: my acceptance; the CEO's two questions; one line to the Architect, who pushes two places in `docs/architecture.md`, `docs/consults/T-41.md`, `docs/INDEX.md` and the CEO-76 sentence on the page of words.
 3. **T-50** (private repair): whole run green; its first reader said FAIL (its first; sentences of the docs), the second reads; one round of mends. No file of the CEO's, so the Team Lead merges it.
-4. **After that:** T-57 and T-58 (second Team Lead), T-42 (first one, by name), T-38, T-62 (private), T-59, T-51, T-60, T-52, T-53, T-61, T-54 to T-56. The order: `board/tasks/TE-1/TE-1.md`. 17 of 45 tasks are open. No release before T-42. Before T-42 I ask the CEO the three questions of the private sheet; it isn't held up by them.
+4. **After that:** the first Team Lead T-42 (by name), T-59, T-51, T-60, T-52, T-63, T-53, T-61, T-54 to T-56. The order: `board/tasks/TE-1/TE-1.md`. 19 of 47 tasks are open. No release before T-42. Before T-42 I ask the CEO the three questions of the private sheet; it isn't held up by them.
 5. **The road** is a directive; T-51 to T-61. *The week of real use begins on 1 January:* after each finished task I ask the CEO two things, is it what you meant, and could you tell someone else what was built and why? The answers go under its `## Acceptance`. The CEO may end the week early (CEO-74, B). *The bar for speed* stands in T-55: at most 1 h 15 in the middle.
 6. **A plain session beside each risky task** (T-51): first on T-42, then T-38 and T-58. Private `team-engine/plain/<TID>/`. The start is untried: the Team Lead probes first.
 7. **One `/atrio` window of the CEO's, about 6 or 7 January,** for the words of T-51, T-52, T-59, T-60 and CEO-76: `docs/consults/T-51-T-52-words.md`, one change on T-60's branch. There the CEO decides by themselves on the worker's two sentences, the Architect's three additions, and mine to CEO-76.
@@ -27,7 +27,7 @@ Last event covered: 2026-12-31 23:50 local. The CEO asked how to raise the pace;
 ## Waiting for
 - **The CEO:** the second Team Lead; whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
 - **The Team Lead:** T-41 in; T-50's readers done. It tells me when anything holds it up for more than 15 minutes.
-- **The Architect:** the answer on what goes side by side. The next look at the whole after ten more merges (last one at d12ab6f0).
+- **The Architect:** find 229's design; T-38's plain task, cut. The next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`).
 
