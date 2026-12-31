@@ -3,13 +3,15 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 23:59, T-41 is in `main` (a06371b0) and built; T-50's mends for both readers are written, their tests run. Seat generation 4.
+Last event covered: 2027-01-01, 00:03, T-50's mends are committed; both readers and the whole run are at work on them. Seat generation 4.
 
 ## In work
 - **T-50** (private; `<private>/team-engine/tickets/`: ticket, design `item-223.md`, the Architect's answer at the end of `T-50-questions-architect.md`, `T-50-result-draft.md`, the two readers' texts `T-50-reading-first-` and `-second-ef21723d.md`, a habit of mine that holds until the merge). Worktree `.worktrees/T-50`, branch `issue/T-50`, **local only, never pushed**.
-  - At ef21723d17c6273044cc7a64e2e4c847d8665d0c both readers said FAIL, each for the first time, so no failed round (0762883c, bee9de25). No wrong yes was found. All nine points are mended in the worktree, **not committed yet**: the tests of the place run for it (`<scratch>/t41-tl/green-*.txt`).
-  - **Next:** green: commit; both readers at once on the difference (`ab52262cb95515861`, and `a495348f2a3e590bc` on `fable`; brief `<scratch>/t50-reader.md`), and beside them the whole run here (one line to the CTO and the Architect, and to the second Team Lead if there is one). Each answer: `tools/record_review.py <id>`, read for anything private before the commit.
-  - Both passed and the run green: I merge it myself, with no word from the CTO: `<PY> tools/merge.py issue/T-50 <full head> --brief T-50 --local-branch`. Then the result: the full one privately, one neutral line in the ticket, `built T-50`.
+  - Head **cb8766588167c35f09ff0413380fb0b72395fded**: the mends for all nine points that both readers found at ef21723d17c6273044cc7a64e2e4c847d8665d0c (FAIL each, the first time, so no failed round: 0762883c, bee9de25). The tests of the place are green there (174), nothing is uncommitted.
+  - **Running since 00:02:** both readers on the difference (`ab52262cb95515861`, and `a495348f2a3e590bc` on `fable`), each with a private file `T-50-reading-first-` or `-second-cb876658.md`; and the whole run in twelve parts, `<scratch>/t50-run/part-*.txt`. Each answer: `tools/record_review.py <id>`, read for anything private before the commit. FAIL again is the first failed round.
+  - Still to do beside them: the new tests on the old tool (`<scratch>/t41-tl/t50_mut3.py`, copies in `<scratch>/t50-mut`, deleted afterwards), once the whole run has ended.
+  - Both passed and the run green: I merge it myself, with no word from the CTO: `<PY> tools/merge.py issue/T-50 <full head> --brief T-50 --local-branch`. Then the result: the full one privately, one neutral line in the ticket, `built T-50`. What goes to the CTO with it stands in the private draft.
+- **After T-50: T-42 by name.** In its live try `/atrio`'s new first step (T-41) is seen too; until then T-41 stays `built`.
 - **T-41 is built.** Its worktree and `<scratch>/t18-live` are cleaned away.
 - **A second Team Lead, `tl-second`, may open tonight** (the CTO). **Mine, by name and never by `next`: T-41, T-50, T-42, T-59, T-51.** The second one's: T-57, T-58, T-62, T-38, T-64. Until it opens nothing changes. One plain session at a time on this machine, too; the first try of it is mine, on T-42: I tell the CTO and the second one whether it was plain. Merges one at a time, whoever is ready first. A whole test run on this machine: one at a time, one line to the other before it. Its branches, worktrees and agents I leave alone. If it opens, the restart moves to tomorrow morning; the CTO tells me.
 - **The VS Code extension 0.9.0:** the restart ends this window's panel. The CTO gives the moment, only when no merge and no reader runs.
