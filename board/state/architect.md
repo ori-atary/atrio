@@ -3,15 +3,16 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-30.** What stood here before: this file at `4fdaf635`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**1. Nothing is open.** The rule for a project whose tests are red or missing is in (`4a71077e`): `docs/merge-tool.md`, "The required check", and the end of `docs/consults/T-18.md`, which also holds the finding behind T-49 (compiled files left in a project).
+**1. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). My designs are in: `docs/consults/T-51.md` (a plain session builds beside the team; agreed by the CTO), `T-52.md` (four changes of words, no program), `T-58.md` (one program). The words of T-51 and T-52, old beside new: `T-51-T-52-words.md`, a draft.
+- **Private `plain/`:** for T-42, T-58 and T-38 each a start sheet and the plain session's task; `compare.md` is the order for the comparing reader. The script: `architect-scripts/plain_trial.py`. Tried: copy, check, pair. **Not tried: the start.** The Team Lead's probe comes first; if it is not plain, they write to me, and I design again.
+- **After the trial on T-42:** bring the words page up to date. It is made by `architect-scripts/words_51_52.py` (`check`, `page`, `apply`); never edit the page by hand. T-51 then builds `tools/atrio_plain.py` from the script, before the CEO's window: the Team Lead's page names it, and two tests ask for it.
+- **My advice to the CTO,** open: let the comparison run beside the two readers once T-55 has its three tasks; else it eats what the two readers at once save.
 
-**2. The made-up project** ran on 2026-12-30 with the commands of T-40, T-34 and T-36, and its first merges too: all as wanted, but for T-49. **Again after T-18:** private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
+**2. The made-up project runs again now:** T-18 is merged (`8723d197`). Private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
 
-**3. Item 223** (a verdict on a later docs commit) is answered: private `tickets/item-223.md`, for the speed work later. Its trial: `architect-scripts/try223.py`.
+**3. T-50** (private, from my `tickets/item-223.md`) comes before T-41. The bench's ATRIO is pinned: no repair goes in there, and nothing of its subject into a public file.
 
-**4. The bench's Team Lead** has both answers (private `tickets/bench-answers-20261230.md`), and their trials went as I said. The subject is private: nothing of it goes into a public file. Their ATRIO is pinned: no repair goes in there (the CTO).
-
-**The next look at the whole** counts from `d12ab6f0` (T-33): three merges so far (T-40, T-34, T-36). Due after ten, and before the release. The last one: `docs/architect-findings.md`, A23.
+**The next look at the whole** counts from `d12ab6f0` (T-33): four merges so far (T-40, T-34, T-36, T-18). Due after ten, and before the release. The last one: `docs/architect-findings.md`, A23.
 
 **Done since the last hand-over:** the designs for T-41 (`8ecf9dab`), T-42 (`9e3ad764`) and T-38 (`95a3d385`), each in `docs/consults/`; the CTO fills the tickets. T-38 and T-42 share `skills/atrio/SKILL.md`: not at the same time. Their trials are private, `architect-scripts/`: `bring_trial.py`, `bring_back.py` (the move and the way back), `fetch_trial.py` (needs the network), `gauge_swap.py` (the gauge changes under an open window; again before each release).
 
@@ -29,12 +30,12 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
 - **The CEO,** through the CTO: the trust page, part 3; the guard's place among git's hooks; before strangers use ATRIO, whether releases are signed (item 214).
-- **A person:** delete the folder `helper-use-20261223`. Never work around its refused removal.
+- **A person:** delete the folder `helper-use-20261223` and my probe folder `atrio-plain-probe` at the root of the second drive. Never work around a refused removal.
 
 ## Decided, and where
 - **The CEO's orders of 2026-12-30:** no usage credits, two warnings a week, the second reader stays (`56238071`).
 - **The CEO's nine answers:** `board/decisions/2026-12-26-answers-the-nine-open-decisions.md`.
-- **2.10 is used first and completed later:** `2026-12-25-directive-use-2-10-first-complete-it-later.md`. The directives: `2026-12-25-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. The final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`. 2.9 gets no release of its own (CEO-36). No release before T-41 and T-42. The order now: T-18, T-49, T-41, T-42, T-38.
+- **2.10 is used first and completed later:** `2026-12-25-directive-use-2-10-first-complete-it-later.md`. The directives: `2026-12-25-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. The final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`. 2.9 gets no release of its own (CEO-36). No release before T-41 and T-42. The order now: T-49, T-50, T-41, T-42, T-38; the other projects after the new words.
 - **The order for other projects:** `board/tasks/TE-1/TE-1.md`; the design `docs/consults/T-18.md`.
 - **Three lasting sessions, the Team Lead builds; the engine is parked, not deleted:** `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`. Heads, all local: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`. In public only: "it is still being tested".
 - **Models:** `2026-12-22-go-models-5-6.md`: this seat Opus 5.6, effort high, set again in each new window; helpers Sonnet 5.6, medium.
@@ -53,6 +54,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - **A program that seems slow:** time a bare start of the interpreter first. While the Team Lead's tests ran, it alone took 1.9 seconds.
 
 ## Lessons
+- **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. A new folder never lies right under a drive's root: its removal is refused.
 - **Name a file as faulty only after running it.** I named four programs for T-49 because a line was missing in them; two never needed it.
 - A script that edits text here looks for the line's end first: the checkout has CRLF, git gives LF.
 - Before proposing a form for a file, try it on the program that reads the file (T-45).
