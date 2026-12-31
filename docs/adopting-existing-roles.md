@@ -30,9 +30,10 @@ one of them after a hyphen or an underscore. A role under another name is not fo
 Three lists, from `atrio_adopt.py own`. It judges nothing.
 - **Pages:** each role page, agent and command, with its lines, its headings and whether git holds it. No program can
   say which sentence of an old page is yours, so read them with the window.
-- **Settings:** what `.claude/atrio.json` and `.claude/roleopt.json` hold beyond ATRIO's, and each hook with a number.
-  Of a hook that is not ATRIO's only the program's name is shown, where that is certain, and a script of your project
-  behind it. Of all other settings only the names. A secret may stand in the rest.
+- **Settings:** what `.claude/atrio.json` and `.claude/roleopt.json` hold beyond ATRIO's, all your other settings, and
+  each hook with a number. It shows names and places only, never a value and no word of a hook's command, since a
+  secret may stand there. A hook has its file, its place in it, and whether it is the guard's, the gauge's or not
+  ATRIO's; the hooks in a page's header are one entry, with the line where they begin. Read it there.
 - **What stands in the way of a move:**
   1. A role page that git ignores. There is no way back by git.
   2. A file that the merge tool refuses at each merge, so every merge would stop:

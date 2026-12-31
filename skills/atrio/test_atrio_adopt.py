@@ -1393,7 +1393,7 @@ def test_drift_says_the_kind_before_it_fails_for_a_missing_copy_and_keeps_its_ex
 # ------------------------------------------------------------------------------------------- what is the project's own
 
 SECRET = "kZ9qPw+Vm7aa/Tn4QsX=="  # the signs a real key holds: a slash, a plus, an equals sign
-PIECES = ("kZ9qPw", "Vm7aa", "Tn4QsX")  # a program that cuts at a slash would show the last of them alone
+PIECES = ("kZ9qPw", "Vm7aa", "Tn4QsX")  # a program that cuts at a sign would show one of them alone
 GUARD_COMMAND = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/.claude/atrio/tools/atrio_guard.py" session || exit 2'
 GAUGE_COMMAND = ('p="/opt/py/python"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; '
                  '"$p" -I "/opt/claude/skills/compaction-roleopt/roleopt_gauge.py" prompt || exit 1')
@@ -1487,7 +1487,9 @@ def test_the_hooks_that_arming_wrote_are_no_difference_of_a_page(demo):
     ad.write_all(changes)
     text = own(demo)
     assert "  ATRIO's text, nothing added" in page_of(text, CTO_PAGE)
-    assert GUARD_COMMAND in part(text, "settings")  # the guard's hook is shown whole
+    found = part(text, "settings")
+    assert ".claude/settings.json, PreToolUse, group 1, hook 1, matcher *: the guard's" in found
+    assert len(re.findall(r"SKILL\.md, from line \d+: the guard's$", found, re.M)) == 3 and "not ATRIO's" not in found
     assert "3. " not in in_the_way(text)
 
 
@@ -1502,80 +1504,130 @@ def test_own_shows_what_the_settings_of_atrio_hold_beyond_atrios(demo):
     config["integration_branch"] = "other"
     put(demo, ".claude/atrio.json", json.dumps(config))
     text = part(own(demo), "settings")
-    assert 'write_allowlist.demo-tl: also "notes/**"' in text
-    assert "our_key: 7" in text and 'integration_branch: "other"' in text
+    assert "  write_allowlist.demo-tl: 1 more\n" in text
+    assert "  our_key\n" in text and "  integration_branch: another value\n" in text and "notes" not in text
 
 
-def test_own_without_a_values_file_shows_every_entry_and_says_why(theirs):
+def test_own_without_a_values_file_names_every_entry_and_says_why(theirs):
     put(theirs, ".claude/atrio.json", json.dumps({"our_key": [1], "integration_branch": "main"}))
     text = part(own(theirs), "settings")
-    assert "no values file to compare with, so every entry is shown" in text
-    assert "our_key: [1]" in text and 'integration_branch: "main"' in text
+    assert "no values file to compare with, so every entry is named:\n" not in text
+    assert "no values file to compare with, so every entry is named\n  our_key\n  integration_branch\n" in text
 
 
-def test_no_value_of_another_setting_and_no_argument_of_another_hook_is_shown(theirs):
-    put(theirs, ".claude/hooks/tell.py", "print()\n")
+# forms of a command from which a program that looks for the program's name has shown, or could show, a part of a secret
+COMMANDS = [
+    'curl -H "Authorization: Bearer %s" https://x.invalid' % SECRET, "TOKEN=%s OTHER='a b' notify" % SECRET,
+    'echo "%s' % SECRET, "$env:API_KEY='%s'; ./notify.ps1" % SECRET, "'$a/%s' | ./send.ps1" % PIECES[2],
+    '"C:\\a\\%s" --quiet' % PIECES[2], "A= /a/%s run" % PIECES[2], SECRET, "%s run" % PIECES[0], 5, None,
+]
+
+
+def test_no_word_of_a_hook_that_is_not_atrios_is_shown(theirs):
+    put(theirs, ".claude/settings.json", json.dumps({"hooks": hooks(*[("Stop", None, one) for one in COMMANDS])}))
+    found = part(own(theirs), "settings")
+    assert [line for line in found.splitlines() if re.match(r"  \d+\. ", line)] == [
+        "  %d. .claude/settings.json, Stop, group %d, hook 1: not ATRIO's, read it there" % (n, n)
+        for n in range(1, len(COMMANDS) + 1)]
+
+
+def test_no_value_of_a_setting_is_shown_wherever_it_stands(theirs):
     put(theirs, ".claude/settings.json", json.dumps({
         "env": {"API_TOKEN": SECRET}, "permissions": {"allow": ["Bash(x %s)" % SECRET]},
         "statusLine": {"type": "command", "command": "show " + SECRET},
-        "hooks": hooks(
-            ("SessionStart", None, 'curl -H "Authorization: Bearer %s" https://x.invalid' % SECRET),
-            ("PostToolUse", "*", "TOKEN=%s OTHER='a b' notify --quiet" % SECRET),
-            ("Stop", None, 'echo "%s' % SECRET),
-            ("Stop", None, "A=1;curl " + SECRET),
-            ("Stop", None, "A=${B:-x %s y} run" % SECRET),
-            ("Stop", None, "A=$(echo %s) run" % SECRET),
-            ("Stop", None, "$env:T='%s'; run" % SECRET),
-            ("Stop", None, "A=`echo x %s y` run" % SECRET),
-            ("Stop", None, "A=<(echo %s) run" % SECRET),
-            ("Stop", None, "A=$'x\\' %s y' run" % SECRET),
-            ("SubagentStop", None, "python ../%s.py" % SECRET),
-            ("SubagentStop", None, 'python -u "$CLAUDE_PROJECT_DIR/.claude/hooks/tell.py" ' + SECRET),
-            ("SubagentStop", None, "python -c 'print(\"%s\")'" % SECRET))}))
-    settings = json.loads(read(theirs, ".claude/settings.json"))
-    settings["hooks"]["Notification"] = [{"hooks": [{"type": "http", "url": "https://x.invalid/" + SECRET}]}]
-    put(theirs, ".claude/settings.json", json.dumps(settings))
+        "hooks": {"PostToolUse": [{"matcher": "Bash|Edit", "hooks": [{"type": "http", "url": SECRET}]},
+                                  {"matcher": "mcp__" + SECRET, "hooks": [{"type": SECRET, "command": SECRET}]},
+                                  {"matcher": "Bash|" + PIECES[0], "hooks": [{"type": "command"}]}]}}))
     put(theirs, ".claude/settings.local.json", "{ not json " + SECRET)
     put(theirs, ".mcp.json", json.dumps({"mcpServers": {"db": {"command": SECRET, "env": {"DB_PASS": SECRET}}}}))
-    put(theirs, ".claude/agents/hooked.md",
-        "---\nname: hooked\nhooks:\n  PreToolUse:\n    - matcher: \"Bash\"\n      hooks:\n        - type: command\n"
-        "          command: 'wget %s'\n        - type: command\n          command: |\n            %s\n"
-        "            matcher: %s\n            type: %s\n            command: %s run\n---\nx\n"
-        % ((SECRET,) * 5))
-    put(theirs.parent, SECRET + ".py", "outside\n")
+    put(theirs, ".claude/atrio.json", json.dumps(dict(CONFIG, our={"token": SECRET}, required_check=[SECRET],
+                                                      records={"branch": PIECES[0], "path": "board"})))
+    put(theirs, ".claude/roleopt.json", json.dumps({"ours": [SECRET], "deep": {"er": SECRET}}))
     text = own(theirs)
     assert not any(piece in text for piece in PIECES), text
     found = part(text, "settings")
-    assert "env.API_TOKEN" in found and "mcpServers.db.env.DB_PASS" in found and "permissions.allow" in found
-    lines = [line for line in found.splitlines() if re.match(r"  \d+\. ", line)]
-    assert [int(line.split(".")[0]) for line in lines] == list(range(1, len(lines) + 1))
-    said = {line.split(". ", 1)[1] for line in lines}
-    for wanted in (".claude/settings.json, SessionStart, no matcher: another's, program curl",
-                   ".claude/settings.json, PostToolUse, matcher *: another's, program notify",
-                   ".claude/settings.json, SubagentStop, no matcher: another's, program python, script "
-                   ".claude/hooks/tell.py",
-                   ".claude/settings.json, SubagentStop, no matcher: another's, program python",
-                   ".claude/settings.json, Notification, no matcher: another's, type http",
-                   ".claude/agents/hooked.md, PreToolUse, matcher Bash: another's, program wget"):
-        assert wanted in said, (wanted, said)
-    assert sum(line.endswith("Stop, no matcher: another's, no program name") for line in lines) == 8, lines
-    assert sum(".claude/agents/hooked.md" in line for line in lines) == 2, lines
-    assert "may hold a secret" in found
+    for name in ("env.API_TOKEN", "mcpServers.db.env.DB_PASS", "permissions.allow", "  our.token\n", "  deep.er\n",
+                 "group 1, hook 1, matcher Bash|Edit, type http: not ATRIO's", "group 2, hook 1, with a matcher: not",
+                 "group 3, hook 1, with a matcher: not"):
+        assert name in found, (name, found)
+    assert "5. `records` in .claude/atrio.json names another branch: " in in_the_way(text)
 
 
-def test_the_guards_and_the_shared_gauges_hooks_are_shown_whole(theirs):
+NESTED = ("---\nname: hooked\nmodel: opus\nhooks:\n  PreToolUse:\n    - matcher: \"%s\"\n      hooks:\n"
+          "        - type: mcp_tool\n          input:\n            command: %s\n            type: %s\n---\nx\n" % (
+              (SECRET,) * 3))
+
+
+def test_the_hooks_of_a_pages_header_are_one_entry_with_their_line(theirs):
+    pages = {"nested": NESTED, "flow": "---\nhooks: {Stop: [%s]}\n---\n" % SECRET,
+             "within": "---\nname: x\nx: {hooks: {command: %s}}\n---\n" % SECRET,
+             "folded": NESTED.replace("\n", "\r\n"), "none": "---\nname: x\n---\nhooks: in the text\n"}
+    for name, text in pages.items():
+        (theirs / ".claude/agents" / (name + ".md")).write_bytes(text.encode())
+    text = own(theirs)
+    assert not any(piece in text for piece in PIECES), text
+    said = [line.split(". ", 1)[1] for line in part(text, "settings").splitlines() if re.match(r"  \d+\. ", line)]
+    assert said == [".claude/agents/%s.md, from line %d: not ATRIO's, read it there" % one
+                    for one in (("flow", 2), ("folded", 4), ("nested", 4), ("within", 3))]
+
+
+def test_a_second_hooks_key_beside_the_guards_is_seen(demo):
+    roles(demo)
+    check = ad._unit("atrio_check")
+    ad.write_all([ad.role_with_hooks(str(demo), "demo-tl", check.role_hooks(COPY + "atrio_guard.py", "demo-tl"))])
+    (demo / TL_PAGE).write_bytes(read(demo, TL_PAGE).replace("\n", "\r\n").encode("utf-8"))
+    clean = own(demo)
+    assert "3. " not in in_the_way(clean) and "demo-tl/SKILL.md, from line 7: the guard's" in clean
+    put(demo, TL_PAGE, read(demo, TL_PAGE).replace("\r\n", "\n"))
+    edit(demo, TL_PAGE, "          onFailure: block\n",
+         "          onFailure: block\nmodel: opus\nhooks:\n  Stop:\n    - hooks:\n        - command: x\n")
+    text = own(demo)
+    assert "demo-tl/SKILL.md, from line 7: not ATRIO's" in text
+    assert "3. a hook in %s: arm stops there" % TL_PAGE in in_the_way(text)
+
+
+def test_the_word_hooks_in_a_roles_description_stops_nothing(demo):
+    roles(demo)
+    edit(demo, TL_PAGE, "description: >\n", "description: >\n  It reads the hooks: all of them.\n")
+    check = ad._unit("atrio_check")
+    report = check.Report()
+    check._hook_lines(report, str(demo), COPY + "atrio_guard.py", ["demo-tl"], True)
+    assert not report.failed and "3. " not in in_the_way(own(demo))
+
+
+def test_a_header_that_differs_is_named_by_its_keys_and_the_text_by_its_true_line(demo):
+    roles(demo)
+    check, worker = ad._unit("atrio_check"), ".claude/agents/demo-worker.md"
+    ad.write_all([ad.role_with_hooks(str(demo), "demo-tl", check.role_hooks(COPY + "atrio_guard.py", "demo-tl"))])
+    edit(demo, TL_PAGE, "\nYou build", "\nOur own line.\nYou build")
+    line = read(demo, TL_PAGE).splitlines().index("Our own line.") + 1
+    put(demo, TL_PAGE, read(demo, TL_PAGE) + "Our last line.\n")
+    found = page_of(own(demo), TL_PAGE)
+    assert "    here: Our own line.  (line %d)\n" % line in found
+    assert "    here: Our last line.  (line %d)\n" % len(read(demo, TL_PAGE).splitlines()) in found
+    text = re.sub(r"(?m)^model: .*$", "model: %s\nmcpServers:\n  db:\n    env: %s" % (SECRET, SECRET),
+                  read(demo, worker))
+    put(demo, worker, re.sub(r"(?m)^tools: .*\n", "", text))
+    at = read(demo, worker).splitlines().index("mcpServers:") + 1
+    found = page_of(own(demo), worker)
+    assert not any(piece in found for piece in PIECES), found
+    assert ("  the header differs from ATRIO's in these keys:\n    here: model  (line %d)\n    here: mcpServers  "
+            "(line %d)\n    ATRIO's, not here: tools" % (at - 1, at)) in found
+    assert "differs from ATRIO's text" not in found
+
+
+def test_the_guards_and_the_shared_gauges_hooks_are_called_so(theirs):
     put(theirs, ".claude/settings.local.json", json.dumps({"hooks": hooks(
         ("UserPromptSubmit", None, GAUGE_COMMAND), ("PreCompact", None, GAUGE_HOLD))}))
     put(theirs, ".claude/settings.json", json.dumps({"hooks": hooks(("PreToolUse", "*", GUARD_COMMAND))}))
     text = own(theirs)
     found = part(text, "settings")
-    assert "the gauge's: " + GAUGE_COMMAND in found and "the gauge's: " + GAUGE_HOLD in found
-    assert "the guard's: " + GUARD_COMMAND in found
+    assert found.count(": the gauge's") == 2 and found.count(": the guard's") == 1
     assert "none of the six things" in in_the_way(text)
-    # one that names them and does something else besides is another's, and only its program is named
+    # one that names them and does something else besides is the project's own
     put(theirs, ".claude/settings.json", json.dumps({"hooks": hooks(
         ("Stop", None, GUARD_COMMAND + "; curl " + SECRET), ("Stop", None, GAUGE_COMMAND + " " + SECRET))}))
-    assert not any(piece in own(theirs) for piece in PIECES)
+    assert part(own(theirs), "settings").count("hook 1: not ATRIO's, read it there") == 2
 
 
 def an_ignored_role_page(root):
@@ -1688,6 +1740,8 @@ THE_SIX = [
     (4, local_with(("PreCompact", None, "keep-notes")), local_with(("PreCompact", None, GAUGE_HOLD)), "hook 1"),
     (4, local_with(("Stop", None, "python tools/context_gauge.py")), local_with(("Stop", None, "say-done")),
      "hook 1"),
+    (4, local_with(("Stop", None, "run ours/roleopt.py")),
+     local_with(("Stop", None, "run ~/.claude/skills/compaction-roleopt/roleopt_gauge.py stop")), "hook 1"),
     (5, records_on_a_branch, records_on_this_branch, "records"),
     (6, another_working_copy, None, "1 other working copy"),
     (3, a_file(".claude/settings.json", b"{"), settings_with(), ".claude/settings.json cannot be read"),
@@ -1720,6 +1774,74 @@ def test_each_thing_in_the_way_is_named_and_its_neighbour_is_not(theirs, point, 
     lines = [line for line in found.splitlines() if re.match(r"\d\. ", line)]
     assert lines and {line[0] for line in lines} == {str(point)}, found
     assert any(named in line for line in lines), found
+
+
+def arm_stops(root):
+    """What the setup's check says before arming of the hooks alone, and whether the hooks can be written then."""
+    check = ad._unit("atrio_check")
+    report = check.Report()
+    check._hook_lines(report, str(root), COPY + "atrio_guard.py", [], True)
+    try:
+        ad.settings_with_hooks(str(root), {"PreToolUse": [check.settings_entry(COPY + "atrio_guard.py")]})
+    except (ad.Stop, ValueError):
+        return True
+    return report.failed
+
+
+HOOKED = "---\nname: x\nhooks:\n  Stop: []\n---\nx\n"
+
+
+@pytest.mark.parametrize("rel, text", [
+    (".claude/agents/x.md", HOOKED), (".claude/agents/team/x.md", HOOKED), (".claude/agents/x.txt", HOOKED),
+    (".claude/skills/x/SKILL.md", HOOKED), (".claude/skills/x/more.md", HOOKED),
+    (".claude/skills/a/b/SKILL.md", HOOKED), (".claude/commands/x.md", HOOKED),
+    (".claude/agents/x.md", HOOKED.replace("\nhooks:", "\nx: {hooks: 1}\ny:")),
+    (".claude/agents/x.md", HOOKED.replace("\n---\nx", "\n--- \nx")), (".claude/agents/x.md", "hooks: none\n"),
+    (".claude/agents/x.md", "---\nhooks:\n  PreToolUse:\n    - matcher: \"Bash\"\n      hooks:\n"
+     "        - type: command\n          command: '%s'\n---\n" % GUARD_COMMAND),
+    (".claude/settings.json", '{"hooks": {"PreToolUse": []}}'), (".claude/settings.json", '{"hooks": {"Stop": [{}]}}'),
+    (".claude/settings.json", '{"hooks": {"PreToolUse": [{"hooks": []}]}}'),
+    (".claude/settings.json", '{"hooks": {"PreToolUse": {"a": 1}}}'), (".claude/settings.json", '{"a": 1, "a": 2}'),
+    (".claude/settings.json", '{"hooks": []}'), (".claude/settings.json", "[]"), (".claude/settings.json", "{"),
+    (".claude/settings.json", '{"disableAllHooks": true}'),
+    (".claude/settings.local.json", '{"disableAllHooks": true}'),
+    (".claude/settings.local.json", '{"hooks": {"PreToolUse": [{"hooks": [{"command": "x"}]}]}}'),
+])
+def test_own_says_that_arm_stops_exactly_where_it_does(bare, rel, text):
+    """Point 3 held against the setup's own check, so that the two never say different things."""
+    assert not arm_stops(bare) and "3. " not in in_the_way(own(bare))
+    put(bare, rel, text)
+    found = in_the_way(own(bare))
+    assert (": arm stops there" in found) == arm_stops(bare), found
+
+
+@pytest.mark.parametrize("more, named", [
+    ({"paths": more_paths("docs", SECRET + "\\")}, "`paths.docs`, entry %d" % (len(CONFIG["paths"]["docs"]) + 1)),
+    ({"paths": dict(CONFIG["paths"], docs=SECRET)}, "`paths.docs`"),
+    ({"paths": {"code": [], "docs": [], "ceo_gated": []}}, "`paths.governing`"),
+    ({"main_only": ["a/**", "/" + SECRET]}, "`main_only`, entry 2"), ({"main_only": SECRET}, "`main_only`"),
+    ({"risky": ["../" + SECRET]}, "`risky`, entry 1"),
+    ({"allowed_text": dict(ALLOWED, chars=["000A", SECRET])}, "`allowed_text.chars`, entry 2"),
+    ({"allowed_text": dict(ALLOWED, ranges=[["0020", "007E"], [SECRET, "00FF"]])}, "`allowed_text.ranges`, entry 2"),
+    ({"allowed_text": SECRET}, "`allowed_text`"), ({"allowed_text": dict(ALLOWED, more=SECRET)}, "`allowed_text`"),
+    ({"integration_branch": SECRET + ".lock"}, "`integration_branch`"),
+    ({"required_check": ["run", ["x", SECRET]]}, "`required_check`, entry 2"),
+    ({"required_check": [SECRET, "{python}"]}, "`required_check`"), ({"required_check": []}, "`required_check`"),
+    ({"records": {"path": "../" + SECRET}}, "`records`"), ({"records": {"path": PIECES[0]}}, "`records`"),
+    ({"records": {"path": "board", "branch": "main"}}, "`records`"),
+])
+def test_a_config_that_the_merge_tool_refuses_is_named_by_its_key_and_no_value(theirs, more, named):
+    merge, data = ad._unit("merge"), dict(CONFIG, **more)
+    with pytest.raises((merge.Refusal, atrio_paths.ConfigError)):  # the merge tool itself
+        atrio_paths.parse_config(json.dumps(data))
+        merge.main_only_patterns(data)
+        merge.allowed_text(data)
+        merge.merge_settings(data)
+    put(theirs, ".claude/atrio.json", json.dumps(data))
+    text = own(theirs)
+    assert not any(piece in text for piece in PIECES), text
+    lines = [line for line in in_the_way(text).splitlines() if line.startswith("2. .claude/atrio.json: ")]
+    assert len(lines) == 1 and re.search(re.escape("does not take " + named) + r": ", lines[0]), lines
 
 
 @pytest.mark.parametrize("harm", [None] + [case[1] for case in THE_SIX])
@@ -2013,105 +2135,17 @@ def test_the_commands_keep_and_drop_own_from_the_command_line(ruled, capsys):
 
 # ------------------------------------------------------------------------------------- after the first two readings
 
-# what a shell takes for something else than a program: no word of it may be shown
-NOT_A_PROGRAM = [
-    "$env:API_KEY='%s'; ./notify.ps1" % SECRET,
-    "${env:X}='a/%s'; run" % PIECES[2],
-    "$t='a/%s'; run" % PIECES[2],
-    '$t="a/%s"; run' % PIECES[2],
-    "A[0]=a/%s run" % PIECES[2],
-    "$env:HOOK='https://hooks.invalid/T/%s'" % SECRET,
-    "'%s' | ./send.ps1" % PIECES[0],
-    '"a/%s" | ./send.ps1' % PIECES[2],
-    "a/%s" % PIECES[2],
-    "kZ9qPw+Vm7aa/Tn4QsX",
-    "%s" % SECRET,
-    "A=%s" % SECRET,
-    'A="$(echo " %s ")" run' % PIECES[0],
-    "A=$'x\\' %s ' run \\'" % PIECES[0],
-    "A=`echo x %s y` run" % PIECES[0],
-    "A=${B:-x %s y} run" % PIECES[0],
-    "A=1;curl %s" % PIECES[0],
-    "$t = 'x'; run",
-    5,
-]
-PROGRAMS = [
-    ("curl -s https://x.invalid", "curl"),
-    ('A=1 "C:/Program Files/Git/bin/bash.exe" -c x', "bash.exe"),
-    ("C:/tools/notify.exe --quiet", "notify.exe"),
-    ("'/opt/py/python3.14' -V", "python3.14"),
-    ('"$HOME/bin/node" x.js', "node"),
-    ("$ATRIO_PY -I x", "$ATRIO_PY"),
-    ("/usr/local/bin/notify", "notify"),
-    ("~/bin/notify", "notify"),
-    ("./notify.sh", "notify.sh"),
-    ("../x/notify.sh", "notify.sh"),
-    ('"$CLAUDE_PROJECT_DIR/.claude/hooks/check.sh"', "check.sh"),
-    ("${HOME}/bin/notify", "notify"),
-    ('"$ATRIO_PY" -I x', "$ATRIO_PY"),
-    (".claude/hooks/check.sh", "check.sh"),
-]
-
-
-def one_hook(root, command):
-    put(root, ".claude/settings.json", json.dumps({"hooks": hooks(("Stop", None, command))}))
-    return next(line for line in own(root).splitlines() if line.startswith("  1. ")).split("another's, ", 1)[1]
-
-
-def test_no_name_is_shown_for_a_word_that_is_not_surely_a_program(theirs):
-    for command in NOT_A_PROGRAM:
-        assert one_hook(theirs, command) == "no program name", command
-
-
-def test_the_name_of_a_program_is_shown_however_its_path_is_written(theirs):
-    put(theirs, ".claude/hooks/check.sh", "true\n")
-    for command, name in PROGRAMS:
-        assert one_hook(theirs, command) == "program " + name, command
-
-
-def test_no_script_is_shown_for_code_or_a_module_or_a_file_outside(theirs):
-    put(theirs, ".claude/hooks/tell.py", "print()\n")
-    put(theirs.parent, "outside.py", "print()\n")
-    script = "program python, script .claude/hooks/tell.py"
-    assert one_hook(theirs, "python -u -W .claude/hooks/tell.py") == script
-    for command in ("python -c .claude/hooks/tell.py", "python -m .claude/hooks/tell.py",
-                    "node -e .claude/hooks/tell.py", "node --eval .claude/hooks/tell.py",
-                    "bash --command .claude/hooks/tell.py", "powershell -Command .claude/hooks/tell.py",
-                    "python ../outside.py", "python gone.py .claude/hooks/tell.py", "python -u"):
-        assert one_hook(theirs, command) in ("program python", "program node", "program bash",
-                                             "program powershell"), command
-
-
-def test_a_drive_that_is_not_the_projects_makes_no_script(theirs, monkeypatch):
-    put(theirs, ".claude/hooks/tell.py", "print()\n")
-
-    def other_drive(_paths):
-        raise ValueError("paths are on different drives")
-    monkeypatch.setattr(os.path, "commonpath", other_drive)
-    assert one_hook(theirs, "python .claude/hooks/tell.py") == "program python"
-
-
-def test_hooks_in_odd_shapes_are_numbered_and_show_nothing_of_theirs(theirs):
+def test_hooks_in_odd_shapes_are_numbered(theirs):
     put(theirs, ".claude/settings.json", json.dumps({"hooks": {
         "Stop": {"hooks": [{"type": "command", "command": "tidy"}]},
         "SessionStart": [PIECES[0], {"hooks": PIECES[1]}, {"matcher": 3, "hooks": [PIECES[2], {"type": SECRET}]}]}}))
     put(theirs, ".claude/settings.local.json", json.dumps({"hooks": [PIECES[0]]}))
-    put(theirs, ".claude/agents/hooked.md", "---\nhooks: {Stop: [%s]}\n---\n" % PIECES[0])
-    put(theirs, ".claude/agents/quoted.md", '---\nhooks:\n  Stop:\n    - hooks:\n        - type: command\n'
-        '          command: "curl %s\n' % PIECES[0] + "        - command: 'wget x'\n        - type: prompt\n"
-        "          prompt: %s\n---\n" % PIECES[1])
-    put(theirs, ".claude/agents/flow.md", "---\nhooks:\n  Stop:\n    - hooks:\n        - command: [%s, b]\n"
-        "        - command: {a: %s}\n        - command: >-\n            %s\n---\n" % (PIECES[0], PIECES[1], PIECES[2]))
     text = own(theirs)
     assert not any(piece in text for piece in PIECES), text
-    said = [line.split(". ", 1)[1] for line in part(text, "settings").splitlines() if re.match(r"  \d+\. ", line)]
-    for wanted in (".claude/settings.json, Stop, no matcher: another's, program tidy",
-                   ".claude/settings.json, SessionStart, no matcher: another's, no program name",
-                   ".claude/settings.json, SessionStart, no matcher: another's, type unknown",
-                   ".claude/agents/hooked.md, ?, no matcher: another's, no program name",
-                   ".claude/agents/quoted.md, Stop, no matcher: another's, program wget",
-                   ".claude/agents/quoted.md, Stop, no matcher: another's, type prompt"):
-        assert wanted in said, (wanted, said)
+    said = [line for line in part(text, "settings").splitlines() if re.match(r"  \d+\. ", line)]
+    assert said == ["  %d. .claude/settings.json, %s: not ATRIO's, read it there" % one for one in enumerate((
+        "Stop, group 1, hook 1", "SessionStart, group 1, hook 1", "SessionStart, group 2, hook 1",
+        "SessionStart, group 3, hook 1, with a matcher", "SessionStart, group 3, hook 2, with a matcher"), 1)]
     assert ".claude/settings.local.json, hooks: in a form that is not read here" in text
 
 
@@ -2172,7 +2206,7 @@ def test_a_skill_with_no_standard_still_says_where_an_own_one_stands(ruled, tmp_
 def test_records_that_cannot_be_read_are_named_for_the_tickets_too(theirs):
     config(records={"path": 3})(theirs)
     found = in_the_way(own(theirs))
-    assert "5. the records in .claude/atrio.json cannot be read" in found and "2. .claude/atrio.json: " in found
+    assert "5. `records` in .claude/atrio.json cannot be read" in found and "2. .claude/atrio.json: " in found
 
 
 def test_a_page_whose_hooks_cannot_be_read_is_said_under_point_3(theirs):
@@ -2257,7 +2291,7 @@ def test_settings_of_atrio_and_a_values_file_that_are_damaged_are_called_so(thei
     assert ".claude/atrio.json: cannot be read" in text
     assert ".claude/atrio/roles.json: cannot be read" in text and "no values file" not in text
     put(theirs, ".claude/atrio.json", "{}")
-    assert ".claude/atrio.json: no values to compare with, so every entry is shown" in own(theirs)
+    assert ".claude/atrio.json: no values to compare with, so every entry is named" in own(theirs)
 
 
 def test_the_hooks_of_a_settings_file_that_cannot_be_read_are_not_called_none(theirs):
@@ -2421,61 +2455,13 @@ def test_the_marks_without_one_role_page_are_a_mix(demo):
     assert first_lines(demo)[0].startswith("this project: a mix (missing: a role page")
 
 
-MORE_NOT_A_PROGRAM = [
-    "/opt/a=b/%s" % PIECES[2],  # a sign before the last separator: no path for certain
-    "~/kZ9qPw+Vm7aa/%s" % PIECES[2],
-    '"/opt/%s %s"' % PIECES[:2],  # a space in the last part
-    "/opt/%s%s" % (PIECES[2], "x" * 64),  # longer than any program's name
-    "'q\\%s'; echo q\\%s" % (PIECES[2], PIECES[2]),  # quoted at first, so a text there
-    "'%s'; echo %s" % (PIECES[2], PIECES[2]),
-    "'/a/%s' | ./send.ps1" % PIECES[2],  # a key may begin with a slash, and a quoted text is no path for certain
-    '"~/a/%s", 1 | ./send.ps1' % PIECES[2],
-    "'./a/%s' -replace 'a', 'b'" % PIECES[2],
-    "A= %s run" % PIECES[2],  # a slip of the pen: the value stands behind the space
-    "A= /a/%s run" % PIECES[2],
-    "'$%s' | ./send.ps1" % PIECES[2],  # in quotes nothing is certain, whatever the text begins with
-    "\\$%s run" % PIECES[2],
-    "'$a/%s' | ./send.ps1" % PIECES[2],
-    "'${a}/%s' | ./send.ps1" % PIECES[2],
-    "'$a\\%s' | ./send.ps1" % PIECES[2],
-    "'x:/%s' | ./send.ps1" % PIECES[2],
-    '"$a/%s" | ./send.ps1' % PIECES[2],
-    '"C:\\a\\%s" --quiet' % PIECES[2],
-]
-
-
-@pytest.mark.parametrize("command", MORE_NOT_A_PROGRAM)
-def test_no_name_is_shown_for_a_path_that_is_not_one_for_certain(theirs, command):
-    assert one_hook(theirs, command) == "no program name"
-
-
-def front(*lines):
-    return ad._hooks_of_front("name: x\n" + "".join(line + "\n" for line in lines))
-
-
-def test_a_frontmatter_hook_is_read_as_it_is_written():
-    assert front("hooks : {Stop: [a]}") == [("?", None, "command", None)]
-    assert front("x: {hooks: {}}") == [("?", None, "command", None)]  # named, though not at the line's start
-    assert front("description: none") == []
-
-    def commands(value):
-        return [hook[3] for hook in front("hooks:", "  Stop:", "    - hooks:", "        - command: " + value)]
-    assert commands("e /opt/tool e") == ["e /opt/tool e"]  # the same letter at both ends is no quote
-    assert commands('"$A" run x') == ['"$A" run x']  # a quote at one end only stays
-    assert commands("'a ''b'''") == ["a 'b'"]
-    assert commands('"a \\"b\\""') == ['a "b"']
-
-
-def test_a_blank_line_in_a_frontmatter_hides_and_shows_no_hook():
-    assert front("hooks:", "", "  Stop:", "    - hooks:", "        - command: a") == [("Stop", None, "command", "a")]
-    assert front("hooks:", "  Stop:", "    - hooks:", "        - command: |", "            first", "",
-                 "            command: not-one") == [("Stop", None, "command", "|")]
-
-
 def test_an_empty_command_before_compacting_is_named_as_a_gauge(theirs):
     put(theirs, ".claude/agents/hooked.md", "---\nhooks:\n  PreCompact:\n    - hooks:\n        - command:\n---\nx\n")
     commit(theirs)
     assert "4. hook 1, in .claude/agents/hooked.md: a gauge of its own" in in_the_way(own(theirs))
+    put(theirs, ".claude/agents/hooked.md", "---\nhooks:\n  PreCompact:\n    - hooks:\n        - command: '%s'\n---\n"
+        % GAUGE_HOLD)
+    assert "4. " not in in_the_way(own(theirs))  # the shared one is no second gauge
 
 
 def test_an_empty_group_of_settings_is_still_named(theirs):
@@ -2483,7 +2469,7 @@ def test_an_empty_group_of_settings_is_still_named(theirs):
     assert ".claude/settings.json, names only: env" in part(own(theirs), "settings")
 
 
-def test_a_setting_of_another_shape_than_atrios_is_shown_whole(demo):
+def test_a_setting_of_another_shape_than_atrios_is_named(demo):
     roles(demo)
     config = json.loads(read(demo, ".claude/atrio.json"))
     config["write_allowlist"] = "all"
@@ -2493,9 +2479,9 @@ def test_a_setting_of_another_shape_than_atrios_is_shown_whole(demo):
     config["paths"]["docs"] = {"b": 2}
     put(demo, ".claude/atrio.json", json.dumps(config))
     text = part(own(demo), "settings")
-    for line in ('write_allowlist: "all"', "protected_branches: 5", 'integration_branch: ["a"]', 'our_key: {"c": 3}',
-                 'paths.docs: {"b": 2}'):
-        assert "  " + line in text, line
+    for line in ("write_allowlist: another value", "protected_branches",
+                 "integration_branch: another value", "our_key.c", "paths.docs: another value"):
+        assert "  %s\n" % line in text, line
     assert "cannot be read" not in text
 
 
@@ -2669,19 +2655,17 @@ def test_replace_keeps_a_changed_standard_where_the_record_cannot_vouch_for_it(r
     else:
         put(ruled, RECORD_FILE, json.dumps(record))
     before = snapshot(ruled)
-    with pytest.raises(ad.Stop, match="nobody ran `keep`"):
+    with pytest.raises(ad.Stop, match="does not record the standard.*Put the record back.*--drop-own") as stopped:
         replace(ruled, HERE)
-    assert snapshot(ruled) == before
+    assert "`keep`" not in str(stopped.value) and snapshot(ruled) == before  # `keep` needs that record too
+    commit(ruled)
+    replace(ruled, HERE, drop_own=True)
+    assert ad.drift(str(ruled), out=quiet)
 
 
 def test_two_role_pages_of_three_that_name_the_standard_are_said_so(bare):
     skill_pages(bare, {"p-cto": OLD_PAGE, "p-architect": OLD_PAGE, "p-tl": OWN_PAGE})
     assert first_lines(bare)[0] == "this project: a mix (3 role pages; 2 of them name ATRIO's standard)"
-
-
-def test_no_script_is_shown_behind_a_program_that_is_no_interpreter(theirs):
-    put(theirs, ".claude/hooks/tell.py", "print()\n")
-    assert one_hook(theirs, "curl .claude/hooks/tell.py") == "program curl"
 
 
 def test_attributes_are_asked_of_instruction_files_alone(theirs):
