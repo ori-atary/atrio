@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2026-12-31, 08:51, after T-18: a new project can take up 2.10. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2026-12-31, 09:16, after the "ship it" to the road. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -42,6 +42,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - The CTO always listens; only "ship it" or "do it", said to a whole summary, starts work. The CTO may stop work too.
 - The bar for the release: as correct as a single session, clearly faster than the old ATRIO, 9 of 10 finished tasks as the CEO meant them (CEO-66).
 - The larger of the CEO's two other projects gets 2.10 first (CEO-67).
+- **The road to the release, in eight steps** (`decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`, T-51 to T-56): the approved tasks to the end; a plain session beside the team on risky work; four changes for speed; a week of real use from 1 January; both other projects on 2.10; the bar measured on real work; docs and website; the release.
 - The release of 2.10 is on hold (`decisions/2026-12-26-hold-on-the-release-of-2-10.md`). The repository stays public until public readiness.
 - 2.10 is used first and completed later (`decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`): five more tasks, then the CEO works the new way; five tasks leave 2.10.
 - Information is written once, where the work happens, by the program that does the work. Everyone reads from there, the status command and the panel too.
@@ -60,12 +61,12 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6, achieved: the first risky merge had both). The shorter hand-over (T-7) is on `main` too. All are switched on with the new words. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
 
 **Next**
-- The status command is in (T-17), and a closed decision can be brought back (T-45). The check that only the CEO's own final word turns talk into work is switched on since 2026-12-30 (T-29, T-43); a tapped word counts. One real talk still has to show it.
+- The status command is in (T-17), and a closed decision can be brought back (T-45). The check that only the CEO's own final word turns talk into work is switched on since 2026-12-30 (T-29, T-43); a tapped word counts. The first real talk showed it on 2026-12-31.
 - For other projects: programs, standard and role pages and the board's pages go into a project (T-32, T-33, T-40), tried in made-up ones. The old forms are gone (T-34), and ATRIO works beside a branch that takes pull requests only (T-36), tried on a made-up server. `/atrio` itself is in since 2026-12-31 (T-18): one run brings a new project the roles, the board, the tickets and the programs of 2.10, seen live in a made-up project up to a merge. Next: two small repairs (T-49, T-50), and the way for projects with roles of their own (T-41, T-42). No release before T-42.
-- The benchmark's three bugs were run with 2.10 (T-10); the result is private. A week of real use follows, then the release.
+- The benchmark's three bugs were run with 2.10 (T-10); the result is private. The week of real use begins on 1 January.
 
 **Open**
-- The road to the release and its date: the CTO brings one summary.
+- The date of the release: between 11 and 16 January, a guess.
 - Do the new, much shorter words work? One small task has gone the whole way by them (T-31, 2026-12-26); larger ones are still to come.
 - Does ATRIO help, and on which work?
 - When may a stranger try it first?

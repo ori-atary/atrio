@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-31 08:51 local.
+Refreshed: 2026-12-31 09:16 local.
 
 ## Decisions waiting
 
@@ -19,8 +19,8 @@ The asks before CEO-35, each with its record, are in this file's history (the ve
 
 ## Next for the CEO
 
-- **The check of your final word is switched on** since your yes on 30 December (5a8653b3); it counts from 31 December. So what: only your own "ship it" or "do it", said to a whole summary, starts new work. The first real talk that ends in it opens the week of real use.
-- **The release of 2.10 is on hold** since 14:47 on 26 December, on your word (`2026-12-26-hold-on-the-release-of-2-10.md`). The second version of the road to it is finished: the CTO shows it whole and asks for the final word. So what: nothing goes out before your bar is passed.
+- **The road to 2.10 is a directive** since your "ship it" on 31 December (`2026-12-31-directive-the-road-to-2-10-second-version.md`). So what: the week of real use begins on 1 January, and after each finished task I ask you two short things.
+- **The release of 2.10 is on hold** since 14:47 on 26 December, on your word (`2026-12-26-hold-on-the-release-of-2-10.md`). So what: nothing goes out before your bar is passed.
 
 Done items are in `board/decisions/` and this file's history.
 
@@ -35,7 +35,8 @@ Done items are in `board/decisions/` and this file's history.
 | `T-10` | The three benchmark bugs with 2.10 | Achieved: you have seen the private result; what follows from it stands in the road |
 | `atrio-20261225-1` | Five changes to the tools (T-2, T-3, T-5, T-6, T-7) | All five are on `main`, and switched on since the new words came in |
 | `atrio-20261225-2` | The meeting window | On `main`, opened live once; a whole meeting is not yet seen |
-| `T-29`, `T-43` | Only your own final word turns talk into work, a tapped one too | Switched on, 30 December; one real talk shows it, then both are accepted |
+| `T-29`, `T-43` | Only your own final word turns talk into work, a tapped one too | Achieved: your "ship it" of 31 December was the first real one |
+| `T-51` to `T-56` | The road: more correct, faster, your two other projects, docs and website, the measure, the release | Tickets made; the Architect designs T-51 and T-52 first |
 | `T-18`, `T-49`, `T-41`, `T-42`, `T-38` | Other projects get 2.10 (T-32, T-33, T-34, T-36, T-40 and T-44 are achieved) | T-18 is achieved, on `main` since 31 December, 08:49, with your go for the two pages: a new project can take up 2.10. T-49 is being built, a small repair: two programs leave files behind that hold a machine path. T-50 is a second small repair after it. Then T-41, T-42, T-38 |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
@@ -57,7 +58,7 @@ Each sub-project has its own TL, under the CTO (`2026-12-18-sub-project-tls-unde
 
 ## Risks
 
-- Two tasks have gone the whole way by the new words, a small one and a risky one. A talk that becomes work is still to come; the week of real use is there to find out.
+- Two tasks have gone the whole way by the new words, a small one and a risky one. The first talk has become work on 31 December; the week of real use shows whether what comes out is what you meant.
 
 ## Spend against grant
 

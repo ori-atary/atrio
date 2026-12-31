@@ -3,13 +3,13 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 08:51 local. The CEO said yes to T-18's two pages and to the two private runs, and asked for more pace. T-18 is merged (8723d197) and accepted. The road stands whole in the chat again (31 December, about 08:32) and waits for "ship it".
+Last event covered: 2026-12-31 09:16 local. The CEO said "ship it" to the road; the directive is written, T-51 to T-56 are made, T-18, T-29 and T-43 are accepted. The first private run is under way.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
 ## In work
-1. **The road to the release, second version:** the meeting's `papers/Executive summary The road to 2.10 (second version).md`, read twice for gaps, shown whole on 31 December at about 08:32 between two lines `---`. On the CEO's "ship it": `<PY> -I tools/final_word.py directive <that file>`, then PROJECT, the tasks into TE-1 (one for step 2, correctness; one for step 3, speed; docs and website; the measure), one line to the Architect (designs; step 2 is tried first on T-42). If it changes, or after a compaction: show it whole again first. It is also the real talk that T-29 and T-43 wait for: then accept both. The week of real use starts the day after; before that I name the old tasks for the speed measure.
-2. **T-18 is accepted** (31 December). The CEO is asked: is it what you meant? Their answer is one line under its `## Acceptance`. No release before T-42.
+1. **The road is shipped** (31 December, 09:14): `board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`; tasks T-51 to T-56 in TE-1. The week of real use begins on 1 January: after each finished task I ask the CEO two things (what you meant? could you tell someone what and why?) and write the answers under its `## Acceptance`. **Today, before it begins:** the old tasks for the speed measure go into T-55, "The old tasks" (a helper looks them up). **Not begun before its design is there:** T-42, the trial of T-51. The CEO said on 31 December that the seven days need not be strict; I asked one clear question about it.
+2. **T-18 is accepted** (31 December). The CEO is asked whether it is what they meant; the answer is one line under its `## Acceptance`. No release before T-42.
 3. **T-49 is being built** (a repair, full); then T-50 (private repair, full; text and design in private `team-engine/tickets/`), then T-41, T-42, T-38, all full. The CEO was told of both repairs.
 4. **GitHub's checks** of 5a8653b3 (the window), 4a71077e and T-18's 852f6a61 are green on all three systems (31 December, after hours of delay at GitHub). The way back of the window's change is `final_word_from` out of `.claude/atrio.json` (governing).
 5. **Private work with the bench TL:** private `swe-marathon/plan-notes.md` is the record, the newest part last. A live merge was seen. The CEO's go is there (31 December). The first run began at 08:46 and ends by 13:47; the second from 22:00. Beside a run: merges with `--on-github` and the tests of one place, yes; a whole test run on this PC, no. Nothing of it in public.
@@ -22,9 +22,9 @@ Last event covered: 2026-12-31 08:51 local. The CEO said yes to T-18's two pages
 12. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (yes: CEO-6).
 
 ## Waiting for
-- **The CEO:** "ship it" on the road; whether T-18 is what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
+- **The CEO:** whether T-18 is what they meant; whether the week may end early; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
 - **The Team Lead:** T-49. While it waits it reads T-41; it tells me when anything holds it up for more than 15 minutes.
-- **The Architect:** nothing owed. The next look at the whole after ten more merges (last one at d12ab6f0).
+- **The Architect:** the designs of T-51 (before T-42 begins) and T-52. The next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for the CEO in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`).
 
