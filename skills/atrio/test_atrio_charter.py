@@ -217,13 +217,12 @@ def test_a_change_the_ceo_names_has_its_road_in_any_project_with_roles():
 
 
 def test_no_change_of_the_ceos_stays_uncommitted_or_is_lost_unread():
-    """The check fails on a changed copy of the standard by design; every other FAIL takes the change back first."""
+    """A changed standard is recorded as the project's own before the check runs, so every FAIL takes the change back."""
     road = skill()[skill().index("## 8. A change on the CEO's word"):]
     before, write = flat(road[:road.index("2. **On the yes,**")]), flat(road[road.index("2. **On the yes,**"):])
-    said = "the project's own copy of the standard"
-    assert '"%s"' % said in (HERE / "tools" / "atrio_check.py").read_text(encoding="utf-8")
-    kept, back = write.index("`%s`" % said), write.index("On any other `FAIL` line")
-    assert kept < back < write.index("put each line back as it was, then report")
+    kept, back = write.index('atrio_adopt.py" keep`'), write.index("On a `FAIL` line")
+    assert kept < back < write.index("put each line back as it was, the record too, then report")
+    assert "One `FAIL` line may stand" not in write
     assert "Nothing that git tracks stays written and uncommitted" in write
     commit = write[write.index("3. Write the record"):]  # git add refuses an ignored path
     assert "names each changed file that git ignores" in commit and "the other changed files by their paths" in commit

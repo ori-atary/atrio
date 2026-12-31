@@ -163,8 +163,13 @@ Two separate choices, both deliberate:
 - **The machine:** in the clone, `git pull --tags`, then `<python> install.py` (read `--dry-run` first). The new
   release is extracted beside the old one and the links move; the old release stays, so going back is
   `<python> install.py --release v2.6`, naming it.
-- **A project:** run `/atrio` in it. It is an audit against the installed release: it lists what differs and changes a
-  governing file only on the CEO's word, item by item. A project never moves because the machine did.
+- **A project:** run `/atrio` in it. It first says where the project stands (`skills/atrio/SKILL.md`, section 1).
+  - In a project that it set up with the words of 2.10, it shows what differs and the newer release notes, and on the
+    CEO's yes replaces the copy and renews the pages (section 6). A standard that is the project's own stays where the
+    release changed no rule; else the step stops before it writes.
+  - In a project on old ATRIO words, with roles of its own, or a mix, it says so and writes nothing.
+  - No file of a project changes because the machine did. The role pages of 2.8 do read the installed standard, so
+    read the release note before the machine takes a newer one.
 
 ## This machine: moving its skills link to a release
 
