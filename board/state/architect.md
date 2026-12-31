@@ -1,11 +1,13 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date on 2026-12-31, late.** What stood here before: this file at `9598ee8c`. "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** What stood here before: this file at `69ae5044`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**1. The page of new words,** `docs/consults/T-51-T-52-words.md`, is on `main` with CEO-76, the CEO's addition (no third try at the same kind of fault) and the CTO's exception, each with its label (`741fc530`). Tried in a copy: all tests of the pages green but the two that wait for `tools/atrio_plain.py`. The words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; its introduction is written by hand, the script writes from "### The standard, its opening" on. All of it goes in on T-60's branch, in the CEO's one window.
+**0. First thing: is T-50 in?** Its merge ran on 1 January from 00:35; the Team Lead sends a line. Nothing outside `board/` is pushed before. Then, in one commit without `[skip ci]`: `docs/trust.md` (two new lines) and `docs/consults/T-66.md`, both **in the main checkout and not committed**, and in `docs/INDEX.md` a row for T-66, still to be written. `doccheck.py` on each, `linkcheck.py` on the index.
 
-**2. T-41 is in** (`a06371b0`), and the docs that waited for it (`741fc530`). **Open: `docs/trust.md` has two new lines in the main checkout, not committed;** I push them when T-50 is in, and nothing outside `board/` before (promised to the Team Lead). The made-up project ran with T-41 in it, all as wanted; once more after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header). In the first script the first ticket and the first merge fail by the script's own fault; the second script's merges count.
+**1. The page of new words,** `docs/consults/T-51-T-52-words.md`, is on `main` with CEO-76, the CEO's addition (no third try at the same kind of fault) and the CTO's exception, each with its label (`741fc530`). The words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; its introduction is written by hand, the script writes from "### The standard, its opening" on. All of it goes in on T-60's branch, in the CEO's one window.
+
+**2. T-66, `/atrio` by the CEO's two questions** (is ATRIO here, is it up to date): the design is agreed, `docs/consults/T-66.md`; built right after T-42, with T-63 in it if T-38 is on `main` by then. **I read the finished page before the CEO is asked,** in plain words: the CEO could not explain T-41. After it, a line in `docs/consults/T-41.md`: the first three lines of `drift` are replaced.
 
 **3. Beside T-42** a second Team Lead is offered to the CEO: T-57, T-58, T-62, T-38, T-64. T-38 is the program alone, T-63 its question in `/atrio`; T-64 is the program for the plain session, out of T-51, and waits for one plain session that has really run. **When T-58 is in, I delete the last sentence of `docs/notes/project-copy.md`.** One whole run, one merge, one plain session at a time.
 
@@ -16,7 +18,8 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 **The next look at the whole** counts from `d12ab6f0` (T-33): six merges so far (T-40, T-34, T-36, T-18, T-49, T-41). Due after ten, and before the release. The last one: `docs/architect-findings.md`, A23.
 
 **Later, each on its cause:**
-- T-38 and T-42 share `skills/atrio/SKILL.md`: not at the same time. Their trials, private `architect-scripts/`: `bring_trial.py`, `bring_back.py`, `fetch_trial.py` (needs the network); `gauge_swap.py` again before each release.
+- The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header). In the first one the first ticket and the first merge fail by the script's own fault; the second one's merges count.
+- The trials for T-38 and T-42, private `architect-scripts/`: `bring_trial.py`, `bring_back.py`, `fetch_trial.py` (needs the network); `gauge_swap.py` again before each release.
 - Conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` stand in `docs/trust.md` too. They leave the first page once the CEO has gone through the second.
 - `docs/seat-files.md` says that no `/atrio-tl second` has run: mend when one has.
 - Item 185 (no old context is loaded again): consult `atrio-20261222-22-6`, section 16; when its pieces are on `main`, `docs/architecture.md` and the cache's rows in `docs/harness-facts.md`.
@@ -24,7 +27,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - When PR 11 merges: convention 11's "Held by". When PR 14 has: its line in `docs/INDEX.md`.
 - For the release: items 155 and 158 against `docs/gauge.md`; the gauge's lines on a seat's command (`docs/gauge-failures.md`).
 - Rows owed in `docs/harness-facts.md`: `--safe-mode`, once the probe has shown it; a headless session woken by a background command (`atrio-20261223-1/tl/17`); `boot_gate` (`-18-1`); v2.7's signing runs 2 and 3, on the CTO's word. A forward line on `-17-2` before the bench's gate 3. The old gauge keys go in v3.0 (item 130).
-- In no task yet: the prose of `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
+- In no task yet: `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 
 ## Waiting for
 - **The Team Lead:** the probe's result before T-42; the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
@@ -52,7 +55,7 @@ All in `board/decisions/` where no other place is named.
 - **A push** can carry another role's commit along: fetch and look before it. The board alone ends its subject with `[skip ci]`, docs never. Docs first, then this file: the gauge goes by the time it was written.
 
 ## Lessons
-- **Before a push of docs, ask whether a merge runs.** On 31 December mine came into T-49's, and the Team Lead had to start it again.
+- **Before a push of docs, ask whether a merge runs.** Mine once came into T-49's, and the Team Lead had to start it again. An empty `.git/atrio-merge.lock` means that none runs.
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. A line in a brief holds no helper either; its tools do. No new folder right under a drive's root: its removal is refused.
 - **Name a file as faulty only after running it** (T-49: two of four never needed the mend).
 - A script that edits text here looks at the line endings first: the checkout has CRLF, git gives LF.
@@ -60,4 +63,5 @@ All in `board/decisions/` where no other place is named.
 - What makes a ticket full is worth one try on a made-up project: it finds what no reading does (T-42).
 - When a rule is broken twice, read the message that led there before writing a stricter rule (T-39).
 - A check that finds nothing is tried on a known-bad input first. After a change of words, all tests of the pages run once. Count again before the commit.
+- **The first sentence a CEO reads has no inner word in it.** T-41 did all it promised, and the CEO could not say what it was (T-66).
 - **Read this file with the Read tool before writing it anew,** and run `handed-off` only after the write has gone through.
