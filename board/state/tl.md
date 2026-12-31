@@ -10,7 +10,7 @@ Last event covered: 2026-12-31, 10:20, T-49 is merged and built, T-41 is taken a
   - **Next:** read the worker's list of what it did not build against the ticket and the design; push after the private search; two readers (the second on `fable`); the public check; **the CEO's go for `skills/atrio/SKILL.md` at the exact head, through the CTO**; the merge.
 - **T-49 is merged** (372e3730, 31 December, 10:15) and built, not accepted yet.
 - **The order (the CTO, 31 December):** the bench TL's second run has been going since 09:32, to 14:32 at the latest. T-41 is built meanwhile; T-50's whole run and merge come after their END.
-- **T-50** is read: ticket and design privately under its number. Its whole run is here, not on GitHub, 14 to 32 minutes. The program lets a seat have one task in work, so it is taken when T-41 is built or has a line `waits:` (for the CEO's go); until then it is only prepared.
+- **T-50** is read: ticket and design privately under its number. Its whole run is here, not on GitHub, 14 to 32 minutes. The program lets a seat have one task in work, so it is taken when T-41 is built or has a line `waits:` (for the CEO's go); until then it is only prepared (`T-50-prep.md` beside its ticket).
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for (31 December).
 - **T-18 is merged** (8723d197, 31 December, 08:49) and built, not accepted yet. `<scratch>/t18-live` stays until it is. Its worktree is gone.
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`; the CTO's words to me, 31 December):
