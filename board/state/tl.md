@@ -10,7 +10,8 @@ Last event covered: 2026-12-31, 00:30, booted after a compaction; the CTO's seco
 - **T-18** (`board/tasks/TE-1/T-18.md`, 2 x 2, risky, design `docs/consults/T-18.md`). Worktree `.worktrees/T-18`, branch `issue/T-18` from 8cf77fbc, pushed, last head **852f6a61e0219f0127caddd305477f5979d54859**. No edit to it any more: a new head costs both readers and the whole run.
   - *Done:* built and mended (two workers, then me). One failed round, at 583dbefa. Both readers pass 852f6a61 (`a5d864e9ecea118bc` PASS, `ac0af5e99feaff462` PASS-WITH-MINORS), all recorded. Whole run at that head on Windows green: 9930 passed, 12 skipped.
   - *The live proof is achieved:* setup, three boots, and one task to the merge, all in `<scratch>/t18-live` (keep it until T-18 is merged and accepted; its streams lie in `out/`). The outside is as before, the gauge's copy taken away. The result stands in the ticket under `## Result`; still missing there: the merge, the minutes.
-  - **Next:** wait for two things (the CTO, 31 December): the CEO's go, and the public check of 852f6a61 green (run 52823358846, queued since 30 December 19:27 UTC; GitHub Actions has delays). Do not push again to restart it, unless it is lost when GitHub is back. Then the ticket read once more, the merge tool from the main checkout (`--on-github`), the ticket's last lines, `built T-18 --went <c>x<e>`, this file, one line to the CTO. The merge may go on during a run of the bench TL's.
+  - The public check of 852f6a61 is green on all three systems (run 52823358846, 31 December).
+  - **Next:** wait for the CEO's go, then the ticket read once more, the merge tool from the main checkout (`--on-github`), the ticket's last lines, `built T-18 --went <c>x<e>`, this file, one line to the CTO. The merge may go on during a run of the bench TL's.
 - **The CEO's orders of 30 December** (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`): after T-18 come T-49, T-50 (private: its text, and a habit of mine that holds until it is merged, `T-50-tl-habit.md`, lie in `<private>/team-engine/tickets/`; nothing of what it is about goes into a public line), T-41, T-42, T-38; no usage credits for any work; the second reader of risky tasks stays for good, the trial is over.
 - **From now until T-18 is merged no project is set up from this checkout** (T-34).
 - **The CTO's order, 27 December:** no merge without the CTO's word. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window).
@@ -27,7 +28,7 @@ Last event covered: 2026-12-31, 00:30, booted after a compaction; the CTO's seco
 - **T-49, prepared by reading only (allowed by the CTO); it begins after T-18.** Ticket and design (`docs/consults/T-18.md`, last part) hold against T-18's head. The line goes into both copies, in `merge.py` between `import unicodedata` and the `sys.path.insert` before `import atrio_paths`, in `premerge.py` between `import warnings` and the same before `import merge`. The ticket's "not checked": `merge_github.py` has no start of its own and is not delivered, so `merge.py`'s line covers it. The test belongs in `tools/test_skill_copy.py`.
 
 ## Waiting for
-- From the CTO: the CEO's go for both `SKILL.md` files at 852f6a61. From GitHub: the public check of that head.
+- From the CTO: the CEO's go for both `SKILL.md` files at 852f6a61.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
