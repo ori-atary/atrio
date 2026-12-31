@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 23:30 local. T-41's merge is taken up (2d141883), T-50 waits for it in its ticket. The CEO's go for T-41 is recorded; on the CEO's question the Architect read the finished page too: it fits. The head is c89716e3. T-50: its first reader says FAIL (its first; sentences of the docs), the second reads. "Restart now" for VS Code only when no merge and no reader runs; the CEO has the steps. CEO-76 is explained to the CEO, the answer is open.
+Last event covered: 2026-12-31 23:32 local. T-41's first merge was refused: a go's `head:` names the LAST COMMIT THAT CHANGED A PAGE OF THE CEO'S (here 520e49f3), not the branch's head. Record corrected, the merge at c89716e3 starts again. Nobody pushes outside `board/` until it is in. T-50: its first reader said FAIL (its first; sentences of the docs), the second reads. "Restart now" for VS Code only when no merge and no reader runs; the CEO has the steps. CEO-76 is explained, the answer is open.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
