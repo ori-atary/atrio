@@ -1602,6 +1602,8 @@ def test_the_guards_hooks_as_atrios_own_repository_has_them_stop_nothing(demo):
     hooked = ad._unit("atrio_check").role_hooks("tools/atrio_guard.py", "demo-tl")
     ad.write_all([ad.role_with_hooks(str(demo), "demo-tl", hooked)])
     assert "none of the six things" in in_the_way(own(demo))
+    edit(demo, TL_PAGE, hooked, hooked + "\n" + hooked)  # the key twice is no page that `arm` wrote
+    assert "3. a hook in %s: arm stops there" % TL_PAGE in in_the_way(own(demo))
 
 
 def test_the_word_hooks_in_a_roles_description_stops_nothing(demo):
@@ -2447,6 +2449,7 @@ def test_a_damaged_values_file_is_named_once(demo):
     ({"integration_branch": SECRET + ".lock"}, "`integration_branch`"), ({"board": "../" + SECRET}, "`board`"),
     ({"paths": {"docs": [SECRET + "\\"]}}, "`paths.docs`"), ({"risky": ["../" + SECRET]}, "`risky`"),
     ({"required_check": [SECRET, "{python}"]}, "`required_check`"),
+    ({"paths": {"governing": [VALUES["board"] + "/**"]}}, "`board`"),  # the board's folder must stay a place for docs
     ({"integration_branch": PIECES[0], "protected_branch": PIECES[0]}, "`integration_branch` or `protected_branch`"),
 ])
 def test_drift_names_the_key_of_a_damaged_values_file_and_no_value(demo, more, named):
