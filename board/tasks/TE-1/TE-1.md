@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md, 2026-12-31-directive-the-road-to-2-10-second-version.md, 2026-12-31-directive-one-job-stays-whole.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-50, T-42, T-38, T-58, T-57, T-62, T-59, T-51, T-60, T-52, T-53, T-61, T-54, T-55, T-56]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-50, T-57, T-58, T-42, T-38, T-62, T-59, T-51, T-60, T-52, T-53, T-61, T-54, T-55, T-56]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -55,3 +55,4 @@ T-57 and T-58 were added on 2026-12-31: two small repairs (items 219 and 222) th
 T-59 was added on 2026-12-31 on the CEO's yes (`2026-12-31-answer-shall-every-setup-ask-what-the-organisation-demands-with-no.md`); it stands before T-53, so that the two other projects gain from it.
 T-60 and T-61 were added on 2026-12-31 on the CEO's "ship it" to `board/decisions/2026-12-31-directive-one-job-stays-whole.md`: a job that one session can build stays whole, and one private comparison shows what it brings. T-60's words come in the same `/atrio` window as those of T-51, T-52 and T-59, before the two other projects move. The directive changes nothing in the objective, the key results and the list above.
 T-62 was added on 2026-12-31, a small private repair (the CTO); before the two other projects move.
+On 2026-12-31 T-57 and T-58 moved before T-42 (the CTO): the CEO asked for more pace, and they share no file with T-42, so a second Team Lead can build them beside it. The first Team Lead takes T-42 after T-41 and T-50.
