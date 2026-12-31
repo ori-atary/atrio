@@ -291,14 +291,14 @@ file per branch, head and reader:
 must be a subset. A PASS or PASS-WITH-MINORS with a Must-fix, and a stage-2 FAIL with none, do not count. The tool
 matches on the front matter; the file name is for people. A review written as a page with no front matter is
 therefore no verdict, however clearly its text says PASS: the header comes first in the file, and the reviewer's
-findings follow it (seen on the eleventh merge). Two files for one branch and head is a refusal (with
-`--brief`, two that also name that brief), unless the config has a list `risky` and the files name two readers. Files
-for different heads that count together are told apart by their readers, with the list or without ("The acceptance
-conditions as the tool applies them", point 1).
+findings follow it (seen on the eleventh merge). Two files for one branch and head that both count are a refusal
+(with `--brief`, two that also name that brief), unless the config has a list `risky` and the files name two readers.
+Which files count, and how those for different heads count together: "The acceptance conditions as the tool applies
+them", point 1.
 
-`reader: <agent id>` (optional) says whose reading it is. `tools/record_review.py` writes the line. Without a
-list `risky` in the config it is read only to tell verdicts on different commits apart. Any `agent-` before the id and
-the case of its letters make no difference.
+`reader: <agent id>` (optional) says whose reading it is. `tools/record_review.py` writes the line. The tool
+reads it with a list `risky` in the config and without one. Any `agent-` before the id and the case of its letters make
+no difference.
 
 **The command that writes a verdict.** `record_review.py <agent id>`, run by the window that started the reader, in
 the main checkout or a worktree of it. It takes the reader's own last answer from the project's transcripts and writes
@@ -474,10 +474,15 @@ holds an entry: one that stands on the base, so it is public already.
    the docs class, the branch is docs-only and needs no verdict. Otherwise the last commit that touches a code or
    CEO-gated path, **the last head**, needs a stage-2 verdict, and every other such commit must be its ancestor. **A
    verdict on a later commit of the branch counts at the last head too,** since only docs lie between them:
+   - With `--brief`, only the verdicts that name that brief are asked here. A FAIL that names another brief can hold a
+     risky change only, as "A risky change: two readers" says.
    - Of each reader the newest one counts, by the order of the commits. So a pass answers the same reader's earlier
-     FAIL, and a FAIL takes back the same reader's earlier pass. A stage-1 pass is only a reading that was begun: it
-     answers nothing, and it takes nothing back.
-   - Every reader's newest one must pass: a FAIL is never outvoted by another reader's pass.
+     FAIL, and a FAIL takes back the same reader's earlier pass. A newer one also settles two of that reader's at one
+     earlier commit.
+   - A stage-1 pass is only a reading that was begun. Beside any other verdict of its reader from the last head on, at
+     the same commit too, it does not count: it answers nothing and takes nothing back. When it is all that its reader
+     has there, the merge is refused.
+   - Every verdict that counts must pass: a FAIL is never outvoted by another reader's pass.
    - With more than one verdict there, each must name its reader.
    - More code after it makes a new last head, and the verdict counts there no longer.
 2. That verdict is PASS or PASS-WITH-MINORS, or every Must-fix in it has a waiver at the head that the verdict names.
@@ -487,7 +492,8 @@ holds an entry: one that stands on the base, so it is public already.
    touched a CEO-gated path, and its `paths` cover every CEO-gated path the branch touches. A later commit on such a
    path needs a new go.
 
-A rebase changes the commits and so asks for a fresh review.
+A rebase changes the commits and so asks for a fresh review. Docs that a reader failed are mended by a new commit,
+never by rewriting the one that was read: a verdict names its commit, and leaves the branch with it.
 
 ### A risky change: two readers
 
@@ -514,11 +520,12 @@ malformed list refuses every merge.
   before that commit does not block: that is the way out when a reader is gone, since another one can pass at a later
   commit that B read too.
 - **Two passes at the last head itself are enough:** the two rules on the earlier commit do not apply then.
-- **Several verdicts at one head** are accepted when each names its reader and no two name the same one. At the last
-  head every one of them must pass: a failed one is never outvoted. What was said on a later docs commit counts at the
-  last head, as in condition 1.
-- **Waivers.** Where two verdicts that name one head failed, a waiver counts only with the `reader:` whose finding it waives,
-  since finding 1 of the one is not finding 1 of the other. A waiver that names a reader never counts for another.
+- **Several verdicts at one head** are accepted when each names its reader and no two of those that count name the
+  same one. At the last head every one of them must pass: a failed one is never outvoted. Condition 1 says which
+  verdicts count there, those on a later docs commit among them.
+- **Waivers.** Where two verdicts that name one head failed, a waiver counts only with the `reader:` whose finding it
+  waives, since finding 1 of the one is not finding 1 of the other. A waiver that names a reader never counts for
+  another.
 
 "Passing" means here what it means in condition 2: PASS, PASS-WITH-MINORS, or FAIL with every Must-fix waived.
 
@@ -568,11 +575,12 @@ fast-forward the main checkout. A busy lock is not a refusal either: it prints `
 - **An ignored name**: a name `git check-ignore --no-index` reports under the ignore rules of `origin/main`.
 - A name that is not valid UTF-8, or has a `..` segment.
 - No stage-2 verdict at the last non-docs head or a later commit; a stage-1 verdict; a verdict for an earlier head;
-  without a list `risky`, two verdicts for one head; several verdicts that count together, one of which names no reader
-  or failed; the commits that need review do not form one line.
+  without a list `risky`, two verdicts for one head that both count; several verdicts that count together, one of which
+  names no reader or failed; the commits that need review do not form one line.
 - **A risky change without its second reader**, a verdict or a waiver that does not say which reader it belongs to
-  where that must be known, two verdicts of one reader at one head, or a malformed list `risky` ("A risky change: two
-  readers"). The refusal names the risky files, the reader who passed, and the head at which the other one is missing.
+  where that must be known, two verdicts of one reader at one head that both count, or a malformed list `risky` ("A
+  risky change: two readers"). The refusal names the risky files, the reader who passed, and the head at which the
+  other one is missing.
 - **A risky change whose two readers met at an earlier commit,** when the branch touches a new name on the list after
   it (the refusal names the file), or another reader's FAIL there or later stands (it names the reader and the commit).
 - A FAIL whose Must-fix has no waiver, or whose `ceo_only` finding has no CEO waiver.
@@ -897,8 +905,9 @@ not origin`.
 Where more than one verdict counted, `Verdict:` names the one at the last head (the first by file name, when several
 stand there), and the other verdicts the merge relied on follow as `Record:`, before the waivers and the go. They
 are no list of every verdict. Where the second reader's pass is at an earlier commit, another reader's answered FAIL
-from there on is among them, with the pass or the waivers that answered it. The last reader's own FAIL after that commit
-is not named, and after two passes at the last head no FAIL at an earlier commit is.
+from there on is among them, with the pass or the waivers that answered it. A FAIL from the last head on that the same
+reader's newer verdict replaced is not named, since only the newest is read there. The last reader's own FAIL after that
+commit is not named, and after two passes at the last head no FAIL at an earlier commit is.
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
 own first parent: `Tested base:` (the base the required check ran on), `Base:` (the new base, with the number of

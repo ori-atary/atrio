@@ -230,6 +230,36 @@ def test_a_stage_one_pass_on_a_later_docs_commit_takes_nothing_back(docs_after):
     assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a.md"] + more
 
 
+def test_a_stage_one_pass_does_not_count_beside_its_readers_whole_reading_of_the_same_commit(docs_after):
+    docs_after.review("begun", docs_after.code, A, stage=1)
+    docs_after.review("a", docs_after.code, A)
+    more = docs_after.second(docs_after.docs)
+    assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a.md"] + more
+
+
+def test_a_stage_one_pass_of_another_reader_is_refused_beside_a_whole_reading(docs_after):
+    docs_after.review("begun", docs_after.code, C, stage=1)
+    docs_after.review("a", docs_after.code, A)
+    docs_after.second(docs_after.docs)
+    docs_after.refused(docs_after.head, "board/reviews/begun.md")
+
+
+def test_a_later_verdict_settles_two_of_the_same_reader_at_one_commit(docs_after):
+    docs_after.review("a", docs_after.code, A)
+    docs_after.review("a2", docs_after.code, A, "FAIL", [1])
+    more = docs_after.second(docs_after.docs)
+    docs_after.refused(docs_after.head, "more than one verdict", "board/reviews/a.md", "board/reviews/a2.md")
+    docs_after.review("a3", docs_after.docs, A)
+    assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a3.md"] + more
+
+
+def test_two_passed_and_one_of_them_failed_a_later_docs_commit(docs_after):
+    docs_after.review("a", docs_after.code, A)
+    docs_after.review("b", docs_after.code, B)
+    docs_after.review("late", docs_after.docs, B, "FAIL", [1])
+    docs_after.refused(docs_after.head, "Must-fix 1 of board/reviews/late.md is not waived at " + docs_after.docs[:8])
+
+
 def test_one_reader_twice_on_a_later_docs_commit_is_refused(docs_after):
     docs_after.review("a", docs_after.code, A)
     docs_after.second(docs_after.code)

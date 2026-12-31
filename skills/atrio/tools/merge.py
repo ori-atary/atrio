@@ -1022,8 +1022,8 @@ def main_only_patterns(config):
 
 
 def risky_patterns(config):
-    """The config's list `risky`, or None without the key: then the tool knows no risky change, and reads a line
-    `reader:` only to tell verdicts on different commits apart. A malformed list is a refusal."""
+    """The config's list `risky`, or None without the key: then the tool knows no risky change, and refuses two
+    readers on the very same commit. A malformed list is a refusal."""
     if "risky" not in config:
         return None
     try:
@@ -1094,14 +1094,15 @@ def last_touching(repo, base_sha, head, per_commit, wanted, names=()):
 
 
 def placed(verdicts, branch, since):
-    """The verdicts that count, each with the commit it counts at (`counts_at`) and the number of verdicts for its brief
-    that failed at the commit it names (`fails_there`). `since` is the branch from its head back to the last commit that
-    needs a verdict. Only docs came after that one, so whoever read a commit of `since` has read all of it, and the
-    verdict counts there. Of one reader, for one brief, only the newest of these stays. A stage-1 pass is a reading that
-    was begun: it goes where its reader said anything else. The head that a verdict names stays as it is: its waivers
-    name it too."""
+    """The verdicts of `branch` that count, each with the commit it counts at (`counts_at`) and the number of verdicts
+    for its brief that failed at the commit it names (`fails_there`). `since` is the branch from its head back to the
+    last commit that needs a verdict. Only docs came after that one, so whoever read a commit of `since` has read all of
+    it, and the verdict counts there. Of one reader, for one brief, only the newest of these stays. A stage-1 pass is a
+    reading that was begun: it goes where its reader said anything else. The head that a verdict names stays as it is:
+    its waivers name it too."""
     age = {commit: number for number, commit in enumerate(since)}
-    late = [v for _, v in verdicts if v["branch"] == branch and v["head"] in age]
+    verdicts = [(p, v) for p, v in verdicts if v["branch"] == branch]
+    late = [v for _, v in verdicts if v["head"] in age]
 
     def stays(verdict):
         theirs = [v for v in late if (v["brief"], v["reader"]) == (verdict["brief"], verdict["reader"])]
@@ -1109,7 +1110,7 @@ def placed(verdicts, branch, since):
         return verdict in said and age[verdict["head"]] == min(age[v["head"]] for v in said)
 
     def fails(verdict):  # counted before any goes: a waiver without a reader may have been meant for each of them
-        return sum(v["verdict"] == "FAIL" and all(v[key] == verdict[key] for key in ("branch", "head", "brief"))
+        return sum((v["verdict"], v["head"], v["brief"]) == ("FAIL", verdict["head"], verdict["brief"])
                    for _, v in verdicts)
 
     return [(p, dict(v, counts_at=since[-1] if v in late else v["head"], fails_there=fails(v)))
@@ -1138,7 +1139,8 @@ def find_verdicts(verdicts, branch, last, brief, by_reader):
     if twice:
         reason += "; reader %s has more than one of them" % ", ".join(twice)
     if unnamed or twice:
-        raise Refusal(reason + ". Several verdicts count only when each names its reader and no two name the same one")
+        raise Refusal(reason + ". Several verdicts count only when each names its reader and no two of one reader name "
+                               "the same commit")
     if len({v["brief"] for _, v in found}) > 1:
         raise Refusal(reason + "; they name different briefs, so say which one with --brief")
     return found
@@ -1206,8 +1208,8 @@ def later_fails(after, verdicts, waivers, branch, reader, head):
                 faults, waived_by = unwaived(path, verdict, waivers, True, "")
                 if not verdict["must_fix"]:
                     faults = ["it names no Must-fix that could be waived"]
-                elif who and sum((v["reader"], v["verdict"], v["brief"], v["head"]) == (
-                        who, "FAIL", verdict["brief"], verdict["head"]) for _, v in here) > 1:
+                elif who and sum((v["reader"], v["verdict"], v["brief"]) == (who, "FAIL", verdict["brief"])
+                                 for _, v in here) > 1:
                     faults = ["the same reader failed it twice there, so a waiver would not say which one it is for"]
                 if faults and who in passed:
                     files += [path, passed[who]]
