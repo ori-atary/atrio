@@ -3,13 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 09:15, the directive on the road to 2.10 (2303434f); T-49's first reader passed it (aa706a49). Seat generation 4.
+Last event covered: 2026-12-31, 09:22, both readers passed T-49 at e4e5e0fb, the mend is with them. Seat generation 4.
 
 ## In work
-- **T-49** (`board/tasks/TE-1/T-49.md`, 1 x 1, risky). Worktree `.worktrees/T-49`, branch `issue/T-49`, pushed, head **e4e5e0fb3721b4032534b9ecdbb60c6998fa718c**. The test was red for exactly `merge.py` and `premerge.py`; one merge in a made-up project left nothing behind, and `__pycache__` without the line (`<scratch>/t49-new2`, `t49-old2`).
-  - *Readers of e4e5e0fb:* `a194c252e4d37e7b9` PASS-WITH-MINORS, recorded; `a91a95bece3194160` (second, `fable`) still reads. The whole suite runs on GitHub only, because of the bench run (run 52920618697 for this head).
-  - *Mend, in the worktree, not committed:* a second test in `tools/test_skill_copy.py` for a program that imports a neighbour inside a function; seen red with such an import in `atrio_spend.py`. It is committed together with what the second reader finds; the new commit's message says "the other programs that import a neighbour".
-  - **Next:** record the second answer; one commit of mends; both readers look at the new head; its public check green; the merge with `--on-github`.
+- **T-49** (`board/tasks/TE-1/T-49.md`, 1 x 1, risky). Worktree `.worktrees/T-49`, branch `issue/T-49`, pushed, head **7edd13f33cb9133e89c647e0b3f41ce4176a6d26**. The test was red for exactly `merge.py` and `premerge.py`; one merge in a made-up project left nothing behind, and `__pycache__` without the line (`<scratch>/t49-new2`, `t49-old2`).
+  - *Readers:* `a194c252e4d37e7b9` (first) and `a91a95bece3194160` (second, `fable`), both PASS-WITH-MINORS at e4e5e0fb with the same one point, both recorded; since 09:22 both read the mend. The whole suite runs on GitHub only, because of the bench run: green at e4e5e0fb, run 52922804687 for the new head.
+  - *Mend:* a second test in `tools/test_skill_copy.py` for an import inside a function.
+  - **Next:** record both new answers; the public check green; the merge with `--on-github`; then the result, first what was built and why.
 - **T-50 comes next** and is read: ticket and design privately under its number. Same file as T-49, so it begins after that merge. Its whole run is here, not on GitHub: only between two bench runs.
 - **While T-49 is with its readers or at GitHub, read T-41** and `docs/consults/T-41.md` (the CTO, 31 December), reading only. Seen so far: `drift` stops at its first line where a project has no copy of the tools, so the lines on the kind come before that point.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for (31 December).
