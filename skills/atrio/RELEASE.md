@@ -9,6 +9,24 @@ number. The newest release is first. How a release is made: `docs/releases.md` i
 An upgrade is your choice, never automatic. A project runs the release it was set up with until you run `/atrio` in it
 again.
 
+## Next release: 2.10, not released yet
+
+**A project on 2.8 stays on 2.8 for now.** The move of such a project is not built yet (ATRIO's task T-35).
+- **If it does not stay:** the role pages of 2.8 read the standard that is installed on the machine. On a machine with
+  2.10 they would read rules that their board and their pages do not fit. `/atrio` of 2.10 says that the project is on
+  old ATRIO words, and writes nothing in it.
+- **So:** while a project of yours is on 2.8, do not install 2.10 on that machine.
+- **How to go back:** in your ATRIO clone run `<python> install.py --release v2.8`. Then close each role window and
+  open it again.
+
+**A project with roles of its own** cannot be brought over yet either (ATRIO's task T-42).
+
+**What you can do with it already:**
+- `/atrio` first says where a project stands: on 2.10, on old ATRIO words, with roles of its own, a mix, or without a
+  trio. It shows what in the project is its own and what would stop a move. This only reads.
+- A change that you make to a project's standard is recorded as the project's own (`keep`). A later release does not
+  take it away unseen.
+
 ## Release 2.8
 
 **What this release is.** It brings standard v2.8: the Team lead runs its brief with less asking and reporting, and each
