@@ -685,14 +685,18 @@ def _hooks_of_front(front):
     block = _HOOKS.search(front)
     if not block:
         return [("?", None, "command", None)] if re.search(r"\bhooks[\"']?[ \t]*:", front) else []
-    found, event, matcher, level = [], "?", None, None
+    found, event, matcher, level, scalar = [], "?", None, None, None
     for line in block.group().split("\n")[1:]:
         indent = len(line) - len(line.lstrip(" "))
+        if scalar is not None and (indent > scalar or not line.strip()):
+            continue  # the rest of a value over several lines: no word of it is read as a key
         level = level if level is not None or not line.strip() else indent
+        scalar = None
         key = re.match(r"[ \t]*(?:- +)?([A-Za-z_]+)[ \t]*:[ \t]*(.*?)[ \t]*$", line)
         if not key:
             continue
         name, value = key.groups()
+        scalar = key.start(1) if value else None
         if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
             value = value[1:-1].replace("''", "'") if value[0] == "'" else value[1:-1].replace('\\"', '"')
         elif value[:1] in ("\"", "'", "|", ">", "{", "["):
@@ -745,7 +749,7 @@ def _hook_line(project, hook):
     if hook["whose"]:
         return start + "the %s's: %s" % (hook["whose"], hook["command"])
     if hook["type"] != "command":
-        kind = hook["type"] if isinstance(hook["type"], str) and re.fullmatch(r"\w+", hook["type"]) else "unknown"
+        kind = hook["type"] if hook["type"] in ("http", "prompt", "agent", "mcp_tool") else "unknown"
         return start + "another's, type %s" % kind
     name, script = _program(project, hook["command"])
     if not name:

@@ -1521,6 +1521,10 @@ def test_no_value_of_another_setting_and_no_argument_of_another_hook_is_shown(th
             ("Stop", None, "A=${B:-x %s y} run" % SECRET),
             ("Stop", None, "A=$(echo %s) run" % SECRET),
             ("Stop", None, "$env:T='%s'; run" % SECRET),
+            ("Stop", None, "A=`echo x %s y` run" % SECRET),
+            ("Stop", None, "A=<(echo %s) run" % SECRET),
+            ("Stop", None, "A=$'x\\' %s y' run" % SECRET),
+            ("SubagentStop", None, "python ../%s.py" % SECRET),
             ("SubagentStop", None, 'python -u "$CLAUDE_PROJECT_DIR/.claude/hooks/tell.py" ' + SECRET),
             ("SubagentStop", None, "python -c 'print(\"%s\")'" % SECRET))}))
     settings = json.loads(read(theirs, ".claude/settings.json"))
@@ -1530,8 +1534,10 @@ def test_no_value_of_another_setting_and_no_argument_of_another_hook_is_shown(th
     put(theirs, ".mcp.json", json.dumps({"mcpServers": {"db": {"command": SECRET, "env": {"DB_PASS": SECRET}}}}))
     put(theirs, ".claude/agents/hooked.md",
         "---\nname: hooked\nhooks:\n  PreToolUse:\n    - matcher: \"Bash\"\n      hooks:\n        - type: command\n"
-        "          command: 'wget %s'\n        - type: command\n          command: |\n            %s\n---\nx\n"
-        % (SECRET, SECRET))
+        "          command: 'wget %s'\n        - type: command\n          command: |\n            %s\n"
+        "            matcher: %s\n            type: %s\n            command: %s run\n---\nx\n"
+        % ((SECRET,) * 5))
+    put(theirs.parent, SECRET + ".py", "outside\n")
     text = own(theirs)
     assert SECRET not in text, text
     found = part(text, "settings")
@@ -1547,7 +1553,8 @@ def test_no_value_of_another_setting_and_no_argument_of_another_hook_is_shown(th
                    ".claude/settings.json, Notification, no matcher: another's, type http",
                    ".claude/agents/hooked.md, PreToolUse, matcher Bash: another's, program wget"):
         assert wanted in said, (wanted, said)
-    assert sum(line.endswith("Stop, no matcher: another's, no program name") for line in lines) == 5, lines
+    assert sum(line.endswith("Stop, no matcher: another's, no program name") for line in lines) == 8, lines
+    assert sum(".claude/agents/hooked.md" in line for line in lines) == 2, lines
     assert "may hold a secret" in found
 
 
