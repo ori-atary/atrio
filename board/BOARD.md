@@ -1,16 +1,15 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-31 23:27 local.
+Refreshed: 2026-12-31 23:33 local.
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused. The CTO's messages to him end with these, those that block work first. Each is a file in `board/decisions/asks/`; a program writes this list from the files.
 
 - CEO-53 r1 (no request): A private question: see the CTO's window. So what: private.
-- CEO-76 r1 (no request): Shall the clearer sentence on when a round has failed come along in the next `/atrio` window? Options: (A) Yes, A round has failed when the mends did not hold: something found before is not gone, or a mend broke something new, An old fault that is seen only now doesn't count, The reader says for each fault which it is, (B) No, It stays as it is, and the Team Lead asks me when it is unclear. Recommended: Yes, A round has failed when the mends did not hold: something found before is not gone, or a mend broke something new, An old fault that is seen only now doesn't count, The reader says for each fault which it is. So what: After two failed rounds a task comes back to me, and I make it smaller or drop it, Today's rule doesn't say what counts when a reader finds an old fault late, or a fault in the mends of what the other reader found, On T-41 the Team Lead had to ask me; it is one sentence in the standard and one on the reader's page, and nobody has to judge their own case, Against it: old faults found one after another could go on for many rounds without the task coming back to me by itself, I can still step in at any time; Nothing, You see the finished words in the window either way; All work.
 
-Answered on 2026-12-31: the final word on "One job stays whole" (`2026-12-31-directive-one-job-stays-whole.md`); CEO-74, B (`asks/CEO-74.md`); CEO-75, A (`asks/CEO-75.md`); T-59, yes (`2026-12-31-answer-shall-every-setup-ask-what-the-organisation-demands-with-no.md`).
+Answered on 2026-12-31: CEO-76, A (`asks/CEO-76.md`); your go for T-41's page (`2026-12-31-go-t-41-the-atrio-page.md`); the final word on "One job stays whole" (`2026-12-31-directive-one-job-stays-whole.md`); CEO-74, B (`asks/CEO-74.md`); CEO-75, A (`asks/CEO-75.md`); T-59, yes (`2026-12-31-answer-shall-every-setup-ask-what-the-organisation-demands-with-no.md`).
 
 Answered on 2026-12-30: CEO-73, yes (`asks/CEO-73.md`); no usage credits, two warnings a week, the order after T-18 (`2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
 

@@ -4,11 +4,12 @@ id: CEO-76
 rev: 1
 short: when has a round failed
 type: decision
-state: open
+state: answered
 request: none
 blocks: no
 private: no
 asked: 2026-12-31 19:53
+closed: 2026-12-31 23:33
 ---
 # Shall the clearer sentence on when a round has failed come along in the next `/atrio` window?
 
@@ -27,3 +28,6 @@ Nothing. You see the finished words in the window either way.
 
 ## Goes on without it
 All work.
+
+## Answer
+> CEO-76: A, yes to the clearer sentence
