@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md, 2026-12-31-directive-the-road-to-2-10-second-version.md, 2026-12-31-directive-one-job-stays-whole.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-50, T-57, T-58, T-62, T-42, T-38, T-64, T-65, T-59, T-51, T-60, T-63, T-52, T-53, T-61, T-54, T-55, T-56]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-50, T-57, T-58, T-62, T-42, T-66, T-38, T-64, T-65, T-59, T-51, T-60, T-63, T-52, T-53, T-61, T-54, T-55, T-56]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -57,3 +57,4 @@ T-60 and T-61 were added on 2026-12-31 on the CEO's "ship it" to `board/decision
 T-62 was added on 2026-12-31, a small private repair (the CTO); before the two other projects move.
 On 2026-12-31 T-57 and T-58 moved before T-42 (the CTO): the CEO asked for more pace, and they share no file with T-42, so a second Team Lead can build them beside it. The first Team Lead takes T-42 after T-41 and T-50.
 The same night, on the Architect's word: T-38 and T-51 were cut, so that their programs can be built beside T-42 (T-38, T-64); T-63 is the question in `/atrio`. The second Team Lead takes T-57, T-58, T-62, T-38, T-64, in that order.
+T-66 was added on 2027-01-01 on the CEO's yes, "Build right after 42" (`2027-01-01-answer-shall-atrio-be-built-around-your-decision-tree-right-after-t.md`): `/atrio` goes by the CEO's own decision tree. It stands right behind T-42 and so before T-38 in the first Team Lead's order; a second Team Lead may build T-38 beside it.

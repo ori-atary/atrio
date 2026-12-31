@@ -1,13 +1,15 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2026-12-31 23:57 local.
+Refreshed: 2027-01-01 00:40 local.
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused. The CTO's messages to him end with these, those that block work first. Each is a file in `board/decisions/asks/`; a program writes this list from the files.
 
 - CEO-53 r1 (no request): A private question: see the CTO's window. So what: private.
+
+Answered on 2027-01-01: `/atrio` goes by your decision tree, right after T-42 (`2027-01-01-answer-shall-atrio-be-built-around-your-decision-tree-right-after-t.md`, T-66).
 
 Answered on 2026-12-31: CEO-76, A (`asks/CEO-76.md`); your go for T-41's page (`2026-12-31-go-t-41-the-atrio-page.md`); the final word on "One job stays whole" (`2026-12-31-directive-one-job-stays-whole.md`); CEO-74, B (`asks/CEO-74.md`); CEO-75, A (`asks/CEO-75.md`); T-59, yes (`2026-12-31-answer-shall-every-setup-ask-what-the-organisation-demands-with-no.md`).
 
