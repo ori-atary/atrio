@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 11:09, T-41 is built, pushed and with both readers. Seat generation 4.
+Last event covered: 2026-12-31, 11:26, T-41's first reader said FAIL (six must-fixes, recorded); the second still reads. Seat generation 4.
 
 ## In work
 - **T-41** (`board/tasks/TE-1/T-41.md`, 2 x 2, risky, design `docs/consults/T-41.md` to its last part). Worktree `.worktrees/T-41`, branch `issue/T-41`, pushed, head **a2f36d79686a6bb2c2e8c4466e0d200509d94ef5**. Worker `aeff8124f491364f8`, done, for the mends (it knows the place).
-  - *With its readers since 11:09:* `af1c5ac15f9044a07` (first), `a12f251f7a6ccd193` (second, `fable`). The whole suite runs on GitHub at this head. No failed round so far.
+  - *With its readers since 11:09:* `af1c5ac15f9044a07` (first: FAIL at a2f36d79, 1 to 6, a first FAIL and so no failed round), `a12f251f7a6ccd193` (second, `fable`). The whole suite runs on GitHub at this head. No failed round so far.
   - **Next:** record both answers; one commit of mends; both look at it; the public check green; **then the CEO's go for `skills/atrio/SKILL.md` at the exact head, through the CTO**, with `wait T-41`, and T-50 is taken; after the go the merge. The passages of `SKILL.md`, old and new, stand in the diff 372e3730..head.
 - **T-18** (8723d197) **and T-49** (372e3730) are merged and built, not accepted yet. `<scratch>/t18-live` stays until T-18 is accepted.
 - **The order (the CTO, 31 December):** the bench TL's second run has been going since 09:32, to 14:32 at the latest. T-41 is built meanwhile; T-50's whole run and merge come after their END.
