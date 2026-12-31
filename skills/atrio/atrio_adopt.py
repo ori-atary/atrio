@@ -948,12 +948,12 @@ def _own_pages(project, kind, values, skill, out):
         lines = _page_lines(text)
         if tracked is None:
             held = "git could not be asked"
+        elif rel not in tracked:
+            held = "ignored by git" if _git(["check-ignore", "-q", rel], project) is not None else "not committed"
         elif rel in committed:
             held = "held by git" + (", with changes that are not committed" if rel in changed else "")
-        elif rel in tracked:
-            held = "staged and never committed"
         else:
-            held = "ignored by git" if _git(["check-ignore", "-q", rel], project) is not None else "not committed"
+            held = "staged and never committed"
         out("%s: %s, %s" % (rel, _counted(len(lines), "line") if text is not None else "not UTF-8", held))
         found = _headings(text) if text else []
         if found:
