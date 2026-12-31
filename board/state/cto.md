@@ -27,7 +27,7 @@ Last event covered: 2026-12-31, shortly after the hand-over. The Architect's ans
 ## Waiting for
 - **The CEO:** the second Team Lead; whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
 - **The Team Lead:** T-41 in; T-50's readers done. It tells me when anything holds it up for more than 15 minutes.
-- **The Architect:** T-38's plain task, cut. The next look at the whole after ten more merges (last one at d12ab6f0).
+- **The Architect:** nothing owed. The next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`).
 
