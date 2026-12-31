@@ -1443,13 +1443,12 @@ def theirs(bare):
     return bare
 
 
-def test_own_lists_each_page_with_its_size_headings_and_what_git_holds(theirs):
+def test_own_lists_each_page_with_its_size_and_what_git_holds(theirs):
     put(theirs, ".gitignore", ".claude/commands/\n")
     atrio_paths.run_git(["rm", "-q", "--cached", ".claude/commands/ship.md"], cwd=str(theirs), check=True)
     put(theirs, ".claude/agents/new.md", "New.\n")
     text = own(theirs)
     assert ".claude/skills/p-tl/SKILL.md: 7 lines, held by git" in text
-    assert "  headings: Lead; Ways of work" in page_of(text, ".claude/skills/p-tl/SKILL.md")
     assert ".claude/agents/helper.md: 2 lines, held by git" in text
     assert ".claude/commands/ship.md: 1 line, ignored by git" in text
     assert ".claude/agents/new.md: 1 line, not committed" in text
@@ -1463,18 +1462,19 @@ def test_own_on_2_10_shows_what_differs_from_atrios_text_above_and_below_this_pr
     assert page_of(clean, CTO_PAGE).count("  ATRIO's text, nothing added") == 1
     assert "  ATRIO's text, nothing added" in page_of(clean, worker)
     # the values' own lines are the project's, not ATRIO's
-    assert 'under "This project", beyond ATRIO\'s text:\n    here: - The demo\'s tests need no network.' in page_of(
-        clean, TL_PAGE)
+    at = read(demo, TL_PAGE).splitlines().index("- The demo's tests need no network.") + 1
+    assert page_of(clean, TL_PAGE).splitlines()[1:] == ['  under "This project", beyond ATRIO\'s text: line %d' % at]
     above = next(line for line in read(demo, TL_PAGE).splitlines() if line.startswith("You build"))
     edit(demo, TL_PAGE, above, above.replace("You build", "You make"))
     put(demo, TL_PAGE, read(demo, TL_PAGE) + "- Ask before a release.\n")
     put(demo, worker, read(demo, worker) + "Our worker rule.\n")
-    text = page_of(own(demo), TL_PAGE)
-    differs, below = text.split('under "This project"', 1)
-    assert "differs from ATRIO's text:" in differs and "    ATRIO's: " + above in differs
-    assert "here: " + above.replace("You build", "You make") in differs and "Ask before" not in differs
-    assert "here: - Ask before a release." in below
-    assert "here: Our worker rule." in page_of(own(demo), worker)
+    lines, text = read(demo, TL_PAGE).splitlines(), own(demo)
+    assert page_of(text, TL_PAGE).splitlines()[1:] == [
+        "  not ATRIO's text: line %d" % (lines.index(above.replace("You build", "You make")) + 1),
+        '  under "This project", beyond ATRIO\'s text: lines %d to %d' % (at, len(lines)),
+        "  of ATRIO's text 1 line is not here"]
+    assert page_of(text, worker).splitlines()[1:] == [
+        "  not ATRIO's text: line %d" % len(read(demo, worker).splitlines())]
 
 
 def test_the_hooks_that_arming_wrote_are_no_difference_of_a_page(demo):
@@ -1489,7 +1489,7 @@ def test_the_hooks_that_arming_wrote_are_no_difference_of_a_page(demo):
     assert "  ATRIO's text, nothing added" in page_of(text, CTO_PAGE)
     found = part(text, "settings")
     assert ".claude/settings.json, PreToolUse, group 1, hook 1, matcher *: the guard's" in found
-    assert len(re.findall(r"SKILL\.md, from line \d+: the guard's$", found, re.M)) == 3 and "not ATRIO's" not in found
+    assert "not ATRIO's" not in found and text.count("  the word `hooks:` stands on lines 7, 10\n") == 3
     assert "3. " not in in_the_way(text)
 
 
@@ -1553,67 +1553,66 @@ def test_no_value_of_a_setting_is_shown_wherever_it_stands(theirs):
     assert "5. `records` in .claude/atrio.json names another branch: " in in_the_way(text)
 
 
-NESTED = ("---\nname: hooked\nmodel: opus\nhooks:\n  PreToolUse:\n    - matcher: \"%s\"\n      hooks:\n"
-          "        - type: mcp_tool\n          input:\n            command: %s\n            type: %s\n---\nx\n" % (
-              (SECRET,) * 3))
+HEADERS = {  # a page's header, as it should be and in forms where its end, or that it is one, could only be guessed
+    "whole": "---\n%s---\n", "a blank behind the mark": "--- \n%s---\n", "a tab": "---\t\n%s---\n",
+    "never closed": "---\n%s", "four dashes": "---\n%s----\n", "closed further in": "---\n%s  ---\n",
+    "an empty first line": "\n---\n%s---\n", "two marks of byte order": "\ufeff\ufeff---\n%s---\n",
+    "other line ends": "---\r\n%s---\r\n",
+}
+HELD = ("# a note %s\nmodel: %s\nmcpServers:\n  db:\n    KEY: %s\nhooks:\n  Stop:\n    - hooks:\n"
+        "        - type: mcp_tool\n          input:\n            command: %s\n" % ((SECRET,) * 4))
 
 
-def test_the_hooks_of_a_pages_header_are_one_entry_with_their_line(theirs):
-    pages = {"nested": NESTED, "flow": "---\nhooks: {Stop: [%s]}\n---\n" % SECRET,
-             "within": "---\nname: x\nx: {hooks: {command: %s}}\n---\n" % SECRET,
-             "folded": NESTED.replace("\n", "\r\n"), "none": "---\nname: x\n---\nhooks: in the text\n"}
-    for name, text in pages.items():
-        (theirs / ".claude/agents" / (name + ".md")).write_bytes(text.encode())
-    text = own(theirs)
-    assert not any(piece in text for piece in PIECES), text
-    said = [line.split(". ", 1)[1] for line in part(text, "settings").splitlines() if re.match(r"  \d+\. ", line)]
-    assert said == [".claude/agents/%s.md, from line %d: not ATRIO's, read it there" % one
-                    for one in (("flow", 2), ("folded", 4), ("nested", 4), ("within", 3))]
+@pytest.mark.parametrize("form", HEADERS)
+def test_no_word_of_a_page_is_shown_however_its_header_is_written(theirs, demo, form):
+    text = HEADERS[form] % HELD + "# Heading %s\nReads the hooks: all, and the gauge.\n## This project\n" % SECRET
+    ends = "\r\n" if "\r\n" in text else "\n"
+    data = text.replace("\r\n", "\n").replace("\n", ends).encode("utf-8")
+    roles(demo)
+    for root, rel in ((theirs, ".claude/agents/x.md"), (demo, ".claude/agents/demo-worker.md"), (demo, TL_PAGE)):
+        put(root, rel, "")
+        (root / rel).write_bytes(data)
+        shown = own(root)
+        assert not any(piece in shown for piece in PIECES), shown
+        at = [number for number, line in enumerate(text.splitlines(), 1) if "hooks:" in line]
+        assert "  the word `hooks:` stands on lines %d, %d, %d" % tuple(at) in page_of(shown, rel)
+        assert "4. " not in in_the_way(shown) and "Heading" not in shown
+        if root is demo:
+            assert "  not ATRIO's text: line" in page_of(shown, rel)
 
 
-def test_a_second_hooks_key_beside_the_guards_is_seen(demo):
+def test_the_guards_hooks_as_arm_writes_them_are_no_difference_and_a_second_key_is(demo):
     roles(demo)
     check = ad._unit("atrio_check")
     ad.write_all([ad.role_with_hooks(str(demo), "demo-tl", check.role_hooks(COPY + "atrio_guard.py", "demo-tl"))])
+    before = page_of(own(demo), TL_PAGE)
+    assert "not ATRIO's text" not in before and "not here" not in before
     (demo / TL_PAGE).write_bytes(read(demo, TL_PAGE).replace("\n", "\r\n").encode("utf-8"))
-    clean = own(demo)
-    assert "3. " not in in_the_way(clean) and "demo-tl/SKILL.md, from line 7: the guard's" in clean
+    assert page_of(own(demo), TL_PAGE) == before and "3. " not in in_the_way(own(demo))
     put(demo, TL_PAGE, read(demo, TL_PAGE).replace("\r\n", "\n"))
     edit(demo, TL_PAGE, "          onFailure: block\n",
          "          onFailure: block\nmodel: opus\nhooks:\n  Stop:\n    - hooks:\n        - command: x\n")
     text = own(demo)
-    assert "demo-tl/SKILL.md, from line 7: not ATRIO's" in text
+    assert "  not ATRIO's text: line" in page_of(text, TL_PAGE)
     assert "3. a hook in %s: arm stops there" % TL_PAGE in in_the_way(text)
+
+
+def test_the_guards_hooks_as_atrios_own_repository_has_them_stop_nothing(demo):
+    roles(demo)
+    hooked = ad._unit("atrio_check").role_hooks("tools/atrio_guard.py", "demo-tl")
+    ad.write_all([ad.role_with_hooks(str(demo), "demo-tl", hooked)])
+    assert "none of the six things" in in_the_way(own(demo))
 
 
 def test_the_word_hooks_in_a_roles_description_stops_nothing(demo):
     roles(demo)
-    edit(demo, TL_PAGE, "description: >\n", "description: >\n  It reads the hooks: all of them.\n")
+    edit(demo, TL_PAGE, "description: >\n", "description: >\n  It reads the hooks: all of them, and the gauge.\n")
     check = ad._unit("atrio_check")
     report = check.Report()
     check._hook_lines(report, str(demo), COPY + "atrio_guard.py", ["demo-tl"], True)
-    assert not report.failed and "3. " not in in_the_way(own(demo))
-
-
-def test_a_header_that_differs_is_named_by_its_keys_and_the_text_by_its_true_line(demo):
-    roles(demo)
-    check, worker = ad._unit("atrio_check"), ".claude/agents/demo-worker.md"
-    ad.write_all([ad.role_with_hooks(str(demo), "demo-tl", check.role_hooks(COPY + "atrio_guard.py", "demo-tl"))])
-    edit(demo, TL_PAGE, "\nYou build", "\nOur own line.\nYou build")
-    line = read(demo, TL_PAGE).splitlines().index("Our own line.") + 1
-    put(demo, TL_PAGE, read(demo, TL_PAGE) + "Our last line.\n")
-    found = page_of(own(demo), TL_PAGE)
-    assert "    here: Our own line.  (line %d)\n" % line in found
-    assert "    here: Our last line.  (line %d)\n" % len(read(demo, TL_PAGE).splitlines()) in found
-    text = re.sub(r"(?m)^model: .*$", "model: %s\nmcpServers:\n  db:\n    env: %s" % (SECRET, SECRET),
-                  read(demo, worker))
-    put(demo, worker, re.sub(r"(?m)^tools: .*\n", "", text))
-    at = read(demo, worker).splitlines().index("mcpServers:") + 1
-    found = page_of(own(demo), worker)
-    assert not any(piece in found for piece in PIECES), found
-    assert ("  the header differs from ATRIO's in these keys:\n    here: model  (line %d)\n    here: mcpServers  "
-            "(line %d)\n    ATRIO's, not here: tools" % (at - 1, at)) in found
-    assert "differs from ATRIO's text" not in found
+    text = own(demo)
+    assert not report.failed and "none of the six things" in in_the_way(text)
+    assert "hooks of the settings files: none" in text and "`hooks:` stands on line 4\n" in text
 
 
 def test_the_guards_and_the_shared_gauges_hooks_are_called_so(theirs):
@@ -1829,6 +1828,7 @@ def test_own_says_that_arm_stops_exactly_where_it_does(bare, rel, text):
     ({"required_check": [SECRET, "{python}"]}, "`required_check`"), ({"required_check": []}, "`required_check`"),
     ({"records": {"path": "../" + SECRET}}, "`records`"), ({"records": {"path": PIECES[0]}}, "`records`"),
     ({"records": {"path": "board", "branch": "main"}}, "`records`"),
+    ({"records": {"path": "board", "branch": "issue/x"}}, "`records`"),
 ])
 def test_a_config_that_the_merge_tool_refuses_is_named_by_its_key_and_no_value(theirs, more, named):
     merge, data = ad._unit("merge"), dict(CONFIG, **more)
@@ -2268,11 +2268,6 @@ def test_a_project_with_no_commit_holds_no_page_in_git(bare):
     assert ".claude/agents/one.md: 1 line, staged and never committed" in own(bare)
 
 
-def test_a_heading_is_no_line_of_a_fence_or_of_the_frontmatter(theirs):
-    put(theirs, ".claude/agents/helper.md", "---\n# a comment\nname: helper\n---\n# One\n```\n# in a fence\n```\n## Two\n")
-    assert "  headings: One; Two\n" in own(theirs)
-
-
 def test_on_2_10_a_page_that_is_gone_or_unreadable_is_said(demo):
     roles(demo)
     (demo / ".claude/agents/demo-worker.md").unlink()
@@ -2448,6 +2443,23 @@ def test_a_damaged_values_file_is_named_once(demo):
     assert line.count("roles.json") == 1 and "nothing was written" not in line
 
 
+@pytest.mark.parametrize("more, named", [
+    ({"integration_branch": SECRET + ".lock"}, "`integration_branch`"), ({"board": "../" + SECRET}, "`board`"),
+    ({"paths": {"docs": [SECRET + "\\"]}}, "`paths.docs`"), ({"risky": ["../" + SECRET]}, "`risky`"),
+    ({"required_check": [SECRET, "{python}"]}, "`required_check`"),
+    ({"integration_branch": PIECES[0], "protected_branch": PIECES[0]}, "`integration_branch` or `protected_branch`"),
+])
+def test_drift_names_the_key_of_a_damaged_values_file_and_no_value(demo, more, named):
+    roles(demo)
+    put(demo, ".claude/atrio/roles.json", json.dumps(dict(VALUES, **more)))
+    out = []
+    ad.drift(str(demo), out=out.append)
+    assert not any(piece in line for piece in PIECES for line in out), out
+    assert out[0] == "this project: a mix (damaged: .claude/atrio/roles.json: %s cannot be taken)" % named
+    with pytest.raises(ad.Stop, match="must|bad pattern|are both"):  # who writes the file is still told the reason
+        ad.role_values(str(demo))
+
+
 def test_the_marks_without_one_role_page_are_a_mix(demo):
     roles(demo)
     for rel in ad.role_page_files(str(demo)):
@@ -2458,10 +2470,9 @@ def test_the_marks_without_one_role_page_are_a_mix(demo):
 def test_an_empty_command_before_compacting_is_named_as_a_gauge(theirs):
     put(theirs, ".claude/agents/hooked.md", "---\nhooks:\n  PreCompact:\n    - hooks:\n        - command:\n---\nx\n")
     commit(theirs)
-    assert "4. hook 1, in .claude/agents/hooked.md: a gauge of its own" in in_the_way(own(theirs))
-    put(theirs, ".claude/agents/hooked.md", "---\nhooks:\n  PreCompact:\n    - hooks:\n        - command: '%s'\n---\n"
-        % GAUGE_HOLD)
-    assert "4. " not in in_the_way(own(theirs))  # the shared one is no second gauge
+    assert "4. " not in in_the_way(own(theirs))  # nothing in a page is called a gauge: what it is was only guessed
+    put(theirs, ".claude/settings.local.json", '{"hooks": {"PreCompact": [{"hooks": [{"type": "command"}]}]}}')
+    assert "4. hook 1, in .claude/settings.local.json: a gauge of its own" in in_the_way(own(theirs))
 
 
 def test_an_empty_group_of_settings_is_still_named(theirs):
@@ -2508,8 +2519,9 @@ def test_a_page_without_frontmatter_and_another_page_with_this_project_are_compa
     put(demo, TL_PAGE, "Only this.\n## This project\nHere.\n")
     put(demo, worker, read(demo, worker) + "## This project\nOurs.\n")
     text = own(demo)
-    assert "here: Only this." in page_of(text, TL_PAGE)
-    assert 'under "This project"' not in page_of(text, worker) and "here: Ours." in page_of(text, worker)
+    assert page_of(text, TL_PAGE).splitlines()[1] == "  not ATRIO's text: line 1"
+    size = len(read(demo, worker).splitlines())
+    assert page_of(text, worker).splitlines()[1:] == ["  not ATRIO's text: lines %d to %d" % (size - 1, size)]
 
 
 @pytest.mark.parametrize("rules", [{}, {"STANDARD.md": "a" * 64}])

@@ -38,9 +38,10 @@ line: "Use no connector (MCP) tool and send no message. Your final answer is you
 In this order. Each step only reads, but for the last.
 
 **1. Where does the project stand? What did the CEO come for?** First run `"<PY>" -I "<skill>/atrio_adopt.py" drift
---project <the project>`, then the same command with `own` in the place of `drift`. Both only read. `drift`'s first
-three lines give the project's kind, the words this machine has, and what that kind is told; where the project has no
-copy of the tools, its `FAIL` line is no fault here. Say the kind in your first sentence to the CEO. In a folder without
+--project <the project>`, then the same command with `own` in the place of `drift`. Both only read. `own` gives places
+and numbers of lines, never what stands there: open the file at those lines and show the CEO what matters. The first
+three lines of `drift` give the project's kind, the words this machine has, and what that kind is told; where the
+project has no copy of the tools, its `FAIL` line is no fault here. Say the kind in your first sentence to the CEO. In a folder without
 git, skip both commands: it has no trio, unless you find a role there by looking (below, "Without a trio").
 Then ask what they came for, unless they have said it. A change that they name to a rule's own file, or a page to
 follow: section 8 alone, in any project that has roles, with `roles.json` or without, and nothing else of this page.

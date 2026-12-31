@@ -55,14 +55,15 @@
          equals the record. A file that the record does not name, because the project was set up before it was copied,
          is named and is no fail.
   own    shows what in the project is its own, in three lists, and judges nothing; it writes nothing. The pages: each
-         role page, agent and command with its lines, headings and whether git holds it; on 2.10 also the lines that
-         differ from the templates filled with the project's values. The settings: what atrio.json and roleopt.json
-         hold beyond ATRIO's, all other settings, and each hook with a number, its place and whose it is: names and
-         places only, never a value, since a secret may stand there. What stands in the way of a move: a role page
-         that git ignores; what the merge tool refuses at each merge (an atrio.json that it does not take, a sign it
-         does not allow, a submodule in a governed place, an instruction file with an `@` that may be an import or
-         with a `filter` or `working-tree-encoding` attribute); a hook or setting at which `arm` stops; a gauge of its
-         own; records on another branch; other working copies. What it could not read or ask git, it says.
+         role page, agent and command with its length, whether git holds it and where the word `hooks:` stands; on
+         2.10 also the numbers of the lines that differ from the templates filled with the project's values. The
+         settings: what atrio.json and roleopt.json hold beyond ATRIO's, all other settings, and each hook with a
+         number, its place and whose it is. Of all this names and places only, never a value or a page's text, since a
+         secret may stand there. What stands in the way of a move: a role page that git ignores; what the merge tool
+         refuses at each merge (an atrio.json that it does not take, a sign it does not allow, a submodule in a
+         governed place, an instruction file with an `@` that may be an import or with a `filter` or
+         `working-tree-encoding` attribute); a hook or setting at which `arm` stops; a gauge of its own; records on
+         another branch; other working copies. What it could not read or ask git, it says.
   arm    runs the copy's check `--before-arming` and goes on only on its exit 0; writes exactly what
          `--print-hooks` prints (the `PreToolUse` key into `.claude/settings.json`, the `hooks` block into each role
          skill's frontmatter), keeping every byte already in those files; then runs the check with no option and
@@ -572,7 +573,7 @@ def project_kind(project):
         try:
             role_values(project)
         except Stop as stop:
-            damaged.append(str(stop).replace("; nothing was written", ""))  # which names the file
+            damaged.append(getattr(stop, "named", None) or str(stop).replace("; nothing was written", ""))
     pages = {rel: _page_text(project, rel) for rel in role_page_files(project)}
     damaged += [rel for rel, text in pages.items() if text is None]
     if damaged:
@@ -620,8 +621,8 @@ def where_it_stands(project, skill=HERE, out=print):
 
 # ------------------------------------------------------------------------------------------ what is the project's own
 
-# No value of a settings file or of a page's header is shown, and no word of a hook's command: a secret may stand there,
-# and which word is the program's name cannot be told for certain. So a hook has a number, a place and an owner.
+# No value of a settings file is shown, no word of a hook's command and no text of a page: a secret may stand there, and
+# which word is harmless cannot be told for certain. So a hook has a number, a place and an owner, a page has lines.
 # It is ATRIO's only when its whole command is one of these: one that does something else besides is the project's own.
 _GUARD_COMMAND = re.compile(r'"\$ATRIO_PY" -I "\$CLAUDE_PROJECT_DIR/(?:\.claude/atrio/)?tools/atrio_guard\.py" '
                             r'(?:session|role [a-z0-9-]+) \|\| exit 2')
@@ -632,27 +633,12 @@ _GAUGE_COMMAND = re.compile(
     r'(?:pre-compact --may-hold; c=\$\?; \[ \$c -eq 75 \] && exit 2; \[ \$c -eq 0 \] \|\| exit 1'
     r'|[a-z-]+ \|\| exit 1)')
 _SHARED_GAUGE = re.compile(r"(?:compaction-roleopt|atrio[/\\]+gauge)[/\\]+roleopt_gauge\.py")
-# a page's `hooks` that hold the guard's one hook and nothing else, as `arm` and the versions before it write them
-_GUARD_BLOCK = re.compile(
-    r'hooks:\n +PreToolUse:\n +- matcher: "[A-Za-z|]+"\n +hooks:\n +- type: command\n +command: \'%s\'\n'
-    r'(?: +(?:shell: bash|onFailure: block)\n)*' % _GUARD_COMMAND.pattern)
 # the words that a matcher may be made of to be shown: tools, and what starts a session or a compaction
 _MATCHER = re.compile(r"\*|(?:%s)(?:\|(?:%s))*" % ((
     "Agent|Task|Bash|PowerShell|Edit|MultiEdit|Write|NotebookEdit|Read|Glob|Grep|WebFetch|WebSearch|SendMessage|Skill|"
     "startup|resume|clear|compact|manual|auto",) * 2))
 _HOOK_TYPES = ("http", "prompt", "agent", "mcp_tool")
 _SETTINGS_FILES = (".claude/settings.json", ".claude/settings.local.json")
-
-
-def _page_hooks(text):
-    """(the line where the hooks in a page's frontmatter begin, their text), or None. Not taken apart: there is no YAML
-    reader here, and a wrong guess would count or show what is no hook."""
-    front = _FRONT.match(text) if text else None
-    if not front:
-        return None
-    found = (list(_HOOKS.finditer(front.group(1)))  # a key that stands there twice counts with both
-             or list(re.finditer(r"\bhooks[\"']?\s*:.*", front.group(1), re.S)))
-    return (front.group(1)[:found[0].start()].count("\n") + 2, "".join(one.group() for one in found)) if found else None
 
 
 def _hooks_of_settings(data):
@@ -670,26 +656,17 @@ def _hooks_of_settings(data):
     return found
 
 
-def project_hooks(project):
-    """The project's hooks, numbered from 1: each of a settings file, and those of a page's frontmatter as one."""
+def settings_hooks(project):
+    """The hooks of the project's settings files, numbered from 1. Those in a page are not taken apart: `_own_pages`
+    says where the word stands, and `_stops_arm` what the setup's check says of it."""
     hooks = []
     for rel in _SETTINGS_FILES:
-        for place, event, matcher, kind, command in _hooks_of_settings(_read_json(os.path.join(project,
-                                                                                              *rel.split("/")))):
+        data = _read_json(os.path.join(project, *rel.split("/")))
+        for place, event, matcher, kind, command in _hooks_of_settings(data):
             text = command if isinstance(command, str) else ""
             whose = "guard" if _GUARD_COMMAND.fullmatch(text) else "gauge" if _GAUGE_COMMAND.fullmatch(text) else None
-            hooks.append({"file": rel, "place": place, "event": event, "matcher": matcher, "type": kind, "text": text,
-                          "whose": whose})
-    for rel in (_files(project, ".claude/skills", "*/SKILL.md") + _files(project, ".claude/agents", "**/*.md")
-                + _files(project, ".claude/commands", "**/*.md")):
-        text = _page_text(project, rel)
-        found = _page_hooks(text.replace("\r\n", "\n")) if text else None
-        if found:
-            hooks.append({"file": rel, "place": "from line %d" % found[0], "event": None, "matcher": None,
-                          "type": "command", "text": found[1],
-                          "whose": "guard" if _GUARD_BLOCK.fullmatch(found[1]) else None})
-    for number, hook in enumerate(hooks, 1):
-        hook["number"] = number
+            hooks.append({"number": len(hooks) + 1, "file": rel, "place": place, "event": event, "matcher": matcher,
+                          "type": kind, "text": text, "whose": whose})
     return hooks
 
 
@@ -755,11 +732,11 @@ def _own_settings(project, values, hooks, out):
         for line in lines:
             out("  " + line)
     if hooks:
-        out("hooks:")
+        out("hooks of the settings files:")
         for hook in hooks:
             out(_hook_line(hook))
     else:
-        out("hooks: none")
+        out("hooks of the settings files: none")
     for rel in _hooks_unread(project)[0]:
         out("%s, hooks: in a form that is not read here" % rel)
     for rel in _SETTINGS_FILES + (".mcp.json",):
@@ -785,61 +762,44 @@ def _page_lines(text):
     return text.replace("\r\n", "\n").rstrip("\n").split("\n") if text else []
 
 
-def _headings(text):
-    text = text.replace("\r\n", "\n")
-    front, found, fence = _FRONT.match(text), [], False
-    for line in text[front.end() if front else 0:].split("\n"):
-        if line.startswith("```"):
-            fence = not fence
-        elif not fence and re.match(r"#{1,6} ", line):
-            found.append(line.lstrip("#").strip())
-    return found
-
-
-def _header(text):
-    """(the lines of the page's frontmatter with its two marks, {its key: (the key's line, all that belongs to it)}).
-    Without `hooks`: they are listed with the settings."""
-    front = _FRONT.match(text)
-    keys, last = {}, None
-    for number, line in enumerate(front.group(1).split("\n") if front else [], 2):
-        key = re.match(r"[\"']?([A-Za-z_][\w-]*)[\"']?[ \t]*:", line)
-        last = key.group(1) if key else last
-        at, lines = keys.get(last, (number, []))
-        keys[last] = (at, lines + [line])
-    keys.pop("hooks", None)
-    return front.group().count("\n") if front else 0, {key: (at, "\n".join(lines).rstrip())
-                                                       for key, (at, lines) in keys.items() if "".join(lines).strip()}
-
-
-def _compared(ours, theirs, first):
-    """The lines in which two texts differ; `first` is the page's line number of `theirs[0]`."""
-    out = []
-    for tag, a, b, c, d in difflib.SequenceMatcher(None, ours, theirs, autojunk=False).get_opcodes():
-        if tag != "equal":
-            out += ["    ATRIO's: %s" % line for line in ours[a:b]]
-            out += ["    here: %s" % theirs[n] + "  (line %d)" % (first + n) for n in range(c, d)]
-    return out
+def _numbers(numbers):
+    """`line 3`, or `lines 3, 7 to 9`."""
+    runs = []
+    for number in numbers:
+        if runs and number == runs[-1][1] + 1:
+            runs[-1][1] = number
+        else:
+            runs.append([number, number])
+    return "line%s %s" % ("" if len(numbers) == 1 else "s", ", ".join(
+        "%d" % a if a == b else "%d to %d" % (a, b) for a, b in runs))
 
 
 def _difference(ours, theirs, role_page):
-    """Of a header only the names of the keys that differ: a value there may be a secret. Of the text each line."""
-    ours, theirs = (text.replace("\r\n", "\n") for text in (ours, theirs))
-    (cut, our_keys), (first, their_keys) = _header(ours), _header(theirs)
-    header = ["    here: %s  (line %d)" % (key or "a line before the first key", at)
-              for key, (at, held) in their_keys.items() if held != our_keys.get(key, (0, None))[1]]
-    header += ["    ATRIO's, not here: %s" % key for key in our_keys if key not in their_keys]
-    ours, theirs = _page_lines(ours)[cut:], _page_lines(theirs)[first:]
+    """Where a page is not ATRIO's text: the numbers of its lines, never a word of them."""
+    ours, theirs = _page_lines(ours), _page_lines(theirs)
 
     def part_at(lines):
         return next((n for n, line in enumerate(lines) if role_page and _PART.match(line)), len(lines))
     a, b = part_at(ours), part_at(theirs)
-    out = []
-    for title, lines in (("  the header differs from ATRIO's in these keys:", header),
-                         ("  differs from ATRIO's text:", _compared(ours[:a], theirs[:b], first + 1)),
-                         ('  under "This project", beyond ATRIO\'s text:',
-                          _compared(ours[a:], theirs[b:], first + b + 1))):
-        out += [title] + lines if lines else []
+    out, missing = [], 0
+    for title, mine, here, first in (("not ATRIO's text", ours[:a], theirs[:b], 1),
+                                     ('under "This project", beyond ATRIO\'s text', ours[a:], theirs[b:], b + 1)):
+        lines = []
+        for tag, i, j, k, m in difflib.SequenceMatcher(None, mine, here, autojunk=False).get_opcodes():
+            if tag != "equal":
+                missing += j - i
+                lines += range(first + k, first + m)
+        out += ["  %s: %s" % (title, _numbers(lines))] if lines else []
+    if missing:
+        out.append("  of ATRIO's text %s not here" % ("1 line is" if missing == 1 else "%d lines are" % missing))
     return out or ["  ATRIO's text, nothing added"]
+
+
+def _as_armed(project, rel, text, here):
+    """A role page as ATRIO fills it, with the hooks that `arm` puts there where the page holds just these."""
+    check = _unit("atrio_check")
+    block = check.role_hooks(check.guard_rel(project), rel.split("/")[-2]) + "\n---\n"
+    return text.replace("\n---\n", "\n" + block, 1) if "\n" + block in here.replace("\r\n", "\n") else text
 
 
 def _held_by_git(project, pages):
@@ -869,6 +829,7 @@ def _held_by_git(project, pages):
 
 def _own_pages(project, kind, values, skill, out):
     out("== pages")
+    out("Only the numbers of lines are shown, never a line: it may hold a secret. Open the page there.")
     roles_there = role_page_files(project)
     handover = [rel for rel in _files(project, ".claude/skills", "*/SKILL.md")
                 if rel.split("/")[-2].endswith("-oldtonew") and _is_role(rel.split("/")[-2][:-len("-oldtonew")])]
@@ -888,13 +849,18 @@ def _own_pages(project, kind, values, skill, out):
         lines = _page_lines(text)
         out("%s: %s, %s" % (rel, _counted(len(lines), "line") if text is not None else "not UTF-8",
                             "git could not be asked" if held is None else held[rel]))
-        found = _headings(text) if text else []
-        if found:
-            out("  headings: " + "; ".join(found))
-        if text is None or kind != "on 2.10":
+        if text is None:
             continue
-        for line in _difference(ours[rel][0], text, ours[rel][1]) if rel in ours else ["  the project's own"]:
-            out(line)
+        # everywhere in the page: where its header ends is not guessed here
+        word = sorted({text.count("\n", 0, found.start()) + 1 for found in re.finditer(r"\bhooks[\"']?\s*:", text)})
+        if word:
+            out("  the word `hooks:` stands on %s" % _numbers(word))
+        if kind == "on 2.10" and rel not in ours:
+            out("  the project's own")
+        elif rel in ours:
+            filled, role_page = ours[rel]
+            for line in _difference(_as_armed(project, rel, filled, text) if role_page else filled, text, role_page):
+                out(line)
     for rel in sorted(set(ours) - set(pages)):
         out("%s: ATRIO's page, not there" % rel)
     if not pages:
@@ -955,8 +921,8 @@ def _keys_refused(config):
     if not any("allowed_text" in one for one in found) and refused(merge.allowed_text, config):
         found.append("`allowed_text`")
     if not found and (refused(merge.main_only_patterns, config) or refused(merge.merge_settings, config)):
-        found.append("`records`: a folder that `paths.docs` holds, and a branch, if any, that is not the integration "
-                     "branch")
+        found.append("`records`: a folder that `paths.docs` holds, and a branch, if any, that is neither the "
+                     "integration branch nor an `issue/` branch")
     return found
 
 
@@ -1075,13 +1041,15 @@ def _stops_arm(project, hooks, unread):
     stop = ["hook %d, in %s" % (hook["number"], rel) for hook in hooks
             if hook["file"] == rel and hook["event"] == "PreToolUse" and hook["whose"] != "guard"]
     roles_there = role_page_files(project)
-    armed = {hook["file"] for hook in hooks if hook["whose"] == "guard"} & set(roles_there)
     for page in _files(project, ".claude/skills", "*/SKILL.md") + _files(project, ".claude/agents", "*"):
-        front = check._frontmatter(os.path.join(project, *page.split("/")))
-        if front is not None and page in roles_there:  # of a role's page the check passes over ATRIO's name and text
-            named, rest = check._role_front(front, page.split("/")[-2])
+        front = check._frontmatter(os.path.join(project, *page.split("/"))) or ""
+        if page in roles_there:  # of it the check passes over ATRIO's name and description, and `arm` adds its hooks
+            role = page.split("/")[-2]
+            named, rest = check._role_front(front, role)
             front = rest if named else front
-        if front is not None and check._has_hooks(front) and page not in armed:
+            for guard in (check.guard_rel(project), "tools/" + check.GUARD):  # and as ATRIO's own repository has them
+                front = front.replace(check.role_hooks(guard, role), "", 1)
+        if check._has_hooks(front):
             stop.append("a hook in %s" % page)
     for name in _SETTINGS_FILES:
         data = _read_json(os.path.join(project, *name.split("/")))
@@ -1113,8 +1081,8 @@ def _in_the_way(project, hooks, out):
     gauges = []
     for hook in hooks:
         text = _SHARED_GAUGE.sub("", _GAUGE_COMMAND.sub("", hook["text"]))
-        before = hook["event"] == "PreCompact" or hook["event"] is None and "PreCompact" in text
-        if not hook["whose"] and (before and text == hook["text"] or re.search(r"gauge|roleopt", text, re.I)):
+        before = hook["event"] == "PreCompact" and text == hook["text"]
+        if not hook["whose"] and (before or re.search(r"gauge|roleopt", text, re.I)):
             gauges.append("hook %d, in %s" % (hook["number"], hook["file"]))
     points.append((4, gauges, "a gauge of its own: two must never run side by side"))
     points.append((4, ["%s cannot be read" % rel for rel in settings if rel != ".claude/settings.json"],
@@ -1150,7 +1118,7 @@ def own(project, skill=HERE, out=print):
             values = role_values(project)
         except Stop:
             pass  # _own_settings says that it cannot be read
-    hooks = project_hooks(project)
+    hooks = settings_hooks(project)
     _own_pages(project, kind, values, skill, out)
     _own_settings(project, values, hooks, out)
     _in_the_way(project, hooks, out)
@@ -1376,6 +1344,12 @@ def role_settings(values, front=None):
     return config, {"words": "2.10", "autocompact": values["autocompact"], "roles": seats}
 
 
+def _values_refused(config):
+    """The keys of VALUES_FILE that make a config which the merge tool does not take; its `records` come from `board`."""
+    names = [re.match(r"`([a-z_.]+)`", one).group(1) for one in _keys_refused(config)]
+    return " and ".join("`%s`" % ("board" if name == "records" else name) for name in names)
+
+
 def role_values(project):
     """The values of VALUES_FILE; Stop on a key that is missing, unknown or malformed. The branch, the board's
     folder, the patterns and the check's command are judged by the unit's own rules, on the config they make."""
@@ -1384,8 +1358,11 @@ def role_values(project):
     if raw is None:
         raise Stop("%s is not there: write the project's values into it first" % VALUES_FILE)
 
-    def bad(why):
-        raise Stop("%s: %s; nothing was written" % (VALUES_FILE, why))
+    def bad(why, key=None):
+        """`key` where the reason quotes a value: `drift` then names the key alone."""
+        stop = Stop("%s: %s; nothing was written" % (VALUES_FILE, why))
+        stop.named = "%s: %s" % (VALUES_FILE, "%s cannot be taken" % key if key else why)
+        raise stop
     try:
         text = raw.decode("utf-8-sig")
         values = json.loads(text)
@@ -1417,17 +1394,18 @@ def role_values(project):
     try:
         atrio_paths.records_place({"records": {"path": values["board"]}})
     except atrio_paths.ConfigError as exc:
-        bad("board must be a plain folder below the project's root (%s)" % exc)
+        bad("board must be a plain folder below the project's root (%s)" % exc, "`board`")
     try:
         for klass, patterns in added.items():
+            key = "`paths.%s`" % klass
             atrio_paths.check_patterns("paths." + klass, patterns)
-        config = role_settings(values)[0]
+        config, key = role_settings(values)[0], None
         atrio_paths.parse_config(json.dumps(config))
         merge.merge_settings(config)
     except atrio_paths.ConfigError as exc:
-        bad(str(exc))
+        bad(str(exc), key or _values_refused(config))
     except merge.Refusal as refusal:
-        bad("; ".join(refusal.reasons))
+        bad("; ".join(refusal.reasons), _values_refused(config))
     if "protected_branch" in values:
         protected, branch = values["protected_branch"], values["integration_branch"]
         if not atrio_paths.branch_name_ok(protected) or atrio_paths.fold(protected).startswith(
@@ -1436,7 +1414,7 @@ def role_values(project):
                 "leave the key out if there is none")
         if atrio_paths.fold(protected) == atrio_paths.fold(branch):
             bad("integration_branch and protected_branch are both %s: the roles work on a branch of their own, which "
-                "takes a push" % branch)
+                "takes a push" % branch, "`integration_branch` or `protected_branch`")
     return values
 
 
