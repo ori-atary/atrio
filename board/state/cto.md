@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 21:50 local. T-41 passed at c89716e381834ecb6f5c3c500304958f0333c1ff (both readers PASS, GitHub 15 of 15, looked up by me). **The CEO is asked in the chat for the go on `skills/atrio/SKILL.md` at that head,** and told how the page was written. On the yes: the go file, one line to the Team Lead, who merges. Then I write "restart now" for VS Code (0.9.0), at a moment when no merge runs. CEO-76 is open.
+Last event covered: 2026-12-31 21:59 local. T-62 (private) is designed and ready after T-50. T-41 passed at c89716e381834ecb6f5c3c500304958f0333c1ff (both readers PASS, GitHub 15 of 15, looked up by me). **The CEO is asked in the chat for the go on `skills/atrio/SKILL.md` at that head,** and told how the page was written. On the yes: the go file, one line to the Team Lead, who merges. Then I write "restart now" for VS Code (0.9.0), at a moment when no merge runs. CEO-76 is open.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -23,10 +23,10 @@ Last event covered: 2026-12-31 21:50 local. T-41 passed at c89716e381834ecb6f5c3
 9. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (yes: CEO-6).
 
 ## Waiting for
-- **The CEO:** CEO-76, then one line to the Architect (A: the sentence goes onto the page of words with a label of its own); whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
-- **The Team Lead:** T-41's head after both readers. It tells me when anything holds it up for more than 15 minutes.
+- **The CEO:** the go for T-41's page (blocks its merge, T-42 and the restart); CEO-76, then one line to the Architect (A: the sentence goes onto the page of words with a label of its own); whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
+- **The Team Lead:** T-50, being built; T-41's merge after the go. It tells me when anything holds it up for more than 15 minutes.
 - **The bench TL:** nothing owed.
-- **The Architect:** T-60's design and words are done and agreed. After T-41's merge: two places in `docs/architecture.md`, `docs/consults/T-41.md`, a line in `docs/INDEX.md`. The next look at the whole after ten more merges (last one at d12ab6f0).
+- **The Architect:** the designs of T-60 and T-62 are done and agreed. I tell it when T-41 is in; then: two places in `docs/architecture.md`, `docs/consults/T-41.md`, a line in `docs/INDEX.md`. The next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for the CEO in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`).
 
