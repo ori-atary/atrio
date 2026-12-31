@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 22:36 local. T-50 is built, its whole run goes on this PC (no live test meanwhile); its readers start after it, without waiting for the restart, so I give the restart only when no merge and no reader runs. T-62 (private) is designed and ready after T-50. T-41 passed at c89716e381834ecb6f5c3c500304958f0333c1ff (both readers PASS, GitHub 15 of 15, looked up by me). **The CEO is asked in the chat for the go on `skills/atrio/SKILL.md` at that head,** and told how the page was written. On the yes: the go file, one line to the Team Lead, who merges. Then I write "restart now" for VS Code (0.9.0), at a moment when no merge runs. CEO-76 is open.
+Last event covered: 2026-12-31 23:27 local. The CEO's go for T-41 is recorded (`board/decisions/`, go-t-41); the Team Lead merges c89716e3. T-50: whole run green, both readers read. "Restart now" for VS Code only when no merge and no reader runs; the CEO has the steps. CEO-76 is open.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -13,7 +13,7 @@ Last event covered: 2026-12-31 22:36 local. T-50 is built, its whole run goes on
    - *The bar for speed* stands in T-55 with eleven old tasks: the new middle value at most 1 h 15, from the take to the merge. The CEO knows that risky tasks may not reach it.
    - *A plain session beside each risky task* (T-51, design agreed): first on T-42, then T-38 and T-58. Start sheets and tasks: private `team-engine/plain/<TID>/`; I held all three against my tickets. The start is untried: the Team Lead probes first. After the window it runs beside the readers (T-60).
    - *One `/atrio` window* for the words of T-51, T-52, T-59 and T-60: `docs/consults/T-51-T-52-words.md`. I read it on 31 December, with T-60's words too: sound; all four sets of words go in as one change, on T-60's branch. It comes after T-42 and T-51's program. The two sentences for the worker's page are ours, and the CEO decides on them there.
-2. **T-41 waits for the CEO's go** (above). The go file: like `2026-12-31-go-t-18-the-two-pages.md`. Meanwhile the Team Lead takes T-50 (private repair, prepared). After the merge: my acceptance, and one line to the Architect (its places in the docs).
+2. **T-41 has the CEO's go** and is being merged. Meanwhile the Team Lead takes T-50 (private repair, prepared). After the merge: my acceptance, and one line to the Architect (its places in the docs).
 3. **After that:** T-42, T-38, T-58, T-57, T-62 (private, new), T-59, T-51, T-60, T-52, T-53, T-61, T-54 to T-56. The order: `board/tasks/TE-1/TE-1.md`. No release before T-42.
 4. **Private work with the bench TL:** private `swe-marathon/plan-notes.md` is the record, the newest part last. Both runs are done and count; the CEO has the page with both; the private question on it is answered (plan-notes, last part). What follows from it is a directive: `board/decisions/2026-12-31-directive-one-job-stays-whole.md`, T-60 and T-61. The harder private test waits until ATRIO is leaner (the CEO).
 5. **The VS Code extension 0.9.0 (T-46)** is published. It is installed when no private run is going (ask the bench TL), between two tasks, once all roles have saved: New Window, Install from VSIX, the file in the extension's folder; "Restart Extensions" ends the Claude panels. I tell the CEO and the TLs the moment. **It comes in one message with the question for the go on T-41,** when both readers have passed it (told to the Team Lead, 16:10): the CEO is needed at the desk then anyway. The other two ATRIO windows' records are saved on disk (seen 16:05).
@@ -23,7 +23,7 @@ Last event covered: 2026-12-31 22:36 local. T-50 is built, its whole run goes on
 9. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (yes: CEO-6).
 
 ## Waiting for
-- **The CEO:** the go for T-41's page (blocks its merge, T-42 and the restart); CEO-76, then one line to the Architect (A: the sentence goes onto the page of words with a label of its own); whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
+- **The CEO:** CEO-76, then one line to the Architect (A: the sentence goes onto the page of words with a label of its own); whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
 - **The Team Lead:** T-50, being built; T-41's merge after the go. It tells me when anything holds it up for more than 15 minutes.
 - **The bench TL:** nothing owed.
 - **The Architect:** the designs of T-60 and T-62 are done and agreed. I tell it when T-41 is in; then: two places in `docs/architecture.md`, `docs/consults/T-41.md`, a line in `docs/INDEX.md`. The next look at the whole after ten more merges (last one at d12ab6f0).
