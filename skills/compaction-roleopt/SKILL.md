@@ -21,10 +21,10 @@ Work from the project's main checkout; `<p>` is the name the role commands begin
 - A role without its skill is not set up: run `/atrio` first.
 
 ## 2. The gauge: one per project, never two
-- **Where a project whose roles are not `/atrio`'s has its own context gauge** with in-place support (an `in_place_roles` style config):
-  - put each role in it with the lines of `docs/gauge.md`;
-  - check that its PreCompact hook is installed;
-  - make the change through the project's own PR road.
+- **Where the project has a context gauge of its own, it does not stay:** it writes no seat files, and without them no
+  task can be taken. `/atrio` brings such a project over (its section "A project with roles of its own"): there each of
+  the old gauge's hook lines goes, on the CEO's word, before the shared gauge comes. Outside that move, add nothing
+  beside it and say so to the CEO.
 - **Otherwise, install the shared gauge** (`roleopt_gauge.py` beside this file):
   1. `.claude/roleopt.json`. Where it is there and says `"words": "2.10"`, `atrio_adopt.py roles` wrote it: leave it
      as it is and go to step 2. Else:
