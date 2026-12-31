@@ -59,8 +59,10 @@
          differ from the templates filled with the project's values. The settings: what atrio.json and roleopt.json
          hold beyond ATRIO's, each hook with a number (the guard's and the shared gauge's with their command, of
          another only the program's name and a script of the project behind it), and of all other settings only the
-         names. What stands in the way of a move: a role page that git ignores; a sign the merge tool refuses; a hook
-         or setting at which `arm` stops; a gauge of its own; records on another branch; other working copies.
+         names. What stands in the way of a move: a role page that git ignores; a file the merge tool refuses at each
+         merge (a sign it does not allow, an instruction file with an `@` that may be an import or with a `filter` or
+         `working-tree-encoding` attribute); a hook or setting at which `arm` stops; a gauge of its own; records on
+         another branch; other working copies.
   arm    runs the copy's check `--before-arming` and goes on only on its exit 0; writes exactly what
          `--print-hooks` prints (the `PreToolUse` key into `.claude/settings.json`, the `hooks` block into each role
          skill's frontmatter), keeping every byte already in those files; then runs the check with no option and
@@ -926,9 +928,9 @@ def _own_pages(project, kind, values, skill, out):
         out("%s: changed, and the change is not recorded: `keep` records it" % standard)
 
 
-def _refused_signs(project):
-    """What the merge tool would refuse in the files it reads at each merge: those of `.claude/`, the instruction
-    files and what the project's config adds to them. By the merge tool's own rules."""
+def _refused_files(project):
+    """What the merge tool would refuse at each merge: a sign in a file of `.claude/`, an instruction file or one that
+    the project's config adds to them, and an instruction file that it cannot take. By the merge tool's own rules."""
     merge, atrio_paths = _unit("merge"), _paths()
     config = _read_json(os.path.join(project, ".claude", "atrio.json"))
     config = config if isinstance(config, dict) else {}
@@ -950,26 +952,40 @@ def _refused_signs(project):
         allowed = merge.allowed_text({})
     listed = _git_list(project, "--cached", "--others", "--exclude-standard")
     if listed is None:
-        return found + ["git could not be asked for the files, so no sign was looked for"]
+        return found + ["git could not be asked for the files, so none was looked at"]
+    instructions = []
     for rel in sorted(set(listed)):
         path = os.path.join(project, *rel.split("/"))
         if rel.split("/")[0] == ".worktrees" or not os.path.isfile(path) or os.path.islink(path):
             continue
-        if rel.split("/")[-1].lower() not in merge._INSTRUCTION_FILES and atrio_paths.classify(
-                rel, {"paths": classes}) not in merge.REQUIRED_PATTERNS:
+        instruction = rel.split("/")[-1].lower() in merge._INSTRUCTION_FILES
+        if not instruction and atrio_paths.classify(rel, {"paths": classes}) not in merge.REQUIRED_PATTERNS:
             continue
         try:
             with open(path, "rb") as handle:
-                text = handle.read().decode("utf-8")
-        except UnicodeDecodeError:
-            found.append("%s: not UTF-8" % rel)
-            continue
+                data = handle.read()
         except OSError:
             found.append("%s: cannot be read" % rel)
+            continue
+        if instruction:
+            instructions.append(rel)
+            problem = merge.instruction_problem(data)  # what check_instruction_imports says of each file
+            if problem:
+                found.append("%s %s" % (rel, problem))
+        try:
+            text = data.decode("utf-8")
+        except UnicodeDecodeError:
+            if not instruction:  # else said above
+                found.append("%s: not UTF-8" % rel)
             continue
         counted = collections.Counter(char for _l, _c, char in merge.disallowed_characters(text, allowed))
         found += ["%s: U+%04X (%s), %s" % (rel, ord(char), unicodedata.name(char, "no name"),
                                            _counted(number, "time")) for char, number in sorted(counted.items())]
+    try:  # by the attributes that git holds, as at a merge
+        found += merge.check_instruction_attributes(project, [(rel.encode("utf-8"), None, None)
+                                                              for rel in instructions])
+    except merge.GitError:
+        found.append("git could not be asked for the attributes of the instruction files")
     return found
 
 
@@ -979,7 +995,7 @@ def _in_the_way(project, hooks, out):
     points = []
     ignored = [rel for rel in role_page_files(project) if _git(["check-ignore", "-q", rel], project) is not None]
     points.append((1, ignored, "git ignores this role page, so git gives no way back"))
-    points.append((2, _refused_signs(project),
+    points.append((2, _refused_files(project),
                    "the merge tool checks this at each merge, so every merge would stop once the project is set up"))
     stop = ["hook %d, in %s" % (h["number"], h["file"]) for h in hooks if h["whose"] != "guard" and (
         h["file"] == ".claude/settings.json" and h["event"] == "PreToolUse"

@@ -35,15 +35,15 @@ Three lists, from `atrio_adopt.py own`. It judges nothing.
   settings only the names. A secret may stand in the rest.
 - **What stands in the way of a move:**
   1. A role page that git ignores. There is no way back by git.
-  2. A file under `.claude/`, or an instruction file, with a sign that the merge tool refuses, such as a long dash.
-     Every merge would stop.
+  2. A file that the merge tool refuses at each merge, so every merge would stop:
+     - a file under `.claude/`, or an instruction file such as `CLAUDE.md`, with a sign that it does not allow, such as
+       a long dash;
+     - an instruction file with an `@` that may be an import;
+     - an instruction file for which git has a `filter` or `working-tree-encoding` attribute set.
   3. A `PreToolUse` hook of your own, a hook in a skill or an agent, or `disableAllHooks`. The guard cannot be armed.
   4. A context gauge of your own. Two must never run side by side.
   5. Records on another branch. The tickets' program refuses them.
   6. Other working copies. They keep the old pages.
-
-**Not looked for:** an `@` import in an instruction file such as `CLAUDE.md`. The merge tool refuses every merge while
-one is there.
 
 ## What you can still do
 

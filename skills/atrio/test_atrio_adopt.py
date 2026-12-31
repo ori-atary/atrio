@@ -1587,6 +1587,20 @@ def a_dash_in_an_agent(root):
     put(root, ".claude/agents/helper.md", "a \u2014 b \u2014 c\n")
 
 
+def instructions(text):
+    def write(root):
+        put(root, "CLAUDE.md", text)
+    return write
+
+
+def attributes(line):
+    def write(root):
+        put(root, "CLAUDE.md", "Our rules.\n")
+        put(root, ".gitattributes", line + "\n")
+        atrio_paths.run_git(["add", ".gitattributes"], cwd=str(root), check=True, capture_output=True)
+    return write
+
+
 def settings_with(*entries, **more):
     def write(root):
         put(root, ".claude/settings.json", json.dumps(dict(more, hooks=hooks(*entries))))
@@ -1620,6 +1634,10 @@ def another_working_copy(root):
 THE_SIX = [
     (1, an_ignored_role_page, an_ignored_page_of_no_role, ".claude/skills/p-cto/SKILL.md"),
     (2, a_dash_in_an_agent, None, ".claude/agents/helper.md: U+2014 (EM DASH), 2 times"),
+    (2, instructions("See @docs/more.md\n"), instructions("Write to a@b.invalid\n"),
+     "CLAUDE.md has an @ not directly after a letter or digit on line 1"),
+    (2, attributes("CLAUDE.md filter=ours"), attributes("CLAUDE.md text eol=lf"),
+     "'CLAUDE.md' has the attribute filter set"),
     (3, settings_with(("PreToolUse", "Bash", "check-it")), settings_with(("PostToolUse", "Bash", "check-it")),
      "hook 1"),
     (3, a_hook_in_an_agent, settings_with(("Stop", None, "tidy")), ".claude/agents/helper.md"),
@@ -1667,8 +1685,13 @@ def test_own_prints_signs_that_the_console_cannot_encode(theirs):
     assert done.returncode == 0, done.stderr
 
 
-@pytest.mark.parametrize("sign, clean", [("\u00a7 \u2192 \u2026", True), ("\u2014", False)], ids=["clean", "a dash"])
-def test_the_project_that_own_calls_clean_merges_and_the_other_is_refused(demo, tmp_path, monkeypatch, sign, clean):
+@pytest.mark.parametrize("sign, rules, refusal", [
+    ("\u00a7 \u2192 \u2026", "Write to a@b.invalid\n", None),
+    ("\u2014", "Ours.\n", "outside the allowed text"),
+    ("ours", "See @docs/more.md\n", "may be an import"),
+], ids=["clean", "a dash", "an import"])
+def test_the_project_that_own_calls_clean_merges_and_the_other_is_refused(demo, tmp_path, monkeypatch, sign, rules,
+                                                                          refusal):
     """Point 2 held against the merge tool itself: the project is set up, a task's branch is read and merged."""
     for name, value in (("GIT_AUTHOR_NAME", "h"), ("GIT_AUTHOR_EMAIL", "h@example.com"), ("GIT_COMMITTER_NAME", "h"),
                         ("GIT_COMMITTER_EMAIL", "h@example.com"), ("GIT_CONFIG_GLOBAL", os.devnull),
@@ -1678,14 +1701,17 @@ def test_the_project_that_own_calls_clean_merges_and_the_other_is_refused(demo, 
     def git(root, *args):
         done = atrio_paths.run_git(list(args), cwd=str(root), check=True, capture_output=True, text=True)
         return done.stdout.strip()
+    clean = refusal is None
     put(demo, ".claude/agents/our-helper.md", "Ours %s\n" % sign)
+    put(demo, "CLAUDE.md", rules)
     values(demo, required_check=["{python}", "-c", "pass"])
     roles(demo)
     ad.board(str(demo), out=quiet)
     put(demo, ".claude/settings.local.json", json.dumps({"hooks": hooks(("UserPromptSubmit", None, GAUGE_COMMAND))}))
     found = in_the_way(own(demo))
     assert ("none of the six things" in found) == clean, found
-    assert clean or "2. .claude/agents/our-helper.md: U+2014 (EM DASH), 1 time" in found
+    named = "2. CLAUDE.md has an @" if "@docs" in rules else "2. .claude/agents/our-helper.md: U+2014 (EM DASH), 1 time"
+    assert clean or named in found
     out = []
     assert ad.arm(str(demo), out=out.append) == 0, "\n".join(out)
     commit(demo, "set up")
@@ -1710,7 +1736,7 @@ def test_the_project_that_own_calls_clean_merges_and_the_other_is_refused(demo, 
     said = done.stdout + done.stderr
     assert (done.returncode == 0) == clean, said
     assert (git(remote, "rev-parse", "trunk") != before) == clean
-    assert clean or "outside the allowed text" in said
+    assert clean or refusal in said
 
 
 # ------------------------------------------------------------------------------------- the project's own standard
