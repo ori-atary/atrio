@@ -8,12 +8,14 @@ Last event covered: 2026-12-31, 09:06, T-49 is built and with its two readers. S
 ## In work
 - **T-49** (`board/tasks/TE-1/T-49.md`, 1 x 1, risky). Worktree `.worktrees/T-49`, branch `issue/T-49`, pushed, head **e4e5e0fb3721b4032534b9ecdbb60c6998fa718c**. The test was red for exactly `merge.py` and `premerge.py`; one merge in a made-up project left nothing behind, and `__pycache__` without the line (`<scratch>/t49-new2`, `t49-old2`).
   - *With its readers since 09:06:* `a194c252e4d37e7b9` (first), `a91a95bece3194160` (second, `fable`). The whole suite runs on GitHub only, because of the bench run.
-  - **Next:** record both answers; mends; the public check of the head green; the CTO's word; the merge with `--on-github`.
+  - **Next:** record both answers; mends; the public check of the head green; the merge with `--on-github`.
 - **While T-49 is with its readers or at GitHub, read T-41** and `docs/consults/T-41.md` (the CTO, 31 December), reading only. Seen so far: `drift` stops at its first line where a project has no copy of the tools, so the lines on the kind come before that point.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for (31 December).
-- **T-18 is merged** (8723d197, 31 December, 08:49) and built, not accepted yet. `<scratch>/t18-live` stays until it is. Its worktree is gone. Before anyone restarts VS Code, when all roles have saved: the CTO gives the moment, and names the one for the extension too.
+- **T-18 is merged** (8723d197, 31 December, 08:49) and built, not accepted yet. `<scratch>/t18-live` stays until it is. Its worktree is gone.
 - **The CEO's orders of 30 December** (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`): after T-18 come T-49, T-50 (private: its text, and a habit of mine that holds until it is merged, `T-50-tl-habit.md`, lie in `<private>/team-engine/tickets/`; nothing of what it is about goes into a public line), T-41, T-42, T-38; no usage credits for any work; the second reader of risky tasks stays for good, the trial is over.
-- **The CTO's order, 27 December:** no merge without the CTO's word. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window).
+- **Merges (the CTO, 31 December):** a task that touches no file of the CEO's I merge myself, once its readers pass and the public check is green at the last head, with `--on-github`. To the CTO only for an open must-fix, a second failed round, a stop, or a file of the CEO's. Then straight on: T-50, T-41.
+- **The VS Code extension 0.9.0 is installed on 31 December between the end of the bench run (13:47 at the latest) and 22:00.** The restart ends this window's panel: the CTO asks beforehand, then I save at a safe step.
+- A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window).
 - T-46 is passed over: not full, and the extension's.
 - T-17 waits for the CEO's one use on the phone, at the CTO's acceptance. T-29 (8aa80402) and T-43 (f8e3adc0) are switched on since 5a8653b3 (30 December).
 - NOBODY begins T-13, T-14, T-15, T-16, T-19: they left 2.10 (TE-1.md).
