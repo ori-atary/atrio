@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 00:00, T-41 is in `main` (a06371b0) and built; T-50's mends for both readers are written, their tests run. Seat generation 4.
+Last event covered: 2026-12-31, 23:59, T-41 is in `main` (a06371b0) and built; T-50's mends for both readers are written, their tests run. Seat generation 4.
 
 ## In work
 - **T-50** (private; `<private>/team-engine/tickets/`: ticket, design `item-223.md`, the Architect's answer at the end of `T-50-questions-architect.md`, `T-50-result-draft.md`, the two readers' texts `T-50-reading-first-` and `-second-ef21723d.md`, a habit of mine that holds until the merge). Worktree `.worktrees/T-50`, branch `issue/T-50`, **local only, never pushed**.
-  - At ef21723d17c6273044cc7a64e2e4c847d8665d0c both readers said FAIL, each for the first time, so no failed round (0762883c, bee9de25). No wrong yes was found. All nine points are mended in the worktree, **not committed yet**: the tests of the place run for it (`<scratch>/t41-tl/green-*.txt`). A first run broke off at 23:54 in all six parts, with no result and no known cause.
+  - At ef21723d17c6273044cc7a64e2e4c847d8665d0c both readers said FAIL, each for the first time, so no failed round (0762883c, bee9de25). No wrong yes was found. All nine points are mended in the worktree, **not committed yet**: the tests of the place run for it (`<scratch>/t41-tl/green-*.txt`).
   - **Next:** green: commit; both readers at once on the difference (`ab52262cb95515861`, and `a495348f2a3e590bc` on `fable`; brief `<scratch>/t50-reader.md`), and beside them the whole run here (one line to the CTO and the Architect, and to the second Team Lead if there is one). Each answer: `tools/record_review.py <id>`, read for anything private before the commit.
   - Both passed and the run green: I merge it myself, with no word from the CTO: `<PY> tools/merge.py issue/T-50 <full head> --brief T-50 --local-branch`. Then the result: the full one privately, one neutral line in the ticket, `built T-50`.
 - **T-41 is built.** Its worktree and `<scratch>/t18-live` are cleaned away.
@@ -68,3 +68,4 @@ Last event covered: 2027-01-01, 00:00, T-41 is in `main` (a06371b0) and built; T
 - What a program shows of a project is names, never values: three rounds went into guessing which word is harmless (T-41).
 - A file of the CEO's (`ceo_gated`) is written by a worker on the branch, never by me, and never through a script: that the guard does not see it is no leave (T-41).
 - With a file of the CEO's give the CTO two commits: the branch's head, and the last commit that changed that file. The go must name the second one, else the merge tool refuses (T-41).
+- The end of a background run is its own notice, never a line that says "exited": I read another command's last line as the end of my tests, deleted their files and started them twice (T-50).
