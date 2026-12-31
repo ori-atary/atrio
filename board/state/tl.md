@@ -29,7 +29,7 @@ Last event covered: 2026-12-31, 10:55, T-41 is built (8734508e, not pushed); its
   - PR 14's merge run; PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (its text must be corrected); PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; v2.8's final spend was never told.
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 - **The PC, agreed with the bench TL and the CTO on 31 December.** From their START to their END: no whole test run and no live start of mine; a merge with `--on-github` and the tests of a place may run, and I note when, for their report. The first run ended at 09:29.
-  - Owed to the bench TL at their END: one list of all test times since 09:32, my readers' too (`<scratch>/bench-times.txt`). No single run over two minutes: `test_known_skips.py`, `test_merge.py`, `test_premerge.py` and `test_atrio_adopt.py` as whole files are slow, GitHub runs them.
+  - Owed to the bench TL at their END: one list of all test times since 09:32 (`<scratch>/bench-times.txt`). Until then ONE test process at a time on this PC, worker and readers together: every run goes through `<scratch>/one-test/run.sh <who> <command>`, which queues, cuts off at 110 seconds and notes the times. `test_known_skips.py`, `test_merge.py`, `test_premerge.py` and `test_atrio_adopt.py` as whole files are slow, GitHub runs them. The text for T-41's readers: `<scratch>/t41-reader.md`.
 
 ## Waiting for
 - From the CTO: the acceptance of T-18 and T-49.
