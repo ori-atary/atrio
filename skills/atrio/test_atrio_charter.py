@@ -221,7 +221,7 @@ def test_no_change_of_the_ceos_stays_uncommitted_or_is_lost_unread():
     road = skill()[skill().index("## 8. A change on the CEO's word"):]
     before, write = flat(road[:road.index("2. **On the yes,**")]), flat(road[road.index("2. **On the yes,**"):])
     kept, back = write.index('atrio_adopt.py" keep`'), write.index("On a `FAIL` line")
-    assert kept < back < write.index("put each line back as it was, the record too, then report")
+    assert kept < back < write.index("put each line back as it was, the copy's record, `upstream.json`, too, then report")
     assert "One `FAIL` line may stand" not in write
     assert "Nothing that git tracks stays written and uncommitted" in write
     commit = write[write.index("3. Write the record"):]  # git add refuses an ignored path

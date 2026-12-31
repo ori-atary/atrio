@@ -22,8 +22,8 @@ Open a window in the project and type `/atrio`. Its first sentence says the kind
 | a mix | something is missing, damaged or half of each | it is not moved; what is wrong is named |
 | without a trio | no role page and no `.claude/atrio.json` | `/atrio` sets it up |
 
-A role page is a skill or a command whose name ends in `cto`, `architect`, `tl`, `team-lead` or `orchestrator`. A role
-under another name is not found by the program, so "without a trio" asks you whether you have one.
+A role page is a skill or a command whose name is `cto`, `architect`, `tl`, `team-lead` or `orchestrator`, or ends in
+one of them after a hyphen or an underscore. A role under another name is not found by the program, so "without a trio" asks you whether you have one.
 
 ## What it shows
 
@@ -39,7 +39,9 @@ Three lists, from `atrio_adopt.py own`. It judges nothing.
      - a file under `.claude/`, or an instruction file such as `CLAUDE.md`, with a sign that it does not allow, such as
        a long dash;
      - an instruction file with an `@` that may be an import;
-     - an instruction file for which git has a `filter` or `working-tree-encoding` attribute set.
+     - an instruction file for which git has a `filter` or `working-tree-encoding` attribute set;
+     - a submodule under `.claude/`, or under another path that your config holds for the CEO or for this window;
+     - a `.claude/atrio.json` that the merge tool will not work with.
   3. A `PreToolUse` hook of your own, a hook in a skill or an agent, or `disableAllHooks`. The guard cannot be armed.
   4. A context gauge of your own. Two must never run side by side.
   5. Records on another branch. The tickets' program refuses them.

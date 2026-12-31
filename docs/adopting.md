@@ -328,7 +328,7 @@ skills/                      what a release delivers: install.py links every ski
                              form, which the /atrio window reads and the board step never copies
       roles/                 this repository's role pages and agents with gaps, which the step `roles` fills
     atrio_startload.py       measures what a session loads before its first word; /atrio runs it
-    standard_version.py      says which words of the standard this checkout holds, for the tests only
+    standard_version.py      says which words the standard holds; for the tests, and for /atrio's first lines
     test_atrio_templates.py  ties each template to the standard's wording; tests the board step
     tools/                   the delivered copy of those programs, held byte-equal to tools/ by a test
   roadmap-page/              /roadmap-page: a CTO's one-page roadmap for its CEO, built from a plan file

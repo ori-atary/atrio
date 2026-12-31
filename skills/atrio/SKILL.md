@@ -40,7 +40,8 @@ In this order. Each step only reads, but for the last.
 **1. Where does the project stand? What did the CEO come for?** First run `"<PY>" -I "<skill>/atrio_adopt.py" drift
 --project <the project>`, then the same command with `own` in the place of `drift`. Both only read. `drift`'s first
 three lines give the project's kind, the words this machine has, and what that kind is told; where the project has no
-copy of the tools, its `FAIL` line is no fault here. Say the kind in your first sentence to the CEO.
+copy of the tools, its `FAIL` line is no fault here. Say the kind in your first sentence to the CEO. In a folder without
+git, skip both commands: it has no trio, unless you find a role there by looking (below, "Without a trio").
 Then ask what they came for, unless they have said it. A change that they name to a rule's own file, or a page to
 follow: section 8 alone, in any project that has roles, with `roles.json` or without, and nothing else of this page.
 Else go by the kind:
@@ -54,7 +55,8 @@ Else go by the kind:
   `.claude/skills/` that acts as a CTO, orchestrator, architect or team lead; `.claude/roleopt.json`; a context gauge of
   its own in a settings file. With one of these and no `.claude/atrio/roles.json`, the project has roles already, and
   this command does not move them: say so, name what you found, and stop. Nothing is written. Else go on: a setup that
-  broke off before `roles` is of this kind too, and section 4 runs again.
+  broke off before `roles` is of this kind too, and section 4 runs again. Show what `own` lists under "what stands in
+  the way of a move". What stands under its point 2 would stop every merge: mend it on the CEO's word before the setup.
 - **On old ATRIO words, with roles of its own, or a mix:** this command does not move it. Say why, with `drift`'s third
   line and, for a mix, what its first line names. Show what `own` lists under "what stands in the way of a move". Then
   end there. Nothing is written. (Section 7 alone may still be asked for.)
@@ -261,7 +263,7 @@ settings and the guard's lists. In any project that has roles. Do this alone.
    `AGENTS.md`). After a change to the project's standard, `.claude/atrio/STANDARD.md`, run `"<PY>" -I
    "<skill>/atrio_adopt.py" keep`: it records the change as the project's own, for the same commit. Where the guard is
    armed, run the project's `atrio_check.py` (in `.claude/atrio/tools/`, or in `tools/` where the programs live there).
-   On a `FAIL` line put each line back as it was, the record too, then report it. Nothing that git tracks stays written
+   On a `FAIL` line put each line back as it was, the copy's record, `upstream.json`, too, then report it. Nothing that git tracks stays written
    and uncommitted.
 3. Write the record (section 5). It also names each changed file that git ignores, such as
    `.claude/settings.local.json`: that change holds on this machine only and is not committed. Commit the record and
