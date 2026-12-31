@@ -3,14 +3,15 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 09:22, both readers passed T-49 at e4e5e0fb, the mend is with them. Seat generation 4.
+Last event covered: 2026-12-31, 09:35, the CTO's order T-49, T-41, T-50; the first reader passed T-49's mend. Seat generation 4.
 
 ## In work
 - **T-49** (`board/tasks/TE-1/T-49.md`, 1 x 1, risky). Worktree `.worktrees/T-49`, branch `issue/T-49`, pushed, head **7edd13f33cb9133e89c647e0b3f41ce4176a6d26**. The test was red for exactly `merge.py` and `premerge.py`; one merge in a made-up project left nothing behind, and `__pycache__` without the line (`<scratch>/t49-new2`, `t49-old2`).
   - *Readers:* `a194c252e4d37e7b9` (first) and `a91a95bece3194160` (second, `fable`), both PASS-WITH-MINORS at e4e5e0fb with the same one point, both recorded; since 09:22 both read the mend. The whole suite runs on GitHub only, because of the bench run: green at e4e5e0fb, run 52922804687 for the new head.
   - *Mend:* a second test in `tools/test_skill_copy.py` for an import inside a function.
   - **Next:** record both new answers; the public check green; the merge with `--on-github`; then the result, first what was built and why.
-- **T-50 comes next** and is read: ticket and design privately under its number. Same file as T-49, so it begins after that merge. Its whole run is here, not on GitHub: only between two bench runs.
+- **The order after T-49 (the CTO, 31 December, 09:35):** the bench TL may start the second run this morning, to about 15:30 at the latest. Then T-41 comes first, its tests on GitHub, and T-50's whole run and merge after their END; T-50 is prepared where I would wait. If the run does not start this morning, the PC is free until 22:00 and T-50 may come first. The bench TL says which it is; no whole test run here before that.
+- **T-50** is read: ticket and design privately under its number. Same file as T-49, so it begins after that merge. Its whole run is here, not on GitHub, 14 to 32 minutes.
 - **While T-49 is with its readers or at GitHub, read T-41** and `docs/consults/T-41.md` (the CTO, 31 December), reading only. Seen so far: `drift` stops at its first line where a project has no copy of the tools, so the lines on the kind come before that point.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for (31 December).
 - **T-18 is merged** (8723d197, 31 December, 08:49) and built, not accepted yet. `<scratch>/t18-live` stays until it is. Its worktree is gone.
@@ -29,8 +30,8 @@ Last event covered: 2026-12-31, 09:22, both readers passed T-49 at e4e5e0fb, the
   - Short piece 73: failed twice (6fda6445, 7e2886a9); a half-done mend lies uncommitted in `.worktrees/atrio-20261223-1-short73`. The rule that was missing: one table for all fields that the page's script reads, empty values not skipped, no browser for the altered-plan comparison.
   - PR 14's merge run; PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (its text must be corrected); PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; v2.8's final spend was never told.
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
-- **The PC, agreed with the bench TL and the CTO on 31 December.** From their START to their END: no whole test run and no live start of mine; a merge with `--on-github` and the tests of a place may run, and I note when, for their report. START was at 08:46, END comes by 13:47; the next run is from 22:00 to about 03:00. Whole runs lie between them.
-  - The times of my tests until 09:04:42 are with the bench TL. No single run over two minutes: `test_known_skips.py`, `test_merge.py`, `test_premerge.py` and `test_atrio_adopt.py` as whole files are slow, GitHub runs them.
+- **The PC, agreed with the bench TL and the CTO on 31 December.** From their START to their END: no whole test run and no live start of mine; a merge with `--on-github` and the tests of a place may run, and I note when, for their report. The first run ended at 09:29.
+  - Still owed to the bench TL: when the second reader ran tests after 09:22. No single run over two minutes: `test_known_skips.py`, `test_merge.py`, `test_premerge.py` and `test_atrio_adopt.py` as whole files are slow, GitHub runs them.
 
 ## Waiting for
 - From the CTO: the acceptance of T-18.
