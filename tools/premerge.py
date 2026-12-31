@@ -19,6 +19,7 @@ import sys
 import unicodedata
 import warnings
 
+sys.dont_write_bytecode = True  # it runs from a project's copy too, and leaves no __pycache__ there
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import merge  # noqa: E402
 

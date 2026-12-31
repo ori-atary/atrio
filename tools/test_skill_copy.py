@@ -7,6 +7,7 @@ names the guard. This test fails when the two differ, compared with CRLF folded 
 either), and when the skill's folder holds anything but the unit.
 """
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -57,6 +58,21 @@ def test_the_merge_tool_takes_every_file_that_copy_delivers(tmp_path):
     allowed = merge.allowed_text({})
     found = {p.name: merge.disallowed_characters(p.read_bytes().decode("utf-8"), allowed) for p in delivered}
     assert {name: hits for name, hits in found.items() if hits} == {}
+
+
+@pytest.mark.real_checkout
+@pytest.mark.parametrize("name", UNIT)
+def test_a_program_of_the_copy_leaves_no_compiled_file(name, tmp_path):
+    """A compiled file holds the path of the machine it was made on, and in a project nothing keeps `git add -A` from
+    committing it. Each program gets a copy of its own, so that none hides behind another."""
+    for each in UNIT:
+        (tmp_path / each).write_bytes((COPY / each).read_bytes())
+    env = {k: v for k, v in os.environ.items() if k not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")}
+    proc = subprocess.run([sys.executable, str(tmp_path / name)], cwd=str(tmp_path), env=env,
+                          stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                          encoding="utf-8", errors="replace", timeout=60)
+    assert "Traceback" not in proc.stderr, proc.stderr  # one that fell over at an import would leave nothing either
+    assert sorted(os.listdir(str(tmp_path))) == sorted(UNIT)
 
 
 def test_folding_takes_crlf_to_lf_only(tmp_path):
