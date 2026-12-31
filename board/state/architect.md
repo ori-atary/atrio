@@ -10,7 +10,9 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 
 **2. The made-up project** ran on 2026-12-31 with T-18 in it: all as wanted. Again after T-41 and T-42. Private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
 
-**3. T-50** (private, from my `tickets/item-223.md`) comes before T-41. The bench's ATRIO is pinned: no repair goes in there, and nothing of its subject into a public file.
+**3. T-41 is being built.** How a project's own change to its standard is recorded (`keep`, the key `own`, `--drop-own`) stands at the end of `docs/consults/T-41.md` (`2400aa0d`); read in the code, not tried. When it is merged: rule 2 and the row on `upstream.json` in `docs/architecture.md`.
+
+**4. T-50** (private, from my `tickets/item-223.md`) comes before T-41. The bench's ATRIO is pinned: no repair goes in there, and nothing of its subject into a public file.
 
 **The next look at the whole** counts from `d12ab6f0` (T-33): four merges so far (T-40, T-34, T-36, T-18). Due after ten, and before the release. The last one: `docs/architect-findings.md`, A23.
 
