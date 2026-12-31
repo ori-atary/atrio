@@ -1,9 +1,9 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** What stood here before: this file at `69ae5044`. "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** What stood here before: this file at `9886db9c`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**0. First thing: is T-50 in?** Its merge ran on 1 January from 00:35; the Team Lead sends a line. Nothing outside `board/` is pushed before. Then, in one commit without `[skip ci]`: `docs/trust.md` (two new lines) and `docs/consults/T-66.md`, both **in the main checkout and not committed**, and in `docs/INDEX.md` a row for T-66, still to be written. `doccheck.py` on each, `linkcheck.py` on the index.
+**0. First thing: is T-50 in?** Its merge ran on 1 January from 00:35; the Team Lead sends a line. Nothing outside `board/` is pushed before. Then, in one commit without `[skip ci]`: `docs/trust.md` (two new lines), `docs/consults/T-66.md` and `docs/consults/T-67.md` (a merge runs its tests in parts here; sent to the CTO, no answer yet), all three **in the main checkout and not committed**, and in `docs/INDEX.md` a row for T-66 and one for T-67, still to be written. `doccheck.py` on each, `linkcheck.py` on the index.
 
 **1. The page of new words,** `docs/consults/T-51-T-52-words.md`, is on `main` with CEO-76, the CEO's addition (no third try at the same kind of fault) and the CTO's exception, each with its label (`741fc530`). The words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; its introduction is written by hand, the script writes from "### The standard, its opening" on. All of it goes in on T-60's branch, in the CEO's one window.
 
