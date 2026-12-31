@@ -1360,7 +1360,7 @@ def test_a_config_with_no_role_page_is_a_mix(bare):
     assert first_lines(bare)[0].startswith("this project: a mix (missing: a role page")
 
 
-def test_a_set_up_that_broke_off_before_the_roles_is_without_a_trio(demo):
+def test_a_set_up_that_broke_off_before_the_roles_is_of_the_kind_that_is_set_up(demo):
     assert first_lines(demo)[0] == "this project: without a trio (no role page and no .claude/atrio.json)"
     assert first_lines(demo)[2] == "so: /atrio sets it up. Has it roles under other names, say so."
 
@@ -1459,8 +1459,8 @@ def test_own_on_2_10_shows_what_differs_from_atrios_text_above_and_below_this_pr
     commit(demo)
     worker = ".claude/agents/demo-worker.md"
     clean = own(demo)
-    assert page_of(clean, CTO_PAGE).count("ATRIO's text, nothing added") == 1
-    assert "ATRIO's text, nothing added" in page_of(clean, worker)
+    assert page_of(clean, CTO_PAGE).count("  ATRIO's text, nothing added") == 1
+    assert "  ATRIO's text, nothing added" in page_of(clean, worker)
     # the values' own lines are the project's, not ATRIO's
     assert 'under "This project", beyond ATRIO\'s text:\n    here: - The demo\'s tests need no network.' in page_of(
         clean, TL_PAGE)
@@ -1470,7 +1470,7 @@ def test_own_on_2_10_shows_what_differs_from_atrios_text_above_and_below_this_pr
     put(demo, worker, read(demo, worker) + "Our worker rule.\n")
     text = page_of(own(demo), TL_PAGE)
     differs, below = text.split('under "This project"', 1)
-    assert "differs from ATRIO's text:" in differs and "ATRIO's: " + above in differs
+    assert "differs from ATRIO's text:" in differs and "    ATRIO's: " + above in differs
     assert "here: " + above.replace("You build", "You make") in differs and "Ask before" not in differs
     assert "here: - Ask before a release." in below
     assert "here: Our worker rule." in page_of(own(demo), worker)
@@ -1481,7 +1481,7 @@ def test_the_hooks_that_arming_wrote_are_no_difference_of_a_page(demo):
     code, out = arm_it(demo)
     assert code == 0, "\n".join(out)
     text = own(demo)
-    assert "ATRIO's text, nothing added" in page_of(text, CTO_PAGE)
+    assert "  ATRIO's text, nothing added" in page_of(text, CTO_PAGE)
     assert GUARD_COMMAND in part(text, "settings")  # the guard's hook is shown whole
     assert "3. " not in in_the_way(text)
 
