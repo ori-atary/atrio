@@ -44,9 +44,10 @@ copy of the tools, its `FAIL` line is no fault here. Say the kind in your first 
 Then ask what they came for, unless they have said it. A change that they name to a rule's own file, or a page to
 follow: section 8 alone, in any project that has roles, with `roles.json` or without, and nothing else of this page.
 Else go by the kind:
-- **On 2.10** (`"words": "2.10"` in `.claude/roleopt.json` is one of its marks): this command set it up. Do what the CEO came for: section 6 or 7. Did a setup break off before arming,
-  run section 4 again: a step that has run says `unchanged` or `kept`. Did it break off after arming (the guard's hook
-  is in `.claude/settings.json`, and the setup is not committed or not pushed), run
+- **On 2.10** (`"words": "2.10"` in `.claude/roleopt.json` is one of its marks): this command set it up. Do
+  what the CEO came for: section 6 or 7. Did a setup break off before arming, run section 4 again: a step that has
+  run says `unchanged` or `kept`. Did it break off after arming (the guard's hook is in `.claude/settings.json`, and
+  the setup is not committed or not pushed), run
   `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`: on exit 0 go on at section 4, step 9, where the list of section
   3 stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
 - **Without a trio:** this command sets it up. A role can have another name, so look for one: a skill under
