@@ -1,6 +1,7 @@
 """The mechanical part of /atrio's guard step: copy, record, compare, arm (brief atrio-20261214-1, lane 1b).
 
-    python -I <this skill's folder>/atrio_adopt.py copy  [--project DIR] [--replace]
+    python -I <this skill's folder>/atrio_adopt.py copy  [--project DIR] [--replace [--drop-own]]
+    python -I <this skill's folder>/atrio_adopt.py keep  [--project DIR]
     python -I <this skill's folder>/atrio_adopt.py roles [--project DIR] [--replace]
     python -I <this skill's folder>/atrio_adopt.py drift [--project DIR]
     python -I <this skill's folder>/atrio_adopt.py own   [--project DIR]
@@ -15,6 +16,13 @@
          move together or not at all: a write that fails puts every file back. A copy already there and equal is left
          as it is; one that differs is refused unless `--replace` (an upgrade, on the CEO's word). It refuses when git
          ignores any of them: the copy is tracked.
+         A standard that is the project's own (`keep`) stays under `--replace` where the release changed no word of
+         the rules, and the programs are renewed. Where the release's standard is another than the one it was made
+         from, or the file was changed and nobody ran `keep`, `--replace` stops before anything is written;
+         `--drop-own`, only with `--replace` and on the CEO's word, takes the release's standard.
+  keep   records a change of the project's standard as its own, in `upstream.json`: the file's fingerprint, and under
+         `own` the day and the fingerprint of the release's standard it was made from. A later change gets a new day;
+         the release's text again takes `own` out. It writes that record and nothing else.
   roles  writes the six role pages, the five agents, `.claude/atrio.json` and `.claude/roleopt.json` from the
          templates in `templates/roles/` and the values in `.claude/atrio/roles.json`, which the window writes and
          which stays, so that a later release can fill the pages again; and the project's profile
@@ -304,7 +312,96 @@ def parts(skill=HERE):
         ("rules", STANDARD, os.path.join(skill, STANDARD), "/".join(COPY_DIR[:-1] + (STANDARD,)))]
 
 
-def copy(project, replace=False, skill=HERE, out=print):
+# ------------------------------------------------------------------------------------- the project's own standard
+
+def own_standard(rec):
+    """What the record says of a standard that is the project's own: {"date", "release"}, or None. `release` is the
+    fingerprint of the release's standard that it was made from. Only the standard can stand under `own`, never a
+    program: any other form refuses."""
+    if not isinstance(rec, dict) or "own" not in rec:
+        return None
+    own_key, rules = rec["own"], rec.get("rules")
+    entry = own_key.get(STANDARD) if isinstance(own_key, dict) and set(own_key) == {STANDARD} else None
+    if not (isinstance(entry, dict) and set(entry) == {"date", "release"} and isinstance(rules, dict)
+            and isinstance(rules.get(STANDARD), str)
+            and isinstance(entry["date"], str) and re.fullmatch(r"\d{4}-\d\d-\d\d", entry["date"])
+            and isinstance(entry["release"], str) and re.fullmatch(r"[0-9a-f]{64}", entry["release"])):
+        raise Stop("%s: the key own can't be read; nothing was written. Put the record back from git, or mend it by "
+                   "hand" % "/".join(COPY_DIR + (RECORD,)))
+    return entry
+
+
+def _own_words(entry, skill):
+    theirs = os.path.join(skill, STANDARD)
+    still = os.path.isfile(theirs) and folded_sha256(theirs) == entry["release"]
+    return "the project's own since %s; this skill's standard is %s the one it was made from" % (
+        entry["date"], "still" if still else "another than")
+
+
+def keep(project, today=None, out=print):
+    """Record a change of the project's standard as the project's own. It writes that record and nothing else."""
+    standard = "/".join(COPY_DIR[:-1] + (STANDARD,))
+    record_rel = "/".join(COPY_DIR + (RECORD,))
+    path, record_path = (os.path.join(project, *rel.split("/")) for rel in (standard, record_rel))
+    rec = _read_json(record_path)
+    if not (isinstance(rec, dict) and isinstance(rec.get("files"), dict) and isinstance(rec.get("rules"), dict)
+            and isinstance(rec["rules"].get(STANDARD), str)):
+        raise Stop("%s is not there, or does not record the standard; nothing was written. Run `copy` first"
+                   % record_rel)
+    if not os.path.isfile(path):
+        raise Stop("%s is not there; nothing was written. Put it back from git" % standard)
+    entry = own_standard(rec)
+    refuse_ignored(project, [standard, record_rel])
+    mine = folded_sha256(path)
+    if mine == rec["rules"][STANDARD]:
+        out("unchanged  %s (%s)" % (record_rel, "the project's own since %s" % entry["date"] if entry
+                                    else "the standard is the release's"))
+        return
+    release = entry["release"] if entry else rec["rules"][STANDARD]
+    new = dict(rec, rules={STANDARD: mine})
+    new.pop("own", None)
+    if mine != release:
+        new["own"] = {STANDARD: {"date": (today or datetime.date.today()).isoformat(), "release": release}}
+    write_all([(record_path, (json.dumps(new, indent=2) + "\n").encode("utf-8"))], "the record")
+    out("written    %s (%s)" % (record_rel, "the standard is the project's own" if "own" in new else
+                                "the standard is the release's again"))
+
+
+def _standard_to_keep(project, old, replace, drop_own, skill):
+    """The entry under `own` when the project's standard stays in this run; None when the release's goes there. Stops
+    where a change of the project's would be taken away unseen."""
+    entry = own_standard(old)
+    standard = "/".join(COPY_DIR[:-1] + (STANDARD,))
+    path = os.path.join(project, *standard.split("/"))
+    way = "--replace --drop-own, only on the CEO's word, takes the release's standard; the project's stays in git"
+    if not os.path.isfile(path):
+        if entry and not drop_own:
+            raise Stop("%s is recorded as the project's own and is not there; nothing was written. Put it back from "
+                       "git. %s" % (standard, way))
+        return None
+    mine, theirs = folded_sha256(path), folded_sha256(os.path.join(skill, STANDARD))
+    if mine == theirs or not replace:
+        return None
+    if drop_own:
+        if _git(["ls-files", "--error-unmatch", standard], project) is None or _git(
+                ["diff", "--quiet", "HEAD", "--", standard], project) is None:
+            raise Stop("git does not hold %s as it is, so --drop-own would lose it; nothing was written: commit it "
+                       "first" % standard)
+        return None
+    rules = old.get("rules") if isinstance(old, dict) else None
+    if mine != (rules.get(STANDARD) if isinstance(rules, dict) else None):
+        raise Stop("%s was changed and nobody ran `keep`, so --replace would take the change away; nothing was "
+                   "written. Commit it and run `keep`, or %s" % (standard, way))
+    if entry and entry["release"] != theirs:
+        raise Stop("%s is the project's own since %s, made from another standard than this release's, so the new "
+                   "rules would be missing beside the new programs; nothing was written. %s. Then put the change into "
+                   "the new text and run `keep`" % (standard, entry["date"], way))
+    return entry
+
+
+def copy(project, replace=False, skill=HERE, out=print, drop_own=False):
+    if drop_own and not replace:
+        raise Stop("--drop-own goes with --replace; nothing was written")
     held = parts(skill)
     missing = [os.path.relpath(source, skill).replace(os.sep, "/") for _k, _n, source, _r in held
                if not os.path.isfile(source)]
@@ -317,22 +414,31 @@ def copy(project, replace=False, skill=HERE, out=print):
     if differ and not replace:
         raise Stop("the project's copy differs from this skill's in %s; nothing was written. Replacing it is an "
                    "upgrade: run again with --replace on the CEO's word" % ", ".join(differ))
+    path = os.path.join(project, *COPY_DIR, RECORD)
+    old = _read_json(path)
+    kept = _standard_to_keep(project, old, replace, drop_own, skill)
+    standard = "/".join(COPY_DIR[:-1] + (STANDARD,))
     refuse_ignored(project)
     changes = []
     for _k, _n, source, rel in held:
-        if not same[rel]:
+        if not same[rel] and not (kept and rel == standard):
             with open(source, "rb") as handle:
                 changes.append((there[rel], handle.read()))
-    new, path = record(skill), os.path.join(project, *COPY_DIR, RECORD)
-    old = _read_json(path)
-    recorded = isinstance(old, dict) and all(old.get(k) == new[k] for k in (
-        "upstream", "version", "installed_from", "commit", "files", "rules"))
+    new = record(skill)
+    if kept:
+        new["rules"], new["own"] = old["rules"], old["own"]
+    recorded = isinstance(old, dict) and all(old.get(k) == new.get(k) for k in (
+        "upstream", "version", "installed_from", "commit", "files", "rules", "own"))
     if not recorded:  # last, so that a run that was cut off leaves a record that does not fit, which drift names
         changes.append((path, (json.dumps(new, indent=2) + "\n").encode("utf-8")))
     os.makedirs(os.path.join(project, *COPY_DIR), exist_ok=True)
     write_all(changes, "a file of the copy")
     for _k, _n, _s, rel in held:
-        out("%s  %s" % ("unchanged" if same[rel] else "copied   ", rel))
+        if kept and rel == standard:
+            out("kept       %s (the project's own since %s; this release changed no word of the rules)"
+                % (rel, kept["date"]))
+        else:
+            out("%s  %s" % ("unchanged" if same[rel] else "copied   ", rel))
     out("unchanged  .claude/atrio/tools/%s" % RECORD if recorded else
         "written    .claude/atrio/tools/%s (version %s, %s, commit %s)"
         % (RECORD, new["version"], new["installed_from"], new["commit"]))
@@ -358,7 +464,12 @@ def drift(project, skill=HERE, out=print):
     out("recorded: version %s, %s, commit %s, %s" % (rec.get("version"), rec.get("installed_from"),
                                                     rec.get("commit"), rec.get("date")))
     out("this skill: version %s" % installed_version(skill))
-    good = True
+    good, entry = True, None
+    try:
+        entry = own_standard(rec)
+    except Stop as stop:
+        out("FAIL  %s" % str(stop).replace("; nothing was written", ""))
+        good = False
     for key, name, theirs, rel in parts(skill):
         path = os.path.join(project, *rel.split("/"))
         hashes = rec.get(key) if isinstance(rec.get(key), dict) else {}
@@ -377,6 +488,8 @@ def drift(project, skill=HERE, out=print):
         good = good and ok
         upstream = "equals this skill's" if os.path.isfile(theirs) and folded_sha256(theirs) == mine \
             else "differs from this skill's"
+        if key == "rules" and entry:
+            upstream = _own_words(entry, skill)
         out("%s  %s: %s the record; %s" % ("ok  " if ok else "FAIL", name, "equals" if ok else "differs from",
                                           upstream))
     return good
@@ -794,6 +907,19 @@ def _own_pages(project, kind, values, skill, out):
             out(line)
     if not pages:
         out("none")
+    standard = "/".join(COPY_DIR[:-1] + (STANDARD,))
+    path = os.path.join(project, *standard.split("/"))
+    rec = _read_json(os.path.join(project, *COPY_DIR, RECORD))
+    try:
+        entry = own_standard(rec)
+    except Stop:
+        out("%s: the record of the project's own standard can't be read" % standard)
+        return
+    if entry:
+        out("%s: %s" % (standard, _own_words(entry, skill)))
+    rules = rec.get("rules") if isinstance(rec, dict) else None
+    if isinstance(rules, dict) and STANDARD in rules and os.path.isfile(path) and folded_sha256(path) != rules[STANDARD]:
+        out("%s: changed, and the change is not recorded: `keep` records it" % standard)
 
 
 def _refused_signs(project):
@@ -1585,14 +1711,19 @@ def main(argv):
         sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Set up ATRIO in a project: the copy, the roles, the board and "
                                                  "the guard.")
-    parser.add_argument("command", choices=("copy", "roles", "drift", "own", "arm", "board", "profile"))
+    parser.add_argument("command", choices=("copy", "roles", "drift", "own", "keep", "arm", "board", "profile"))
     parser.add_argument("--project", help="the project root (default: the git root above the current folder)")
     parser.add_argument("--board", help="board: the board's folder (default: records.path of .claude/atrio.json, "
                                         "else board)")
     parser.add_argument("--replace", action="store_true",
                         help="copy: replace a copy that differs (an upgrade); roles: renew a page that differs")
+    parser.add_argument("--drop-own", action="store_true",
+                        help="copy --replace: take the release's standard where the project's is its own, on the CEO's "
+                             "word")
     try:
         args = parser.parse_args(argv)
+        if args.drop_own and args.command != "copy":
+            parser.error("--drop-own is for copy")
     except SystemExit:
         return 2
     if args.command == "profile":
@@ -1609,13 +1740,16 @@ def main(argv):
         return 2
     try:
         if args.command == "copy":
-            copy(project, replace=args.replace)
+            copy(project, replace=args.replace, drop_own=args.drop_own)
             return 0
         if args.command == "roles":
             roles(project, replace=args.replace)
             return 0
         if args.command == "board":
             board(project, args.board)
+            return 0
+        if args.command == "keep":
+            keep(project)
             return 0
         if args.command == "own":
             own(project)

@@ -4,6 +4,7 @@ Each test builds a small project in a temporary folder, shaped as /atrio leaves 
 invented names. The arming tests run the copy's own check as a subprocess, as /atrio does.
 """
 import collections
+import datetime
 import importlib.util
 import json
 import os
@@ -1703,3 +1704,214 @@ def test_the_project_that_own_calls_clean_merges_and_the_other_is_refused(demo, 
     assert (done.returncode == 0) == clean, said
     assert (git(remote, "rev-parse", "trunk") != before) == clean
     assert clean or "outside the allowed text" in said
+
+
+# ------------------------------------------------------------------------------------- the project's own standard
+
+RECORD_FILE = COPY + "upstream.json"
+DAY, LATER = datetime.date(2030, 1, 5), datetime.date(2030, 2, 6)
+OWN_RULE = "\nA rule of our own.\n"
+
+
+def standard_release(tmp_path, name, standard):
+    """Another release: every program changed, and the standard changed only when `standard` says how."""
+    skill = release(tmp_path, name, b"# %s\n" % name.encode("ascii"))
+    (skill / "STANDARD.md").write_bytes((HERE / "STANDARD.md").read_bytes() + standard)
+    return skill
+
+
+@pytest.fixture
+def ruled(project):
+    """A project with the copy, committed."""
+    ad.copy(str(project), out=quiet)
+    commit(project)
+    return project
+
+
+def change(root, text=OWN_RULE):
+    (root / STANDARD).write_bytes((root / STANDARD).read_bytes() + text.encode("utf-8"))
+
+
+def recorded(root):
+    return json.loads(read(root, RECORD_FILE))
+
+
+def untracked_and_ignored(root):
+    atrio_paths.run_git(["rm", "-q", "--cached", STANDARD], cwd=str(root), check=True)
+    put(root, ".gitignore", ".claude/atrio/*.md\n")
+
+
+def keep(root, day=DAY):
+    out = []
+    ad.keep(str(root), today=day, out=out.append)
+    commit(root)
+    return out
+
+
+def replace(root, skill, **more):
+    out = []
+    ad.copy(str(root), replace=True, skill=str(skill), out=out.append, **more)
+    return out
+
+
+def test_keep_records_the_change_and_writes_nothing_else(ruled):
+    release_fp = recorded(ruled)["rules"]["STANDARD.md"]
+    change(ruled)
+    before = snapshot(ruled)
+    keep(ruled)
+    after = snapshot(ruled)
+    assert [name for name in after if after[name] != before[name]] == [os.path.join(*RECORD_FILE.split("/"))]
+    mine = ad.folded_sha256(str(ruled / STANDARD))
+    assert recorded(ruled)["rules"] == {"STANDARD.md": mine} and mine != release_fp
+    assert recorded(ruled)["own"] == {"STANDARD.md": {"date": "2030-01-05", "release": release_fp}}
+    change(ruled, "And another.\n")
+    keep(ruled, LATER)
+    assert recorded(ruled)["own"] == {"STANDARD.md": {"date": "2030-02-06", "release": release_fp}}
+    assert recorded(ruled)["rules"]["STANDARD.md"] == ad.folded_sha256(str(ruled / STANDARD)) != mine
+    before = snapshot(ruled)
+    keep(ruled, datetime.date(2031, 1, 1))  # nothing changed since: the day stays
+    assert snapshot(ruled) == before
+    (ruled / STANDARD).write_bytes((HERE / "STANDARD.md").read_bytes())  # back to the release's text
+    keep(ruled)
+    assert "own" not in recorded(ruled) and recorded(ruled)["rules"] == {"STANDARD.md": release_fp}
+
+
+def test_after_keep_the_projects_own_check_says_ok(ruled):
+    change(ruled)
+    line = lambda: next(l for l in check_after(ruled).stdout.splitlines() if "own copy of the standard" in l)  # noqa
+    assert line().startswith("FAIL")
+    keep(ruled)
+    assert line().startswith("ok  ") and "equals its record" in line()
+
+
+@pytest.mark.parametrize("harm, why", [
+    (lambda r: (r / STANDARD).unlink(), "STANDARD.md is not there"),
+    (lambda r: (r / RECORD_FILE).unlink(), "upstream.json"),
+    (lambda r: put(r, RECORD_FILE, json.dumps({"files": {}})), "upstream.json"),
+    (lambda r: untracked_and_ignored(r), "git ignores"),
+])
+def test_keep_refuses_where_the_file_or_its_record_is_missing_or_ignored(ruled, harm, why):
+    change(ruled)
+    harm(ruled)
+    before = snapshot(ruled)
+    with pytest.raises(ad.Stop, match=why):
+        ad.keep(str(ruled), out=quiet)
+    assert snapshot(ruled) == before
+
+
+BAD_OWN = [{}, [], {"STANDARD.md": {}}, {"STANDARD.md": {"date": "2030-01-05", "release": "short"}},
+           {"STANDARD.md": {"date": 5, "release": "a" * 64}},
+           {"merge.py": {"date": "2030-01-05", "release": "a" * 64}},
+           {"STANDARD.md": {"date": "2030-01-05", "release": "a" * 64}, "merge.py": {}}]
+
+
+@pytest.mark.parametrize("bad", BAD_OWN)
+def test_a_record_of_an_own_standard_that_cannot_be_read_refuses(ruled, bad):
+    put(ruled, RECORD_FILE, json.dumps(dict(recorded(ruled), own=bad)))
+    before = snapshot(ruled)
+    for run in (lambda: ad.keep(str(ruled), out=quiet), lambda: ad.copy(str(ruled), out=quiet),
+                lambda: replace(ruled, HERE), lambda: replace(ruled, HERE, drop_own=True)):
+        with pytest.raises(ad.Stop, match="the key own can't be read"):
+            run()
+    assert snapshot(ruled) == before
+    out = []
+    assert not ad.drift(str(ruled), out=out.append)
+    assert any(l.startswith("FAIL") and "the key own can't be read" in l for l in out)
+
+
+def test_replace_takes_the_release_and_the_key_goes_where_the_file_is_the_new_releases(ruled, tmp_path):
+    change(ruled)
+    keep(ruled)
+    new = standard_release(tmp_path, "8.2", OWN_RULE.encode("utf-8"))  # the release took the project's words
+    replace(ruled, new)
+    assert "own" not in recorded(ruled)
+    assert recorded(ruled)["rules"] == {"STANDARD.md": ad.folded_sha256(str(new / "STANDARD.md"))}
+    assert (ruled / STANDARD).read_bytes() == (new / "STANDARD.md").read_bytes()
+
+
+def test_replace_keeps_the_own_standard_where_the_release_changed_no_rule(ruled, tmp_path):
+    change(ruled)
+    keep(ruled)
+    mine, record = (ruled / STANDARD).read_bytes(), recorded(ruled)
+    new = standard_release(tmp_path, "8.2", b"")
+    out = replace(ruled, new)
+    assert (ruled / STANDARD).read_bytes() == mine
+    assert all((ruled / COPY / n).read_bytes() == (new / "tools" / n).read_bytes() for n in ad.UNIT)
+    after = recorded(ruled)
+    assert (after["own"], after["rules"], after["version"]) == (record["own"], record["rules"], "8.2")
+    assert any(line.startswith("kept") and "STANDARD.md" in line and "2030-01-05" in line for line in out), out
+    assert ad.drift(str(ruled), skill=str(new), out=quiet)
+
+
+@pytest.mark.parametrize("kept", [True, False], ids=["made from another release", "nobody ran keep"])
+def test_replace_stops_before_it_takes_a_change_away_and_drop_own_takes_the_release(ruled, tmp_path, kept):
+    change(ruled)
+    new = standard_release(tmp_path, "8.2", b"A new rule.\n" if kept else b"")
+    if kept:
+        keep(ruled)
+    else:
+        commit(ruled)
+    before = snapshot(ruled)
+    why = "made from another" if kept else "nobody ran `keep`"
+    with pytest.raises(ad.Stop, match=why + ".*--drop-own"):
+        replace(ruled, new)
+    assert snapshot(ruled) == before
+    replace(ruled, new, drop_own=True)
+    assert "own" not in recorded(ruled)
+    assert (ruled / STANDARD).read_bytes() == (new / "STANDARD.md").read_bytes()
+    assert ad.drift(str(ruled), skill=str(new), out=quiet)
+
+
+def test_a_change_made_after_keep_and_not_kept_stops_replace(ruled, tmp_path):
+    change(ruled)
+    keep(ruled)
+    change(ruled, "Not recorded.\n")
+    commit(ruled)
+    before = snapshot(ruled)
+    with pytest.raises(ad.Stop, match="nobody ran `keep`"):
+        replace(ruled, standard_release(tmp_path, "8.2", b""))
+    assert snapshot(ruled) == before
+
+
+def test_drop_own_wants_replace_and_a_version_that_git_holds(ruled, tmp_path):
+    change(ruled)
+    before = snapshot(ruled)
+    with pytest.raises(ad.Stop, match="--drop-own goes with --replace"):
+        ad.copy(str(ruled), drop_own=True, out=quiet)
+    with pytest.raises(ad.Stop, match="commit it first"):
+        replace(ruled, HERE, drop_own=True)
+    assert snapshot(ruled) == before
+    assert ad.main(["copy", "--drop-own", "--project", str(ruled)]) == 1
+    assert ad.main(["roles", "--drop-own", "--project", str(ruled)]) == 2
+
+
+def test_an_own_standard_that_is_gone_is_not_replaced_by_the_releases(ruled):
+    change(ruled)
+    keep(ruled)
+    (ruled / STANDARD).unlink()
+    before = snapshot(ruled)
+    with pytest.raises(ad.Stop, match="Put it back from git"):
+        replace(ruled, HERE)
+    assert snapshot(ruled) == before
+
+
+def test_drift_and_own_say_since_when_it_is_the_projects_own(ruled, tmp_path):
+    change(ruled)
+    keep(ruled)
+    newer = standard_release(tmp_path, "8.2", b"A new rule.\n")
+    for skill, still in ((HERE, "this skill's standard is still the one it was made from"),
+                         (newer, "this skill's standard is another than the one it was made from")):
+        out = []
+        ad.drift(str(ruled), skill=str(skill), out=out.append)
+        line = next(l for l in out if " STANDARD.md: " in l)
+        assert line.startswith("ok") and "the project's own since 2030-01-05" in line and still in line, line
+        assert "the project's own since 2030-01-05" in part(own(ruled, skill), "pages")
+
+
+def test_the_commands_keep_and_drop_own_from_the_command_line(ruled, capsys):
+    change(ruled)
+    assert ad.main(["keep", "--project", str(ruled)]) == 0
+    assert "own" in recorded(ruled)
+    commit(ruled)
+    assert ad.main(["copy", "--replace", "--drop-own", "--project", str(ruled)]) == 0
+    assert "own" not in recorded(ruled)
