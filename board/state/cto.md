@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 20:40 local. T-41's cut is pushed at 48a6a461; both readers and GitHub's check run on it. I read `skills/atrio/SKILL.md` whole at that head: nothing against it. CEO-76 is open.
+Last event covered: 2026-12-31 21:19 local. T-41: both readers and GitHub's check passed 48a6a461; one sentence of `/atrio`'s page is mended by a fresh worker, then both look at the difference and the new head comes. **With the question for the go I tell the CEO** that the Team Lead had written some changes to that page itself, where a worker should have (the ticket says it). CEO-76 is open.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
