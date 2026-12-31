@@ -3,6 +3,7 @@
     python -I <this skill's folder>/atrio_adopt.py copy  [--project DIR] [--replace]
     python -I <this skill's folder>/atrio_adopt.py roles [--project DIR] [--replace]
     python -I <this skill's folder>/atrio_adopt.py drift [--project DIR]
+    python -I <this skill's folder>/atrio_adopt.py own   [--project DIR]
     python -I <this skill's folder>/atrio_adopt.py arm   [--project DIR]
     python -I <this skill's folder>/atrio_adopt.py board [--project DIR] [--board DIR]
     python -I <this skill's folder>/atrio_adopt.py profile
@@ -45,6 +46,13 @@
          compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
          equals the record. A file that the record does not name, because the project was set up before it was copied,
          is named and is no fail.
+  own    shows what in the project is its own, in three lists, and judges nothing; it writes nothing. The pages: each
+         role page, agent and command with its lines, headings and whether git holds it; on 2.10 also the lines that
+         differ from the templates filled with the project's values. The settings: what atrio.json and roleopt.json
+         hold beyond ATRIO's, each hook with a number (the guard's and the shared gauge's with their command, of
+         another only the program's name and a script of the project behind it), and of all other settings only the
+         names. What stands in the way of a move: a role page that git ignores; a sign the merge tool refuses; a hook
+         or setting at which `arm` stops; a gauge of its own; records on another branch; other working copies.
   arm    runs the copy's check `--before-arming` and goes on only on its exit 0; writes exactly what
          `--print-hooks` prints (the `PreToolUse` key into `.claude/settings.json`, the `hooks` block into each role
          skill's frontmatter), keeping every byte already in those files; then runs the check with no option and
@@ -70,15 +78,19 @@
 Exit codes: 0 done, 1 stopped (each reason printed), 2 usage error. Standard library only.
 """
 import argparse
+import collections
 import datetime
+import difflib
 import hashlib
 import importlib
 import json
 import os
 import pathlib
 import re
+import shlex
 import subprocess
 import sys
+import unicodedata
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))  # through the installer's link to the files
@@ -482,6 +494,412 @@ def where_it_stands(project, skill=HERE, out=print):
     out("so: " + TOLD[kind])
 
 
+# ------------------------------------------------------------------------------------------ what is the project's own
+
+# A hook is ATRIO's only when its whole command is one of these: a command that names the guard or the gauge and does
+# something else besides is the project's own, and then only its program is shown.
+_GUARD_COMMAND = re.compile(r'"\$ATRIO_PY" -I "\$CLAUDE_PROJECT_DIR/(?:\.claude/atrio/)?tools/atrio_guard\.py" '
+                            r'(?:session|role [a-z0-9-]+) \|\| exit 2')
+# the two commands of skills/compaction-roleopt/SKILL.md, for the shared gauge
+_GAUGE_COMMAND = re.compile(
+    r'p="[^"$`;]*"; \[ -x "\$p" \] \|\| \{ echo "roleopt: interpreter \$p not found" >&2; exit 1; \}; '
+    r'"\$p" -I "[^"$`;]*(?:compaction-roleopt|atrio[/\\]+gauge)[/\\]+roleopt_gauge\.py" '
+    r'(?:pre-compact --may-hold; c=\$\?; \[ \$c -eq 75 \] && exit 2; \[ \$c -eq 0 \] \|\| exit 1'
+    r'|[a-z-]+ \|\| exit 1)')
+_SHARED_GAUGE = re.compile(r"(?:compaction-roleopt|atrio[/\\]+gauge)[/\\]+roleopt_gauge\.py")
+_ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\+?=")
+_PROGRAM = re.compile(r"\$\{?[A-Za-z_]\w*\}?|[A-Za-z0-9_.+-]{1,64}|\[")
+_INTERPRETER = re.compile(r"\$.*|(?:python[0-9.]*w?|py|node|deno|bun|bash|sh|zsh|pwsh|powershell|ruby|perl)(?:\.exe)?",
+                          re.I)
+_SETTINGS_FILES = (".claude/settings.json", ".claude/settings.local.json")
+
+
+def _shown(value):
+    return json.dumps(value, ensure_ascii=True)
+
+
+def _script(project, words):
+    """The project's file that an interpreter's first word after its options names, or None. No other argument."""
+    for word in words:
+        if re.fullmatch(r"-[A-Za-z]*[cem]|--eval|--command|-Command", word):
+            return None  # what follows is code or a module's name
+        if word.startswith("-"):
+            continue
+        path = re.sub(r"\$\{CLAUDE_PROJECT_DIR\}|\$CLAUDE_PROJECT_DIR", lambda _m: project, word)
+        try:
+            root = os.path.realpath(project)
+            full = os.path.realpath(os.path.join(root, path))
+            if os.path.isfile(full) and os.path.commonpath([root, full]) == root:
+                return os.path.relpath(full, root).replace(os.sep, "/")
+        except (OSError, ValueError):
+            pass
+        return None
+    return None
+
+
+def _program(project, command):
+    """(the program's name, a script of the project behind an interpreter) of a command; (None, None) where the command
+    cannot be taken apart for certain. A name is never a guess: a wrong one could be a secret."""
+    if not isinstance(command, str) or any(sign in command for sign in ("$(", "`", "<(", "$'")):
+        return None, None
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)  # `A=1;run` is three words and a sign
+    lexer.whitespace_split = True
+    try:
+        words = list(lexer)
+    except ValueError:
+        return None, None
+    while words and _ASSIGNMENT.match(words[0]):
+        word = words.pop(0)
+        if word.count("{") != word.count("}"):
+            return None, None  # `A=${B:-some words}` falls apart at its spaces
+    if not words:
+        return None, None
+    name = re.split(r"[/\\]", words[0])[-1]
+    if not _PROGRAM.fullmatch(name):
+        return None, None
+    return name, _script(project, words[1:]) if _INTERPRETER.fullmatch(name) else None
+
+
+def _front_matter(project, rel):
+    text = _page_text(project, rel)
+    front = _FRONT.match(text.replace("\r\n", "\n")) if text else None
+    return front.group(1) if front else ""
+
+
+def _hooks_of_front(front):
+    """[(event, matcher, type, command)] of a frontmatter's `hooks`. Read by its lines, since there is no YAML reader
+    here: a command it cannot read is None, and then no word of it is shown."""
+    block = _HOOKS.search(front)
+    if not block:
+        return [("?", None, "command", None)] if re.search(r"\bhooks[\"']?[ \t]*:", front) else []
+    found, event, matcher, level = [], "?", None, None
+    for line in block.group().split("\n")[1:]:
+        indent = len(line) - len(line.lstrip(" "))
+        level = level if level is not None or not line.strip() else indent
+        key = re.match(r"[ \t]*(?:- +)?([A-Za-z_]+)[ \t]*:[ \t]*(.*?)[ \t]*$", line)
+        if not key:
+            continue
+        name, value = key.groups()
+        if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1].replace("''", "'") if value[0] == "'" else value[1:-1].replace('\\"', '"')
+        elif value[:1] in ("\"", "'", "|", ">", "{", "["):
+            value = None
+        if indent == level:
+            event, matcher = name if re.fullmatch(r"[A-Za-z]+", name) else "?", None
+        elif name == "matcher":
+            matcher = value
+        elif name == "command":
+            found.append((event, matcher, "command", value or None))
+        elif name == "type" and value != "command":
+            found.append((event, matcher, value, None))
+    return found or [("?", None, "command", None)]
+
+
+def _hooks_of_settings(data):
+    """[(event, matcher, type, command)] of a settings file's `hooks`."""
+    events = data.get("hooks") if isinstance(data, dict) else None
+    found = []
+    for event, groups in (events.items() if isinstance(events, dict) else []):
+        for group in (groups if isinstance(groups, list) else [groups]):
+            entries = group.get("hooks") if isinstance(group, dict) else None
+            for entry in (entries if isinstance(entries, list) else [None]):
+                entry = entry if isinstance(entry, dict) else {}
+                found.append((event, group.get("matcher") if isinstance(group, dict) else None,
+                              entry.get("type", "command"), entry.get("command")))
+    return found
+
+
+def project_hooks(project):
+    """Every hook of the project, numbered from 1: its file, event, matcher, type, command and whose it is."""
+    found = [(rel,) + hook for rel in _SETTINGS_FILES
+             for hook in _hooks_of_settings(_read_json(os.path.join(project, *rel.split("/"))))]
+    for rel in (_files(project, ".claude/skills", "*/SKILL.md") + _files(project, ".claude/agents", "**/*.md")
+                + _files(project, ".claude/commands", "**/*.md")):
+        found += [(rel,) + hook for hook in _hooks_of_front(_front_matter(project, rel))]
+    hooks = []
+    for number, (rel, event, matcher, kind, command) in enumerate(found, 1):
+        text = command if isinstance(command, str) else ""
+        whose = "guard" if _GUARD_COMMAND.fullmatch(text) else "gauge" if _GAUGE_COMMAND.fullmatch(text) else None
+        hooks.append({"number": number, "file": rel, "event": event, "matcher": matcher, "type": kind,
+                      "command": command, "whose": whose})
+    return hooks
+
+
+def _hook_line(project, hook):
+    matcher = hook["matcher"]
+    start = "  %d. %s, %s, %s: " % (hook["number"], hook["file"], hook["event"],
+                                   "matcher %s" % matcher if isinstance(matcher, str) else "no matcher")
+    if hook["whose"]:
+        return start + "the %s's: %s" % (hook["whose"], hook["command"])
+    if hook["type"] != "command":
+        kind = hook["type"] if isinstance(hook["type"], str) and re.fullmatch(r"\w+", hook["type"]) else "unknown"
+        return start + "another's, type %s" % kind
+    name, script = _program(project, hook["command"])
+    if not name:
+        return start + "another's, no program name"
+    return start + "another's, program %s%s" % (name, ", script %s" % script if script else "")
+
+
+def _names(value, at=""):
+    """The names of a settings file's keys, at any depth of its objects, never a value."""
+    if not isinstance(value, dict) or not value:
+        return [at] if at else []
+    return [name for key, inner in value.items() for name in _names(inner, "%s.%s" % (at, key) if at else key)]
+
+
+def _beyond(have, want, at=""):
+    """What `have` holds beyond `want`, at any depth: `_apart` asked the other way round, with the values."""
+    lines = []
+    for key, value in have.items():
+        if key not in want:
+            lines.append("%s: %s" % (at + key, _shown(value)))
+        elif isinstance(value, dict) and isinstance(want[key], dict):
+            lines += _beyond(value, want[key], at + key + ".")
+        elif isinstance(value, list) and isinstance(want[key], list):
+            lines += ["%s: also %s" % (at + key, _shown(one)) for one in value if one not in want[key]]
+        elif value != want[key]:
+            lines.append("%s: %s" % (at + key, _shown(value)))
+    return lines
+
+
+def _own_settings(project, values, hooks, out):
+    out("== settings")
+    wanted = {}
+    if values:
+        wanted = dict(zip((".claude/atrio.json", ".claude/roleopt.json"),
+                          role_settings(values, _front_of(project, values))))
+    for rel in (".claude/atrio.json", ".claude/roleopt.json"):
+        path = os.path.join(project, *rel.split("/"))
+        if not os.path.lexists(path):
+            continue
+        have = _read_json(path)
+        if not isinstance(have, dict):
+            out("%s: cannot be read" % rel)
+            continue
+        lines = _beyond(have, wanted.get(rel, {}))
+        if not wanted:
+            out("%s: no values file to compare with, so every entry is shown" % rel)
+        elif not lines:
+            out("%s: nothing beyond ATRIO's" % rel)
+        else:
+            out("%s: beyond ATRIO's" % rel)
+        for line in lines:
+            out("  " + line)
+    if hooks:
+        out("hooks:")
+        for hook in hooks:
+            out(_hook_line(project, hook))
+        if not all(hook["whose"] for hook in hooks):
+            out("  Of a hook that is not ATRIO's only the program's name is shown, and a script of this project "
+                "behind it: the rest is not shown, since it may hold a secret.")
+    else:
+        out("hooks: none")
+    for rel in _SETTINGS_FILES + (".mcp.json",):
+        path = os.path.join(project, *rel.split("/"))
+        if not os.path.lexists(path):
+            continue
+        data = _read_json(path)
+        if not isinstance(data, dict):
+            out("%s: cannot be read" % rel)
+            continue
+        names = _names({key: value for key, value in data.items() if key != "hooks"})
+        if names:
+            out("%s, names only: %s" % (rel, ", ".join(names)))
+
+
+def _git_list(project, *args):
+    """git's NUL-separated list, or None where git could not be asked."""
+    listed = _git(["ls-files", "-z"] + list(args), project)
+    return None if listed is None else [name for name in listed.split("\0") if name]
+
+
+def _page_lines(text):
+    return text.replace("\r\n", "\n").rstrip("\n").split("\n") if text else []
+
+
+def _headings(text):
+    text = text.replace("\r\n", "\n")
+    front, found, fence = _FRONT.match(text), [], False
+    for line in text[front.end() if front else 0:].split("\n"):
+        if line.startswith("```"):
+            fence = not fence
+        elif not fence and re.match(r"#{1,6} ", line):
+            found.append(line.lstrip("#").strip())
+    return found
+
+
+def _without_hooks(text):
+    """The page without its frontmatter's `hooks`: those are listed with the settings."""
+    front = _FRONT.match(text)
+    if not front:
+        return text
+    return text[:front.start(1)] + _HOOKS.sub("", front.group(1)) + text[front.end(1):]
+
+
+def _compared(ours, theirs, first):
+    """The lines in which two texts differ; `first` is the page's line number of `theirs[0]`."""
+    out = []
+    for tag, a, b, c, d in difflib.SequenceMatcher(None, ours, theirs, autojunk=False).get_opcodes():
+        if tag != "equal":
+            out += ["    ATRIO's: %s" % line for line in ours[a:b]]
+            out += ["    here: %s" % theirs[n] + "  (line %d)" % (first + n) for n in range(c, d)]
+    return out
+
+
+def _difference(ours, theirs, role_page):
+    ours, theirs = (_page_lines(_without_hooks(text.replace("\r\n", "\n"))) for text in (ours, theirs))
+
+    def part_at(lines):
+        return next((n for n, line in enumerate(lines) if role_page and _PART.match(line)), len(lines))
+    a, b = part_at(ours), part_at(theirs)
+    out = []
+    for title, lines in (("  differs from ATRIO's text:", _compared(ours[:a], theirs[:b], 1)),
+                         ('  under "This project", beyond ATRIO\'s text:', _compared(ours[a:], theirs[b:], b + 1))):
+        out += [title] + lines if lines else []
+    return out or ["  ATRIO's text, nothing added"]
+
+
+def _own_pages(project, kind, values, skill, out):
+    out("== pages")
+    roles_there = role_page_files(project)
+    handover = [rel for rel in _files(project, ".claude/skills", "*/SKILL.md")
+                if rel.split("/")[-2].endswith("-oldtonew") and _is_role(rel.split("/")[-2][:-len("-oldtonew")])]
+    pages = sorted(set(roles_there + handover + _files(project, ".claude/agents", "**/*.md")
+                       + _files(project, ".claude/commands", "**/*.md")))
+    tracked = _git_list(project)
+    ours = {}
+    if kind == "on 2.10":
+        ours = {rel: (text, role_page) for _t, rel, text, role_page
+                in _filled_pages(values, _front_of(project, values), role_gaps(values, skill), skill)}
+        out("Compared with this skill's templates (version %s): a line that a newer release changed shows too."
+            % installed_version(skill))
+    else:
+        out("Not on 2.10, so no program can say which sentence of a page is the project's own: read each with the CEO.")
+    for rel in pages:
+        text = _page_text(project, rel)
+        lines = _page_lines(text)
+        if tracked is None:
+            held = "git could not be asked"
+        elif rel in tracked:
+            held = "held by git"
+        else:
+            held = "ignored by git" if _git(["check-ignore", "-q", rel], project) is not None else "not committed"
+        out("%s: %s, %s" % (rel, _counted(len(lines), "line") if text is not None else "not UTF-8", held))
+        found = _headings(text) if text else []
+        if found:
+            out("  headings: " + "; ".join(found))
+        if text is None or kind != "on 2.10":
+            continue
+        for line in _difference(ours[rel][0], text, ours[rel][1]) if rel in ours else ["  the project's own"]:
+            out(line)
+    if not pages:
+        out("none")
+
+
+def _refused_signs(project):
+    """What the merge tool would refuse in the files it reads at each merge: those of `.claude/`, the instruction
+    files and what the project's config adds to them. By the merge tool's own rules."""
+    merge, atrio_paths = _unit("merge"), _paths()
+    config = _read_json(os.path.join(project, ".claude", "atrio.json"))
+    config = config if isinstance(config, dict) else {}
+    classes = {name: [] for name in atrio_paths.CLASSES}
+    for name, patterns in merge.REQUIRED_PATTERNS.items():
+        classes[name] = list(patterns)
+    try:
+        theirs = atrio_paths.parse_config(json.dumps(config))["paths"]
+        for name in classes:
+            if name in merge.REQUIRED_PATTERNS:
+                classes[name] += theirs[name]
+    except atrio_paths.ConfigError:
+        pass
+    found = []
+    try:
+        allowed = merge.allowed_text(config)
+    except merge.Refusal as refusal:
+        found.append(".claude/atrio.json: " + "; ".join(refusal.reasons))
+        allowed = merge.allowed_text({})
+    listed = _git_list(project, "--cached", "--others", "--exclude-standard")
+    if listed is None:
+        return found + ["git could not be asked for the files, so no sign was looked for"]
+    for rel in sorted(set(listed)):
+        path = os.path.join(project, *rel.split("/"))
+        if rel.split("/")[0] == ".worktrees" or not os.path.isfile(path) or os.path.islink(path):
+            continue
+        if rel.split("/")[-1].lower() not in merge._INSTRUCTION_FILES and atrio_paths.classify(
+                rel, {"paths": classes}) not in merge.REQUIRED_PATTERNS:
+            continue
+        try:
+            with open(path, "rb") as handle:
+                text = handle.read().decode("utf-8")
+        except UnicodeDecodeError:
+            found.append("%s: not UTF-8" % rel)
+            continue
+        except OSError:
+            found.append("%s: cannot be read" % rel)
+            continue
+        counted = collections.Counter(char for _l, _c, char in merge.disallowed_characters(text, allowed))
+        found += ["%s: U+%04X (%s), %s" % (rel, ord(char), unicodedata.name(char, "no name"),
+                                           _counted(number, "time")) for char, number in sorted(counted.items())]
+    return found
+
+
+def _in_the_way(project, hooks, out):
+    """The six things that stand in the way of a move, each with its reason."""
+    out("== what stands in the way of a move")
+    points = []
+    ignored = [rel for rel in role_page_files(project) if _git(["check-ignore", "-q", rel], project) is not None]
+    points.append((1, ignored, "git ignores this role page, so git gives no way back"))
+    points.append((2, _refused_signs(project),
+                   "the merge tool checks this at each merge, so every merge would stop once the project is set up"))
+    stop = ["hook %d, in %s" % (h["number"], h["file"]) for h in hooks if h["whose"] != "guard" and (
+        h["file"] == ".claude/settings.json" and h["event"] == "PreToolUse"
+        or h["file"].startswith((".claude/skills/", ".claude/agents/")))]
+    for rel in _SETTINGS_FILES:
+        path = os.path.join(project, *rel.split("/"))
+        data = _read_json(path)
+        if isinstance(data, dict) and data.get("disableAllHooks") is True:
+            stop.append("disableAllHooks, in %s" % rel)
+        elif data is None and os.path.lexists(path) and rel == ".claude/settings.json":
+            stop.append("%s cannot be read" % rel)
+    points.append((3, stop, "arm stops there"))
+    gauges = ["hook %d, in %s" % (h["number"], h["file"]) for h in hooks if not h["whose"]
+              and isinstance(h["command"], str) and not _SHARED_GAUGE.search(h["command"])
+              and (h["event"] == "PreCompact" or re.search(r"gauge|roleopt", h["command"], re.I))]
+    points.append((4, gauges, "a gauge of its own: two must never run side by side"))
+    records = []
+    try:
+        branch = _paths().records_place(_read_json(os.path.join(project, ".claude", "atrio.json")))[0]
+        if branch:
+            records.append("records on the branch %s" % branch)
+    except _paths().ConfigError as exc:
+        records.append("the records in .claude/atrio.json cannot be read (%s)" % exc)
+    points.append((5, records, "the tickets' program refuses records on another branch"))
+    listed = _git(["worktree", "list", "--porcelain"], project)
+    others = 0 if listed is None else sum(line.startswith("worktree ") for line in listed.split("\n")) - 1
+    points.append((6, ["%d other working cop%s" % (others, "y" if others == 1 else "ies")] if others > 0 else [],
+                   "each keeps the old pages"))
+    for number, found, why in points:
+        for one in found:
+            out("%d. %s: %s" % (number, one, why))
+    if not any(found for _n, found, _w in points):
+        out("none of the six things that are looked for")
+
+
+def own(project, skill=HERE, out=print):
+    """What in the project is its own, and what stands in the way of a move. Judges nothing and writes nothing."""
+    kind = project_kind(project)[0]
+    values = None
+    if os.path.isfile(os.path.join(project, *VALUES_FILE.split("/"))):
+        try:
+            values = role_values(project)
+        except Stop:
+            pass  # drift names it as damaged
+    hooks = project_hooks(project)
+    _own_pages(project, kind, values, skill, out)
+    _own_settings(project, values, hooks, out)
+    _in_the_way(project, hooks, out)
+
+
 # ----------------------------------------------------------------------------------------------------- the board
 
 def board_folder(project, board_dir=None):
@@ -856,6 +1274,22 @@ def _apart(have, want, at=""):
     return lacks, differs
 
 
+def _front_of(project, values):
+    return front_page(project, _paths().records_place({"records": {"path": values["board"]}})[1])
+
+
+def _filled_pages(values, front, gaps, skill):
+    """[(template, the page's place, ATRIO's text of it, a role page?)], without the values' own lines."""
+    pages = []
+    for template, place, role_page in ROLE_PAGES:
+        with open(os.path.join(skill, TEMPLATES_DIR, "roles", template + ".md"), "rb") as handle:
+            text = handle.read().decode("utf-8")
+        if front == ROOT_PAGE:  # the templates name the board's page
+            text = text.replace("{{board}}/" + ROOT_PAGE, ROOT_PAGE)
+        pages.append((template, place.format(name=values["name"]), fill(text, gaps), role_page))
+    return pages
+
+
 def roles(project, replace=False, skill=HERE, out=print):
     """Write the role pages, the agents and the two settings files: all of them, or nothing."""
     for _k, _n, _s, rel in parts(skill):
@@ -871,16 +1305,10 @@ def roles(project, replace=False, skill=HERE, out=print):
     if not os.path.isfile(profile_template):
         raise Stop("this skill's folder lacks templates/profile.md: reinstall ATRIO")
     gaps, pages = role_gaps(values, skill), []
-    front = front_page(project, _paths().records_place({"records": {"path": values["board"]}})[1])
-    for template, place, role_page in ROLE_PAGES:
-        with open(os.path.join(source, template + ".md"), "rb") as handle:
-            text = handle.read().decode("utf-8")
-        if front == ROOT_PAGE:  # the templates name the board's page
-            text = text.replace("{{board}}/" + ROOT_PAGE, ROOT_PAGE)
-        text = fill(text, gaps)
+    front = _front_of(project, values)
+    for template, rel, text, role_page in _filled_pages(values, front, gaps, skill):
         if role_page:
             text += "".join("- %s\n" % line for line in values["this_project"].get(template, []))
-        rel = place.format(name=values["name"])
         _refuse_characters(rel, text)
         pages.append((rel, text, role_page))
     with open(profile_template, "rb") as handle:
@@ -1153,9 +1581,11 @@ def arm(project, out=print):
 
 
 def main(argv):
+    if hasattr(sys.stdout, "reconfigure"):  # a heading or a name that the console cannot encode must not stop `own`
+        sys.stdout.reconfigure(errors="backslashreplace")
     parser = argparse.ArgumentParser(description="Set up ATRIO in a project: the copy, the roles, the board and "
                                                  "the guard.")
-    parser.add_argument("command", choices=("copy", "roles", "drift", "arm", "board", "profile"))
+    parser.add_argument("command", choices=("copy", "roles", "drift", "own", "arm", "board", "profile"))
     parser.add_argument("--project", help="the project root (default: the git root above the current folder)")
     parser.add_argument("--board", help="board: the board's folder (default: records.path of .claude/atrio.json, "
                                         "else board)")
@@ -1186,6 +1616,9 @@ def main(argv):
             return 0
         if args.command == "board":
             board(project, args.board)
+            return 0
+        if args.command == "own":
+            own(project)
             return 0
         if args.command == "drift":
             return 0 if drift(project) else 1

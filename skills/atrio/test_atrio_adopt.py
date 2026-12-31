@@ -1387,3 +1387,319 @@ def test_drift_says_the_kind_before_it_fails_for_a_missing_copy_and_keeps_its_ex
     ad.copy(str(bare), out=quiet)
     assert ad.main(["drift", "--project", str(bare)]) == 0
     assert capsys.readouterr().out.splitlines()[-len(ad.UNIT) - 3].startswith("recorded: version ")
+
+
+# ------------------------------------------------------------------------------------------- what is the project's own
+
+SECRET = "s3cr3t-Zq9xW"
+GUARD_COMMAND = '"$ATRIO_PY" -I "$CLAUDE_PROJECT_DIR/.claude/atrio/tools/atrio_guard.py" session || exit 2'
+GAUGE_COMMAND = ('p="/opt/py/python"; [ -x "$p" ] || { echo "roleopt: interpreter $p not found" >&2; exit 1; }; '
+                 '"$p" -I "/opt/claude/skills/compaction-roleopt/roleopt_gauge.py" prompt || exit 1')
+GAUGE_HOLD = GAUGE_COMMAND.replace("prompt || exit 1",
+                                   "pre-compact --may-hold; c=$?; [ $c -eq 75 ] && exit 2; [ $c -eq 0 ] || exit 1")
+
+
+def hooks(*entries):
+    """A settings file's `hooks`, from (event, matcher or None, command)."""
+    out = {}
+    for event, matcher, command in entries:
+        group = {"hooks": [{"type": "command", "command": command}]}
+        out.setdefault(event, []).append(group if matcher is None else dict(group, matcher=matcher))
+    return out
+
+
+def own(root, skill=HERE):
+    out = []
+    ad.own(str(root), skill=str(skill), out=out.append)
+    return "\n".join(out)
+
+
+def part(text, title):
+    """The lines of one of the three lists."""
+    return text.split("== %s\n" % title, 1)[1].split("\n== ", 1)[0]
+
+
+def page_of(text, rel):
+    """The lines that the list of pages holds for one page."""
+    found = re.search(r"^%s: .*\n((?:  .*\n?)*)" % re.escape(rel), part(text, "pages") + "\n", re.M)
+    assert found, text
+    return found.group(0)
+
+
+def in_the_way(text):
+    return part(text, "what stands in the way of a move")
+
+
+@pytest.fixture
+def theirs(bare):
+    """A project with roles of its own, committed, and nothing in the way of a move."""
+    skill_pages(bare, {"p-cto": OWN_PAGE, "p-tl": "---\nname: p-tl\n---\n# Lead\n\n## Ways of work\nOurs.\n"})
+    put(bare, ".claude/agents/helper.md", "# Helper\nSee \u00a72 \u2192 here\u2026\n")
+    put(bare, ".claude/commands/ship.md", "Ship it.\n")
+    put(bare, "src/notes.py", "# a dash \u2014 outside .claude/ stops no merge\n")
+    commit(bare)
+    return bare
+
+
+def test_own_lists_each_page_with_its_size_headings_and_what_git_holds(theirs):
+    put(theirs, ".gitignore", ".claude/commands/\n")
+    atrio_paths.run_git(["rm", "-q", "--cached", ".claude/commands/ship.md"], cwd=str(theirs), check=True)
+    put(theirs, ".claude/agents/new.md", "New.\n")
+    text = own(theirs)
+    assert ".claude/skills/p-tl/SKILL.md: 7 lines, held by git" in text
+    assert "  headings: Lead; Ways of work" in page_of(text, ".claude/skills/p-tl/SKILL.md")
+    assert ".claude/agents/helper.md: 2 lines, held by git" in text
+    assert ".claude/commands/ship.md: 1 line, ignored by git" in text
+    assert ".claude/agents/new.md: 1 line, not committed" in text
+
+
+def test_own_on_2_10_shows_what_differs_from_atrios_text_above_and_below_this_project(demo):
+    roles(demo)
+    commit(demo)
+    worker = ".claude/agents/demo-worker.md"
+    clean = own(demo)
+    assert page_of(clean, CTO_PAGE).count("ATRIO's text, nothing added") == 1
+    assert "ATRIO's text, nothing added" in page_of(clean, worker)
+    # the values' own lines are the project's, not ATRIO's
+    assert 'under "This project", beyond ATRIO\'s text:\n    here: - The demo\'s tests need no network.' in page_of(
+        clean, TL_PAGE)
+    above = next(line for line in read(demo, TL_PAGE).splitlines() if line.startswith("You build"))
+    edit(demo, TL_PAGE, above, above.replace("You build", "You make"))
+    put(demo, TL_PAGE, read(demo, TL_PAGE) + "- Ask before a release.\n")
+    put(demo, worker, read(demo, worker) + "Our worker rule.\n")
+    text = page_of(own(demo), TL_PAGE)
+    differs, below = text.split('under "This project"', 1)
+    assert "differs from ATRIO's text:" in differs and "ATRIO's: " + above in differs
+    assert "here: " + above.replace("You build", "You make") in differs and "Ask before" not in differs
+    assert "here: - Ask before a release." in below
+    assert "here: Our worker rule." in page_of(own(demo), worker)
+
+
+def test_the_hooks_that_arming_wrote_are_no_difference_of_a_page(demo):
+    roles(demo)
+    code, out = arm_it(demo)
+    assert code == 0, "\n".join(out)
+    text = own(demo)
+    assert "ATRIO's text, nothing added" in page_of(text, CTO_PAGE)
+    assert GUARD_COMMAND in part(text, "settings")  # the guard's hook is shown whole
+    assert "3. " not in in_the_way(text)
+
+
+def test_own_shows_what_the_settings_of_atrio_hold_beyond_atrios(demo):
+    roles(demo)
+    clean = part(own(demo), "settings")
+    assert ".claude/atrio.json: nothing beyond ATRIO's" in clean
+    assert ".claude/roleopt.json: nothing beyond ATRIO's" in clean
+    config = json.loads(read(demo, ".claude/atrio.json"))
+    config["write_allowlist"]["demo-tl"].append("notes/**")
+    config["our_key"] = 7
+    config["integration_branch"] = "other"
+    put(demo, ".claude/atrio.json", json.dumps(config))
+    text = part(own(demo), "settings")
+    assert 'write_allowlist.demo-tl: also "notes/**"' in text
+    assert "our_key: 7" in text and 'integration_branch: "other"' in text
+
+
+def test_own_without_a_values_file_shows_every_entry_and_says_why(theirs):
+    put(theirs, ".claude/atrio.json", json.dumps({"our_key": [1], "integration_branch": "main"}))
+    text = part(own(theirs), "settings")
+    assert "no values file to compare with, so every entry is shown" in text
+    assert "our_key: [1]" in text and 'integration_branch: "main"' in text
+
+
+def test_no_value_of_another_setting_and_no_argument_of_another_hook_is_shown(theirs):
+    put(theirs, ".claude/hooks/tell.py", "print()\n")
+    put(theirs, ".claude/settings.json", json.dumps({
+        "env": {"API_TOKEN": SECRET}, "permissions": {"allow": ["Bash(x %s)" % SECRET]},
+        "statusLine": {"type": "command", "command": "show " + SECRET},
+        "hooks": hooks(
+            ("SessionStart", None, 'curl -H "Authorization: Bearer %s" https://x.invalid' % SECRET),
+            ("PostToolUse", "*", "TOKEN=%s OTHER='a b' notify --quiet" % SECRET),
+            ("Stop", None, 'echo "%s' % SECRET),
+            ("Stop", None, "A=1;curl " + SECRET),
+            ("Stop", None, "A=${B:-x %s y} run" % SECRET),
+            ("Stop", None, "A=$(echo %s) run" % SECRET),
+            ("Stop", None, "$env:T='%s'; run" % SECRET),
+            ("SubagentStop", None, 'python -u "$CLAUDE_PROJECT_DIR/.claude/hooks/tell.py" ' + SECRET),
+            ("SubagentStop", None, "python -c 'print(\"%s\")'" % SECRET))}))
+    settings = json.loads(read(theirs, ".claude/settings.json"))
+    settings["hooks"]["Notification"] = [{"hooks": [{"type": "http", "url": "https://x.invalid/" + SECRET}]}]
+    put(theirs, ".claude/settings.json", json.dumps(settings))
+    put(theirs, ".claude/settings.local.json", "{ not json " + SECRET)
+    put(theirs, ".mcp.json", json.dumps({"mcpServers": {"db": {"command": SECRET, "env": {"DB_PASS": SECRET}}}}))
+    put(theirs, ".claude/agents/hooked.md",
+        "---\nname: hooked\nhooks:\n  PreToolUse:\n    - matcher: \"Bash\"\n      hooks:\n        - type: command\n"
+        "          command: 'wget %s'\n        - type: command\n          command: |\n            %s\n---\nx\n"
+        % (SECRET, SECRET))
+    text = own(theirs)
+    assert SECRET not in text, text
+    found = part(text, "settings")
+    assert "env.API_TOKEN" in found and "mcpServers.db.env.DB_PASS" in found and "permissions.allow" in found
+    lines = [line for line in found.splitlines() if re.match(r"  \d+\. ", line)]
+    assert [int(line.split(".")[0]) for line in lines] == list(range(1, len(lines) + 1))
+    said = {line.split(". ", 1)[1] for line in lines}
+    for wanted in (".claude/settings.json, SessionStart, no matcher: another's, program curl",
+                   ".claude/settings.json, PostToolUse, matcher *: another's, program notify",
+                   ".claude/settings.json, SubagentStop, no matcher: another's, program python, script "
+                   ".claude/hooks/tell.py",
+                   ".claude/settings.json, SubagentStop, no matcher: another's, program python",
+                   ".claude/settings.json, Notification, no matcher: another's, type http",
+                   ".claude/agents/hooked.md, PreToolUse, matcher Bash: another's, program wget"):
+        assert wanted in said, (wanted, said)
+    assert sum(line.endswith("Stop, no matcher: another's, no program name") for line in lines) == 5, lines
+    assert "may hold a secret" in found
+
+
+def test_the_guards_and_the_shared_gauges_hooks_are_shown_whole(theirs):
+    put(theirs, ".claude/settings.local.json", json.dumps({"hooks": hooks(
+        ("UserPromptSubmit", None, GAUGE_COMMAND), ("PreCompact", None, GAUGE_HOLD))}))
+    put(theirs, ".claude/settings.json", json.dumps({"hooks": hooks(("PreToolUse", "*", GUARD_COMMAND))}))
+    text = own(theirs)
+    found = part(text, "settings")
+    assert "the gauge's: " + GAUGE_COMMAND in found and "the gauge's: " + GAUGE_HOLD in found
+    assert "the guard's: " + GUARD_COMMAND in found
+    assert "none of the six things" in in_the_way(text)
+    # one that names them and does something else besides is another's, and only its program is named
+    put(theirs, ".claude/settings.json", json.dumps({"hooks": hooks(
+        ("Stop", None, GUARD_COMMAND + "; curl " + SECRET), ("Stop", None, GAUGE_COMMAND + " " + SECRET))}))
+    assert SECRET not in own(theirs)
+
+
+def an_ignored_role_page(root):
+    atrio_paths.run_git(["rm", "-q", "--cached", ".claude/skills/p-cto/SKILL.md"], cwd=str(root), check=True)
+    put(root, ".gitignore", ".claude/skills/p-cto/\n")
+
+
+def an_ignored_page_of_no_role(root):
+    put(root, ".claude/skills/notes/SKILL.md", "Notes.\n")
+    put(root, ".gitignore", ".claude/skills/notes/\n")
+
+
+def a_dash_in_an_agent(root):
+    put(root, ".claude/agents/helper.md", "a \u2014 b \u2014 c\n")
+
+
+def settings_with(*entries, **more):
+    def write(root):
+        put(root, ".claude/settings.json", json.dumps(dict(more, hooks=hooks(*entries))))
+    return write
+
+
+def local_with(*entries):
+    def write(root):
+        put(root, ".claude/settings.local.json", json.dumps({"hooks": hooks(*entries)}))
+    return write
+
+
+def a_hook_in_an_agent(root):
+    put(root, ".claude/agents/helper.md", "---\nname: helper\nhooks:\n  Stop:\n    - hooks:\n"
+        "        - type: command\n          command: 'tidy'\n---\nx\n")
+
+
+def records_on_a_branch(root):
+    put(root, ".claude/atrio.json", json.dumps({"records": {"branch": "records", "path": "board"}}))
+
+
+def records_on_this_branch(root):
+    put(root, ".claude/atrio.json", json.dumps({"records": {"path": "board"}}))
+
+
+def another_working_copy(root):
+    atrio_paths.run_git(["worktree", "add", "-q", "-b", "side", str(root.parent / "side")], cwd=str(root), check=True,
+                        capture_output=True)
+
+
+THE_SIX = [
+    (1, an_ignored_role_page, an_ignored_page_of_no_role, ".claude/skills/p-cto/SKILL.md"),
+    (2, a_dash_in_an_agent, None, ".claude/agents/helper.md: U+2014 (EM DASH), 2 times"),
+    (3, settings_with(("PreToolUse", "Bash", "check-it")), settings_with(("PostToolUse", "Bash", "check-it")),
+     "hook 1"),
+    (3, a_hook_in_an_agent, settings_with(("Stop", None, "tidy")), ".claude/agents/helper.md"),
+    (3, settings_with(disableAllHooks=True), settings_with(disableAllHooks=False), "disableAllHooks"),
+    (4, local_with(("PreCompact", None, "keep-notes")), local_with(("PreCompact", None, GAUGE_HOLD)), "hook 1"),
+    (4, local_with(("Stop", None, "python tools/context_gauge.py")), local_with(("Stop", None, "say-done")),
+     "hook 1"),
+    (5, records_on_a_branch, records_on_this_branch, "records"),
+    (6, another_working_copy, None, "1 other working copy"),
+]
+
+
+@pytest.mark.parametrize("point, harm, neighbour, named", THE_SIX)
+def test_each_thing_in_the_way_is_named_and_its_neighbour_is_not(theirs, point, harm, neighbour, named):
+    assert "none of the six things" in in_the_way(own(theirs))
+    if neighbour:
+        neighbour(theirs)
+        assert "none of the six things" in in_the_way(own(theirs))
+    harm(theirs)
+    found = in_the_way(own(theirs))
+    lines = [line for line in found.splitlines() if re.match(r"\d\. ", line)]
+    assert lines and {line[0] for line in lines} == {str(point)}, found
+    assert any(named in line for line in lines), found
+
+
+@pytest.mark.parametrize("harm", [None] + [case[1] for case in THE_SIX])
+def test_own_and_drift_write_nothing(theirs, harm):
+    if harm:
+        harm(theirs)
+
+    def state():
+        status = atrio_paths.run_git(["--no-optional-locks", "status", "--porcelain", "--ignored",
+                                      "--untracked-files=all"], cwd=str(theirs), check=True, capture_output=True)
+        return tree(theirs), status.stdout, (theirs / ".git" / "index").read_bytes()
+    before = state()
+    assert ad.main(["own", "--project", str(theirs)]) == 0
+    ad.main(["drift", "--project", str(theirs)])
+    assert state() == before
+
+
+def test_own_prints_signs_that_the_console_cannot_encode(theirs):
+    put(theirs, ".claude/agents/helper.md", "# A \u2014 \u4e00 heading\n")
+    done = subprocess.run([sys.executable, "-I", str(HERE / "atrio_adopt.py"), "own", "--project", str(theirs)],
+                          capture_output=True, check=False, env=dict(os.environ, PYTHONIOENCODING="ascii"))
+    assert done.returncode == 0, done.stderr
+
+
+@pytest.mark.parametrize("sign, clean", [("\u00a7 \u2192 \u2026", True), ("\u2014", False)], ids=["clean", "a dash"])
+def test_the_project_that_own_calls_clean_merges_and_the_other_is_refused(demo, tmp_path, monkeypatch, sign, clean):
+    """Point 2 held against the merge tool itself: the project is set up, a task's branch is read and merged."""
+    for name, value in (("GIT_AUTHOR_NAME", "h"), ("GIT_AUTHOR_EMAIL", "h@example.com"), ("GIT_COMMITTER_NAME", "h"),
+                        ("GIT_COMMITTER_EMAIL", "h@example.com"), ("GIT_CONFIG_GLOBAL", os.devnull),
+                        ("GIT_CONFIG_NOSYSTEM", "1"), ("CLAUDE_CONFIG_DIR", str(tmp_path / "no-config"))):
+        monkeypatch.setenv(name, value)
+
+    def git(root, *args):
+        done = atrio_paths.run_git(list(args), cwd=str(root), check=True, capture_output=True, text=True)
+        return done.stdout.strip()
+    put(demo, ".claude/agents/our-helper.md", "Ours %s\n" % sign)
+    values(demo, required_check=["{python}", "-c", "pass"])
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    put(demo, ".claude/settings.local.json", json.dumps({"hooks": hooks(("UserPromptSubmit", None, GAUGE_COMMAND))}))
+    found = in_the_way(own(demo))
+    assert ("none of the six things" in found) == clean, found
+    assert clean or "2. .claude/agents/our-helper.md: U+2014 (EM DASH), 1 time" in found
+    out = []
+    assert ad.arm(str(demo), out=out.append) == 0, "\n".join(out)
+    commit(demo, "set up")
+    remote, work = tmp_path / "remote.git", tmp_path / "work"
+    git(tmp_path, "init", "--bare", "-q", "-b", "trunk", str(remote))
+    git(demo, "remote", "add", "origin", str(remote))
+    git(demo, "push", "-q", "-u", "origin", "trunk")
+    git(tmp_path, "clone", "-q", str(remote), str(work))
+    git(work, "checkout", "-q", "-b", "issue/T-1")
+    put(work, "src/a.py", "A = 1\n")
+    commit(work, "a task")
+    git(work, "push", "-q", "origin", "issue/T-1")
+    head = git(work, "rev-parse", "HEAD")
+    put(demo, "journal/reviews/issue-T-1-%s.md" % head[:8],
+        "---\nbrief: T-1\nbranch: issue/T-1\nhead: %s\nstage: 2\nverdict: PASS\nmust_fix: []\n---\nRead.\n" % head)
+    commit(demo, "the verdict")
+    git(demo, "push", "-q", "origin", "trunk")
+    before = git(remote, "rev-parse", "trunk")
+    done = subprocess.run([sys.executable, "-I", str(demo / COPY / "merge.py"), "issue/T-1", head, "--brief", "T-1",
+                           "--repo", str(demo)], capture_output=True, text=True, encoding="utf-8", check=False,
+                          timeout=100)
+    said = done.stdout + done.stderr
+    assert (done.returncode == 0) == clean, said
+    assert (git(remote, "rev-parse", "trunk") != before) == clean
+    assert clean or "outside the allowed text" in said
