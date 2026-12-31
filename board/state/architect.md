@@ -3,12 +3,12 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2026-12-30.** What stood here before: this file at `4fdaf635`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**1. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). My designs are in: `docs/consults/T-51.md` (a plain session builds beside the team; agreed by the CTO), `T-52.md` (four changes of words, no program), `T-58.md` (one program). The words of T-51 and T-52, old beside new: `T-51-T-52-words.md`, a draft.
+**1. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). My designs are in: `docs/consults/T-51.md` (a plain session builds beside the team), `T-52.md` (four changes of words, no program), `T-58.md` (one program); the CTO agreed to all three. The words of T-51 and T-52, old beside new: `T-51-T-52-words.md`, a draft.
 - **Private `plain/`:** for T-42, T-58 and T-38 each a start sheet and the plain session's task; `compare.md` is the order for the comparing reader. The script: `architect-scripts/plain_trial.py`. Tried: copy, check, pair. **Not tried: the start.** The Team Lead's probe comes first; if it is not plain, they write to me, and I design again.
 - **After the trial on T-42:** bring the words page up to date. It is made by `architect-scripts/words_51_52.py` (`check`, `page`, `apply`); never edit the page by hand. T-51 then builds `tools/atrio_plain.py` from the script, before the CEO's window: the Team Lead's page names it, and two tests ask for it.
-- **My advice to the CTO,** open: let the comparison run beside the two readers once T-55 has its three tasks; else it eats what the two readers at once save.
+- **The CTO decides on T-42's numbers** whether the comparison runs beside the two readers once T-55 has its three tasks (my advice; else it eats what two readers at once save).
 
-**2. The made-up project runs again now:** T-18 is merged (`8723d197`). Private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
+**2. The made-up project** ran on 2026-12-31 with T-18 in it: all as wanted. Again after T-41 and T-42. Private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
 
 **3. T-50** (private, from my `tickets/item-223.md`) comes before T-41. The bench's ATRIO is pinned: no repair goes in there, and nothing of its subject into a public file.
 
