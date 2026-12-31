@@ -382,7 +382,7 @@ def _standard_to_keep(project, old, replace, drop_own, skill):
                        "git. %s" % (standard, way))
         return None
     mine, theirs = folded_sha256(path), folded_sha256(os.path.join(skill, STANDARD))
-    if mine == theirs or not replace:
+    if mine == theirs:  # without --replace a file that differs has stopped the copy already
         return None
     if drop_own:
         if _git(["ls-files", "--error-unmatch", standard], project) is None or _git(
@@ -815,6 +815,9 @@ def _beyond(have, want, at=""):
 
 def _own_settings(project, values, hooks, out):
     out("== settings")
+    unreadable = values is None and os.path.lexists(os.path.join(project, *VALUES_FILE.split("/")))
+    if unreadable:
+        out("%s: cannot be read, so every entry is shown" % VALUES_FILE)
     wanted = {}
     if values:
         wanted = dict(zip((".claude/atrio.json", ".claude/roleopt.json"),
@@ -829,7 +832,8 @@ def _own_settings(project, values, hooks, out):
             continue
         lines = _beyond(have, wanted.get(rel, {}))
         if not wanted:
-            out("%s: no values file to compare with, so every entry is shown" % rel)
+            out("%s: %s, so every entry is shown" % (rel, "no values to compare with" if unreadable
+                                                       else "no values file to compare with"))
         elif not lines:
             out("%s: nothing beyond ATRIO's" % rel)
         else:
@@ -845,6 +849,8 @@ def _own_settings(project, values, hooks, out):
                 "behind it: the rest is not shown, since it may hold a secret.")
     else:
         out("hooks: none")
+    for rel in _hooks_unread(project)[0]:
+        out("%s, hooks: in a form that is not read here" % rel)
     for rel in _SETTINGS_FILES + (".mcp.json",):
         path = os.path.join(project, *rel.split("/"))
         if not os.path.lexists(path):
@@ -910,6 +916,16 @@ def _difference(ours, theirs, role_page):
     return out or ["  ATRIO's text, nothing added"]
 
 
+def _committed(project, pages):
+    """(the pages that the last commit holds, those of them that differ from it). Not by `git diff`, which writes git's
+    note of each file's time into the index, optional locks or not."""
+    listed = _git(["ls-tree", "-r", "-z", "HEAD"], project) or ""  # none: a repository with no commit
+    held = {name: meta.split()[2] for meta, _, name in (one.partition("\t") for one in listed.split("\0")) if name}
+    held = {rel: held[rel] for rel in pages if rel in held and os.path.isfile(os.path.join(project, *rel.split("/")))}
+    now = (_git(["hash-object", "--"] + list(held), project) or "").split("\n") if held else []
+    return set(held), {rel for rel, sha in zip(held, now) if held[rel] != sha}
+
+
 def _own_pages(project, kind, values, skill, out):
     out("== pages")
     roles_there = role_page_files(project)
@@ -918,6 +934,7 @@ def _own_pages(project, kind, values, skill, out):
     pages = sorted(set(roles_there + handover + _files(project, ".claude/agents", "**/*.md")
                        + _files(project, ".claude/commands", "**/*.md")))
     tracked = _git_list(project)
+    committed, changed = _committed(project, pages)
     ours = {}
     if kind == "on 2.10":
         ours = {rel: (text, role_page) for _t, rel, text, role_page
@@ -931,8 +948,10 @@ def _own_pages(project, kind, values, skill, out):
         lines = _page_lines(text)
         if tracked is None:
             held = "git could not be asked"
+        elif rel in committed:
+            held = "held by git" + (", with changes that are not committed" if rel in changed else "")
         elif rel in tracked:
-            held = "held by git"
+            held = "staged and never committed"
         else:
             held = "ignored by git" if _git(["check-ignore", "-q", rel], project) is not None else "not committed"
         out("%s: %s, %s" % (rel, _counted(len(lines), "line") if text is not None else "not UTF-8", held))
@@ -943,11 +962,16 @@ def _own_pages(project, kind, values, skill, out):
             continue
         for line in _difference(ours[rel][0], text, ours[rel][1]) if rel in ours else ["  the project's own"]:
             out(line)
+    for rel in sorted(set(ours) - set(pages)):
+        out("%s: ATRIO's page, not there" % rel)
     if not pages:
         out("none")
     standard = "/".join(COPY_DIR[:-1] + (STANDARD,))
     path = os.path.join(project, *standard.split("/"))
-    rec = _read_json(os.path.join(project, *COPY_DIR, RECORD))
+    record_path = os.path.join(project, *COPY_DIR, RECORD)
+    rec = _read_json(record_path)
+    if rec is None and os.path.lexists(record_path):
+        out("%s: the copy's record, %s, cannot be read" % (standard, RECORD))
     try:
         entry = own_standard(rec)
     except Stop:
@@ -960,59 +984,99 @@ def _own_pages(project, kind, values, skill, out):
         out("%s: changed, and the change is not recorded: `keep` records it" % standard)
 
 
-def _refused_files(project):
-    """What the merge tool would refuse at each merge: a sign in a file of `.claude/`, an instruction file or one that
-    the project's config adds to them, and an instruction file that it cannot take. By the merge tool's own rules."""
+def _merge_config(project):
+    """(the project's atrio.json as the merge tool reads it, why it refuses it). No file is no refusal: the set-up
+    writes one."""
     merge, atrio_paths = _unit("merge"), _paths()
-    config = _read_json(os.path.join(project, ".claude", "atrio.json"))
-    config = config if isinstance(config, dict) else {}
+    path = os.path.join(project, ".claude", "atrio.json")
+    if not os.path.lexists(path):
+        return {}, []
+    config = {}
+    try:
+        with open(path, encoding="utf-8-sig") as handle:
+            config = atrio_paths.parse_config(handle.read())
+        missing = [pattern for klass, patterns in merge.REQUIRED_PATTERNS.items() for pattern in patterns
+                   if pattern not in config["paths"][klass]]
+        why = ["it does not list %s" % ", ".join(missing)] if missing else []
+        merge.main_only_patterns(config)
+        merge.allowed_text(config)
+        merge.merge_settings(config)
+    except merge.Refusal as refusal:
+        return config, [".claude/atrio.json: " + "; ".join(refusal.reasons)]
+    except (atrio_paths.ConfigError, OSError, UnicodeError) as exc:
+        return config, [".claude/atrio.json: %s" % exc]
+    return config, [".claude/atrio.json: " + one for one in why]
+
+
+def _refused_data(rel, data, instruction, allowed):
+    """What the merge tool says of one file's bytes."""
+    merge = _unit("merge")
+    found = []
+    if instruction:
+        problem = merge.instruction_problem(data)  # what check_instruction_imports says of each file
+        if problem:
+            found.append("%s %s" % (rel, problem))
+    try:
+        text = data.decode("utf-8")
+    except UnicodeDecodeError:
+        return found if instruction else ["%s: not UTF-8" % rel]  # of an instruction file it is said above
+    counted = collections.Counter(char for _l, _c, char in merge.disallowed_characters(text, allowed))
+    return found + ["%s: U+%04X (%s), %s" % (rel, ord(char), unicodedata.name(char, "no name"),
+                                             _counted(number, "time")) for char, number in sorted(counted.items())]
+
+
+def _refused_files(project):
+    """What the merge tool would refuse at each merge: its config, a sign in a file of `.claude/`, an instruction file
+    or one that the config adds to them, a submodule among them, and an instruction file that it cannot take. By the
+    merge tool's own rules, of the file as it lies there and as git holds it."""
+    merge, atrio_paths = _unit("merge"), _paths()
+    config, found = _merge_config(project)
     classes = {name: [] for name in atrio_paths.CLASSES}
     for name, patterns in merge.REQUIRED_PATTERNS.items():
-        classes[name] = list(patterns)
-    try:
-        theirs = atrio_paths.parse_config(json.dumps(config))["paths"]
-        for name in classes:
-            if name in merge.REQUIRED_PATTERNS:
-                classes[name] += theirs[name]
-    except atrio_paths.ConfigError:
-        pass
-    found = []
+        classes[name] = list(patterns) + list(config.get("paths", {}).get(name, []))
     try:
         allowed = merge.allowed_text(config)
-    except merge.Refusal as refusal:
-        found.append(".claude/atrio.json: " + "; ".join(refusal.reasons))
+    except merge.Refusal:  # said above
         allowed = merge.allowed_text({})
-    listed = _git_list(project, "--cached", "--others", "--exclude-standard")
-    if listed is None:
+    others = _git_list(project, "--others", "--exclude-standard")
+    try:
+        index = merge.git(["ls-files", "-s", "-z"], project).stdout
+    except (merge.GitError, OSError):
+        others = None
+    if others is None:
         return found + ["git could not be asked for the files, so none was looked at"]
-    instructions = []
-    for rel in sorted(set(listed)):
+    held = {}
+    for entry in index.split(b"\0"):
+        meta, _, raw = entry.partition(b"\t")
+        if raw:
+            held[raw.decode("utf-8", "replace")] = meta.split()[:2]
+    looked, instructions = [], []
+    for rel in sorted(set(held) | set(others)):
+        instruction = rel.split("/")[-1].translate(merge._FOLD) in merge._INSTRUCTION_FILES
+        try:
+            klass = atrio_paths.classify(rel, {"paths": classes})
+        except atrio_paths.PathError:
+            klass = "governing"
+        if instruction or klass in merge.REQUIRED_PATTERNS:
+            looked.append((rel, instruction))
+            instructions += [rel] if instruction else []
+    blobs = merge.read_blobs(project, sorted({held[rel][1].decode("ascii") for rel, _i in looked if rel in held}))
+    for rel, instruction in looked:
+        mode, sha = held.get(rel, (None, None))
+        if mode == b"160000":
+            found.append("%s: a submodule, so not a regular file's contents" % rel)
+            continue
         path = os.path.join(project, *rel.split("/"))
-        if rel.split("/")[0] == ".worktrees" or not os.path.isfile(path) or os.path.islink(path):
-            continue
-        instruction = rel.split("/")[-1].lower() in merge._INSTRUCTION_FILES
-        if not instruction and atrio_paths.classify(rel, {"paths": classes}) not in merge.REQUIRED_PATTERNS:
-            continue
-        try:
-            with open(path, "rb") as handle:
-                data = handle.read()
-        except OSError:
-            found.append("%s: cannot be read" % rel)
-            continue
-        if instruction:
-            instructions.append(rel)
-            problem = merge.instruction_problem(data)  # what check_instruction_imports says of each file
-            if problem:
-                found.append("%s %s" % (rel, problem))
-        try:
-            text = data.decode("utf-8")
-        except UnicodeDecodeError:
-            if not instruction:  # else said above
-                found.append("%s: not UTF-8" % rel)
-            continue
-        counted = collections.Counter(char for _l, _c, char in merge.disallowed_characters(text, allowed))
-        found += ["%s: U+%04X (%s), %s" % (rel, ord(char), unicodedata.name(char, "no name"),
-                                           _counted(number, "time")) for char, number in sorted(counted.items())]
+        here = []
+        if os.path.isfile(path) and not os.path.islink(path):
+            try:
+                with open(path, "rb") as handle:
+                    here = _refused_data(rel, handle.read(), instruction, allowed)
+            except OSError:
+                here = ["%s: cannot be read" % rel]
+        data = blobs.get(sha.decode("ascii")) if sha else None
+        theirs = [] if data is None else _refused_data(rel, data, instruction, allowed)
+        found += here + [line + " (as git holds it)" for line in theirs if line not in here]
     try:  # by the attributes that git holds, as at a merge
         found += merge.check_instruction_attributes(project, [(rel.encode("utf-8"), None, None)
                                                               for rel in instructions])
@@ -1021,29 +1085,48 @@ def _refused_files(project):
     return found
 
 
+def _hooks_unread(project):
+    """The files of which no hook could be looked at: (the settings files, the pages)."""
+    settings = []
+    for rel in _SETTINGS_FILES:
+        path = os.path.join(project, *rel.split("/"))
+        data = _read_json(path)
+        if os.path.lexists(path) and not (isinstance(data, dict) and isinstance(data.get("hooks", {}), dict)):
+            settings.append(rel)
+    pages = [rel for rel in _files(project, ".claude/skills", "*/SKILL.md")
+             + _files(project, ".claude/agents", "**/*.md") if _page_text(project, rel) is None]
+    return settings, pages
+
+
 def _in_the_way(project, hooks, out):
     """The six things that stand in the way of a move, each with its reason."""
     out("== what stands in the way of a move")
     points = []
-    ignored = [rel for rel in role_page_files(project) if _git(["check-ignore", "-q", rel], project) is not None]
+    asked = _git_list(project) is not None
+    ignored = ["%s" % rel for rel in role_page_files(project)
+               if _git(["check-ignore", "-q", rel], project) is not None]
     points.append((1, ignored, "git ignores this role page, so git gives no way back"))
+    if not asked:
+        points.append((1, ["git could not be asked whether it ignores a role page"], "so none is called clean"))
     points.append((2, _refused_files(project),
                    "the merge tool checks this at each merge, so every merge would stop once the project is set up"))
     stop = ["hook %d, in %s" % (h["number"], h["file"]) for h in hooks if h["whose"] != "guard" and (
         h["file"] == ".claude/settings.json" and h["event"] == "PreToolUse"
         or h["file"].startswith((".claude/skills/", ".claude/agents/")))]
     for rel in _SETTINGS_FILES:
-        path = os.path.join(project, *rel.split("/"))
-        data = _read_json(path)
+        data = _read_json(os.path.join(project, *rel.split("/")))
         if isinstance(data, dict) and data.get("disableAllHooks") is True:
             stop.append("disableAllHooks, in %s" % rel)
-        elif data is None and os.path.lexists(path) and rel == ".claude/settings.json":
-            stop.append("%s cannot be read" % rel)
+    settings, pages = _hooks_unread(project)
+    stop += ["%s cannot be read" % rel for rel in settings if rel == ".claude/settings.json"]
     points.append((3, stop, "arm stops there"))
+    points.append((3, ["%s cannot be read" % rel for rel in pages], "no hook of it was looked at"))
     gauges = ["hook %d, in %s" % (h["number"], h["file"]) for h in hooks if not h["whose"]
               and isinstance(h["command"], str) and not _SHARED_GAUGE.search(h["command"])
               and (h["event"] == "PreCompact" or re.search(r"gauge|roleopt", h["command"], re.I))]
     points.append((4, gauges, "a gauge of its own: two must never run side by side"))
+    points.append((4, ["%s cannot be read" % rel for rel in settings if rel != ".claude/settings.json"],
+                   "no hook of it was looked at, so a gauge there would not be seen"))
     records = []
     try:
         branch = _paths().records_place(_read_json(os.path.join(project, ".claude", "atrio.json")))[0]
@@ -1053,9 +1136,12 @@ def _in_the_way(project, hooks, out):
         records.append("the records in .claude/atrio.json cannot be read (%s)" % exc)
     points.append((5, records, "the tickets' program refuses records on another branch"))
     listed = _git(["worktree", "list", "--porcelain"], project)
-    others = 0 if listed is None else sum(line.startswith("worktree ") for line in listed.split("\n")) - 1
-    points.append((6, ["%d other working cop%s" % (others, "y" if others == 1 else "ies")] if others > 0 else [],
-                   "each keeps the old pages"))
+    if listed is None:
+        points.append((6, ["git could not be asked for the working copies"], "so none is called clean"))
+    else:
+        others = sum(line.startswith("worktree ") for line in listed.split("\n")) - 1
+        points.append((6, ["%d other working cop%s" % (others, "y" if others == 1 else "ies")] if others else [],
+                       "each keeps the old pages"))
     for number, found, why in points:
         for one in found:
             out("%d. %s: %s" % (number, one, why))
@@ -1071,7 +1157,7 @@ def own(project, skill=HERE, out=print):
         try:
             values = role_values(project)
         except Stop:
-            pass  # drift names it as damaged
+            pass  # _own_settings says that it cannot be read
     hooks = project_hooks(project)
     _own_pages(project, kind, values, skill, out)
     _own_settings(project, values, hooks, out)

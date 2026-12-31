@@ -1619,12 +1619,44 @@ def a_hook_in_an_agent(root):
         "        - type: command\n          command: 'tidy'\n---\nx\n")
 
 
-def records_on_a_branch(root):
-    put(root, ".claude/atrio.json", json.dumps({"records": {"branch": "records", "path": "board"}}))
+def config(**more):
+    """A project's own atrio.json that the merge tool takes, changed by `more`."""
+    def write(root):
+        put(root, ".claude/atrio.json", json.dumps(dict(CONFIG, **more)))
+    return write
 
 
-def records_on_this_branch(root):
-    put(root, ".claude/atrio.json", json.dumps({"records": {"path": "board"}}))
+def more_paths(klass, pattern):
+    return dict(CONFIG["paths"], **{klass: CONFIG["paths"][klass] + [pattern]})
+
+
+records_on_a_branch = config(records={"branch": "records", "path": "board"})
+records_on_this_branch = config()
+ALLOWED = {"ranges": [["0020", "007E"]], "chars": ["000A", "00A7", "2026", "2192"], "cr_before_lf": True}
+
+
+def a_file(rel, data):
+    def write(root):
+        put(root, rel, "")
+        (root / rel).write_bytes(data)
+    return write
+
+
+DASHED = "a \u2014 b\n".encode("utf-8")
+
+
+def a_submodule(rel):
+    def write(root):
+        atrio_paths.run_git(["update-index", "--add", "--cacheinfo", "160000,%s,%s" % ("1" * 40, rel)],
+                            cwd=str(root), check=True, capture_output=True)
+        (root / rel).mkdir(parents=True)
+    return write
+
+
+def a_dash_that_only_git_still_holds(root):
+    a_dash_in_an_agent(root)
+    commit(root)
+    put(root, ".claude/agents/helper.md", "mended, not committed\n")
 
 
 def another_working_copy(root):
@@ -1648,6 +1680,22 @@ THE_SIX = [
      "hook 1"),
     (5, records_on_a_branch, records_on_this_branch, "records"),
     (6, another_working_copy, None, "1 other working copy"),
+    (3, a_file(".claude/settings.json", b"{"), settings_with(), ".claude/settings.json cannot be read"),
+    (3, settings_with(("PreToolUse", "Bash", "check-it")), local_with(("PreToolUse", "Bash", "check-it")), "hook 1"),
+    (4, a_file(".claude/settings.local.json", b"[]"), local_with(), ".claude/settings.local.json"),
+    (4, local_with(("PreCompact", None, "keep-notes")), local_with(("PreCompact", None, GAUGE_HOLD + " && true")),
+     "hook 1"),
+    (2, config(allowed_text={"ranges": []}), config(allowed_text=ALLOWED), "allowed_text"),
+    (2, a_file(".claude/notes.txt", b"caf\xe9\n"), a_file(".claude/notes.txt", b"cafe\n"),
+     ".claude/notes.txt: not UTF-8"),
+    (2, config(paths=more_paths("ceo_gated", "legal/**")), a_file("legal/terms.md", DASHED), "legal/terms.md: U+2014"),
+    (2, config(paths=more_paths("governing", "rules/**")), a_file("rules/one.md", DASHED), "rules/one.md: U+2014"),
+    (2, config(paths=dict(CONFIG["paths"], ceo_gated=[])), config(), "atrio.json: it does not list"),
+    (2, config(main_only="all"), config(main_only=[]), ".claude/atrio.json: "),
+    (2, config(integration_branch="issue/x"), config(integration_branch="trunk"), ".claude/atrio.json: "),
+    (2, a_file(".claude/atrio.json", b"{"), config(), ".claude/atrio.json: "),
+    (2, a_submodule(".claude/skills/shared"), a_submodule("vendor/shared"), ".claude/skills/shared: a submodule"),
+    (2, a_dash_that_only_git_still_holds, None, "U+2014 (EM DASH), 2 times (as git holds it)"),
 ]
 
 
@@ -1673,6 +1721,7 @@ def test_own_and_drift_write_nothing(theirs, harm):
         status = atrio_paths.run_git(["--no-optional-locks", "status", "--porcelain", "--ignored",
                                       "--untracked-files=all"], cwd=str(theirs), check=True, capture_output=True)
         return tree(theirs), status.stdout, (theirs / ".git" / "index").read_bytes()
+    os.utime(str(theirs / "src/notes.py"), (1, 1))  # a diff would want to write the index for this
     before = state()
     assert ad.main(["own", "--project", str(theirs)]) == 0
     ad.main(["drift", "--project", str(theirs)])
@@ -1833,7 +1882,8 @@ def test_keep_refuses_where_the_file_or_its_record_is_missing_or_ignored(ruled, 
     assert snapshot(ruled) == before
 
 
-BAD_OWN = [{}, [], {"STANDARD.md": {}}, {"STANDARD.md": {"date": "2030-01-05", "release": "short"}},
+BAD_OWN = [{}, [], {"STANDARD.md": {}},
+           {"STANDARD.md": {"date": "yesterday", "release": "a" * 64}}, {"STANDARD.md": {"date": "2030-01-05", "release": "short"}},
            {"STANDARD.md": {"date": 5, "release": "a" * 64}},
            {"merge.py": {"date": "2030-01-05", "release": "a" * 64}},
            {"STANDARD.md": {"date": "2030-01-05", "release": "a" * 64}, "merge.py": {}}]
@@ -2104,3 +2154,149 @@ def test_a_skill_with_no_standard_still_says_where_an_own_one_stands(ruled, tmp_
     ad.drift(str(ruled), skill=str(skill), out=out.append)
     assert any("another than the one it was made from" in line for line in out)
     assert out[1].startswith("this machine: ATRIO's words unknown")
+
+
+def test_records_that_cannot_be_read_are_named_for_the_tickets_too(theirs):
+    config(records={"path": 3})(theirs)
+    found = in_the_way(own(theirs))
+    assert "5. the records in .claude/atrio.json cannot be read" in found and "2. .claude/atrio.json: " in found
+
+
+def test_a_page_whose_hooks_cannot_be_read_is_said_under_point_3(theirs):
+    a_file(".claude/agents/latin.md", b"---\nhooks:\n\xe9\n---\n")(theirs)
+    assert "3. .claude/agents/latin.md cannot be read" in in_the_way(own(theirs))
+
+
+def test_what_own_cannot_read_it_says(theirs, monkeypatch):
+    a_dash_in_an_agent(theirs)
+    real = open
+
+    def deny(path, *args, **kwargs):
+        if str(path).replace(os.sep, "/").endswith(".claude/agents/helper.md"):
+            raise PermissionError("no")
+        return real(path, *args, **kwargs)
+    monkeypatch.setattr("builtins.open", deny)
+    assert "2. .claude/agents/helper.md: cannot be read" in in_the_way(own(theirs))
+
+
+def test_where_git_cannot_be_asked_own_says_so_and_calls_nothing_clean(theirs, monkeypatch):
+    merge = ad._unit("merge")
+
+    def no_git(*_args, **_kwargs):
+        raise merge.GitError("no git")
+    monkeypatch.setattr(merge, "git", no_git)
+    monkeypatch.setattr(ad, "_git", lambda *_args: None)
+    text = own(theirs)
+    assert ".claude/agents/helper.md: 2 lines, git could not be asked" in text
+    found = in_the_way(text)
+    for number, words in ((1, "ignores"), (2, "files"), (6, "working copies")):
+        assert re.search(r"^%d\. git could not be asked.*%s" % (number, words), found, re.M), (number, found)
+    assert "none of the six" not in found
+    assert ad.drift(str(theirs), out=quiet) is False  # no copy here: the kind is said all the same
+
+
+def test_attributes_that_git_cannot_give_are_said(theirs, monkeypatch):
+    merge = ad._unit("merge")
+
+    def broken(*_args):
+        raise merge.GitError("unreadable")
+    monkeypatch.setattr(merge, "check_instruction_attributes", broken)
+    put(theirs, "CLAUDE.md", "Rules.\n")
+    assert "2. git could not be asked for the attributes" in in_the_way(own(theirs))
+
+
+def test_a_page_is_held_by_git_only_as_far_as_git_holds_it(theirs):
+    put(theirs, ".claude/agents/staged.md", "x\n")
+    atrio_paths.run_git(["add", ".claude/agents/staged.md"], cwd=str(theirs), check=True, capture_output=True)
+    put(theirs, ".claude/agents/helper.md", "changed\n")
+    text = own(theirs)
+    assert ".claude/agents/staged.md: 1 line, staged and never committed" in text
+    assert ".claude/agents/helper.md: 1 line, held by git, with changes that are not committed" in text
+    assert ".claude/skills/p-cto/SKILL.md: 2 lines, held by git\n" in text
+
+
+def test_a_project_with_no_commit_holds_no_page_in_git(bare):
+    put(bare, ".claude/agents/one.md", "x\n")
+    atrio_paths.run_git(["add", "-A"], cwd=str(bare), check=True, capture_output=True)
+    assert ".claude/agents/one.md: 1 line, staged and never committed" in own(bare)
+
+
+def test_a_heading_is_no_line_of_a_fence_or_of_the_frontmatter(theirs):
+    put(theirs, ".claude/agents/helper.md", "---\n# a comment\nname: helper\n---\n# One\n```\n# in a fence\n```\n## Two\n")
+    assert "  headings: One; Two\n" in own(theirs)
+
+
+def test_on_2_10_a_page_that_is_gone_or_unreadable_is_said(demo):
+    roles(demo)
+    (demo / ".claude/agents/demo-worker.md").unlink()
+    (demo / ".claude/agents/demo-reviewer.md").write_bytes(b"\xe9\n")
+    put(demo, ".claude/agents/ours.md", "Ours.\n")
+    text = own(demo)
+    assert ".claude/agents/demo-worker.md: ATRIO's page, not there" in text
+    assert ".claude/agents/demo-reviewer.md: not UTF-8, " in text
+    assert "  the project's own" in page_of(text, ".claude/agents/ours.md")
+
+
+def test_settings_of_atrio_and_a_values_file_that_are_damaged_are_called_so(theirs):
+    put(theirs, ".claude/atrio.json", "[]")
+    put(theirs, ".claude/atrio/roles.json", "{")
+    text = own(theirs)
+    assert ".claude/atrio.json: cannot be read" in text
+    assert ".claude/atrio/roles.json: cannot be read" in text and "no values file" not in text
+
+
+def test_the_hooks_of_a_settings_file_that_cannot_be_read_are_not_called_none(theirs):
+    put(theirs, ".claude/settings.local.json", "{")
+    assert ".claude/settings.local.json: cannot be read" in part(own(theirs), "settings")
+
+
+def test_own_says_a_change_of_the_standard_that_nobody_recorded(ruled):
+    change(ruled)
+    assert ".claude/atrio/STANDARD.md: changed, and the change is not recorded" in part(own(ruled), "pages")
+    keep(ruled)
+    assert "not recorded" not in own(ruled)
+    put(ruled, RECORD_FILE, "{")
+    assert ".claude/atrio/STANDARD.md: the copy's record, upstream.json, cannot be read" in own(ruled)
+    put(ruled, RECORD_FILE, json.dumps({"own": 1}))
+    assert "the record of the project's own standard can't be read" in own(ruled)
+
+
+def test_the_gauges_commands_are_those_of_its_own_page():
+    """One home: the two commands stand in skills/compaction-roleopt/SKILL.md, and `own` knows them by that text."""
+    page = (HERE.parent / "compaction-roleopt" / "SKILL.md").read_text(encoding="utf-8")
+    commands = [line.strip() for line in page.splitlines() if line.strip().startswith('p="<PY>"; [ -x "$p" ]')]
+    assert len(commands) == 2
+    modes = set(re.findall(r"mode `([a-z-]+)", page))
+    assert {"prompt", "stop", "pre-compact"} <= modes
+    for command in commands:
+        for path in ("/opt/claude/skills/compaction-roleopt", r"C:\Users\x\.claude\atrio\gauge"):
+            for mode in modes if "<mode>" in command else [""]:
+                filled = command.replace("<PY>", "/opt/py").replace("<absolute path of roleopt_gauge.py>",
+                                                                  path + "/roleopt_gauge.py").replace("<mode>", mode)
+                assert ad._GAUGE_COMMAND.fullmatch(filled), filled
+
+
+def test_the_guards_commands_are_those_the_check_prints():
+    check = ad._unit("atrio_check")
+    for rel in (".claude/atrio/tools/atrio_guard.py", "tools/atrio_guard.py"):
+        for entry in ("session", "role demo-tl"):
+            assert ad._GUARD_COMMAND.fullmatch(check.HOOK % (rel, entry))
+
+
+@pytest.mark.parametrize("record", [{"files": {}, "rules": []}, {"files": {}, "rules": {}},
+                                    {"files": [], "rules": {"STANDARD.md": "a"}},
+                                    {"files": {}, "rules": {"STANDARD.md": 1}}, []])
+def test_keep_wants_a_record_of_the_standard(ruled, record):
+    change(ruled)
+    put(ruled, RECORD_FILE, json.dumps(record))
+    with pytest.raises(ad.Stop, match="does not record the standard"):
+        ad.keep(str(ruled), out=quiet)
+
+
+def test_drop_own_refuses_a_standard_that_git_does_not_track(ruled, tmp_path):
+    change(ruled)
+    atrio_paths.run_git(["rm", "-q", "--cached", STANDARD], cwd=str(ruled), check=True, capture_output=True)
+    commit_only = ["-c", "user.name=h", "-c", "user.email=h@example.com", "commit", "-q", "-m", "out"]
+    atrio_paths.run_git(commit_only, cwd=str(ruled), check=True, capture_output=True)
+    with pytest.raises(ad.Stop, match="commit it first"):
+        replace(ruled, HERE, drop_own=True)
