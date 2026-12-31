@@ -3,14 +3,15 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 08:49, T-18 is merged and built, T-49 is taken. Seat generation 4.
+Last event covered: 2026-12-31, 09:06, T-49 is built and with its two readers. Seat generation 4.
 
 ## In work
-- **T-49** (`board/tasks/TE-1/T-49.md`, 1 x 1, risky, design: last part of `docs/consults/T-18.md`). Worktree `.worktrees/T-49`, branch `issue/T-49` from `origin/main`. The line goes into both copies, before the first import of a neighbour (`merge.py`: `atrio_paths`; `premerge.py`: `merge`); the test into `tools/test_skill_copy.py`. The ticket's "not checked": `merge_github.py` has no start of its own and is not delivered.
-  - **Next:** the test, seen red; the line; one merge in a made-up project; two readers; the merge with `--on-github`.
+- **T-49** (`board/tasks/TE-1/T-49.md`, 1 x 1, risky). Worktree `.worktrees/T-49`, branch `issue/T-49`, pushed, head **e4e5e0fb3721b4032534b9ecdbb60c6998fa718c**. The test was red for exactly `merge.py` and `premerge.py`; one merge in a made-up project left nothing behind, and `__pycache__` without the line (`<scratch>/t49-new2`, `t49-old2`).
+  - *With its readers since 09:06:* `a194c252e4d37e7b9` (first), `a91a95bece3194160` (second, `fable`). The whole suite runs on GitHub only, because of the bench run.
+  - **Next:** record both answers; mends; the public check of the head green; the CTO's word; the merge with `--on-github`.
 - **While T-49 is with its readers or at GitHub, read T-41** and `docs/consults/T-41.md` (the CTO, 31 December), reading only. Seen so far: `drift` stops at its first line where a project has no copy of the tools, so the lines on the kind come before that point.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for (31 December).
-- **T-18 is merged** (8723d197, 31 December, 08:49) and built, not accepted yet. `<scratch>/t18-live` stays until it is. Its worktree goes once T-49 has one. Before anyone restarts VS Code, when all roles have saved: the CTO gives the moment, and names the one for the extension too.
+- **T-18 is merged** (8723d197, 31 December, 08:49) and built, not accepted yet. `<scratch>/t18-live` stays until it is. Its worktree is gone. Before anyone restarts VS Code, when all roles have saved: the CTO gives the moment, and names the one for the extension too.
 - **The CEO's orders of 30 December** (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`): after T-18 come T-49, T-50 (private: its text, and a habit of mine that holds until it is merged, `T-50-tl-habit.md`, lie in `<private>/team-engine/tickets/`; nothing of what it is about goes into a public line), T-41, T-42, T-38; no usage credits for any work; the second reader of risky tasks stays for good, the trial is over.
 - **The CTO's order, 27 December:** no merge without the CTO's word. A push of `board/` alone needs no asking: look at `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window).
 - T-46 is passed over: not full, and the extension's.
@@ -22,7 +23,7 @@ Last event covered: 2026-12-31, 08:49, T-18 is merged and built, T-49 is taken. 
   - PR 14's merge run; PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (its text must be corrected); PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; v2.8's final spend was never told.
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
 - **The PC, agreed with the bench TL and the CTO on 31 December.** From their START to their END: no whole test run and no live start of mine; a merge with `--on-github` and the tests of a place may run, and I note when, for their report. START was at 08:46, END comes by 13:47; the next run is from 22:00 to about 03:00. Whole runs lie between them.
-  - Tests of a place, with their times: none yet.
+  - The times of my tests until 09:04:42 are with the bench TL. No single run over two minutes: `test_known_skips.py`, `test_merge.py`, `test_premerge.py` and `test_atrio_adopt.py` as whole files are slow, GitHub runs them.
 
 ## Waiting for
 - From the CTO: the acceptance of T-18.
