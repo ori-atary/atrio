@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 10:55, T-41 is built (8734508e, not pushed); its worker makes two small additions. Seat generation 4.
+Last event covered: 2026-12-31, 11:09, T-41 is built, pushed and with both readers. Seat generation 4.
 
 ## In work
-- **T-41** (`board/tasks/TE-1/T-41.md`, 2 x 2, risky, design `docs/consults/T-41.md` to its last part). Worktree `.worktrees/T-41`, branch `issue/T-41`, head a80c3b2e, an empty commit whose message is the worker's plan; not pushed. Brief `<scratch>/t41-brief.md`, my answers at its end.
-  - *Built at 8734508e* by the worker (`aeff8124f491364f8`): its list held against the ticket, one gap found (an `@` import in an instruction file stops every merge too). Since 10:55 the worker adds that under point 2 of `own` and mends one line in `docs/adopting.md`. No failed round so far.
-  - **Next:** read the worker's list of what it did not build against the ticket and the design; push after the private search; two readers (the second on `fable`); the public check; **the CEO's go for `skills/atrio/SKILL.md` at the exact head, through the CTO**; the merge.
+- **T-41** (`board/tasks/TE-1/T-41.md`, 2 x 2, risky, design `docs/consults/T-41.md` to its last part). Worktree `.worktrees/T-41`, branch `issue/T-41`, pushed, head **a2f36d79686a6bb2c2e8c4466e0d200509d94ef5**. Worker `aeff8124f491364f8`, done, for the mends (it knows the place).
+  - *With its readers since 11:09:* `af1c5ac15f9044a07` (first), `a12f251f7a6ccd193` (second, `fable`). The whole suite runs on GitHub at this head. No failed round so far.
+  - **Next:** record both answers; one commit of mends; both look at it; the public check green; **then the CEO's go for `skills/atrio/SKILL.md` at the exact head, through the CTO**, with `wait T-41`, and T-50 is taken; after the go the merge. The passages of `SKILL.md`, old and new, stand in the diff 372e3730..head.
 - **T-18** (8723d197) **and T-49** (372e3730) are merged and built, not accepted yet. `<scratch>/t18-live` stays until T-18 is accepted.
 - **The order (the CTO, 31 December):** the bench TL's second run has been going since 09:32, to 14:32 at the latest. T-41 is built meanwhile; T-50's whole run and merge come after their END.
 - **T-50** is read: ticket and design privately under its number. Its whole run is here, not on GitHub, 14 to 32 minutes. The program lets a seat have one task in work, so it is taken when T-41 is built or has a line `waits:` (for the CEO's go); until then it is only prepared (`T-50-prep.md` beside its ticket).
