@@ -159,6 +159,8 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`T-42`](consults/T-42.md) | a project with roles, a board and a gauge of its own comes to 2.10 in one step, and one step takes it back | a design for the CTO, 2026-12-27; nothing built |
 | [`T-43`](consults/T-43.md) | a tapped "ship it" counts as the CEO's final word | a design for the CTO, 2026-12-26; built with T-29's program, switched on since 2026-12-30 |
 | [`T-51`](consults/T-51.md) | a plain session builds each risky task beside the team: who starts it, what it gets to see, who compares, what T-55 gets from it | a design for the CTO, 2026-12-31; its trial is T-42 |
+| [`T-52`](consults/T-52.md) | risky work gets faster: both readers at once, preparing while the design is written, the CEO hears first, a start without work of its own; which of three finds come along | a design for the CTO, 2026-12-31; nothing built |
+| [`T-51-T-52-words`](consults/T-51-T-52-words.md) | the new words of both tasks, old beside new, for the CEO's window | a draft, 2026-12-31; not in force |
 
 ## What is not here
 
