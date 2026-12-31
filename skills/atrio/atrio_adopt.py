@@ -515,7 +515,7 @@ OWN_REPOSITORY = "skills/atrio/STANDARD.md"  # only ATRIO's own repository holds
 TOLD = {
     "on 2.10": "nothing to move.",
     "on old ATRIO words": "stay on the release you have: the move to 2.10 is not built yet (ATRIO's task T-35).",
-    "with roles of its own": "it can be brought over once that is built (ATRIO's task T-42): not yet.",
+    "with roles of its own": "it can be brought over on your word (section \"A project with roles of its own\" of /atrio).",
     "a mix": "it is not moved: put right what is named, or leave the project on what it has.",
     "without a trio": "/atrio sets it up. Has it roles under other names, say so.",
 }
@@ -642,7 +642,8 @@ _SETTINGS_FILES = (".claude/settings.json", ".claude/settings.local.json")
 
 
 def _hooks_of_settings(data):
-    """[(place, event, matcher, type, command)] of a settings file's `hooks`."""
+    """[(place, event, matcher, type, command, whole)] of a settings file's `hooks`; `whole` is all of the entry but
+    its place: the event, its group but the group's other hooks, and the hook."""
     events = data.get("hooks") if isinstance(data, dict) else None
     found = []
     for event, groups in (events.items() if isinstance(events, dict) else []):
@@ -650,9 +651,10 @@ def _hooks_of_settings(data):
             entries = group.get("hooks") if isinstance(group, dict) else None
             for number, entry in enumerate(entries if isinstance(entries, list) else [None], 1):
                 entry = entry if isinstance(entry, dict) else {}
+                rest = {k: v for k, v in group.items() if k != "hooks"} if isinstance(group, dict) else group
                 found.append(("%s, group %d, hook %d" % (event, at, number), event,
                               group.get("matcher") if isinstance(group, dict) else None,
-                              entry.get("type", "command"), entry.get("command")))
+                              entry.get("type", "command"), entry.get("command"), [event, rest, entry]))
     return found
 
 
@@ -662,11 +664,11 @@ def settings_hooks(project):
     hooks = []
     for rel in _SETTINGS_FILES:
         data = _read_json(os.path.join(project, *rel.split("/")))
-        for place, event, matcher, kind, command in _hooks_of_settings(data):
+        for place, event, matcher, kind, command, whole in _hooks_of_settings(data):
             text = command if isinstance(command, str) else ""
             whose = "guard" if _GUARD_COMMAND.fullmatch(text) else "gauge" if _GAUGE_COMMAND.fullmatch(text) else None
             hooks.append({"number": len(hooks) + 1, "file": rel, "place": place, "event": event, "matcher": matcher,
-                          "type": kind, "text": text, "whose": whose})
+                          "type": kind, "text": text, "whose": whose, "whole": whole})
     return hooks
 
 
@@ -827,14 +829,28 @@ def _held_by_git(project, pages):
     return said
 
 
+def handover_pages(project):
+    """The pages with which a role hands over: a skill named after a role, with `-oldtonew`."""
+    return [rel for rel in _files(project, ".claude/skills", "*/SKILL.md")
+            if rel.split("/")[-2].endswith("-oldtonew") and _is_role(rel.split("/")[-2][:-len("-oldtonew")])]
+
+
+def page_files(project):
+    """The pages that are the project's own to sort: role pages, handover pages, agents and commands."""
+    return sorted(set(role_page_files(project) + handover_pages(project) + _files(project, ".claude/agents", "**/*.md")
+                      + _files(project, ".claude/commands", "**/*.md")))
+
+
+def hooks_word_lines(text):
+    """The numbers of the lines on which the word `hooks:` stands, everywhere in the page: where its header ends is
+    not guessed here."""
+    return sorted({text.count("\n", 0, found.start()) + 1 for found in re.finditer(r"\bhooks[\"']?\s*:", text)})
+
+
 def _own_pages(project, kind, values, skill, out):
     out("== pages")
     out("Only the numbers of lines are shown, never a line: it may hold a secret. Open the page there.")
-    roles_there = role_page_files(project)
-    handover = [rel for rel in _files(project, ".claude/skills", "*/SKILL.md")
-                if rel.split("/")[-2].endswith("-oldtonew") and _is_role(rel.split("/")[-2][:-len("-oldtonew")])]
-    pages = sorted(set(roles_there + handover + _files(project, ".claude/agents", "**/*.md")
-                       + _files(project, ".claude/commands", "**/*.md")))
+    pages = page_files(project)
     held = _held_by_git(project, pages)
     ours = {}
     if kind == "on 2.10":
@@ -851,8 +867,7 @@ def _own_pages(project, kind, values, skill, out):
                             "git could not be asked" if held is None else held[rel]))
         if text is None:
             continue
-        # everywhere in the page: where its header ends is not guessed here
-        word = sorted({text.count("\n", 0, found.start()) + 1 for found in re.finditer(r"\bhooks[\"']?\s*:", text)})
+        word = hooks_word_lines(text)
         if word:
             out("  the word `hooks:` stands on %s" % _numbers(word))
         if kind == "on 2.10" and rel not in ours:
@@ -1065,6 +1080,17 @@ def _stops_arm(project, hooks, unread):
     return stop
 
 
+def own_gauges(hooks):
+    """The hooks of `settings_hooks` that may be a gauge of the project's own."""
+    found = []
+    for hook in hooks:
+        text = _SHARED_GAUGE.sub("", _GAUGE_COMMAND.sub("", hook["text"]))
+        before = hook["event"] == "PreCompact" and text == hook["text"]
+        if not hook["whose"] and (before or re.search(r"gauge|roleopt", text, re.I)):
+            found.append(hook)
+    return found
+
+
 def _in_the_way(project, hooks, out):
     """The six things that stand in the way of a move, each with its reason."""
     out("== what stands in the way of a move")
@@ -1079,12 +1105,7 @@ def _in_the_way(project, hooks, out):
     settings, pages = _hooks_unread(project)
     points.append((3, _stops_arm(project, hooks, settings), "arm stops there"))
     points.append((3, ["%s cannot be read" % rel for rel in pages], "no hook of it was looked at"))
-    gauges = []
-    for hook in hooks:
-        text = _SHARED_GAUGE.sub("", _GAUGE_COMMAND.sub("", hook["text"]))
-        before = hook["event"] == "PreCompact" and text == hook["text"]
-        if not hook["whose"] and (before or re.search(r"gauge|roleopt", text, re.I)):
-            gauges.append("hook %d, in %s" % (hook["number"], hook["file"]))
+    gauges = ["hook %d, in %s" % (hook["number"], hook["file"]) for hook in own_gauges(hooks)]
     points.append((4, gauges, "a gauge of its own: two must never run side by side"))
     points.append((4, ["%s cannot be read" % rel for rel in settings if rel != ".claude/settings.json"],
                    "no hook of it was looked at, so a gauge there would not be seen"))
@@ -1769,15 +1790,16 @@ def write_all(changes, what="a hook file"):
             "these could not be put back, restore them by hand: " + ", ".join(lost)))
 
 
-def _check(project, *option, out=print):
-    interpreter = os.environ.get("ATRIO_PY")
+def _check(project, *option, out=print, env=None):
+    """`env`, where given, is what the check runs with in place of this window's environment."""
+    interpreter = (os.environ if env is None else env).get("ATRIO_PY")
     if not interpreter:
         raise Stop("ATRIO_PY is not set in this window. Every hook runs \"$ATRIO_PY\", so arming now would lock "
                    "the project out: set it in .claude/settings.local.json's env block, reopen the window, run again")
     script = os.path.join(project, *COPY_DIR + ("atrio_check.py",))
     try:
         done = subprocess.run([interpreter, "-I", script, "--project", project] + list(option),
-                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=CHECK_TIMEOUT)
+                              env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=CHECK_TIMEOUT)
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise Stop("the check could not run: %s" % exc)
     text = done.stdout.decode("utf-8", "replace")

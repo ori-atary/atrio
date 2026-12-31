@@ -1,0 +1,755 @@
+"""A project with roles of its own comes to 2.10 (ticket T-42; design docs/consults/T-42.md).
+
+    python -I <this skill's folder>/atrio_bring.py start --branch NAME [--project DIR]
+    python -I <this skill's folder>/atrio_bring.py in    [--project DIR]
+    python -I <this skill's folder>/atrio_bring.py back  [--project DIR]
+
+The new state is built and checked in a git working copy of its own, beside the project, on the branch `atrio-move`.
+This program does what must not go wrong; the window sorts with the CEO what no program can judge.
+
+  start  changes no file of the project. It goes on only for a project "with roles of its own" (`atrio_adopt.py
+         drift`), clean, on the branch NAME that ATRIO will work on, with no move open. It saves what git does not hold
+         under `.claude/` in `atrio/moves/<project>-<date>/` of the config folder, makes the working copy, and writes
+         `move.json` there: one entry for each old page and each hook line of the settings files, all without an
+         answer. The window writes each answer: "goes", "stays", or "stays, no gauge" for a page or a hook that the
+         CEO has opened and found to be no gauge. A role page always goes.
+  in     takes the working copy's one commit into the project (`merge --ff-only`), removes the old pages that git does
+         not hold, and replaces `.claude/settings.local.json` whole, in this order: the old gauge goes before ATRIO's
+         comes. Broken off, the same command finishes. It stops, with nothing changed, at anything that does not fit.
+  back   gives the old state again, before use and after: the local settings, one commit that undoes the move, the
+         saved files, and our seat files go. Under `.claude/` the old state wins; a board that was used stays whole,
+         and so does a new page of docs that was changed. Broken off, the same command finishes.
+
+`in` and `back` are typed in a terminal with every session of the project closed: a session with half the state would
+refuse its own calls. No value of a settings file, of a hook or of a page is printed: names, numbers and places only.
+
+Exit codes: 0 done, 1 stopped, 2 usage error. Standard library only.
+"""
+import argparse
+import collections
+import datetime
+import hashlib
+import json
+import os
+import shutil
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+HERE = os.path.dirname(os.path.realpath(os.path.abspath(__file__)))
+sys.path.insert(0, HERE)
+import atrio_adopt as ad  # noqa: E402
+
+Stop = ad.Stop
+MOVE_BRANCH = "atrio-move"
+LOCAL = ".claude/settings.local.json"
+SEATS = ".claude/atrio/seats"
+GAUGE = os.path.join(os.path.dirname(HERE), "compaction-roleopt", "roleopt_gauge.py")
+ANSWERS = ("goes", "stays", "stays, no gauge")
+PROGRAMS = (".py", ".sh", ".ps1", ".js", ".cjs", ".mjs", ".ts", ".bat", ".cmd")
+SETTINGS = (".claude/settings.json", LOCAL, ".claude/atrio.json", ".claude/roleopt.json")
+# the programs of ATRIO that a project may have compiled, from before they stopped doing so
+COMPILED = tuple(name[:-3] for name in ad.UNIT if name != "merge.py") + ("roleopt_gauge", "atrio_adopt", "atrio_bring")
+UNDO_MESSAGE = "Take back the move to ATRIO 2.10"
+
+
+# ------------------------------------------------------------------------------------------------ files and git
+
+def _git(where, *args, data=None):
+    done = ad._paths().run_git(list(args), cwd=where, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if done.returncode:
+        raise Stop("git %s failed in %s: %s" % (args[0], where,
+                                                 done.stderr.decode("utf-8", "replace").strip()[:600]))
+    return done.stdout
+
+
+def _line(where, *args):
+    return _git(where, *args).decode("utf-8", "replace").strip()
+
+
+def _holds(where, *args):
+    """git's answer to a question that it gives by its exit code."""
+    return ad._paths().run_git(list(args), cwd=where, stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode == 0
+
+
+def _tree(where, commit):
+    """{path: (mode, object id)} of a commit."""
+    found = {}
+    for entry in _git(where, "ls-tree", "-r", "-z", "--full-tree", commit).split(b"\0"):
+        meta, _, raw = entry.partition(b"\t")
+        if raw:
+            mode, _kind, sha = meta.decode("ascii").split()
+            found[raw.decode("utf-8", "surrogateescape")] = (mode, sha)
+    return found
+
+
+def _at(root, rel):
+    return os.path.join(root, *rel.split("/"))
+
+
+def _read(path):
+    """The file's bytes, or None where there is no file."""
+    try:
+        with open(path, "rb") as handle:
+            return handle.read()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+
+
+def _write(path, data):
+    ad._unit("atrio_asks")._write(path, data)
+
+
+def _sha(data):
+    return None if data is None else hashlib.sha256(data).hexdigest()
+
+
+def _dirty(project):
+    """The paths that git calls changed or new."""
+    listed = _git(project, "status", "--porcelain", "-z", "--no-renames", "--untracked-files=all")
+    return [entry[3:].decode("utf-8", "surrogateescape") for entry in listed.split(b"\0") if entry]
+
+
+def _tracked(project):
+    return set(ad._git_list(project) or [])
+
+
+def _prune(project, rel):
+    """Take away the folders above `rel` that are empty now, up to `.claude`."""
+    parts = rel.split("/")[:-1]
+    while len(parts) > 1:
+        try:
+            os.rmdir(os.path.join(project, *parts))
+        except OSError:
+            return
+        parts.pop()
+
+
+# ------------------------------------------------------------------------------------------------- the move's record
+
+def _moves():
+    return os.path.join(ad.config_dir(), "atrio", "moves")
+
+
+def _same_place(a, b):
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
+def open_move(project):
+    """The record of this project's move that is not closed, or None."""
+    found = []
+    for name in sorted(os.listdir(_moves())) if os.path.isdir(_moves()) else []:
+        folder = os.path.join(_moves(), name)
+        state = ad._read_json(os.path.join(folder, "move.json"))
+        if isinstance(state, dict) and state.get("state") != "closed" and _same_place(state["project"], project):
+            found.append(dict(state, folder=folder))
+        elif state is None and os.path.lexists(os.path.join(folder, "move.json")):
+            raise Stop("%s cannot be read: mend it by hand" % os.path.join(folder, "move.json"))
+    return max(found, key=lambda s: s["made"]) if found else None
+
+
+def save(state):
+    data = {key: value for key, value in state.items() if key != "folder"}
+    _write(os.path.join(state["folder"], "move.json"), (json.dumps(data, indent=2) + "\n").encode("utf-8"))
+
+
+def _saved_path(state, rel):
+    return os.path.join(state["folder"], "files", *rel.split("/"))
+
+
+def _keep_aside(state, rel, data):
+    """Save a present file before it is written over; an earlier one of its name stays."""
+    number = 1
+    while os.path.lexists(os.path.join(state["folder"], "later", str(number), *rel.split("/"))):
+        number += 1
+    _write(os.path.join(state["folder"], "later", str(number), *rel.split("/")), data)
+
+
+def _save_file(state, rel):
+    data = _read(_at(state["project"], rel))
+    _write(_saved_path(state, rel), data)
+    state["saved"].append({"path": rel, "sha256": _sha(data)})
+
+
+# ------------------------------------------------------------------------------------------------------------ start
+
+def _hook_hash(hook):
+    return hashlib.sha256(json.dumps(hook["whole"], sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _sorted_pages(project):
+    """{page: the lines with `hooks:`, None where it cannot be read} of every page that needs an answer."""
+    pages = {}
+    own = set(ad.page_files(project))
+    for rel in sorted(own | set(ad._files(project, ".claude/skills", "*/SKILL.md"))):
+        text = ad._page_text(project, rel)
+        lines = None if text is None else ad.hooks_word_lines(text)
+        if rel in own or lines is None or lines:
+            pages[rel] = lines
+    return pages
+
+
+def _entries(project):
+    entries = []
+    roles = set(ad.role_page_files(project) + ad.handover_pages(project))
+    for rel, lines in _sorted_pages(project).items():
+        entries.append({"kind": "page", "file": rel, "role": rel in roles, "hooks": lines,
+                        "sha256": _sha(_read(_at(project, rel)))})
+    hooks = ad.settings_hooks(project)
+    gauges = {hook["number"] for hook in ad.own_gauges(hooks)}
+    for hook in hooks:
+        entries.append({"kind": "hook", "file": hook["file"], "place": hook["place"], "whose": hook["whose"],
+                        "gauge": hook["number"] in gauges, "hash": _hook_hash(hook)})
+    return [dict(entry, id=number, answer=None) for number, entry in enumerate(entries, 1)]
+
+
+def _to_save(project):
+    """The files under `.claude/` that git does not hold and that the move may take: pages, agents, commands, programs
+    and settings."""
+    tracked, found = _tracked(project), set(ad.page_files(project))
+    commands = [hook["text"].replace("\\", "/") for hook in ad.settings_hooks(project)]
+    for base, folders, names in os.walk(os.path.join(project, ".claude")):
+        here = os.path.relpath(base, project).replace(os.sep, "/")
+        folders[:] = [f for f in folders if f not in ("worktrees", "__pycache__") and here + "/" + f != SEATS
+                      and not os.path.exists(os.path.join(base, f, ".git"))]
+        for name in names:
+            rel = here + "/" + name
+            if (rel.split("/")[1] in ("skills", "agents", "commands") or name.lower().endswith(PROGRAMS)
+                    or rel in SETTINGS or any(rel in command for command in commands)):
+                found.add(rel)
+    return sorted(rel for rel in found - tracked if os.path.isfile(_at(project, rel)))
+
+
+def _compiled(project):
+    """The compiled files of ATRIO's programs that git holds: each holds a path of the machine it was made on."""
+    found = []
+    for rel in sorted(_tracked(project)):
+        parts = rel.split("/")
+        if "__pycache__" in parts and rel.endswith(".pyc") and (
+                parts[-1].split(".")[0] in COMPILED or rel.startswith(".claude/atrio/")):
+            found.append(rel)
+    return found
+
+
+def _entry_line(entry):
+    if entry["kind"] == "page":
+        line = "  %d. page %s" % (entry["id"], entry["file"])
+        if entry["role"]:
+            line += " (a role page: it goes)"
+        if entry["hooks"] is None:
+            return line + ": not UTF-8, open it"
+        return line + (": `hooks:` on %s" % ad._numbers(entry["hooks"]) if entry["hooks"] else "")
+    line = "  %d. hook in %s, %s" % (entry["id"], entry["file"], entry["place"])
+    if entry["whose"]:
+        return line + ": the %s's of ATRIO" % entry["whose"]
+    return line + (": may be a gauge" if entry["gauge"] else "")
+
+
+def start(project, branch, out=print):
+    project = os.path.realpath(project)
+    kind, why = ad.project_kind(project)
+    if kind != "with roles of its own":
+        raise Stop("this project is %s (%s); this command brings over one with roles of its own only" % (kind, why))
+    state = open_move(project)
+    if state and state["state"] != "in":
+        raise Stop("a move is open for this project (%s): `in` finishes it, `back` ends it" % state["folder"])
+    head = _line(project, "rev-parse", "HEAD")
+    here = _line(project, "rev-parse", "--abbrev-ref", "HEAD")
+    if here != branch:
+        raise Stop("the project stands on %s, not on %s, the branch ATRIO is to work on; check that one out" % (
+            here, branch))
+    dirty = _dirty(project)
+    if dirty:
+        raise Stop("the checkout is not clean: %s; commit or remove these first" % ", ".join(dirty))
+    copy = "%s-%s" % (project, MOVE_BRANCH)
+    if os.path.lexists(copy) or _holds(project, "rev-parse", "--verify", "-q", "refs/heads/" + MOVE_BRANCH):
+        raise Stop("the folder %s or the branch %s is there already, from an earlier move: look at it, then remove it "
+                   "with `git worktree remove` and `git branch -D %s`" % (copy, MOVE_BRANCH, MOVE_BRANCH))
+    unread = ad._hooks_unread(project)[0]
+    if unread:
+        raise Stop("the hooks of %s cannot be read, so none of them could be asked for" % ", ".join(unread))
+    compiled = _compiled(project)
+    if compiled:
+        out("git holds compiled files of ATRIO's programs, each with a path of the machine it was made on; take them "
+            "out in the working copy: %s" % ", ".join(compiled))
+
+    today = datetime.date.today().isoformat()
+    name = "%s-%s" % (os.path.basename(project), today)
+    folder, number = os.path.join(_moves(), name), 1
+    while os.path.lexists(folder):
+        number += 1
+        folder = os.path.join(_moves(), "%s-%d" % (name, number))
+    os.makedirs(folder)
+    state = {"folder": folder, "project": project, "copy": copy, "branch": branch, "old": head, "state": "open",
+             "made": datetime.datetime.now().isoformat(),
+             "had_seats": os.path.isdir(_at(project, SEATS)), "saved": [], "kept": []}
+    for rel in _to_save(project):
+        _save_file(state, rel)
+    _git(project, "worktree", "add", "-q", "-b", MOVE_BRANCH, copy, "HEAD")
+    local = _read(_at(project, LOCAL))
+    if local is not None and LOCAL not in _tracked(project):
+        _write(_at(copy, LOCAL), local)  # `in` replaces the file whole: what the project has there must be in it
+    state["entries"] = _entries(project)
+    save(state)
+    out("saved      %d files that git does not hold, in %s (it may hold secrets: only the CEO deletes it)"
+        % (len(state["saved"]), folder))
+    out("made       the working copy %s, on the branch %s" % (copy, MOVE_BRANCH))
+    out('each entry gets its "answer" in %s: "goes", "stays", or "stays, no gauge" for one that may be a gauge and '
+        "was opened and found to be none" % os.path.join(folder, "move.json"))
+    for entry in state["entries"]:
+        out(_entry_line(entry))
+
+
+# --------------------------------------------------------------------------------------------------------------- in
+
+def _in_a_session(command, project):
+    if not os.environ.get("CLAUDECODE"):
+        return
+    line = '"%s" -I "%s" %s --project "%s"' % (sys.executable, os.path.join(HERE, "atrio_bring.py"), command, project)
+    raise Stop("`%s` does not run inside a session: a session with half of the new state would refuse its own calls. "
+               "Close every window of this project, then type this in a terminal%s:\n  %s"
+               % (command, " (in PowerShell with `& ` before it)" if os.name == "nt" else "", line))
+
+
+def _gone(entry):
+    return entry["answer"] == "goes"
+
+
+def _check_answers(state):
+    for entry in state["entries"]:
+        line, answer = _entry_line(entry).strip(), entry["answer"]
+        if answer not in ANSWERS:
+            raise Stop("this entry has no answer: %s" % line)
+        if entry["kind"] == "page" and entry["role"] and answer != "goes":
+            raise Stop("a role page always goes: %s" % line)
+        flagged = entry["hooks"] != [] if entry["kind"] == "page" else entry["gauge"]
+        if answer == "stays" and flagged:
+            raise Stop('%s. It stays only as "stays, no gauge", after the CEO has opened it%s' % (
+                line, "" if entry["kind"] == "page" else " in the file"))
+
+
+def _check_saved(state):
+    for saved in state["saved"]:
+        now, kept = _read(_at(state["project"], saved["path"])), _read(_saved_path(state, saved["path"]))
+        if _sha(now) != saved["sha256"] or _sha(kept) != saved["sha256"]:
+            raise Stop("%s changed since it was saved: `back` ends this move, then start anew" % saved["path"])
+
+
+def _check_entries(state):
+    """What the project holds now is what the answers were given for."""
+    project = state["project"]
+    known = {e["file"]: e["sha256"] for e in state["entries"] if e["kind"] == "page"}
+    for rel in _sorted_pages(project):
+        if rel not in known:
+            raise Stop("%s has no entry: it came after `start`; `back` ends this move, then start anew" % rel)
+    for rel, sha in known.items():
+        if _sha(_read(_at(project, rel))) != sha:
+            raise Stop("%s changed since `start`; `back` ends this move, then start anew" % rel)
+    then = collections.Counter((e["file"], e["hash"]) for e in state["entries"] if e["kind"] == "hook")
+    if then != collections.Counter((h["file"], _hook_hash(h)) for h in ad.settings_hooks(project)):
+        raise Stop("the hooks of the settings files are not those that `start` saw; `back` ends this move, then start "
+                   "anew")
+
+
+def _check_hooks(state, hooks):
+    """The copy's hook lines follow the answers, by each whole entry and how often it stands there."""
+    there = collections.Counter((h["file"], _hook_hash(h)) for h in hooks)
+    stays = collections.Counter((e["file"], e["hash"]) for e in state["entries"]
+                                if e["kind"] == "hook" and not _gone(e))
+    for entry in state["entries"]:
+        if entry["kind"] != "hook":
+            continue
+        key, line = (entry["file"], entry["hash"]), _entry_line(entry).strip()
+        if there[key] < stays[key]:
+            raise Stop("a hook line is gone, and was not answered `goes`: %s" % line)
+        if there[key] > stays[key] and not entry["whose"]:  # ATRIO's own may be written anew as it was
+            raise Stop("a hook line that was answered `goes` is still there in the working copy: %s" % line)
+    allowed = {(e["file"], e["hash"]) for e in state["entries"] if e["kind"] == "hook" and e["answer"] == "stays, no gauge"}
+    for hook in ad.own_gauges(hooks):
+        if (hook["file"], _hook_hash(hook)) not in allowed:
+            raise Stop("an old gauge is still there in the working copy: %s, %s; two must never run side by side"
+                       % (hook["file"], hook["place"]))
+
+
+def _behind_a_link(project, rel):
+    """`project` is a real path: where the page's real place is another one, a link or a junction lies on the way."""
+    path = os.path.normpath(_at(project, rel))
+    return os.path.normcase(os.path.realpath(path)) != os.path.normcase(path)
+
+
+def _check_pages(state, new_tree):
+    project = state["project"]
+    for entry in state["entries"]:
+        if entry["kind"] != "page" or not _gone(entry):
+            continue
+        rel = entry["file"]
+        if rel in new_tree:
+            now = _read(_at(project, rel)) or b""
+            if _git(project, "cat-file", "blob", new_tree[rel][1]).replace(b"\r\n", b"\n") == now.replace(
+                    b"\r\n", b"\n"):
+                raise Stop("%s was answered `goes` and is still there in the working copy" % rel)
+        elif _behind_a_link(project, rel):
+            raise Stop("%s goes and lies behind a link, so removing it would reach outside the project: move it by "
+                       "hand, then start anew" % rel)
+
+
+def _check_gauge(copy, hooks):
+    misplaced = [h for h in hooks if h["whose"] == "gauge" and h["file"] != LOCAL]
+    if misplaced:
+        raise Stop("the gauge's entries stand in %s only, and one is in %s" % (LOCAL, misplaced[0]["file"]))
+    done = subprocess.run([sys.executable, "-I", GAUGE, "hooks", copy], stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, timeout=ad.CHECK_TIMEOUT)
+    if done.returncode:
+        raise Stop("the gauge's eight hook entries are not all there in the working copy: run /compaction-roleopt for "
+                   "it\n%s" % done.stdout.decode("utf-8", "replace").strip())
+
+
+def _check_setup(copy):
+    local = ad._read_json(_at(copy, LOCAL))
+    block = local.get("env") if isinstance(local, dict) else None
+    interpreter = (block or {}).get("ATRIO_PY") or os.environ.get("ATRIO_PY")
+    if not interpreter:
+        raise Stop("neither %s of the working copy nor this terminal sets ATRIO_PY: every hook of the guard would "
+                   "fail, and each window would be locked out" % LOCAL)
+    lines = []
+    code = ad._check(copy, out=lines.append, env=dict(os.environ, ATRIO_PY=interpreter))[0]
+    if code:
+        failed = [line for line in "\n".join(lines).split("\n") if line.startswith("FAIL")]
+        raise Stop("the setup check fails in the working copy:\n%s" % "\n".join(failed))
+
+
+def _check_board(state, head_tree, copy):
+    try:
+        values = ad.role_values(copy)
+    except Stop as stop:
+        raise Stop(getattr(stop, "named", None) or str(stop))
+    if values["integration_branch"] != state["branch"]:
+        raise Stop("the values of the working copy name another branch than %s, which the project stands on"
+                   % state["branch"])
+    board = ad._paths().records_place({"records": {"path": values["board"]}})[1]
+    if any(rel == board or rel.startswith(board + "/") for rel in head_tree) or os.path.lexists(
+            _at(state["project"], board)):
+        raise Stop("%s is there already: the new board gets a folder of its own, else old files and new ones mix"
+                   % board)
+
+
+def _checked(state):
+    """(the project's head, the copy's commit), or Stop with nothing changed."""
+    project, copy = state["project"], state["copy"]
+    dirty = _dirty(project)
+    if dirty:
+        raise Stop("the checkout is not clean: %s" % ", ".join(dirty))
+    if not os.path.isdir(copy) or _line(copy, "rev-parse", "--abbrev-ref", "HEAD") != MOVE_BRANCH:
+        raise Stop("the working copy %s is not there on the branch %s" % (copy, MOVE_BRANCH))
+    if _dirty(copy):
+        raise Stop("the working copy is not clean: %s" % ", ".join(_dirty(copy)))
+    head, new = _line(project, "rev-parse", "HEAD"), _line(copy, "rev-parse", "HEAD")
+    if _line(project, "rev-list", "--parents", "-n", "1", new).split()[1:] != [head]:
+        raise Stop("the working copy is not exactly one commit on top of the project's head; bring it there first")
+    _check_answers(state)
+    _check_saved(state)
+    _check_entries(state)
+    hooks = ad.settings_hooks(copy)
+    _check_hooks(state, hooks)
+    head_tree, new_tree = _tree(project, head), _tree(project, new)
+    _check_pages(state, new_tree)
+    _check_gauge(copy, hooks)
+    refused = ad._refused_files(copy)
+    if refused:
+        raise Stop("the merge tool would stop every merge at this:\n%s" % "\n".join(refused))
+    _check_board(state, head_tree, copy)
+    _check_setup(copy)
+    return head, new
+
+
+def take_commit(state, before, after):
+    """Bring the project's branch from `before` to `after`; git does the files."""
+    if _line(state["project"], "rev-parse", "HEAD") == before:
+        _git(state["project"], "merge", "--ff-only", "--quiet", after)
+
+
+def drop_old_pages(state):
+    """The old pages that git did not hold and that the new commit does not write over."""
+    project = state["project"]
+    held = _tree(project, state["new"])
+    saved = {s["path"]: s["sha256"] for s in state["saved"]}
+    for entry in state["entries"]:
+        rel = entry["file"]
+        if entry["kind"] != "page" or not _gone(entry) or rel in held or rel not in saved:
+            continue
+        data = _read(_at(project, rel))
+        if data is None:
+            continue
+        if _sha(data) != saved[rel]:
+            _keep_aside(state, rel, data)
+        os.remove(_at(project, rel))
+        _prune(project, rel)
+
+
+def replace_local(state):
+    project = state["project"]
+    if LOCAL in _tree(project, state["new"]):
+        return  # git holds it: it came with the commit
+    new, now = _read(os.path.join(state["folder"], "new-settings.local.json")), _read(_at(project, LOCAL))
+    if new is None or now == new:
+        return
+    if _sha(now) not in [s["sha256"] for s in state["saved"] if s["path"] == LOCAL] + [None]:
+        raise Stop("%s changed since it was saved, so it is not replaced: `back` gives the old state" % LOCAL)
+    _write(_at(project, LOCAL), new)
+
+
+def bring_in(project, out=print):
+    project = os.path.realpath(project)
+    _in_a_session("in", project)
+    state = open_move(project)
+    if not state:
+        raise Stop("no move is open for this project: `start` comes first")
+    if state["state"] == "in":
+        out("this move is in already; `back` gives the old state")
+        return
+    if state["state"] == "backing":
+        raise Stop("the way back is under way: `back` finishes it")
+    if _line(project, "rev-parse", "--abbrev-ref", "HEAD") != state["branch"]:
+        raise Stop("the project does not stand on %s" % state["branch"])
+    if state["state"] == "open":
+        head, new = _checked(state)
+        out("what goes:")
+        for entry in filter(_gone, state["entries"]):
+            out(_entry_line(entry))
+        local = _read(_at(state["copy"], LOCAL))
+        if local is not None:
+            _write(os.path.join(state["folder"], "new-settings.local.json"), local)
+        # git writes over an ignored file without a word, wherever it lies
+        tracked, saved = _tracked(project), {s["path"] for s in state["saved"]}
+        for rel in sorted(set(_tree(project, new)) - tracked - saved):
+            if os.path.isfile(_at(project, rel)):
+                _save_file(state, rel)
+        state.update(old=head, new=new, state="moving")
+        save(state)
+    elif _line(project, "rev-parse", "HEAD") not in (state["old"], state["new"]):
+        raise Stop("the project moved on in the middle of the move: `back` gives the old state")
+    out("No program can see whether another window of this project is open: close each one.")
+    out("If the machine stops while git merges: `git reset --hard %s` in this project, then `back`." % state["old"])
+    take_commit(state, state["old"], state["new"])
+    drop_old_pages(state)
+    replace_local(state)
+    state["state"] = "in"
+    save(state)
+    copy_local = _at(state["copy"], LOCAL)
+    if os.path.isfile(copy_local) and LOCAL not in _tree(project, state["new"]):
+        os.remove(copy_local)  # the same secrets need not lie twice
+    out("in         the project is on 2.10, as one commit; nothing is pushed")
+    out("the working copy is not needed now: git worktree remove \"%s\", then git branch -d %s" % (state["copy"],
+                                                                                              MOVE_BRANCH))
+
+
+# ------------------------------------------------------------------------------------------------------------- back
+
+def _joined(state, base, ours, theirs):
+    """git's join of one file's three states, as (mode, object id), or None where it cannot."""
+    if not (base and ours and theirs):
+        return None
+    project, files = state["project"], []
+    for name, entry in (("ours", ours), ("base", base), ("theirs", theirs)):
+        path = os.path.join(state["folder"], "join", name)
+        _write(path, _git(project, "cat-file", "blob", entry[1]))
+        files.append(path)
+    done = ad._paths().run_git(["merge-file", "-p", "--quiet"] + files, cwd=project, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE)
+    shutil.rmtree(os.path.join(state["folder"], "join"))
+    if done.returncode:
+        return None
+    return theirs[0], _git(project, "hash-object", "-w", "--stdin", data=done.stdout).decode("ascii").strip()
+
+
+def _undo_plan(state, head):
+    """({path: its entry after the undo, None for gone}, the paths that stay as they are now)."""
+    project = state["project"]
+    old, new, now = (_tree(project, c) for c in (state["old"], state["new"], head))
+    values = json.loads(_git(project, "show", state["new"] + ":" + ad.VALUES_FILE).decode("utf-8-sig"))
+    board = ad._paths().records_place({"records": {"path": values["board"]}})[1] + "/"
+    used = any(new.get(rel) != now.get(rel) for rel in set(new) | set(now) if rel.startswith(board))
+    plan, kept, stuck = {}, [board] if used else [], []
+    for rel in sorted(rel for rel in set(old) | set(new) if old.get(rel) != new.get(rel)):
+        was, made, here = old.get(rel), new.get(rel), now.get(rel)
+        if ".claude" in rel.split("/"):
+            want = was  # the old state wins; a later change stays in git's history
+        elif was is None:
+            if used and rel.startswith(board):
+                continue
+            if here != made:
+                kept += [rel] if here else []
+                continue
+            want = None
+        elif here in (made, was):
+            want = was
+        else:
+            want = _joined(state, made, here, was)
+            if want is None:
+                stuck.append(rel)
+                continue
+        if want != here:
+            plan[rel] = want
+    if stuck:
+        raise Stop("changed since the move in a way that git cannot join with the old state: %s; nothing was changed. "
+                   "Put these back as the move made them, commit, and run `back` again" % ", ".join(stuck))
+    return plan, kept
+
+
+def _undo_commit(state, head, plan):
+    """A commit on `head` with the plan in it, made in an index of its own: no file of the project is touched."""
+    project, scratch = state["project"], os.path.join(state["folder"], "undo")
+    if os.path.lexists(scratch):
+        shutil.rmtree(scratch)
+    _git(project, "worktree", "prune")
+    _git(project, "worktree", "add", "-q", "--detach", "--no-checkout", scratch, head)
+    try:
+        _git(scratch, "read-tree", head)
+        for rel, want in plan.items():
+            if want is None:
+                _git(scratch, "update-index", "--force-remove", "--", rel)
+            else:
+                _git(scratch, "update-index", "--add", "--cacheinfo", "%s,%s,%s" % (want[0], want[1], rel))
+        tree = _line(scratch, "write-tree")
+        return _line(scratch, "commit-tree", tree, "-p", head, "-m", UNDO_MESSAGE)
+    finally:
+        _git(project, "worktree", "remove", "--force", scratch)
+
+
+def restore_local(state):
+    """The local settings first: our gauge's entries go before an old one can come back."""
+    project = state["project"]
+    if LOCAL in _tree(project, state["old"]):
+        return
+    old = _read(_saved_path(state, LOCAL)) if any(s["path"] == LOCAL for s in state["saved"]) else None
+    now = _read(_at(project, LOCAL))
+    if now == old:
+        return
+    if now is not None:
+        _keep_aside(state, LOCAL, now)
+    if old is None:
+        os.remove(_at(project, LOCAL))
+    else:
+        _write(_at(project, LOCAL), old)
+
+
+def restore_files(state):
+    project, tracked = state["project"], _tracked(state["project"])
+    for saved in state["saved"]:
+        rel = saved["path"]
+        if rel == LOCAL:
+            continue
+        data, now = _read(_saved_path(state, rel)), _read(_at(project, rel))
+        if rel in tracked or now == data:
+            continue
+        if now is not None:
+            _keep_aside(state, rel, now)
+        _write(_at(project, rel), data)
+
+
+def drop_seats(state):
+    """Our seat files and compiled files, which git does not hold."""
+    project = state["project"]
+    if not state["had_seats"]:
+        shutil.rmtree(_at(project, SEATS), ignore_errors=True)
+    shutil.rmtree(_at(project, ".claude/atrio/tools/__pycache__"), ignore_errors=True)
+    for rel in (".claude/atrio/tools", ".claude/atrio"):
+        try:
+            os.rmdir(_at(project, rel))
+        except OSError:  # not there, or something of the project's lies in it
+            pass
+
+
+def back(project, out=print):
+    project = os.path.realpath(project)
+    _in_a_session("back", project)
+    state = open_move(project)
+    if not state:
+        raise Stop("no move is open or done for this project")
+    if state["state"] == "open":
+        copy_local = _at(state["copy"], LOCAL)
+        if os.path.isfile(copy_local) and LOCAL not in _tracked(project):
+            os.remove(copy_local)
+        state["state"] = "closed"
+        save(state)
+        out("closed     the move was never in; no file of the project was changed")
+        out("the working copy stays: git worktree remove --force \"%s\", then git branch -D %s" % (state["copy"],
+                                                                                              MOVE_BRANCH))
+        return
+    if _line(project, "rev-parse", "--abbrev-ref", "HEAD") != state["branch"]:
+        raise Stop("the project does not stand on %s" % state["branch"])
+    # what `in` or `back` left half done is not the CEO's change: saved files as they were, and our seats
+    saved = {s["path"]: s["sha256"] for s in state["saved"]}
+    dirty = [rel for rel in _dirty(project) if not rel.startswith((SEATS + "/", ".claude/atrio/tools/__pycache__/"))
+             and (rel not in saved or _sha(_read(_at(project, rel))) != saved[rel])]
+    if dirty:
+        raise Stop("the checkout is not clean: %s; commit or remove these first" % ", ".join(dirty))
+    head = _line(project, "rev-parse", "HEAD")
+    undone = state.get("undo") and _holds(project, "merge-base", "--is-ancestor", state["undo"], head)
+    before = after = head
+    if not undone and _holds(project, "merge-base", "--is-ancestor", state["new"], head):
+        plan, kept = _undo_plan(state, head)
+        if plan:
+            after = _undo_commit(state, head, plan)
+        state.update(undo=after, kept=kept)
+    out("No program can see whether another window of this project is open: close each one.")
+    state["state"] = "backing"
+    save(state)
+    restore_local(state)
+    if after != before:
+        tracked = _tracked(project)
+        for rel in set(_tree(project, after)) - tracked:  # git writes over an ignored file without a word
+            data = _read(_at(project, rel))
+            if data is not None:
+                _keep_aside(state, rel, data)
+    take_commit(state, before, after)
+    restore_files(state)
+    drop_seats(state)
+    state["state"] = "closed"
+    save(state)
+    out("back       the old state is there again; nothing is pushed")
+    for rel in state["kept"]:
+        out("stays      %s: it was used or changed after the move" % rel)
+    out("what was there before each step lies in %s" % state["folder"])
+
+
+# --------------------------------------------------------------------------------------------------------- command
+
+def main(argv):
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="backslashreplace")
+    parser = argparse.ArgumentParser(description="Bring a project with roles of its own to ATRIO 2.10, and back.")
+    parser.add_argument("command", choices=("start", "in", "back"))
+    parser.add_argument("--project", help="the project root (default: the git root above the current folder)")
+    parser.add_argument("--branch", help="start: the branch ATRIO is to work on, where the project must stand")
+    try:
+        args = parser.parse_args(argv)
+        if (args.command == "start") != bool(args.branch):
+            parser.error("start needs --branch, and no other command takes it")
+    except SystemExit:
+        return 2
+    project = os.path.abspath(args.project) if args.project else ad.find_project(os.getcwd())
+    if not project or not os.path.exists(os.path.join(project, ".git")):
+        sys.stderr.write("atrio_bring: no git project found\n")
+        return 2
+    try:
+        if args.command == "start":
+            start(project, args.branch)
+        else:
+            (bring_in if args.command == "in" else back)(project)
+        return 0
+    except Stop as stop:
+        print("STOP  %s" % stop)
+    except OSError as exc:  # names a file, never its contents
+        print("STOP  %s. The same command finishes what was begun" % exc)
+    except Exception as exc:  # its message could quote a value of a file, so only its kind is shown
+        line = exc.__traceback__
+        while line.tb_next:
+            line = line.tb_next
+        print("STOP  the program failed (%s, line %d). `back` gives the old state" % (type(exc).__name__,
+                                                                                      line.tb_lineno))
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
