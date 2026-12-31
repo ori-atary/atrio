@@ -40,7 +40,9 @@
            models              {"worker": id, "reviewer": id, "helper": id}
            this_project        {"cto": [lines], "architect": [lines], "tl": [lines]}, for the part "This project" of
                                a page that is written anew; each may be left out
-  drift  compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
+  drift  says first, in three lines, which kind the project is (on 2.10, on old ATRIO words, with roles of its own, a
+         mix, or without a trio), which words the machine has, and what that kind is told. Then it
+         compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
          equals the record. A file that the record does not name, because the project was set up before it was copied,
          is named and is no fail.
   arm    runs the copy's check `--before-arming` and goes on only on its exit 0; writes exactly what
@@ -73,6 +75,7 @@ import hashlib
 import importlib
 import json
 import os
+import pathlib
 import re
 import subprocess
 import sys
@@ -333,7 +336,8 @@ def refuse_ignored(project, rels=None):
 
 
 def drift(project, skill=HERE, out=print):
-    """True when every file of the project's copy equals its record."""
+    """Says first where the project stands. True when every file of the project's copy equals its record."""
+    where_it_stands(project, skill, out)
     dest = os.path.join(project, *COPY_DIR)
     rec = _read_json(os.path.join(dest, RECORD))
     if not isinstance(rec, dict) or not isinstance(rec.get("files"), dict):
@@ -364,6 +368,118 @@ def drift(project, skill=HERE, out=print):
         out("%s  %s: %s the record; %s" % ("ok  " if ok else "FAIL", name, "equals" if ok else "differs from",
                                           upstream))
     return good
+
+
+# ------------------------------------------------------------------------------------------- where a project stands
+
+ROLE_SUFFIXES = ("cto", "architect", "tl", "team-lead", "orchestrator")
+# how the role pages from before 2.10 and of 2.10 point at the rules; a page of the project's own that only mentions
+# them in passing counts too, and makes a mix: the careful answer
+_NAMES_STANDARD = re.compile(r"atrio/STANDARD\.md|\bSTANDARD(?:\.md)?`?[ \t]*\u00a7|\bATRIO(?:'s)? standard\b")
+OWN_REPOSITORY = "skills/atrio/STANDARD.md"  # only ATRIO's own repository holds the standard there
+TOLD = {
+    "on 2.10": "nothing to move.",
+    "on old ATRIO words": "stay on the release you have: the move to 2.10 is not built yet (ATRIO's task T-35).",
+    "with roles of its own": "it can be brought over once that is built (ATRIO's task T-42): not yet.",
+    "a mix": "it is not moved: put right what is named, or leave the project on what it has.",
+    "without a trio": "/atrio sets it up. Has it roles under other names, say so.",
+}
+
+
+def _files(project, rel, pattern):
+    """The files below `rel` that match `pattern`, as sorted paths from the project's root with /."""
+    base = pathlib.Path(project, *rel.split("/"))
+    return sorted(p.relative_to(project).as_posix() for p in base.glob(pattern) if p.is_file())
+
+
+def _is_role(name):
+    return name.endswith(ROLE_SUFFIXES)
+
+
+def role_page_files(project):
+    """The role pages: a skill or a command whose name ends like a role's."""
+    skills = [r for r in _files(project, ".claude/skills", "*/SKILL.md") if _is_role(r.split("/")[-2])]
+    commands = [r for r in _files(project, ".claude/commands", "**/*.md") if _is_role(r.split("/")[-1][:-3])]
+    return skills + commands
+
+
+def _page_text(project, rel):
+    """The page's text, or None when it cannot be read as UTF-8."""
+    try:
+        with open(os.path.join(project, *rel.split("/")), "rb") as handle:
+            return handle.read().decode("utf-8-sig")
+    except (OSError, UnicodeDecodeError):
+        return None
+
+
+def _counted(number, word):
+    return "%d %s%s" % (number, word, "" if number == 1 else "s")
+
+
+def project_kind(project):
+    """(the kind, what says so). It goes by four marks: "words": "2.10" in roleopt.json, the project's own standard,
+    its values file, and in each role page the part "This project"."""
+    if os.path.isfile(os.path.join(project, *OWN_REPOSITORY.split("/"))):
+        return "a mix", "this is ATRIO's own repository: its standard lies at %s" % OWN_REPOSITORY
+    damaged, settings = [], {}
+    for rel in (".claude/atrio.json", ".claude/roleopt.json"):
+        path = os.path.join(project, *rel.split("/"))
+        if os.path.lexists(path):
+            settings[rel] = _read_json(path)
+            if not isinstance(settings[rel], dict):
+                damaged.append(rel)
+    standard = "/".join(COPY_DIR[:-1] + (STANDARD,))
+    there = {rel: os.path.lexists(os.path.join(project, *rel.split("/"))) for rel in (standard, VALUES_FILE)}
+    if there[standard] and not os.path.isfile(os.path.join(project, *standard.split("/"))):
+        damaged.append(standard)
+    if there[VALUES_FILE]:
+        try:
+            role_values(project)
+        except Stop as stop:
+            why = str(stop).replace("; nothing was written", "")
+            damaged.append(why if why.startswith(VALUES_FILE) else "%s (%s)" % (VALUES_FILE, why))
+    pages = {rel: _page_text(project, rel) for rel in role_page_files(project)}
+    damaged += [rel for rel, text in pages.items() if text is None]
+    if damaged:
+        return "a mix", "damaged: " + "; ".join(damaged)
+    if not pages and ".claude/atrio.json" not in settings:
+        return "without a trio", "no role page and no .claude/atrio.json"
+    words = (settings.get(".claude/roleopt.json") or {}).get("words") == "2.10"
+    without = [rel for rel, text in pages.items() if not _PART.search(text)]
+    counted = _counted(len(pages), "role page")
+    if words and all(there.values()) and pages and not without:
+        return "on 2.10", counted
+    if pages and not words and not any(there.values()) and len(without) == len(pages):
+        naming = sum(1 for text in pages.values() if _NAMES_STANDARD.search(text))
+        if naming == len(pages):
+            return "on old ATRIO words", counted + "; each names ATRIO's standard"
+        if not naming:
+            return "with roles of its own", counted + "; none names ATRIO's standard"
+        return "a mix", "%s; %d of them %s ATRIO's standard" % (counted, naming, "names" if naming == 1 else "name")
+    missing = [] if words else ['"words": "2.10" in .claude/roleopt.json']
+    missing += [rel for rel in there if not there[rel]]
+    if not pages:
+        missing.insert(0, "a role page")
+    elif without:
+        missing.append('the part "This project" in %s' % ", ".join(without))
+    return "a mix", "missing: " + "; ".join(missing)
+
+
+def machine_words(skill=HERE):
+    """The words this machine has: from the first line of the installed standard, never from the release number."""
+    sys.path.insert(0, HERE)
+    try:
+        reader = importlib.import_module("standard_version")
+    finally:
+        sys.path.remove(HERE)
+    return reader.version_in(reader.first_line(os.path.join(skill, STANDARD))) or "unknown"
+
+
+def where_it_stands(project, skill=HERE, out=print):
+    kind, why = project_kind(project)
+    out("this project: %s (%s)" % (kind, why))
+    out("this machine: ATRIO's words %s (%s)" % (machine_words(skill), origin(skill)[0]))
+    out("so: " + TOLD[kind])
 
 
 # ----------------------------------------------------------------------------------------------------- the board

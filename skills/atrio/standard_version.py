@@ -1,9 +1,10 @@
-"""Which words of the standard are in this checkout: the ones before 2.10, or those of 2.10. For the tests only.
+"""Which words of the standard are in this checkout: the ones before 2.10, or those of 2.10.
 
 The tests come in by the merge tool, the standard by an `/atrio` window, so for a while the tests must know both texts
 (ticket T-25). The version in the first line of `STANDARD.md` decides, here and nowhere else. 2.10 or higher is new.
-Everything else is old, a missing file and a line that cannot be read too: then the old tests run, never none. No
-program that runs in a project reads this file.
+Everything else is old, a missing file and a line that cannot be read too: then the old tests run, never none.
+`atrio_adopt.py` reads the installed standard's first line with it, to say which words a machine has; no copy of it
+goes into a project.
 """
 import re
 from pathlib import Path
