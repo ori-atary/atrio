@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 09:32 local. The design of T-51 is agreed; T-57 and T-58 are made. T-41 goes before T-50 (its whole run needs the PC). I allowed the second private run to start this morning by 10:30, if the first has ended well; else from 22:00. T-55 names the eleven old tasks and those left out (2f6fed56). "Ship it" to the road; T-51 to T-56 are made; T-18, T-29 and T-43 are accepted. An outside consultation is assessed on a private page; CEO-74 and CEO-75 wait. The first private run is under way.
+Last event covered: 2026-12-31 09:34 local. The design of T-51 is agreed; T-57 and T-58 are made. T-41 goes before T-50 (its whole run needs the PC). T-55 names the eleven old tasks and those left out (2f6fed56). "Ship it" to the road; T-51 to T-56 are made; T-18, T-29 and T-43 are accepted. An outside consultation is assessed on a private page; CEO-74 and CEO-75 wait. The first private run is under way.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -12,7 +12,7 @@ Last event covered: 2026-12-31 09:32 local. The design of T-51 is agreed; T-57 a
 2. **T-18 is accepted** (31 December). The CEO is asked whether it is what they meant; the answer is one line under its `## Acceptance`. No release before T-42.
 3. **T-49 is being built** (a repair, full); then T-41, then T-50 (private repair; text and design in private `team-engine/tickets/`), then T-42, T-38, all full. The CEO was told of both repairs.
 4. **GitHub's checks** of 5a8653b3 (the window), 4a71077e and T-18's 852f6a61 are green on all three systems (31 December, after hours of delay at GitHub). The way back of the window's change is `final_word_from` out of `.claude/atrio.json` (governing).
-5. **Private work with the bench TL:** private `swe-marathon/plan-notes.md` is the record, the newest part last. A live merge was seen. The CEO's go is there (31 December). The first run began at 08:46 and ends by 13:47; the second from 22:00. Beside a run: merges with `--on-github` and the tests of one place, yes; a whole test run on this PC, no. Nothing of it in public.
+5. **Private work with the bench TL:** private `swe-marathon/plan-notes.md` is the record, the newest part last. A live merge was seen. The CEO's go is there (31 December). The first run is done (09:29, it counts); the second began at 09:32 and ends by 14:32. On its end: compare by the private plan's limits, then one page for the CEO. Beside a run: merges with `--on-github` and the tests of one place, yes; a whole test run on this PC, no. Nothing of it in public.
 6. **The week's percentage:** the CEO wants a warning at 75% and 90%, and a word before anything large. It can be read for nothing, by a TL only (private `plan-notes.md`): ask a TL each day and before anything large. 4% on 30 December, 22:45.
 7. **T-46, the VS Code extension 0.9.0:** published. T-18 is in; it is installed when no private run is going (ask the bench TL first), between two tasks, once all roles have saved: New Window, Install from VSIX, the file in the extension's folder; "Restart Extensions" ends the Claude panels. I tell the CEO and the TLs the moment.
 8. **T-10 is accepted** (30 December).
