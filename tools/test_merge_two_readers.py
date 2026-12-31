@@ -245,6 +245,12 @@ def test_a_verdict_that_names_no_reader_beside_one_on_another_commit_is_refused(
     docs_after.refused(docs_after.head, "the header of board/reviews/late.md lacks the line `reader:")
 
 
+def test_two_verdicts_that_name_no_reader_are_not_taken_for_one_readers(docs_after):
+    docs_after.review("a", docs_after.code, None, "FAIL", [1])
+    docs_after.review("a2", docs_after.docs)
+    docs_after.refused(docs_after.head, "the header of board/reviews/a.md, board/reviews/a2.md lacks the line `reader:")
+
+
 def test_code_after_the_docs_commit_needs_a_new_verdict(docs_after):
     docs_after.review("a", docs_after.docs, A)
     docs_after.second(docs_after.docs)
@@ -309,6 +315,25 @@ def test_the_mends_may_be_passed_on_a_docs_commit_after_them(world):
     world.review("b2", docs, B)
     assert world.merges(docs) == ["Verdict: board/reviews/b2.md", "Record: board/reviews/a.md",
                                   "Record: board/reviews/b.md"]
+
+
+def test_a_fail_of_another_brief_on_a_later_docs_commit_blocks(world):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A)
+    world.review("b", first, B, "FAIL", [1])
+    code = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("b2", code, B)
+    world.review("c", docs, C, "FAIL", [1], brief="brief-2")
+    world.refused(docs, "reader %s failed it at %s (board/reviews/c.md, stage 2)" % (C, docs))
+
+
+def test_one_pass_on_a_docs_commit_asks_for_the_second_at_the_last_commit_that_needs_one(world):
+    code = world.fx.branch(BRANCH, CORE)
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("a", docs, A)
+    world.refused(docs, "Only reader %s passed at the last head, %s" % (A, code),
+                  "Missing: a passing verdict of a second reader at " + code)
 
 
 def test_a_fail_of_another_brief_is_answered_on_a_later_docs_commit(world):
