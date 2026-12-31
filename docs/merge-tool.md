@@ -292,16 +292,18 @@ must be a subset. A PASS or PASS-WITH-MINORS with a Must-fix, and a stage-2 FAIL
 matches on the front matter; the file name is for people. A review written as a page with no front matter is
 therefore no verdict, however clearly its text says PASS: the header comes first in the file, and the reviewer's
 findings follow it (seen on the eleventh merge). Two files for one branch and head is a refusal (with
-`--brief`, two that also name that brief), unless the config has a list `risky` and the files name two readers.
+`--brief`, two that also name that brief), unless the config has a list `risky` and the files name two readers. Files
+for different heads that count together are told apart by their readers, with the list or without ("The acceptance
+conditions as the tool applies them", point 1).
 
-`reader: <agent id>` (optional) says whose reading it is. `tools/record_review.py` writes the line. It is read only
-where the config has a list `risky` ("A risky change: two readers"); any `agent-` before the id and the case of its
-letters make no difference.
+`reader: <agent id>` (optional) says whose reading it is. `tools/record_review.py` writes the line. Without a
+list `risky` in the config it is read only to tell verdicts on different commits apart. Any `agent-` before the id and
+the case of its letters make no difference.
 
 **The command that writes a verdict.** `record_review.py <agent id>`, run by the window that started the reader, in
 the main checkout or a worktree of it. It takes the reader's own last answer from the project's transcripts and writes
 it into `reviews/` of the main checkout, unchanged but for one line added as the last of the header, `reader: <agent
-id>` (the reader does not know its own id; the merge tool reads the key only with a list `risky`). It commits nothing.
+id>` (the reader does not know its own id). It commits nothing.
 
 - **Record each answer before the reader is asked again.** Only the last answer is read, and once a later message has
   been sent to the reader the earlier answer is refused.
@@ -470,9 +472,16 @@ holds an entry: one that stands on the base, so it is public already.
 
 1. List the commits in `origin/main..<head>` and compare each with its first parent. If none touches a path outside
    the docs class, the branch is docs-only and needs no verdict. Otherwise the last commit that touches a code or
-   CEO-gated path must be the `head` of a stage-2 verdict, and every other such commit must be its ancestor.
-2. That verdict is PASS or PASS-WITH-MINORS, or every Must-fix in it has a waiver at that head. A stage-1 FAIL there
-   is never waivable.
+   CEO-gated path, **the last head**, needs a stage-2 verdict, and every other such commit must be its ancestor. **A
+   verdict on a later commit of the branch counts at the last head too,** since only docs lie between them:
+   - Of each reader the newest one counts, by the order of the commits. So a pass answers the same reader's earlier
+     FAIL, and a FAIL takes back the same reader's earlier pass. A stage-1 pass is only a reading that was begun: it
+     answers nothing, and it takes nothing back.
+   - Every reader's newest one must pass: a FAIL is never outvoted by another reader's pass.
+   - With more than one verdict there, each must name its reader.
+   - More code after it makes a new last head, and the verdict counts there no longer.
+2. That verdict is PASS or PASS-WITH-MINORS, or every Must-fix in it has a waiver at the head that the verdict names.
+   A stage-1 FAIL there is never waivable.
 3. The required check, above.
 4. If the branch touches CEO-gated paths, one go for this brief and branch has as its `head` the last commit that
    touched a CEO-gated path, and its `paths` cover every CEO-gated path the branch touches. A later commit on such a
@@ -483,9 +492,9 @@ A rebase changes the commits and so asks for a fresh review.
 ### A risky change: two readers
 
 The top-level list `risky` in `.claude/atrio.json` names the paths whose change needs a second pair of eyes: patterns
-as in the other lists, matched without regard to upper and lower case. Without the key nothing in this part applies,
-and the tool reads no `reader:` line. The list is read from the integration branch on `origin`, never from the branch
-or the main checkout's files. A malformed list refuses every merge.
+as in the other lists, matched without regard to upper and lower case. Without the key nothing in this part applies.
+The list is read from the integration branch on `origin`, never from the branch or the main checkout's files. A
+malformed list refuses every merge.
 
 - **A change is risky** when any commit of the branch touches a name on the list: also when a later commit takes the
   change back, and also when the file was deleted or renamed (both names count). A docs file on the list is read like
@@ -506,8 +515,9 @@ or the main checkout's files. A malformed list refuses every merge.
   commit that B read too.
 - **Two passes at the last head itself are enough:** the two rules on the earlier commit do not apply then.
 - **Several verdicts at one head** are accepted when each names its reader and no two name the same one. At the last
-  head every one of them must pass: a failed one is never outvoted.
-- **Waivers.** Where two verdicts failed at one head, a waiver counts only with the `reader:` whose finding it waives,
+  head every one of them must pass: a failed one is never outvoted. What was said on a later docs commit counts at the
+  last head, as in condition 1.
+- **Waivers.** Where two verdicts that name one head failed, a waiver counts only with the `reader:` whose finding it waives,
   since finding 1 of the one is not finding 1 of the other. A waiver that names a reader never counts for another.
 
 "Passing" means here what it means in condition 2: PASS, PASS-WITH-MINORS, or FAIL with every Must-fix waived.
@@ -518,8 +528,6 @@ or the main checkout's files. A malformed list refuses every merge.
 - If B's first answer was never put on record, the tool cannot know that B read what A read. A must then read again at
   the last head, and the refusal says so.
 - The tool counts readers by the ids in the records. It does not check that an id belongs to a real reader.
-- A verdict on a docs commit after the last head is not read, whatever it says, as with one reader: "the last head" is
-  the last commit that a verdict is needed at.
 - What a later commit adds in a listed file touched before, or in a file off the list, is seen by B alone, also when it
   is more than a mend.
 - The lane's state line is held against the record after `Verdict:` only, not against the other reader's.
@@ -559,8 +567,9 @@ fast-forward the main checkout. A busy lock is not a refusal either: it prints `
 - **A mode** other than 100644 and 100755 on either side of any entry: symbolic links and submodules.
 - **An ignored name**: a name `git check-ignore --no-index` reports under the ignore rules of `origin/main`.
 - A name that is not valid UTF-8, or has a `..` segment.
-- No stage-2 verdict at the last non-docs head; a stage-1 verdict; a verdict for another head; without a list
-  `risky`, two verdicts for one head; the commits that need review do not form one line.
+- No stage-2 verdict at the last non-docs head or a later commit; a stage-1 verdict; a verdict for an earlier head;
+  without a list `risky`, two verdicts for one head; several verdicts that count together, one of which names no reader
+  or failed; the commits that need review do not form one line.
 - **A risky change without its second reader**, a verdict or a waiver that does not say which reader it belongs to
   where that must be known, two verdicts of one reader at one head, or a malformed list `risky` ("A risky change: two
   readers"). The refusal names the risky files, the reader who passed, and the head at which the other one is missing.
