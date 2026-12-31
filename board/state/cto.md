@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 19:49 local. T-41 at af3f5e93: the first reader's FAIL counts as the SECOND failed round, so I made it smaller (its ticket, "Smaller"): `own` shows no text of a page, only line numbers. The second reader and GitHub's check still run; then one round of mends, then both check. One more FAIL on that part: the list of pages leaves the task. T-60 and T-61 came in on the CEO's "ship it".
+Last event covered: 2026-12-31 19:53 local. CEO-76 is asked (when has a round failed; the Architect's sentence stands in it and waits for the answer).
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -13,20 +13,20 @@ Last event covered: 2026-12-31 19:49 local. T-41 at af3f5e93: the first reader's
    - *The bar for speed* stands in T-55 with eleven old tasks: the new middle value at most 1 h 15, from the take to the merge. The CEO knows that risky tasks may not reach it.
    - *A plain session beside each risky task* (T-51, design agreed): first on T-42, then T-38 and T-58. Start sheets and tasks: private `team-engine/plain/<TID>/`; I held all three against my tickets. The start is untried: the Team Lead probes first. Whether the comparison later runs beside the readers I decide on T-42's numbers.
    - *One `/atrio` window* for the words of T-51, T-52, T-59 and T-60: `docs/consults/T-51-T-52-words.md`. I read it on 31 December, with T-60's words too: sound; all four sets of words go in as one change, on T-60's branch. It comes after T-42 and T-51's program. The two sentences for the worker's page are ours, and the CEO decides on them there.
-2. **T-41 is being mended** (risky; six and seven must-fixes, the weightiest: a secret of a project could be shown in part; no failed round). After both readers have passed it the Team Lead sends the exact head. Then I read `skills/atrio/SKILL.md` whole at that head and ask the CEO for the go, with the link; on the yes a go file like `2026-12-31-go-t-18-the-two-pages.md`. **Do not ask before.** While T-41 waits for that go, the Team Lead takes T-50 (private repair, prepared; its whole test run needs this PC, so not beside a private run).
+2. **T-41 is being mended, and smaller** (its ticket, "Smaller"): the first reader's FAIL at af3f5e93 counts as the SECOND failed round, so `own` shows no text of a page, only line numbers. The second reader and GitHub's check still run on af3f5e93; then one round of mends, then both check. One more FAIL on that part: the list of the pages leaves the task, without asking me. When both have passed and the check is green, the Team Lead sends the exact head. Then I read `skills/atrio/SKILL.md` whole at that head and ask the CEO for the go, with the link, **and name the moment for the VS Code restart in the same message**; on the yes a go file like `2026-12-31-go-t-18-the-two-pages.md`. **Do not ask before.** While it waits for the go, the Team Lead takes T-50 (private repair, prepared; no worker or reader for it until the restart is over).
 3. **After that:** T-42, T-38, T-58, T-57, T-59, T-51, T-60, T-52, T-53, T-61, T-54 to T-56. The order: `board/tasks/TE-1/TE-1.md`. No release before T-42.
 4. **Private work with the bench TL:** private `swe-marathon/plan-notes.md` is the record, the newest part last. Both runs are done and count; the CEO has the page with both; the private question on it is answered (plan-notes, last part). What follows from it is a directive: `board/decisions/2026-12-31-directive-one-job-stays-whole.md`, T-60 and T-61. The harder private test waits until ATRIO is leaner (the CEO).
 5. **The VS Code extension 0.9.0 (T-46)** is published. It is installed when no private run is going (ask the bench TL), between two tasks, once all roles have saved: New Window, Install from VSIX, the file in the extension's folder; "Restart Extensions" ends the Claude panels. I tell the CEO and the TLs the moment. **It comes in one message with the question for the go on T-41,** when both readers have passed it (told to the Team Lead, 16:10): the CEO is needed at the desk then anyway. The other two ATRIO windows' records are saved on disk (seen 16:05).
 6. **The plan's week:** 8% on 31 December, 09:31. The CEO wants a warning at 75% and 90%, and a word before anything large. A TL reads it for nothing: ask once a day.
-7. **The CEO's two other projects (T-53)** come after the new words, the larger first (CEO-67); T-57, T-58 and T-59 before them. I ask the three questions of the private sheet again just before T-42.
+7. **Find 229** (private details beside the tickets, `find-229-details.md`) becomes a task before T-53. **The CEO's two other projects (T-53)** come after the new words, the larger first (CEO-67); T-57, T-58 and T-59 before them. I ask the three questions of the private sheet again just before T-42.
 8. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone on an open decision that is not private; CEO-74 and CEO-75 were answered from a page, ask whether from the phone), T-22 (false alarms, more days).
 9. **Small, mine:** tell the TLs of `atrio-vscode` and `atrio-bench` which old sections of the standard their pages mean; delete `merged.tar` in the checkout's root (yes: CEO-6).
 
 ## Waiting for
-- **The CEO:** whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
+- **The CEO:** CEO-76, then one line to the Architect (A: the sentence goes onto the page of words with a label of its own); whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private: they look on GitHub when the key was last used, then answer; never open the file).
 - **The Team Lead:** T-41's head after both readers. It tells me when anything holds it up for more than 15 minutes.
 - **The bench TL:** nothing owed.
-- **The Architect:** nothing owed. The next look at the whole after ten more merges (last one at d12ab6f0).
+- **The Architect:** T-60's design and words are done and agreed. After T-41's merge: two places in `docs/architecture.md`, `docs/consults/T-41.md`, a line in `docs/INDEX.md`. The next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days; a hand-over question waits for the CEO in that window.
 - **Acceptance I owe:** brief `atrio-20261222-14` (`/cto/44` to `/cto/47`).
 
