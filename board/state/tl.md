@@ -3,12 +3,14 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 09:06, T-49 is built and with its two readers. Seat generation 4.
+Last event covered: 2026-12-31, 09:10, T-49's first reader passed it, his answer is recorded (aa706a49). Seat generation 4.
 
 ## In work
 - **T-49** (`board/tasks/TE-1/T-49.md`, 1 x 1, risky). Worktree `.worktrees/T-49`, branch `issue/T-49`, pushed, head **e4e5e0fb3721b4032534b9ecdbb60c6998fa718c**. The test was red for exactly `merge.py` and `premerge.py`; one merge in a made-up project left nothing behind, and `__pycache__` without the line (`<scratch>/t49-new2`, `t49-old2`).
-  - *With its readers since 09:06:* `a194c252e4d37e7b9` (first), `a91a95bece3194160` (second, `fable`). The whole suite runs on GitHub only, because of the bench run.
-  - **Next:** record both answers; mends; the public check of the head green; the merge with `--on-github`.
+  - *Readers of e4e5e0fb:* `a194c252e4d37e7b9` PASS-WITH-MINORS, recorded; `a91a95bece3194160` (second, `fable`) still reads. The whole suite runs on GitHub only, because of the bench run (run 52920618697 for this head).
+  - *Mend, in the worktree, not committed:* a second test in `tools/test_skill_copy.py` for a program that imports a neighbour inside a function; seen red with such an import in `atrio_spend.py`. It is committed together with what the second reader finds; the new commit's message says "the other programs that import a neighbour".
+  - **Next:** record the second answer; one commit of mends; both readers look at the new head; its public check green; the merge with `--on-github`.
+- **T-50 comes next** and is read: ticket and design privately under its number. Same file as T-49, so it begins after that merge. Its whole run is here, not on GitHub: only between two bench runs.
 - **While T-49 is with its readers or at GitHub, read T-41** and `docs/consults/T-41.md` (the CTO, 31 December), reading only. Seen so far: `drift` stops at its first line where a project has no copy of the tools, so the lines on the kind come before that point.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for (31 December).
 - **T-18 is merged** (8723d197, 31 December, 08:49) and built, not accepted yet. `<scratch>/t18-live` stays until it is. Its worktree is gone.
