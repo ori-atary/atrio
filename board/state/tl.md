@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2026-12-31, 11:42, both readers said FAIL on T-41 at a2f36d79 (both recorded); the worker mends. Seat generation 4.
+Last event covered: 2026-12-31, 13:58, the bench TL's END (their run ended 13:55), the list of test times sent to them; the worker still mends T-41, six commits so far, none pushed. Seat generation 4.
 
 ## In work
 - **T-41** (`board/tasks/TE-1/T-41.md`, 2 x 2, risky, design `docs/consults/T-41.md` to its last part). Worktree `.worktrees/T-41`, branch `issue/T-41`, pushed, head **a2f36d79686a6bb2c2e8c4466e0d200509d94ef5**. Worker `aeff8124f491364f8`, done, for the mends (it knows the place).
@@ -11,7 +11,7 @@ Last event covered: 2026-12-31, 11:42, both readers said FAIL on T-41 at a2f36d7
   - When T-41 is merged: one line to the Architect, who then writes two more places in `docs/architecture.md`.
   - **Next:** hold the worker's report against the list; private search and push; both look at it; the public check green; **then the CEO's go for `skills/atrio/SKILL.md` at the exact head, through the CTO**, with `wait T-41`, and T-50 is taken; after the go the merge. The passages of `SKILL.md`, old and new, stand in the diff 372e3730..head.
 - **T-18** (8723d197) **and T-49** (372e3730) are merged and built, not accepted yet. `<scratch>/t18-live` stays until T-18 is accepted.
-- **The order (the CTO, 31 December):** the bench TL's second run has been going since 09:32, to 14:32 at the latest. T-41 is built meanwhile; T-50's whole run and merge come after their END.
+- **The order (the CTO, 31 December):** the bench TL's run ended at 13:55, so T-50's whole run may go here as soon as T-50 is taken.
 - **T-50** is read: ticket and design privately under its number. Its whole run is here, not on GitHub, 14 to 32 minutes. The program lets a seat have one task in work, so it is taken when T-41 is built or has a line `waits:` (for the CEO's go); until then it is only prepared (`T-50-prep.md` beside its ticket).
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for (31 December).
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`; the CTO's words to me, 31 December):
@@ -29,8 +29,8 @@ Last event covered: 2026-12-31, 11:42, both readers said FAIL on T-41 at a2f36d7
   - Short piece 73: failed twice (6fda6445, 7e2886a9); a half-done mend lies uncommitted in `.worktrees/atrio-20261223-1-short73`. What was missing: one table for all fields that the page's script reads, empty values not skipped.
   - PR 14's merge run; PR 11 at f0d628ba0821d570c7d432ee1c85d5b77359194e (its text must be corrected); PR 16's review (df53066f5f8c91589f523300e9b2285e11531d27); PR 13; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; v2.8's final spend was never told.
   - Retro 3bbb7036c0779073c25aa8f32b2b9eea02da6cc5: only with the CEO's go, after one run from an installed copy.
-- **The PC, agreed with the bench TL and the CTO on 31 December.** From their START to their END: no whole test run and no live start of mine; a merge with `--on-github` and the tests of a place may run, and I note when, for their report. The first run ended at 09:29.
-  - Owed to the bench TL at their END: one list of all test times since 09:32 (`<scratch>/bench-times.txt`). Until then ONE test process at a time on this PC, worker and readers together: every run goes through `<scratch>/one-test/run.sh <who> <command>`, which queues, cuts off at 110 seconds and notes the times. `test_known_skips.py`, `test_merge.py`, `test_premerge.py` and `test_atrio_adopt.py` as whole files are slow, GitHub runs them. The text for T-41's readers: `<scratch>/t41-reader.md`.
+- **The PC is free since 13:55 on 31 December** (the bench TL's END): whole test runs and live starts may go again, live ones announced to the CTO as always. The worker knows it.
+  - The list of test times is with the bench TL (`<scratch>/bench-times-run2-0932-1355.txt`). `<scratch>/one-test/run.sh` is not needed any more, and the readers' text says so.
 
 ## Waiting for
 - From the CTO: the acceptance of T-18 and T-49.
