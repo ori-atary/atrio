@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 16:05 local. T-41's mends are pushed at 4c8a460f; both readers check them.
+Last event covered: 2026-12-31 16:15 local. T-41 at 4c8a460f: the first reader says FAIL, the FIRST failed round; the second still reads. I allowed leaving out what `own` says about uncommitted changes. After a second failed round I decide: smaller, another way, or dropped.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
