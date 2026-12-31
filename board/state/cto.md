@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 19:41 local. "Ship it" to "One job stays whole": T-60 (words, and one line of `atrio_tasks.py`) and T-61 (the private comparison) are in TE-1. T-41 at af3f5e93: its readers check the mends next; one failed round stands.
+Last event covered: 2026-12-31 19:49 local. T-41 at af3f5e93: the first reader's FAIL counts as the SECOND failed round, so I made it smaller (its ticket, "Smaller"): `own` shows no text of a page, only line numbers. The second reader and GitHub's check still run; then one round of mends, then both check. One more FAIL on that part: the list of pages leaves the task. T-60 and T-61 came in on the CEO's "ship it".
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
