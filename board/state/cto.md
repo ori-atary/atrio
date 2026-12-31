@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2026-12-31 09:20 local. "Ship it" to the road; T-51 to T-56 are made; T-18, T-29 and T-43 are accepted. An outside consultation is assessed on a private page; CEO-74 and CEO-75 wait. The first private run is under way.
+Last event covered: 2026-12-31 09:21 local. T-55 names the eleven old tasks and those left out (2f6fed56). "Ship it" to the road; T-51 to T-56 are made; T-18, T-29 and T-43 are accepted. An outside consultation is assessed on a private page; CEO-74 and CEO-75 wait. The first private run is under way.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
