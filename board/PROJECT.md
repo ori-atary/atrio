@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2026-12-31, 09:16, after the "ship it" to the road. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2026-12-31, 10:17, after T-49. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -62,7 +62,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 
 **Next**
 - The status command is in (T-17), and a closed decision can be brought back (T-45). The check that only the CEO's own final word turns talk into work is switched on since 2026-12-30 (T-29, T-43); a tapped word counts. The first real talk showed it on 2026-12-31.
-- For other projects: programs, standard and role pages and the board's pages go into a project (T-32, T-33, T-40), tried in made-up ones. The old forms are gone (T-34), and ATRIO works beside a branch that takes pull requests only (T-36), tried on a made-up server. `/atrio` itself is in since 2026-12-31 (T-18): one run brings a new project the roles, the board, the tickets and the programs of 2.10, seen live in a made-up project up to a merge. Next: two small repairs (T-49, T-50), and the way for projects with roles of their own (T-41, T-42). No release before T-42.
+- For other projects: programs, standard and role pages and the board's pages go into a project (T-32, T-33, T-40), tried in made-up ones. The old forms are gone (T-34), and ATRIO works beside a branch that takes pull requests only (T-36), tried on a made-up server. `/atrio` itself is in since 2026-12-31 (T-18): one run brings a new project the roles, the board, the tickets and the programs of 2.10, seen live in a made-up project up to a merge. ATRIO's programs leave no compiled files in a project any more (T-49). Next: a small repair (T-50), and the way for projects with roles of their own (T-41, T-42). No release before T-42.
 - The benchmark's three bugs were run with 2.10 (T-10); the result is private. The week of real use begins on 1 January.
 
 **Open**
