@@ -163,6 +163,8 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`T-51-T-52-words`](consults/T-51-T-52-words.md) | the new words of both tasks, of T-60 (one job stays whole) and of CEO-76 (when a round has failed), and the lines of T-59 for the reader and the worker, old beside new, for the CEO's window | a draft, 2026-12-31; not in force |
 | [`T-58`](consults/T-58.md) | the programs find a CEO's page at the project's root: only the meeting's program is wrong | a design for the CTO, 2026-12-31; nothing built |
 | [`T-60`](consults/T-60.md) | a job that one session can build stays one task: when it is cut all the same, one round of mends, nothing changed after a reader has passed it, all questions first | a design for the CTO, 2026-12-31; nothing built |
+| [`T-66`](consults/T-66.md) | `/atrio` goes by the CEO's two questions: is ATRIO here, is it up to date; the program writes the first answer in plain sentences | a design for the CTO, 2027-01-01; nothing built |
+| [`T-67`](consults/T-67.md) | a merge runs its tests in parts side by side on this machine, and the parts are held against the whole | a design for the CTO, 2027-01-01; nothing built |
 
 ## What is not here
 

@@ -8,6 +8,7 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 - **A form that another program reads is read back in a test,** by that program's own reader. *T-45: the log lost an answer when a decision came back; T-44: the copy held a sign that the merge tool refuses.*
 - **Git is never faked.** Tests build a real remote and real clones. *`Fixture` in `tools/test_merge.py`.*
 - **The fault is tried too:** git missing, a file that cannot be read. *`test_roleopt_gate1_shell.py`.*
+- **A made-up secret in a test looks like a real one:** it holds a slash, a plus and an equals sign. *T-41: a program took words apart at such signs, and showed the end of a secret.*
 - **Three systems.** Green on this machine is not enough: the public check runs all tests on Linux, Windows and macOS.
 - **A change to what the guard reads is run over the commands that really ran here,** before and after: nothing honest is newly refused, and nothing that was refused passes unseen. *Ticket T-39: about 64,000 commands, 6 newly refused.*
 - **What Claude Code does is not guessed:** a test or its docs stand in `docs/harness-facts.md`.
@@ -16,6 +17,7 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 - **In doubt the guard and the merge tool refuse; the gauge lets go and says so once.** *`gate_fault`.*
 - **A broken setting refuses.** It is never read as the default. *`merge_settings`.*
 - **A new setting that is absent changes nothing.** *`records_place`.*
+- **Of a project's settings and page headers a program shows the name and the place, never the value.** Which word is harmless can't be told. *T-41: guessed four times, wrong each time.*
 - **A refusal says what, why and the way out,** in one sentence. *`drain_refusal`.*
 - **A file that others read is written beside its place, then moved there.** *`write_json`.*
 - **Git is called in one way,** through `run_git`. *`tools/atrio_paths.py`.*
