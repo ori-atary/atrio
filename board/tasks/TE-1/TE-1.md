@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md, 2026-12-31-directive-the-road-to-2-10-second-version.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-50, T-41, T-42, T-38, T-51, T-52, T-53, T-54, T-55, T-56]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-50, T-42, T-38, T-51, T-52, T-53, T-54, T-55, T-56]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -50,3 +50,4 @@ T-29 was added on 2026-12-26 on the CEO's word; its place after T-17 is the CTO'
 T-49 was added on 2026-12-30, a repair of what other projects were promised (item 203 of the finds): it stands before T-41, so that no other project gets the fault. The order of the CEO's for the rest stays (`2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
 T-50 was added on 2026-12-30, a repair too, after T-49: both change the same program.
 T-51 to T-56 were added on 2026-12-31 on the CEO's "ship it" to the road: more correct (T-51), faster (T-52), the two other projects (T-53), the docs and the website (T-54), the measure (T-55), the release (T-56). T-51 is tried on T-42 before its words come in; the order of the CEO's, T-41, T-42, T-38, stays.
+On 2026-12-31 T-41 moved before T-50 (the CTO): T-50 is private and needs a whole test run on this PC, which is taken until the afternoon; T-41's tests run at GitHub.
