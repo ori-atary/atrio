@@ -3,24 +3,23 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 14:37: T-62's first reader passed it, the second still reads; T-60 is built, T-72 is free to take (its `needs` is empty, its design is committed as 00f585c1). Seat generation 1.
+Last event covered: 2027-01-01, 14:40: the CTO lets T-62's merge go before T-61; its second reader still reads. T-72 is free to take. Seat generation 1.
 
 ## In work
 - **T-62** (private: ticket `T-62.md` and design `T-62-design.md` in `<private>/team-engine/tickets/`; risky by the list, size 1 x 1). Worktree `.worktrees/T-62`, branch `issue/T-62`, local head **8caf327078b230aa078b08919c4df5f64dca96b1**, **never pushed before its merge**; commit messages neutral.
   1. **Built, green, tried.** At this head all of `tools/test_merge*.py` and `test_skill_copy.py`: 701 passed, 3 skipped, in four parts. The new tests were red without the change (27 red; 7 that hold what stays green); no old test was changed. All three key results tried with the program as its own process in made-up repositories: true.
   2. **The first reader `a29ac424201613a9f` passed it** (PASS-WITH-MINORS, recorded; four should-fixes in `<private>/team-engine/tickets/T-62-reading-first-8caf3270.md`). **Running: the second, `a979c5d45541d7dee`** (`fable`, `round: 2`), findings into `...-second-8caf3270.md`. Record the answer before any further word. Passes it too: change NOTHING; the should-fixes go privately to the CTO's list and into T-68, the next task at this place (they touch an open gap: no detail in public). Has it a must-fix: mend all in one round, the four as well; then each checks with its own findings only.
-  3. **Its merge waits for the CTO's word that T-61 has ended** (T-61 is timed on this PC; until then single test files only, here and for readers). Passed: `wait T-62` with that reason, one line to the CTO, then take T-72 by its number. Then the merge (`--local-branch`, no `--on-github`), all tests here, half an hour or more, on a quiet PC: one line to both others, `tools/test_check_parts.py` alone right before it (10 seconds in the morning, 41 at noon). It measures key result 2 of T-67 again (under 40 minutes; T-50's took 61.5).
+  3. **Its merge: as soon as both readers have passed the head AND the VS Code extension's whole test run has ended** (the CTO passes the line on, or ask "Atrio-vscode-tl team lead"). **It must begin by 15:45 and be over by about 16:30;** can it not begin by then, leave it and tell the CTO. One line to both other Team Leads for a quiet PC, `tools/test_check_parts.py` alone right before it (10 seconds in the morning, 41 at noon), then `tools/merge.py issue/T-62 <head> --brief T-62 --local-branch` in the background. Measure its time: key result 2 of T-67 (under 40 minutes; T-50's took 61.5). T-72 goes on beside it with single test files only.
 - **T-57** (e824477c) and **T-58** (10a908a0) are built, results in their tickets, worktrees and local branches gone. T-58's plain session: its folder stays until T-55 has its numbers, what is kept lies in `<private>/team-engine/plain/T-58/`.
 - **T-60 is in** (05ff0755). The third Team Lead makes live runs of the public check for T-70, one after the other: one line to "Atrio TL 3rd" before any merge with `--on-github`.
 - **My order (the CTO, 1 January, 14:36):** T-62 to the end of its readings; **T-72 next, by its number**; T-68 (`docs/consults/T-68.md`, the same files as T-62, so after its merge); T-38 (takes the line of `docs/adopting.md` on `check_parts.py` along); T-64. **T-72** (epic TE-4, design `docs/consults/T-72.md`): it does not touch `merge.py`. The Architect has not read `new` and `check` in `atrio_tasks.py` for it: what contradicts the page goes to the Architect before the building. The page changed after I had its path ("Changed on 2027-01-01", near its end): read it then. When taking it: `tools/atrio_status.py` into its `area` (the Architect).
-- **The CEO said yes to a restart of the PC.** The CTO gives the moment, at least half an hour before. It ends this window and all that runs in it: before it nothing uncommitted, no agent, no merge under way.
+- **A restart of the PC is planned for about 16:45** (the CTO; the CEO said yes), and T-61, timed, starts at 17:45. The restart ends this window and all that runs in it: before it nothing uncommitted, no agent, no merge under way.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to both other Team Leads before each ("Atrio TL 1st" at `tl`, "Atrio TL 3rd" at `tl-third`), and one when it has ended. The first runs three test files of T-66 since about 13:45, about 20 minutes, and stops it if I ask. Their branches, worktrees and agents I leave alone.
 - **No needless push while a merge runs;** a merge need not wait for the branch's own run on GitHub (the CTO).
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- From the CTO: that T-61 has ended; then T-62 merges.
-- From the CTO: the moment of the restart.
+- From the CTO or the extension's Team Lead: that the extension's test run has ended; then T-62 merges, if its readers have passed it.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
