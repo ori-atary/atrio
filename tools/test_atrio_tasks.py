@@ -195,8 +195,6 @@ FIELDS = [
     (dict(helps="none"), "T-1: helps: is none, and its folder says TE-1"),
     (dict(size=None), "T-1: size: is missing"),
     (dict(size="4 x 1"), "T-1: size: is '4 x 1', not"),
-    (dict(size="2 x 3"), "T-1: size: 2 x 3 is 6: split it"),
-    (dict(size="3 x 3"), "T-1: size: 3 x 3 is 9: split it"),
     (dict(risky=None), "T-1: risky: is missing"),
     (dict(risky="little"), "T-1: risky: is 'little'"),
     (dict(needs=None), "T-1: needs: is missing"),
@@ -258,12 +256,6 @@ def test_a_title_missing_or_under_another_number(world, capsys):
     assert "T-1: title: is missing" in check(world, capsys)[1]
     world.put("TE-1/T-1.md", task().replace("# T-1:", "# T-9:"))
     assert "T-1: title: stands under 'T-9'" in check(world, capsys)[1]
-
-
-def test_a_dropped_task_too_large_is_left_alone(world, capsys):
-    world.base()
-    world.put("TE-1/T-1.md", task(size="3 x 3", state="dropped"))
-    assert check(world, capsys)[0] == 0
 
 
 def test_a_private_ticket_may_lack_its_text(world, capsys):
@@ -1102,9 +1094,8 @@ NOT_FULL = [
     (dict(area="tools/a.py"), "not full: `area`: missing or no list"),
     (dict(area="[]"), "not full: `area`: missing or no list"),
     (dict(not_=None), "not full: `not`: missing or no list"),
-    (dict(size="2 x 3"), "2 x 3 is 6: split it"),
-    (dict(size="3 x 3", design="The Architect's."), "3 x 3 is 9: split it"),
     (dict(size="3 x 1"), "its complexity is 3, and no design is named"),
+    (dict(size="3 x 3"), "its complexity is 3, and no design is named"),
     (dict(risky="yes"), "risky, and no design is named"),
     (dict(risky="yes", design="<whose>"), "risky, and no design is named"),
     (dict(needs="[T-2]"), "needs T-2 (planned)"),
@@ -1129,6 +1120,16 @@ def test_take_and_next_refuse_a_ticket_not_ready(desk, capsys, change, why):
 @pytest.mark.parametrize("change", [dict(risky="yes"), dict(size="3 x 1")])
 def test_a_named_design_lets_it_through(desk, capsys, change):
     desk.put("TE-1/T-1.md", full(**change) + "\n## Design\nThe Architect's, held privately.\n")
+    done(desk, capsys, "take", "T-1")
+
+
+@pytest.mark.parametrize("size, design", [("2 x 3", ""), ("3 x 2", "The Architect's."), ("3 x 3", "The Architect's.")])
+def test_a_large_task_is_a_task_like_any_other(desk, capsys, size, design):
+    desk.put("TE-1/T-1.md", full(size=size) + ("\n## Design\n%s\n" % design if design else ""))
+    assert "no fault" in done(desk, capsys, "check")
+    assert done(desk, capsys, "next").startswith("T-1: ")
+    row = [line for line in done(desk, capsys, "queue").splitlines() if line.startswith("  1. T-1 |")]
+    assert "size %s" % size in row[0] and "BLOCKED" not in row[0]
     done(desk, capsys, "take", "T-1")
 
 

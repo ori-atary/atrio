@@ -55,7 +55,7 @@ A header between two `---` lines, its field names in small letters, a title `# T
 | `kind: task`, `tid`, `state` | yes; states: planned, in work, built, achieved, missed, dropped | the same |
 | `type` | feature, bug, cleanup, docs, research | epic |
 | `helps` | `TE-1.2` (epic and key result), or `none` outside an epic | |
-| `size` | complexity x extensiveness, each 1 to 3; 6 or 9 means split it | worked out |
+| `size` | complexity x extensiveness, each 1 to 3; 6 or 9 is a large task | worked out |
 | `risky` | yes or no | worked out |
 | `needs` | `[]` or `[T-1, T-2]`: tasks only, never an epic | |
 | `tasks`, `approved` | | the tasks in order; the decision file or files |
@@ -204,7 +204,6 @@ run `queue` and `next`. `take`, `wait` and `built T-3` need a window that holds 
    - a task in `needs` is not built, achieved or missed;
    - the task is risky or its complexity is 3, and there are no words under `## Design` (what they say, it cannot
      judge);
-   - its size is 6 or 9;
    - its epic is over, or the epic's tasks cannot be read;
    - the seat has a task in work that does not wait;
    - a path in its `area` is, holds or lies in one of a task in work at another seat;

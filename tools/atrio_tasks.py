@@ -373,8 +373,6 @@ def _field_faults(ticket):
         out.append(("size", "is missing"))
     elif not match:
         out.append(("size", "is %r, not <1 to 3> x <1 to 3>" % size))
-    elif int(match.group(1)) * int(match.group(2)) >= 6 and ticket.state != "dropped":
-        out.append(("size", "%s is %d: split it" % (size, int(match.group(1)) * int(match.group(2)))))
     one_of("risky", ("yes", "no"))
     needs = head.get("needs", "")
     if "needs" not in head or _GAP.match(needs):
