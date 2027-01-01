@@ -3,14 +3,14 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 22:51: T-38's mends stand at 5e9dbeca and both readers check them. Two agents run, no background command. Seat generation 2.
+Last event covered: 2027-01-01, 22:55: T-38's first reader passed the mends at 5e9dbeca, the second still checks them. T-38 is pushed since 22:51 and its public check runs, with a watcher beside it. One agent runs, and one background command. Seat generation 2.
 
 ## In work
-- **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **5e9dbecafd6da74a9539a5cc83c470300369712e**, `premerge.py private` clean, not pushed yet: "Atrio TL 3rd" says when the push does not disturb T-70's trial at GitHub.
+- **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **5e9dbecafd6da74a9539a5cc83c470300369712e**, pushed at 22:51, `premerge.py private` clean. Its public check: `<scratch>/checks.py <head>`.
   1. **The readers** of 011d7fd0: first `a4cf91f4092adb6fb`, FAIL with five must-fixes (36a0a7cb); second `a5fe0c79ff055f981` (fable), FAIL with seven (c6de332f). Their orders: `<scratch>/order38_1.md`, `order38_2.md`.
-     - **All mends are in,** one round (5e9dbeca); 136 tests of the place passed at it. Nine mends were broken once in a copy, all red. Since 22:51 both readers check them, each with their own findings. *Next:* record each answer, then the merge with `--on-github` when its turn comes (T-59 and T-65 go first), and `origin/main` in first if T-59's line in `docs/adopting.md` does not join by itself.
+     - **All mends are in,** one round (5e9dbeca); 136 tests of the place passed at it. Nine mends were broken once in a copy, all red. The first passed them (PASS-WITH-MINORS, recorded); the second still checks. *Next:* record that answer, then the merge with `--on-github` when its turn comes (T-59 and T-65 go first), and `origin/main` in first if T-59's line in `docs/adopting.md` does not join by itself.
      - *Both found:* the config folder behind a link, the go-back line, the secret in git's settings, the certificate check without a test, a space in the path. *The first alone:* the half-copied release folder, two more protections without a test. *The second alone:* `~` in the page's commands, three refusals without a way out, the plugin's sentence as a must-fix, the words on plugin updates, which release the machine runs.
-     - *Left for the result:* the program's temporary folder and its removal are a third copy of what `tools/merge.py` has.
+     - *Left for the result:* the page says that GitHub's `v2.8` was fetched over `v2.7.2` by the printed line, and not that the program had been put into that older release by hand (the first reader's eighth point). Also: the program's temporary folder and its removal are a third copy of what `tools/merge.py` has.
      - The first one's sixth point, one sentence in `plugins/claude-code/README.md`, goes along (in `area` since 22:40). The seventh is the Architect's: the program in the module map of `docs/architecture.md`.
      - *A departure from the design,* agreed by the Architect with a dated line there: where git's settings turn our address into another, the program no longer shows the other one.
      - `take T-38` is refused while T-59 has `docs/adopting.md` in work, so the ticket keeps its old `waits:` line until then; the CTO's word of 22:13 lets the work go on. Only "Upgrade, go back, remove" and the list of files are written there; who merges second takes the other's state in first.
@@ -28,7 +28,7 @@ Last event covered: 2027-01-01, 22:51: T-38's mends stand at 5e9dbeca and both r
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- Both readers of T-38 on the mends; "Atrio TL 3rd" on the push.
+- T-38's second reader on the mends, and its public check.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
