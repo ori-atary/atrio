@@ -3,22 +3,21 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, the last mends are built and being tested; T-50 waits for T-67. Seat generation 6.
+Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, both readers read the last mends, a958cf31; T-50 waits for T-67. Seat generation 6.
 
 ## In work
-- **T-42** (`board/tasks/TE-1/T-42.md`; design `docs/consults/T-42.md`, newest in the main checkout). Worktree `.worktrees/T-42`, branch `issue/T-42`, from 2197ba2d06ec4e6b2d8005a5a708c9ef729466ee. Pushed up to **0b7eff6edd8d8851a4e23507bdbce0df86c9e3a2, our version,** which both readers pass.
+- **T-42** (`board/tasks/TE-1/T-42.md`; design `docs/consults/T-42.md`, newest in the main checkout). Worktree `.worktrees/T-42`, branch `issue/T-42`, from 2197ba2d06ec4e6b2d8005a5a708c9ef729466ee. **Our version is 0b7eff6edd8d8851a4e23507bdbce0df86c9e3a2:** both readers pass it, its public check is green.
   1. **Two failed rounds are behind it,** both in `_settle` in `atrio_bring.py` (the ticket, above "Proof"). **The CTO's limit: one more must-fix in this part, found by a reader, and the part goes:** the program then stops after a broken-off merge and says what to type; the CTO changes key result 2. A fault elsewhere goes the usual way.
   2. The readers: the first `ac177414a4133adb2` (`round: 1`, new findings from 16), the second `ad39656e399e178a8` (`fable`, `round: 2`, from 7).
-  3. **The one round of mends is built, not pushed:** 0994d823, af937201 and a7e8d06d (the two pages, by a worker, read by me), a958cf31 (the program, with the fault of the squashed pull request). Next: the move's tests whole (`<scratch>/t42-probe/all.sh`), `tools/premerge.py private`, push, both readers on 0b7eff6e...head; does `tools/record_review.py` refuse because one was compacted, a new one. FAIL on these mends goes to the CTO. `atrio_bring.py` onto the list `risky` is with the CTO already.
+  3. **The one round of mends is built and pushed: head a958cf31fff875a8cbe5535646e72a5f94c20cb8,** with the fault of the squashed pull request. Its 229 tests are green here, the private-text check too; its public check is to be read. **Both readers read 0b7eff6e...a958cf31 now.** After each verdict `tools/record_review.py <id>`, commit, push. FAIL goes to the CTO. Then the go (6).
   4. The last commits of the two `SKILL.md`: af937201 (`/atrio`), a7e8d06d (`/compaction-roleopt`).
   5. **The comparison is done:** ours 0 serious faults and 11 small ones, the plain one 2 and 7; `## Beside a plain session` in the ticket says what is mended now and what is left. Answer and key lie in `<private>/team-engine/plain/T-42/`.
   6. The CEO's go for both `SKILL.md`, **after** those mends (through the CTO: the branch's head and the last commit that changed each file). The live try once, capped, one line to the CTO first: a role boots in a moved made-up project, and what `/atrio` says first (closes T-41's key result 1). Merge with `--on-github`.
-  - For the result: what only one reader found: the first A2, A4, A5, A6, A10, the links, the filter trials; the second B3, B5, B6, a page that `roles` writes over, and git's stale index (the second failed round). The area grew by four pages. To the CTO went: `atrio_bring.py` onto the list `risky`; to the Architect: a row in `docs/architecture.md` after the merge. Not tried: real symbolic links outside the public check, submodules in the program (the setting against them has no test), two runs of `in` at once.
+  - For the result: what only one reader found: the first A2, A4, A5, A6, A10, the links, the filter trials; the second B3, B5, B6, a page that `roles` writes over, git's stale index. The area grew by four pages. To the CTO went: `atrio_bring.py` onto the list `risky`; to the Architect: a row in `docs/architecture.md` after the merge. Not tried: real symbolic links outside the public check, submodules in the program (the setting against them has no test), two runs of `in` at once.
 - **The plain session's version** may be read now; no reader of ours hears of it while ours is open.
 - **T-50 is off my seat:** its merge goes to the second Team Lead with branch and worktree, once T-67 is in; until then this note stays. Private; `<private>/team-engine/tickets/`, `T-50-result.md` with three marks `@@` to fill. **Keep:** worktree `.worktrees/T-50`, branch `issue/T-50`, **local only, never pushed**, head **cb8766588167c35f09ff0413380fb0b72395fded**, both readers' PASS (f71c94f3, 7924559c). The next merge run says that it clears a dead run's folder: that one is mine, and right.
 - **My order, by name and never by `next`: T-42, then T-66, T-65, T-59, T-51.** The second Team Lead is open (the CTO, 2027-01-01; its window "/atrio-tl team lead for ATRIO", seat `tl-second`): T-67 and what follows it there are its own (`board/tasks/TE-1/TE-1.md`, ee57b85d). Its branches, worktrees and agents I leave alone. One task in work, no second worker beside it for another one.
 - **One at a time on this machine:** whole test runs, merges, live tests. **One line to the second Team Lead before each,** the move's tests whole too, and one from it to me. Reading, lists and building go on beside them (the CEO, 1 January).
-- **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 - **The VS Code extension 0.9.0:** the restart ends this window's panel. The CTO gives the moment, only when nothing of mine runs.
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-42 and of T-38 is kept as the readers passed it, its head in the ticket, before anything is mended because of the plain one. Each result begins with what was built and why, so that the CEO could tell someone else.
 - **No usage credits:** at the plan's limit stop at a commit and tell the CTO (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
@@ -39,7 +38,7 @@ Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparis
 
 ## Known and written nowhere
 - **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts: `-p tools.check_parts --part <i>/12` behind the profile's command, in the background, 14 to 32 minutes. The move's tests alone: `<scratch>/t42-probe/all.sh`, about ten minutes. Another project's tests are never ended.
-- 12 older worktrees and 13 branches stay, each with its reason in `board/tasks/single/T-21.md` and `T-37.md`.
+- Older worktrees and branches stay: reasons in `board/tasks/single/T-21.md`, `T-37.md`.
 - `tools/atrio_tasks.py` runs from a worktree with `--project <main checkout>` behind the command.
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither names nor numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
 - **Outside the repository, keep and never publish:** `<scratch>/step0` (UNTOUCHED), `<scratch>/atrio-t8-live-20261226` and `-run2`, `atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`.
@@ -57,6 +56,7 @@ Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparis
 - A private task's branch, and this file about it: neutral words from the first line on (T-39).
 - A worker's own list of what it did not build is where the holes are. Of two readers' findings on one head make one commit. Start the whole run only when no mend is due any more.
 - Tell a reader in the brief: begin with the header itself, no code fence, no machine path; a folder of its own.
-- A value or a rule that another page defines is only named with that page (T-33). A page that goes into a project is tried with other values than ours (T-40). What a program shows of a project is names, never values (T-41).
+- A page that goes into a project is tried with other values than ours (T-40). What a program shows of a project is names, never values (T-41).
+- `pytest -k` matches the file's and the folder's name too (T-42).
 - A new skip in a test needs its line in `tools/test_known_skips.py`. A test that commits gives git a name of its own (T-41).
 - Read the public check of a head before the next step rests on it (T-41).
