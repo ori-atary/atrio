@@ -1436,6 +1436,22 @@ def test_ways_of_working_are_counted_and_named_and_no_line_of_them_is_shown(bare
     assert "All of these stay as they are" in told and not any(piece in told for piece in PIECES)
 
 
+def test_own_lists_the_ways_of_working_by_their_place_and_shows_no_line(bare):
+    rels = ("CLAUDE.md", ".github/workflows/tests.yml", ".claude/skills/shop-lead/SKILL.md")
+    for rel in rels + (".claude/skills/shop-tl/SKILL.md", ".claude/agents/scout.md"):
+        put(bare, rel, "token: %s\n" % SECRET)
+    before = {rel: read(bare, rel) for rel in rels}
+    text = own(bare)
+    ways = part(text, "ways of working")
+    assert all(rel in ways for rel in rels), ways
+    assert "shop-tl" not in ways and "scout" not in ways  # a role page and an agent stand under the pages
+    assert not any(piece in text for piece in PIECES) and {rel: read(bare, rel) for rel in rels} == before
+
+
+def test_own_says_where_no_way_of_working_was_found(bare):
+    assert "none" in part(own(bare), "ways of working")
+
+
 def test_roles_as_commands_are_role_pages_too(bare):
     put(bare, ".claude/commands/cto.md", OWN_PAGE)
     put(bare, ".claude/commands/team/p-tl.md", OWN_PAGE)

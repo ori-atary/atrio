@@ -56,9 +56,10 @@
          compares the project's copy with its record, and with this skill's own copy. Exit 0 only when every file
          equals the record. A file that the record does not name, because the project was set up before it was copied,
          is named and is no fail.
-  own    shows what in the project is its own, in three lists, and judges nothing; it writes nothing. The pages: each
+  own    shows what in the project is its own, in four lists, and judges nothing; it writes nothing. The pages: each
          role page, agent and command with its length, whether git holds it and where the word `hooks:` stands; on
-         2.10 also the numbers of the lines that differ from the templates filled with the project's values. The
+         2.10 also the numbers of the lines that differ from the templates filled with the project's values. The ways
+         of working: each other skill, each page of instructions and each check at GitHub, by its place. The
          settings: what atrio.json and roleopt.json hold beyond ATRIO's, all other settings, and each hook with a
          number, its place and whose it is. Of all this names and places only, never a value or a page's text, since a
          secret may stand there. What stands in the way of a move: a role page that git ignores; what the merge tool
@@ -697,27 +698,28 @@ def missing_pieces(project):
 
 
 def ways_of_working(project):
-    """{what: the names} of what a project works with and that is no team: names only, never a line."""
+    """{what: the files} of what a project works with and that is no team."""
     roles = set(role_page_files(project))
     found = {
-        "skill": [r.split("/")[-2] for r in _files(project, ".claude/skills", "*/SKILL.md") if r not in roles],
-        "command": [r.split("/")[-1][:-3] for r in _files(project, ".claude/commands", "**/*.md") if r not in roles],
-        "agent": [r.split("/")[-1][:-3] for r in _files(project, ".claude/agents", "**/*.md")],
+        "skill": [r for r in _files(project, ".claude/skills", "*/SKILL.md") if r not in roles],
+        "command": [r for r in _files(project, ".claude/commands", "**/*.md") if r not in roles],
+        "agent": _files(project, ".claude/agents", "**/*.md"),
         "page of instructions": [r for r in ("CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "AGENTS.md")
                                  if os.path.isfile(os.path.join(project, *r.split("/")))],
-        "check at GitHub": [r.split("/")[-1].rpartition(".")[0]
-                            for r in _files(project, ".github/workflows", "*.y*ml")]}
-    return {what: names for what, names in found.items() if names}
+        "check at GitHub": _files(project, ".github/workflows", "*.y*ml")}
+    return {what: rels for what, rels in found.items() if rels}
 
 
-def _role_names(rels):
-    return ", ".join(sorted(rel.split("/")[-2] if rel.endswith("/SKILL.md") else rel.split("/")[-1][:-3]
-                            for rel in rels))
+def _called(rels):
+    """What the CEO calls them: a skill by its folder, each other file without its ending."""
+    return sorted(rel.split("/")[-2] if rel.endswith("/SKILL.md") else rel.split("/")[-1].rpartition(".")[0]
+                  for rel in rels)
 
 
 def _named_ways(ways):
     lines = []
-    for what, names in ways.items():
+    for what, rels in ways.items():
+        names = _called(rels)
         counted = _counted(len(names), what) if " " not in what else "%d %s" % (
             len(names), what if len(names) == 1 else what.replace(" ", "s ", 1))
         lines.append(counted + ("" if what == "page of instructions" else " (%s%s)" % (
@@ -748,7 +750,7 @@ def first_answer(project, skill=HERE):
     else:
         branch = kind
         if kind == "with roles of its own":
-            what = _role_names(pages)
+            what = ", ".join(_called(pages))
         elif kind == "a mix":
             old = [rel for rel, text in pages.items() if text and _NAMES_STANDARD.search(text)]
             rest = [rel for rel in pages if rel not in old]
@@ -756,7 +758,7 @@ def first_answer(project, skill=HERE):
                 what = "a page or a setting cannot be read" if pages else "it has settings of ATRIO, and no team"
             elif old and rest:
                 what = "%s %s by ATRIO's rules, %s %s not" % (
-                    _role_names(old), "works" if len(old) == 1 else "work", _role_names(rest),
+                    ", ".join(_called(old)), "works" if len(old) == 1 else "work", ", ".join(_called(rest)),
                     "does" if len(rest) == 1 else "do")
             else:
                 what = "a setting cannot be read"
@@ -1283,6 +1285,17 @@ def _in_the_way(project, hooks, out):
         out("none of the six things that are looked for")
 
 
+def _own_ways(project, out):
+    """Whether one of them leads a team under another name, the window judges: no list of names can say it."""
+    out("== ways of working")
+    ways = ways_of_working(project)
+    for what in ("skill", "page of instructions", "check at GitHub"):  # commands and agents stand under the pages
+        for rel in ways.get(what, []):
+            out("%s: %s" % (what, rel))
+    if not set(ways) - {"command", "agent"}:
+        out("none but the commands and agents above" if ways else "none")
+
+
 def own(project, skill=HERE, out=print):
     """What in the project is its own, and what stands in the way of a move. Judges nothing and writes nothing."""
     kind = project_kind(project)[0]
@@ -1294,6 +1307,7 @@ def own(project, skill=HERE, out=print):
             pass  # _own_settings says that it cannot be read
     hooks = settings_hooks(project)
     _own_pages(project, kind, values, skill, out)
+    _own_ways(project, out)
     _own_settings(project, values, hooks, out)
     _in_the_way(project, hooks, out)
 

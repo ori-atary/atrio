@@ -28,12 +28,14 @@ one of them after a hyphen or an underscore. A role under another name is not fo
 
 ## What it shows
 
-Three lists, from `atrio_adopt.py own`. It judges nothing.
+Four lists, from `atrio_adopt.py own`. It judges nothing.
 - **Pages:** each role page, agent and command, with its length, whether git holds it, and the lines on which the word
   `hooks:` stands. On 2.10 also the numbers of the lines that are not ATRIO's text, those under "This project" apart,
   and how many of ATRIO's lines are missing. It shows no line of a page, since a secret may stand there: the window
   opens the page at those lines and shows them to you. No program can say which sentence of an old page is yours, so
   read those with the window.
+- **Ways of working:** each skill that is no role page, each page of instructions such as `CLAUDE.md`, and each check
+  under `.github/workflows/`, by its place. They stay as they are. Rules set on GitHub's own pages are not seen.
 - **Settings:** what `.claude/atrio.json` and `.claude/roleopt.json` hold beyond ATRIO's, all your other settings, and
   each hook with a number. It shows names and places only, never a value and no word of a hook's command, since a
   secret may stand there. A hook in a settings file has its place in it, and whether it is the guard's, the gauge's or
