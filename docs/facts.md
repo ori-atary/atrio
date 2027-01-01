@@ -187,7 +187,8 @@ Evidence: [`docs/adopting.md`](adopting.md#status), "Status"; [`docs/status-reco
   Ubuntu runner and a clean Windows runner at each pull request and at each push to `main` or to a lane's branch
   that changes anything outside [`board/`](../board); on a lane's branch a newer push ends the older run
   ([`.github/workflows/check.yml`](../.github/workflows/check.yml), merged at `ed349fd`), and since 2026-12-21 on a clean macOS runner too, with a
-  second job for the plugins (`882976c`). It holds no secrets; a test that needs a signed-in Claude Code is skipped
+  second job for the plugins (`882976c`). Since 2027-01-02 (`f13572b9`) all three run for what goes onto `main`, for a pull
+  request and for a push that asks for it; any other push runs on Ubuntu alone. It holds no secrets; a test that needs a signed-in Claude Code is skipped
   there. A merge waits for the tool's own required check on the reference machine, or, when the merge tool is run
   with `--on-github`, for this check of the merge commit ([`docs/merge-tool.md`](merge-tool.md)).
 - **The spend gate is not built, and the one measurement tool is this repository's own:** [`tools/atrio_spend.py`](../tools/atrio_spend.py)
