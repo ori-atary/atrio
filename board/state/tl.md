@@ -7,7 +7,7 @@ Last event covered: 2027-01-02, 00:44 by the clock. Seat generation 6. One agent
 
 ## In work
 - **T-65 is done** (`main` b0c51075, green on all three systems).
-- **T-59 is in work; its refined text is built** (the CEO, `board/decisions/asks/CEO-87.md`; the ticket's last parts). Worktree `.worktrees/T-59`, branch `issue/T-59`, head f1265dca179c4701dadfc5d76901d351684a813e, pushed. **Now:** its reader a0faf6a1f20620f6d (round 1, the only one; no test between 01:30 and 05:00) and GitHub's full run 53211233088; the Architect reads the text (asked through the CTO). **Next, in this order:**
+- **T-59 is in work; its refined text is built** (the CEO, `board/decisions/asks/CEO-87.md`; the ticket's last parts). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 4b7d82d890e001717409b283aae8d94e6fc7fb1c, pushed. **Now:** its reader a56cd1817a12a5fc4 (since 00:47, round 1, the only one; no test between 01:30 and 05:00) and GitHub's full run 53211508248; the Architect was asked at 00:47 whether anything depends on it. **Next, in this order:**
   1. Record the reading, commit and push it; the head to the CTO. Mends, if any, in one round.
   2. After 05:00 the live try: `<scratch>/t59-live2/RUN.md` holds the calls, the prompts and what to look for; at the last head only.
   3. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO how CEO-87 is recorded for it). Of T-59 and T-38, the one that is ready first goes in first.
