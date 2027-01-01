@@ -23,7 +23,7 @@ Last event covered: 2027-01-01, the CEO's window has pushed (6d0e6e81, d212cdf6,
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
-- The merge of T-60. Broken off? Ask the merge tool, never assume. Then one line to the CTO and to both other Team Leads, who push nothing outside `board/` until then.
+- The merge of T-60: the joined commit is 22398c57, pushed as `issue/candidate-T-60`, and GitHub checks it. Is it on `main`, the merge went through. Broken off? Ask the merge tool, never assume. Then one line to the CTO and to both other Team Leads, who push nothing outside `board/` until then.
 - The worker of T-70.
 
 ## Decided, and where
