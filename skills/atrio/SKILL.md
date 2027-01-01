@@ -71,9 +71,9 @@ nothing else of this page. A further Team Lead: section 7. Else go by the answer
   move". What stands under its point 2 would stop every merge: put its mend on the page of section 3, so that it is
   made on the CEO's yes and committed with the setup.
 - **an old ATRIO:** on the yes, first say that going back changes ATRIO for every project on this machine, and that
-  a project on 2.10 would then call an old context gauge, which answers nothing. Ask whether there is one; if so, name
-  the conflict and leave the choice to the CEO. The way back is in `<skill>/RELEASE.md`, "How to go back". Change
-  nothing in the project. End there.
+  a project on 2.10 would then run with an older context gauge, which goes by the old words and does not fit its state
+  files. Ask whether there is one; if so, name the conflict and leave the choice to the CEO. The way back is in
+  `<skill>/RELEASE.md`, "How to go back". Change nothing in the project. End there.
 - **an old ATRIO beside roles of its own:** nothing is offered and nothing written. End there.
 - **newer here,** or the ATRIO on this machine **does not say which release it is:** say how the machine is renewed:
   `git pull --tags` in the ATRIO clone and its installer again, or the plugin's own update where it is a plugin; then
@@ -84,12 +84,13 @@ nothing else of this page. A further Team Lead: section 7. Else go by the answer
 - **a piece missing or damaged:** below.
 - **ATRIO's own repository:** section 8, for the rule that the CEO names.
 
-**A setup that broke off** (its marks: `.claude/atrio/roles.json`, or `"words": "2.10"` in `.claude/roleopt.json`)
+**A setup that broke off** (its marks: `.claude/atrio/roles.json`, or the project's standard,
+`.claude/atrio/STANDARD.md`; not `"words": "2.10"` in `.claude/roleopt.json`, which `/compaction-roleopt` writes too)
 has files that are not committed or not pushed. It may be told that pieces are missing; before its values are written,
 that there is no ATRIO; after the board and before arming, that it is set up here and as new. So look for the guard's
 hook in `.claude/settings.json`. Not there: run section 4 again; a step that has run says `unchanged` or `kept`. There:
-run `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`; on exit 0 go on at section 4, step 9, where the list of
-section 3 stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
+run `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`; on exit 0 go on at section 4, step 9, where the list of section
+3 stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
 
 **Putting a piece back.** The list of section 3 says where each lies. A damaged file that is still there is put aside
 first, on the CEO's yes.
