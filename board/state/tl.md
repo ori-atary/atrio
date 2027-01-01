@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 18:04 by the clock. **T-66 is merged (18:03, 4fc7d23c) and `built`;** its worktree and branches go away, the lines to the others are sent. **T-64 is taken and goes in next,** as soon as its own public check is green. Seat generation 6.
+Last event covered: 2027-01-01, 18:04 by the clock. **T-66 is merged (18:03, 4fc7d23c) and `built`;** its worktree and branches go away, the lines to the others are sent. **T-64 is taken and goes in after T-72** (the CTO, 18:06: T-72, T-64, T-75, each with `--on-github`): wait for the second Team Lead's line that T-72 is in, and for T-64's own public check. Seat generation 6.
 
 ## In work
 - **T-64: the mend is finished once, by the CTO's yes (the ticket's last part), pushed, head 009f1c99dfaa2d708c96a21ee702124cb02f8434** (135 tests). The limits of the stand-ins stand in the program's head only, each form from a test. The second reader `a413770a908cdfd6c` passed 8c466a8d, recorded, and is not asked again. The first, `a60f2517a77679966`, passed the head, recorded. **Nothing is changed in it any more. Then,** once T-66 is in and `built`: look at the branch's public check, `take T-64`, merge with `--on-github`, the result (its draft: `<scratch>/t64_result.md`; the first reader's 18 is in it). For the CTO's list: 16 of both readers, and a `Grep` whose `glob` climbs out (the second's 17).
