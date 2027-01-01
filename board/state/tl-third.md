@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, about 21:50. T-75 is in and accepted, T-77's run was green and it stays on `main`, T-61 has ended and the PC is free. T-70's first trial with the mend runs at GitHub since 21:44. No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-01, 21:50. Handed over in place at 21:46. T-75 is in and accepted, T-77's run was green and it stays on `main`, T-61 has ended and the PC is free. T-70's first trial with the mend runs at GitHub since 21:44. No agent of this seat runs. Seat generation 1.
 
 ## In work
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my only task; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`, **head 1616cb2e, not pushed since f0cb7036** (push it only for the merge).
