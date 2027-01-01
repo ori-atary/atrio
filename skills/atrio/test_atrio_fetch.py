@@ -260,16 +260,16 @@ def test_a_tag_that_disagrees_with_its_version_file_stops_both(world, capsys):
     assert code == af.STOPPED and "disagree" in out
 
 
-@pytest.mark.parametrize("args", [("v2.10-try", None), ("main", None), ("v2.99", None), ("v2.10", "abc"),
-                                  ("--upload-pack=x", None)])
-def test_only_a_numbered_release_with_its_full_commit_is_fetched(world, capsys, args):
-    tag, commit = args
+@pytest.mark.parametrize("tag, commit, why", [
+    ("v2.10-try", None, "full commit"), ("main", None, "full commit"), ("v2.10", "abc", "full commit"),
+    ("v2.99", None, "no release v2.99"), ("--upload-pack=x", None, "")])
+def test_only_a_numbered_release_with_its_full_commit_is_fetched(world, capsys, tag, commit, why):
     before = world.state()
     try:
         code, out = world.run(capsys, "get", tag, commit or world.new)
     except SystemExit as stop:
-        code = stop.code
-    assert code in (af.STOPPED, 2) and world.state() == before
+        code, out = stop.code, ""
+    assert code in (af.STOPPED, 2) and why in out and world.state() == before
 
 
 @pytest.mark.parametrize("args", ["look", "get"])

@@ -166,8 +166,8 @@ for a link the installer made while the clone or the config folder was reached u
   <python> -I ~/.claude/skills/atrio/atrio_fetch.py get <tag> <commit>
   ```
 
-  1. `look` names the newest release and shows what is new in it since yours. Until then only the list of releases and
-     the text of that note are fetched, and nothing on the machine changes.
+  1. `look` names the newest release and shows what is new in it since yours. It fetches only the list of releases and
+     the text of that note, and changes nothing on the machine.
   2. You read it and choose. To stay, do nothing.
   3. To take it, run the second line as `look` printed it. It fetches exactly the release whose note you read, runs that
      release's own installer and says how to go back. If the release was changed in between, it stops.
