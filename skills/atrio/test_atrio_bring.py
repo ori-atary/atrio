@@ -1401,8 +1401,9 @@ def test_git_that_fails_in_a_merge_says_how_to_go_on(tmp_path, monkeypatch):
 # ------------------------------------------------------------------------ git alone says whether a file is as held
 
 CRLF_IN_GIT = (".gitignore", "docs/trust.md")  # the move changes both
-ENDS = [("true", False), ("input", False), ("true", True)]  # core.autocrlf, and a .gitattributes in the project
+ENDS = [("true", None), ("input", None), ("true", "* text=auto\n")]  # core.autocrlf, and the project's .gitattributes
 ENDS_IDS = ["autocrlf-true", "autocrlf-input", "gitattributes"]
+PLAIN_TEXT = ("true", "*.md text\n")  # git's own check then calls a page changed that it holds with CRLF
 
 
 def crlf_project(tmp_path, autocrlf, attributes):
@@ -1410,10 +1411,12 @@ def crlf_project(tmp_path, autocrlf, attributes):
     root = make(tmp_path, "board-branch")
     for rel in CRLF_IN_GIT:
         put(root, rel, read(root, rel).replace("\n", "\r\n"))
+        os.utime(str(root / rel), (1700000000, 1700000000))  # written long ago: git goes by the time it noted
     commit(root, "Windows line ends")
-    if attributes:  # afterwards: else git would take the CRLF out as it adds the files
-        put(root, ".gitattributes", "* text=auto\n")
-        commit(root, "attributes")
+    if attributes:  # afterwards, and alone: else git would take the CRLF out as it adds the files
+        put(root, ".gitattributes", attributes)
+        git(root, "add", ".gitattributes")
+        git(root, "commit", "-q", "-m", "attributes")
     git(root, "config", "core.autocrlf", autocrlf)
     assert git(root, "status", "--porcelain") == ""
     for rel in CRLF_IN_GIT:
@@ -1445,7 +1448,7 @@ def is_clean(root):
     return git(root, "status", "--porcelain") == ""
 
 
-@pytest.mark.parametrize("autocrlf, attributes", ENDS, ids=ENDS_IDS)
+@pytest.mark.parametrize("autocrlf, attributes", ENDS + [PLAIN_TEXT], ids=ENDS_IDS + ["plain-text"])
 def test_files_that_git_holds_with_crlf_move_and_come_back(tmp_path, autocrlf, attributes):
     root = crlf_project(tmp_path, autocrlf, attributes)
     before = folded(root)
@@ -1453,7 +1456,60 @@ def test_files_that_git_holds_with_crlf_move_and_come_back(tmp_path, autocrlf, a
     moved_in(root)
     assert gauges(root) == (0, 8) and is_clean(root)
     taken_back(root)
-    assert folded(root) == before and is_clean(root)
+    assert folded(root) == before and (is_clean(root) or (autocrlf, attributes) == PLAIN_TEXT)
+
+
+@pytest.mark.parametrize("first", ["in", "back"])
+def test_where_git_itself_calls_a_half_written_file_changed_the_way_out_ends(tmp_path, monkeypatch, first):
+    root = crlf_project(tmp_path, *PLAIN_TEXT)
+    before, old = folded(root), gauges(root)
+    ready(root)
+    broken_off(monkeypatch, moved_in, root)
+    half(root, bring.open_move(str(root))["new"], CRLF_IN_GIT)
+    with pytest.raises(ad.Stop, match="commit"):  # git's own words, or ours
+        (moved_in if first == "in" else taken_back)(root)
+    commit(root, "the line ends, as git wants them")
+    taken_back(root)
+    assert folded(root) == before and gauges(root) == old
+
+
+@pytest.mark.parametrize("written", [("docs/trust.md",), (".gitattributes",), ("docs/trust.md", ".gitattributes")],
+                         ids=["page", "attributes", "both"])
+@pytest.mark.parametrize("old, new", [("*.md text eol=crlf\n", "*.md -text\n"), ("*.md -text\n", "*.md text eol=crlf\n")],
+                         ids=["to-binary", "to-crlf"])
+def test_a_step_that_changes_the_line_end_rules_is_put_right(tmp_path, monkeypatch, old, new, written):
+    root = make(tmp_path, "board-branch")
+    put(root, ".gitattributes", old)
+    pages = ["docs/trust.md"] if old.endswith("-text\n") else git(root, "ls-files", "*.md").split("\n")
+    for rel in pages:  # each page lies there as git writes it by these rules
+        put(root, rel, read(root, rel).replace("\n", "\r\n"))
+    commit(root, "rules for line ends")
+    before = tree(root)
+    ready(root, extra=lambda c: put(c, ".gitattributes", new))
+    broken_off(monkeypatch, moved_in, root)
+    there = tmp_path / "as-git-writes-it"
+    git(root, "worktree", "add", "-q", "--detach", str(there), bring.open_move(str(root))["new"])
+    for rel in written:
+        shutil.copyfile(str(there / rel), str(root / rel))
+    git(root, "worktree", "remove", "--force", str(there))
+    moved_in(root)
+    assert gauges(root) == (0, 8) and is_clean(root)
+    taken_back(root)
+    assert tree(root) == before
+
+
+@pytest.mark.parametrize("state, said", [("open", None), ("moving", "the move is begun and not finished"),
+                                         ("in", None), ("backing", "the way back is begun and not finished")])
+def test_a_stop_in_the_middle_says_so(tmp_path, monkeypatch, capsys, state, said):
+    root = prepared(tmp_path, "board-branch")
+    bring.save(dict(bring.open_move(str(root)), state=state))
+
+    def stopping(_project):
+        raise ad.Stop("a reason")
+    monkeypatch.setattr(bring, "back", stopping)
+    assert bring.main(["back", "--project", str(root)]) == 1
+    text = capsys.readouterr().out
+    assert "STOP  a reason" in text and ("NOTE" in text) == bool(said) and (said or "") in text
 
 
 @pytest.mark.parametrize("then", ["in", "back"])
@@ -1493,7 +1549,7 @@ def test_asking_git_leaves_the_projects_index_and_no_scratch_behind(tmp_path, mo
     state = bring.open_move(str(root))
     index = (root / ".git/index").read_bytes()
     both = state["old"], state["new"]
-    old, new = bring._differs(state, both)
+    old, new = bring._differs(state, both, HALF)
     assert "docs/trust.md" not in old and "docs/trust.md" in new
     assert (root / ".git/index").read_bytes() == index and scratches(root) == 0
     real = bring._git
@@ -1505,10 +1561,10 @@ def test_asking_git_leaves_the_projects_index_and_no_scratch_behind(tmp_path, mo
     with monkeypatch.context() as patch:
         patch.setattr(bring, "_git", failing)
         with pytest.raises(ad.Stop, match="diff-files"):
-            bring._differs(state, both)
+            bring._differs(state, both, HALF)
     assert scratches(root) == 0
     git(root, "worktree", "add", "-q", "--detach", "--no-checkout", str(Path(state["folder"]) / "judge"))  # one left
-    assert bring._differs(state, both) == [old, new] and scratches(root) == 0
+    assert bring._differs(state, both, HALF) == [old, new] and scratches(root) == 0
 
 
 def test_on_the_first_run_nothing_is_repaired_before_the_merge(tmp_path, monkeypatch):
@@ -1526,14 +1582,14 @@ def test_on_the_first_run_nothing_is_repaired_before_the_merge(tmp_path, monkeyp
 def test_where_nothing_is_half_done_nothing_is_written(tmp_path, monkeypatch):
     root, _before, new = broken_in(tmp_path, monkeypatch)
     state = bring.open_move(str(root))
-    real, ran = bring._git, []
+    before, real, ran = tree(root), bring._git, []
 
     def seen(where, *args, **kwargs):
-        ran.extend(args)
+        ran.extend(args if where == state["project"] else [])  # in the scratch copy git may write
         return real(where, *args, **kwargs)
     monkeypatch.setattr(bring, "_git", seen)
     bring._settle(state, state["old"], new)
-    assert "read-tree" in ran and "reset" not in ran and "checkout-index" not in ran
+    assert "worktree" in ran and "reset" not in ran and "checkout-index" not in ran and tree(root) == before
 
 
 def test_a_new_file_that_the_old_ignore_rule_hides_is_still_half_done(tmp_path, monkeypatch):

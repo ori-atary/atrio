@@ -647,22 +647,39 @@ def _scratch(state, name, commit):
         _git(project, "worktree", "remove", "--force", scratch)
 
 
-def _differs(state, commits):
-    """For each commit, the paths that it holds and that the project's folder does not have as it holds them. Git
-    judges, through a fresh index of the commit: it alone knows how it holds a file's line ends.
+def _same_file(one, other):
+    """Two regular files with the same bytes and the same right to run, or two links to one target."""
+    if os.path.islink(one) or os.path.islink(other):
+        return os.path.islink(one) and os.path.islink(other) and os.readlink(one) == os.readlink(other)
+    if not (os.path.isfile(one) and os.path.isfile(other)):
+        return False
+    return _read(one) == _read(other) and not (os.stat(one).st_mode ^ os.stat(other).st_mode) & 0o100
 
-    Known limit: git reads the `.gitattributes` that lie in the folder. Where the step itself changes one and broke off
-    there, a file that git wrote may count as changed, and the CEO is asked to move it out. It goes only when git gets
-    a way to judge by a commit's own rules."""
+
+def _differs(state, commits, rels):
+    """For each commit, those of `rels` that it holds and that the project's folder does not have as it holds them. Git
+    judges, through a fresh index of the commit: it alone knows how it holds a file's line ends. A file that git calls
+    changed is as the commit has it all the same where its bytes are those that git writes for it: a merge writes them
+    by the commit's own `.gitattributes`, and those in the folder may be others by then, or may not fit what git holds.
+
+    Known limit: a file that git holds with CRLF under a plain `text` attribute counts as changed for git itself once it
+    was touched. Where a merge broke off in one, git wants it committed first, and then only `back` goes on."""
     there, found = "--work-tree=" + state["project"], []
     with _scratch(state, "judge", commits[0]) as scratch:
-        for commit in commits:
+        for number, commit in enumerate(commits):
             _git(scratch, "read-tree", commit)
             # an exit code above 0 only says that something differs
             ad._paths().run_git([there, "update-index", "-q", "--refresh"], cwd=scratch, stdout=subprocess.PIPE,
                                 stderr=subprocess.PIPE)
             listed = _git(scratch, there, "diff-files", "--name-only", "-z")
-            found.append({name.decode("utf-8", "surrogateescape") for name in listed.split(b"\0") if name})
+            names = {name.decode("utf-8", "surrogateescape") for name in listed.split(b"\0") if name} & set(rels)
+            lie = sorted(rel for rel in names if os.path.lexists(_at(state["project"], rel)))
+            written = "written-%d" % number  # beside the root, where a `.gitattributes` would rule the next commit
+            if lie:
+                _git(scratch, "checkout-index", "-f", "-z", "--stdin", "--prefix=%s/" % written,
+                     data=b"".join(rel.encode("utf-8", "surrogateescape") + b"\0" for rel in lie))
+            found.append({rel for rel in names if rel not in lie or not _same_file(
+                _at(state["project"], rel), _at(os.path.join(scratch, written), rel))})
     return found
 
 
@@ -681,7 +698,7 @@ def _settle(state, first, second):
     # a link that the step itself writes may be there already: git judges it like a file
     _no_links(project, rels, list(held) + [rel for end in ends for rel in end if end[rel][0] == "120000"])
     saved = {s["path"]: s["sha256"] for s in state["saved"]}
-    differs, index = _differs(state, (first, second)), {}
+    differs, index = _differs(state, (first, second), rels), {}
     for entry in _git(project, "ls-files", "-s", "-z").split(b"\0"):
         meta, _, raw = entry.partition(b"\t")
         if raw:
@@ -1025,6 +1042,17 @@ def back(project, out=print):
 
 # --------------------------------------------------------------------------------------------------------- command
 
+def _stands(project):
+    """What a stop leaves, where it came in the middle of a move."""
+    try:
+        state = open_move(project)
+    except Stop:  # the record cannot be read: that was the stop
+        return None
+    return {"moving": "the move is begun and not finished: the project may stand between its old state and the new one",
+            "backing": "the way back is begun and not finished: the project may stand between the new state and its old "
+                       "one"}.get(state and state["state"])
+
+
 def main(argv):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="backslashreplace")
@@ -1050,6 +1078,9 @@ def main(argv):
         return 0
     except Stop as stop:
         print("STOP  %s" % stop)
+        note = _stands(project)
+        if note:
+            print("NOTE  %s" % note)
     except OSError as exc:  # names a file, never its contents
         print("STOP  %s. The same command finishes what was begun" % exc)
     except Exception as exc:  # its message could quote a value of a file, so only its kind is shown
