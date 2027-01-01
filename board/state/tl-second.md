@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, about 10:25: T-67 is built and on `main` (f6986684), cleared away, its result is in the ticket, CTO and Architect have their line. T-42's merge runs. Seat generation 1.
+Last event covered: 2027-01-01, 10:20: T-67 is on `main` (f6986684) and accepted by the CTO but for one proof, the minutes of T-50's merge (b9621b3f). T-42's merge runs. Seat generation 1.
 
 ## In work
 - **Nothing taken, no agent runs. Next: T-50** (private; only the merge and the result are left, it came over from the first Team Lead). Worktree `.worktrees/T-50`, branch `issue/T-50`, **local only, never pushed**, head **cb8766588167c35f09ff0413380fb0b72395fded**, both readers' PASS (f71c94f3, 7924559c). Its papers: `<private>/team-engine/tickets/`, `T-50-result.md` with three marks `@@` to fill; the public ticket gets one neutral line.
