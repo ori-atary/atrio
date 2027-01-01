@@ -1937,12 +1937,13 @@ def field(tmp_path, monkeypatch, made):
     world.put("board/decisions/" + APPROVAL, APPROVED, top=True)
     world.put(".claude/atrio.json", json.dumps(LISTS), top=True)
     world.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2, T-3]"))
-    world.put("TE-1/T-1.md", working("T-1"))
+    world.put("TE-1/T-1.md", full("T-1"))  # planned, as git knows it
     world.put("TE-1/T-2.md", full("T-2", "Sweep the floor"))
     world.put("TE-1/T-3.md", working("T-3", "tl-docs"))
     world.git("branch", "-M", "main")
     world.commit()
     world.git("branch", "issue/T-1")
+    world.put("TE-1/T-1.md", working("T-1"))
     world.steps((1, "begun", {}))
     return world
 
@@ -2217,7 +2218,7 @@ def test_one_finished_task_gives_every_part_whole(field, capsys):
     assert [p["heading"] for p in got["parts"]] == [None, "Objective", "Key results", "Definition of done", "Design",
                                                    "A part no program knows", "Result", "Acceptance"]
     lines = (text % "x").split("\n")
-    assert all(lines[p["line"] - 1] == ("## " + p["heading"] if p["heading"] else "") for p in got["parts"])
+    assert all(lines[p["line"] - 1] == ("## " + p["heading"] if p["heading"] else "*From:* a talk.") for p in got["parts"])
     assert got["parts"][0]["text"] == "*From:* a talk."
     assert got["parts"][5]["text"] == "One.\n\n  Two, after a blank line."
     assert got["designs"] == [{"file": "docs/plan.md", "text": "The plan.\n"}]

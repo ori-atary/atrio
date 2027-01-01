@@ -12,6 +12,7 @@ board/tasks/BACKLOG.md          the order: one line for each epic, and for each 
 board/tasks/PAUSED.md           only while the queue is paused: when, who and why
 board/tasks/TE-1/TE-1.md        an epic
 board/tasks/TE-1/T-3.md         a task of that epic
+board/tasks/TE-1/T-3.steps      when it was taken, put down and built; written by the program alone
 board/tasks/single/T-9.md       a task without an epic
 ```
 
@@ -159,7 +160,7 @@ folder; a task in no list or in two; a task that needs an epic or one that comes
 other; states that the table below does not allow together; an epic whose objective or key result does not stand word
 for word, as a whole sentence or line, in a file `approved:` names. Of a list that cannot be read it names that fault,
 and not what the list may hold. An unknown field is a note, and so is a file that is no ticket by its name
-(`T-<n>.md`, `TE-<n>.md`): it is not read.
+(`T-<n>.md`, `TE-<n>.md`): it is not read. `T-<n>.steps` beside its ticket is known; without one it is a note.
 
 | A ticket's state | An epic in it: its tasks may be | A task in it: what it needs may be |
 |---|---|---|
@@ -185,7 +186,7 @@ tasks' two numbers multiplied), how risky, and what waits for what. A task liste
 python tools/atrio_tasks.py queue
 python tools/atrio_tasks.py next [TE-1]
 python tools/atrio_tasks.py take T-3 [--named] [--go "<who said go on, and their words>"]
-python tools/atrio_tasks.py wait T-3 "<what for>"
+python tools/atrio_tasks.py wait T-3 "<what for>" --on <whom>
 python tools/atrio_tasks.py built T-3 --went 2x2
 python tools/atrio_tasks.py built TE-1
 ```
@@ -194,8 +195,8 @@ These commands and the switch work in the main checkout only, on its own tickets
 run `queue` and `next`. `take`, `wait` and `built T-3` need a window that holds a Team Lead's seat (`tl` or
 `tl-<name>`), `built TE-1` the CTO's. Where no seat file names the window, they refuse.
 
-1. **Find.** `queue` says whether the queue is paused, what is in work, what waits and for what, what is built and not
-   yet accepted, and the next ten tasks in order with what blocks each. The order is that of `BACKLOG.md`, and in an
+1. **Find.** `queue` says whether the queue is paused, what is in work, what waits, for what, on whom and since when,
+   what is built and not yet accepted, and the next ten tasks in order with what blocks each. The order is that of `BACKLOG.md`, and in an
    epic that of its `tasks:`; what no list names comes last. `next` names the first task that can be taken, for this
    window's seat, and why each one before it was passed over.
 2. **Take.** `take` writes `state: in work` and `seat:` into the ticket. It refuses, and names every reason, when:
@@ -211,7 +212,9 @@ run `queue` and `next`. `take`, `wait` and `built T-3` need a window that holds 
    - any task is in doubt: two tickets with one number, a header that leaves open whether the task is in work, or a
      task in work with a fault in its header or without a readable `seat:` or `area:`. Then nothing can be taken
      until that ticket is mended. A fault in another ticket's header stops that ticket alone.
-3. **Wait.** When only somebody else can move the task on, `wait` writes `waits: "<what for>"`. The task stays in work
+3. **Wait.** When only somebody else can move the task on, `wait` writes `waits: "<what for>"`. `--on` says whose turn
+   it is: `ceo`, `cto`, `architect`, a Team Lead's seat, another task `T-<n>`, or `thing` (the computer, a login, a
+   service). Without it `wait` refuses and prints the whole command. The task stays in work
    and keeps its files, and the seat may take another. Two waiting tasks for one seat are the most. `take` by the same
    seat takes it up again, by the rules above, and removes the line; until then it cannot be set to built. If the
    text begins with the word `stopped`, `take` also wants `--go`, and writes those words into the ticket as `go:`.
@@ -219,8 +222,18 @@ run `queue` and `next`. `take`, `wait` and `built T-3` need a window that holds 
    definition of done; that is the Team Lead's to tick off. `built TE-1` refuses while the epic has a fault, or while a
    task in its list or folder is not done.
 
-These three change only those header lines of the one ticket. Nothing is committed, so another checkout sees them only
-once somebody has committed and pushed them.
+These three change only those header lines of the one ticket, and add a line with the time to its `.steps`, but for a
+private task. If that line cannot be written, the command has still worked, and says so. Nothing is committed, so another
+checkout sees them only once somebody has committed and pushed both files, which each of the three names.
+
+## All of it as data
+
+```
+python tools/atrio_tasks.py data [T-3 | TE-1]
+```
+
+It prints, as JSON, all that is recorded about the project's tasks or about one of them, the step each is in, and who works
+on what. [`task-data.md`](task-data.md) is its form. Like `queue` it works in the main checkout only, and anyone may run it.
 
 ## The switch
 
