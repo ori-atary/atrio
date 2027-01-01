@@ -636,13 +636,15 @@ def test_an_unknown_demand_says_itself_what_it_stops_and_where_its_answer_goes()
         in rules
 
 
-def test_in_a_public_project_the_line_itself_keeps_a_later_answer_out_of_the_files():
-    """The intake page is read once, by the setup's window. Only the line in the profile reaches whoever asks later."""
+def test_in_a_public_project_the_profile_always_keeps_a_later_answer_out_of_the_files():
+    """The intake page is read once, by the setup's window. Only the profile reaches whoever asks later. Tied to single
+    lines, the words missed a rule whose place is known, and what is on offer: so they stand once, in every case."""
     text = demands()
-    assert "In a public project an Unknown, and a rule that is written nowhere, ends with these words too:" in text
-    assert ('"This project is public: ask it as a private question, so that the CEO\'s words stay in the private folder. '
-            'In `<board>/decisions/` and here stand only what follows for the work and the place of the rule, in words '
-            'that give nothing away."') in text
+    assert 'In a public project "Hard rules" always begins with these words, whatever the answer was:' in text
+    assert ('"This project is public: ask the CEO about the organisation\'s rules and services as a private question, so '
+            'that their words stay in the private folder. In `<board>/decisions/`, here and in the project file stand '
+            'only what follows for the work and the place, in words that give nothing away."') in text
+    assert text.count("private question") == 1
     asks = (HERE / "tools" / "atrio_asks.py").read_text(encoding="utf-8")
     assert '(short "private": a private one)' in asks  # the private question that the line names
 

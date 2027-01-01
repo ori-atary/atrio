@@ -78,9 +78,10 @@ a line that a change can be held against, with the place that shows it.
   policy; the CEO has it". A rule that is written nowhere: only that there is one, and that the CEO is to be asked. The
   same holds for what is on offer, and for every file: the trust page and the record too. Where you cannot tell whether
   it is public, treat it as public.
-- In a public project an Unknown, and a rule that is written nowhere, ends with these words too: "This project is
-  public: ask it as a private question, so that the CEO's words stay in the private folder. In `<board>/decisions/` and
-  here stand only what follows for the work and the place of the rule, in words that give nothing away."
+- In a public project "Hard rules" always begins with these words, whatever the answer was: "This project is public:
+  ask the CEO about the organisation's rules and services as a private question, so that their words stay in the private
+  folder. In `<board>/decisions/`, here and in the project file stand only what follows for the work and the place, in
+  words that give nothing away."
 - Fills: the profile, Hard rules, with what is demanded; the project file, What the code does not show, with what is on
   offer. Each of its lines says that it is on offer, not demanded. The three roles read both pages at their start, so
   nothing is written into both.
