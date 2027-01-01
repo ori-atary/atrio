@@ -3,15 +3,15 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**0. T-60 goes first** (the CTO, 2027-01-01), with a third Team Lead. **The page for the CEO's window,** `docs/consults/T-51-T-52-words.md`, is without T-51's words and has four proposals of mine in it, on the CEO's yes (the fifth: not now). The words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; what stands before "### The standard, its opening" is written by hand. T-51's words wait in `words_51_52_with_T-51_2026-12-31.py` beside it. Pushed (`3d693709`); both readers read T-60.
+**0. Due at once, when T-42's merge has ended** (head `a8c76ba2`; the lock file names its process, and a background command of mine waits for it): from the main checkout run private `architect-scripts/after_T-42_docs.py`, once. It puts the rows on `atrio_bring.py` and `move.json`, a word on `tools/check_parts.py` (T-67) and the date of `final_word.py` into `docs/architecture.md`, and a line of T-67's second reader into `docs/trust.md`. Tried in a copy, the page's tests green. Commit both, push, then **one line to "Atrio TL 2nd"** (`ListAgents`), who starts T-50's merge only after that; if it takes longer than ten minutes, tell them to go first.
 
-**1. T-42 has the CEO's go, its merge runs;** my two readings of its pages: `docs/consults/T-42.md`. **After its merge, `docs/architecture.md`, section 3:** rows for `atrio_bring.py`'s commands and `move.json`. T-67 is merged (`f6986684`). My cases: private `try_git_one_command.py`, `try_section_9.py`.
+**1. T-60 goes first** (the CTO), built by "Atrio TL 3rd"; both readers read it. **The page for the CEO's window,** `docs/consults/T-51-T-52-words.md`, is final and pushed (`3d693709`): without T-51, with four proposals of mine on the CEO's yes, the fifth not now. Its words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; what stands before "### The standard, its opening" is written by hand. T-51's words and the fifth wait beside it, in the two `words_51_52_with_*` files. If a word changes, tell "Atrio TL 3rd" directly.
 
 **2. T-66, `/atrio` by the CEO's two questions** (is ATRIO here, is it up to date): the design is agreed, `docs/consults/T-66.md`; built right after T-42, with T-63 in it if T-38 is on `main` by then. **I read the finished page before the CEO is asked,** in plain words: the CEO could not explain T-41. After it, a line in `docs/consults/T-41.md`: the first three lines of `drift` are replaced.
 
-**3. Beside T-42** a second Team Lead is offered to the CEO: T-57, T-58, T-62, T-38, T-64. T-38 is the program alone, T-63 its question in `/atrio`; T-64 is the program for the plain session, out of T-51, and waits for one plain session that has really run. **When T-58 is in, I delete the last sentence of `docs/notes/project-copy.md`.** One whole run, one merge, one plain session at a time.
+**3. Three Team Leads work now.** Beside T-42 and T-60: T-57, T-58, T-62, T-38, T-64. T-38 is the program alone, T-63 its question in `/atrio`; T-64 is the program for the plain session, out of T-51, and waits for one plain session that has really run. **When T-58 is in, I delete the last sentence of `docs/notes/project-copy.md`.** One whole run, one merge, one plain session at a time.
 
-**4. Private tasks:** T-50 is built and read (my answers: `tickets/T-50-questions-architect.md`); T-62 has its design (`tickets/T-62-design.md`), looked at again if T-50 went in otherwise. T-65 (find 229) has its design (`tickets/find-229-design.md`), after T-42. Nothing of their subject into a public file. The bench's ATRIO is pinned: no repair goes in there.
+**4. Private tasks:** T-50 is built and read (my answers: `tickets/T-50-questions-architect.md`); T-62 has its design (`tickets/T-62-design.md`), looked at again if T-50 went in otherwise. T-65 (find 229) has its design (`tickets/find-229-design.md`), after T-42. Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
 **5. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs, all agreed: `docs/consults/T-51.md`, `T-52.md`, `T-58.md`, `T-60.md`, `T-42.md`. **I keep to T-60's point 4:** a later thought on a design in work goes to the CTO, not into the design. Private `plain/`: for T-42, T-58 and T-38 a start sheet and the plain session's task; `compare.md` for the comparing reader; the script `architect-scripts/plain_trial.py` (copy, check, pair and the probe tried; the real start is the Team Lead's).
 
@@ -21,7 +21,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header). Only the second one's merges count.
 - The trials for T-38 and T-42, private `architect-scripts/`: `bring_trial.py`, `bring_back.py`, `fetch_trial.py` (needs the network); `gauge_swap.py` again before each release.
 - Conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` stand in `docs/trust.md` too. They leave the first page once the CEO has gone through the second.
-- `docs/seat-files.md` says that no `/atrio-tl second` has run: mend when one has.
+- `docs/seat-files.md` says that no `/atrio-tl second` has run. A second and a third one run since 2027-01-01: mend it, after a look at their seat files.
 - Item 185 (no old context is loaded again): consult `atrio-20261222-22-6`, section 16; when its pieces are on `main`, `docs/architecture.md` and the cache's rows in `docs/harness-facts.md`.
 - The records on a branch `board`: `docs/consults/atrio-20261222-22-4.md`, then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`. The log of decisions (item 183): `-22-5`.
 - When PR 11 merges: convention 11's "Held by". When PR 14 has: its line in `docs/INDEX.md`.
@@ -55,11 +55,10 @@ All in `board/decisions/` where no other place is named.
 - **A push** can carry another role's commit along: fetch and look before it. The board alone ends its subject with `[skip ci]`, docs never. Docs first, then this file: the gauge goes by the time it was written.
 
 ## Lessons
-- **Before a push of docs, ask whether a merge runs.** Mine once came into T-49's, and the Team Lead had to start it again. An empty `.git/atrio-merge.lock` means that none runs; one that was ended leaves its text there, so ask then.
+- **Before a push of docs, ask whether a merge runs.** An empty `.git/atrio-merge.lock` means that none runs; one with text names a process: look whether it lives.
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. A line in a brief holds no helper either; its tools do. No new folder right under a drive's root: its removal is refused.
-- **Name a file as faulty only after running it** (T-49).
 - A form for a file is tried on the program that reads it, a rule on what a program refuses on real records, before either is proposed (T-45).
-- One try in a made-up project finds what no reading does (T-42). `run_git` drops `GIT_INDEX_FILE`: an index of its own needs a scratch working copy.
+- One try in a made-up project finds what no reading does (T-42; my cases: private `try_git_one_command.py`, `try_section_9.py`). `run_git` drops `GIT_INDEX_FILE`: an index of its own needs a scratch working copy.
 - A check that finds nothing is tried on a known-bad input first. After a change of words, all tests of the pages run once.
 - **The first sentence a CEO reads has no inner word in it.** T-41 did all it promised, and the CEO could not say what it was (T-66).
 - **Read this file with the Read tool before writing it anew,** and run `handed-off` only after the write has gone through.
