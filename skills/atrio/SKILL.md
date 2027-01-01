@@ -75,7 +75,7 @@ beside it, `work`, and a person brings that one over with a pull request, merged
 **3. Can the guard be armed?** It cannot where `.claude/settings.json` has a `PreToolUse` hook, where a skill or an
 agent under `.claude/` has any hook, or where a settings file sets `disableAllHooks`. Say so **now**, with what follows:
 nothing then holds a role or an agent back but its pages; the merge tool refuses every merge, so a person merges by
-hand. `/atrio` never removes or rewrites a hook. Ask whether to set up all the same; without a yes, stop.
+hand. The setup never removes or rewrites a hook. Ask whether to set up all the same; without a yes, stop.
 
 **4. What a session loads already,** **the start load,** before its first word: `"<PY>" -I
 "<skill>/atrio_startload.py" --project <the project>` measures it in the project's main checkout, in estimated
@@ -286,18 +286,24 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
 1. **Before `start`.** Ask what section 1 asks: whether the branch takes a push (step 2; where it takes pull requests
    only, the project stands on `work`, made as section 4, step 1 says), and set the interpreter variable (step 5). The
    guard must be armed in the copy, or `in` stops: a `PreToolUse` hook of their own, a hook in a page or
-   `disableAllHooks` goes on the CEO's word, or the project is not moved. A gauge in the CEO's own user settings acts
-   in every project and no program here sees it: look there for one by name, and ask.
+   `disableAllHooks` goes on the CEO's word, or the project is not moved. Where `git check-ignore -q
+   .claude/settings.local.json` fails in the project, its line in `.gitignore` comes before the variable, committed on
+   the CEO's yes. A gauge in the CEO's own user settings acts in every project and no program here sees it: look there
+   for one by name, and ask.
 2. **`"<PY>" -I "<skill>/atrio_bring.py" start --branch <branch> --project <the project>`.** It saves what git does not
    hold, makes the copy and lists one entry for each old page and hook line. Say where the saved folder is: it may
-   hold secrets, and only the CEO deletes it.
-3. **The one page,** as in section 3, with `own` for the project: each entry, goes or stays, with your recommendation;
-   each file that changes; what of the old pages gets a place; the launch lines. A role page always goes. Each hook
-   line goes only on the CEO's word. A page with `hooks:`, and **every hook that is not ATRIO's**, is opened with the
-   CEO before it may stay, whatever its name: name the file and the place, and read the entry yourself only when the CEO
-   says so, since what you read stays in your transcript. A gauge reads how full a window is, tells a role to hand over,
-   or holds a compaction up. It goes, or the CEO finds it no gauge. Write each answer into `move.json`: `goes`, `stays`,
-   or `stays, no gauge`.
+   hold secrets, and only the CEO deletes it. Where `start` says that a move is open, do not begin anew: the answers
+   stand in `move.json` of the folder it names, the work in the copy. Go on there; a mend amends the one commit, and
+   the CEO types the last step again. Where the CEO no longer wants the move, they type the line with `back` (step 5
+   below), which closes it, and remove the copy as it says.
+3. **The one page.** Section 2 comes first: its study reads the old pages and the old board too, so most fields are
+   `stated` and are not asked. The page is as in section 3, with `own` for the project: each entry, goes or stays,
+   with your recommendation; each file that changes; what of the old pages gets a place; the launch lines. A role page
+   always goes. Each hook line goes only on the CEO's word. A page with `hooks:`, and **every hook that is not
+   ATRIO's**, is opened with the CEO before it may stay, whatever its name: name the file and the place, and read the
+   entry yourself only when the CEO says so, since what you read stays in your transcript. A gauge reads how full a
+   window is, tells a role to hand over, or holds a compaction up. It goes, or the CEO finds it no gauge. Write each
+   answer into `move.json`: `goes`, `stays`, or `stays, no gauge`.
    A settings file that git does not hold and will hold from now on has an entry too. The CEO looks through the file in
    the copy before the commit, and a secret moves to `.claude/settings.local.json`. Then: `looked through, no secret`.
 4. **In the copy, on the yes:**
@@ -323,16 +329,23 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
      the old gauge is still at work there, and two must never run side by side.
    - Section 4, step 8, then the record (section 5). Commit everything, by its paths, as **one** commit; a later mend
      amends it.
-5. **The last step is the CEO's,** in a terminal, with every session of the project closed, this window too. Give the
-   line ready to copy, with the full paths filled in (in PowerShell with `& ` before it):
+5. **The last step is the CEO's,** in a terminal, with every session of the project closed, this window too. The line,
+   with the full paths filled in (in PowerShell with `& ` before it):
 
    ```text
    "<PY>" -I "<skill>/atrio_bring.py" in --project "<the project>"
    ```
 
-   Say what they will see: what goes, each hook that stays and is not ATRIO's, what stays as no gauge, a line with
-   the way out should the machine stop, then `in`. A `STOP` line changed nothing, or says so: open a window again and
-   mend what it names. Broken off, the same line finishes. The way back is the same line with `back` in the place of
-   `in`, before first use and after. Nothing is pushed: say that the commit is pushed with `git push` afterwards, and
-   that the merge tool refuses every merge until then. Then each role starts with its launch line. Other working copies
-   keep the old pages: no role window runs in one.
+   Give all of it as one block, and have the CEO keep a copy outside this window before closing it:
+   - what they will see: what goes, each hook that stays and is not ATRIO's, what stays as no gauge, a line with the
+     way out should the machine stop, any `kept` lines (where a file lies as it was), then `in`;
+   - the line with `in`. A `STOP` line with no `NOTE` under it changed nothing: open a window again and mend what it
+     names. With a `NOTE`, or after the machine stopped, the project stands between two states: open no window in it.
+     Do in the terminal what the `STOP` line names and type the same line again, or the one with `back`;
+   - the same line with `back`, in full: the way back, before first use and after. At its end it names what it kept
+     aside;
+   - `git -C "<the project>" push`, since nothing is pushed yet: until then the merge tool refuses every merge;
+   - the two lines that remove the working copy: `git -C "<the project>" worktree remove "<the copy>"`, then
+     `git -C "<the project>" branch -d atrio-move`;
+   - the three launch lines, as in section 5, by which each role then starts. No role window runs in another working
+     copy: those keep the old pages.
