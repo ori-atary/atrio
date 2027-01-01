@@ -7,7 +7,7 @@ No agent and no command of mine runs.
 
 **HOLD, 2027-01-01: push nothing to `main`, neither docs nor the board, until "Atrio TL 1st" writes that T-66 is in.** Pushes in a row kept its merge out. Commit here only, this file too; push when the line has come.
 
-**TE-4, the task window in VS Code.** T-72 is built by "Atrio TL 2nd" and being read; rows 4 to 9 of my step table are mended there, with my yes. **T-77** (1 x 1, after it) changes the first rows (on `main`, `1a7c4b24`, last part of `docs/consults/T-72.md`); the CTO and the VS Code Team Lead know. When T-72 is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
+**TE-4, the task window in VS Code.** T-72 is built by "Atrio TL 2nd" and being read; rows 4 to 9 of my step table are mended there, with my yes. **T-77** (1 x 1, after it) changes the first rows (on `main`, `1a7c4b24`, last part of `docs/consults/T-72.md`); the CTO and the VS Code Team Lead know. **Owed once T-66 is in,** a dated line under that part: row 3 also needs that the reader has no record (a pass of stage 1 is none) at a head that holds every commit of its branch, those of docs too; my yes to "Atrio TL 2nd", on must-fix 1 of `board/reviews/issue-T-77-618015e3-a215e6db.md`. When T-72 is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
 
 **0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now.
 
@@ -61,7 +61,7 @@ All in `board/decisions/` where no other place is named.
 ## Known and written nowhere
 - **My check scripts,** private `architect-scripts/`: `doccheck.py` on each path before a commit of docs, `linkcheck.py` on a page with links; `t39_rule.py` and `t39_bs.py` try a guard rule on all commands that really ran. The page tests: `test_atrio_templates.py`, `test_role_templates.py`, `test_docs_release_true.py`, `test_manual_numbers.py`.
 - **The shell here:** Bash. The profile's interpreter with `-I`, a script path or `-c`, input from the null device, never `-`; pytest without `-I`, with the profile's plugin variable. A command that holds Claude Code's lowercase program name as a word is refused: use the search tool. So is a move or removal in `docs/`, and a commit in one command with `branch -a` or a wildcard.
-- **A push** can carry another role's commit along: fetch and look before it. The board alone ends its subject with `[skip ci]`, docs never. Docs first, then this file.
+- **A push** can carry another role's commit along: fetch and look before it. So while a merge runs no docs are committed here either: anyone's push of the board would take them out and end the run. The board alone ends its subject with `[skip ci]`, docs never. Docs first, then this file.
 
 ## Lessons
 - **Before a push of docs, ask whether a merge runs:** an empty `.git/atrio-merge.lock` means none. A background command that waits for it hits the gap between two merges.
