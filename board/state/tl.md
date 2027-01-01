@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 01:09 by the clock. Seat generation 6. Two agents of mine run, both readers of T-59.
+Last event covered: 2027-01-02, 01:11 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
 
 ## In work
-- **T-59 is in work, risky** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 1aeee0bda42c407b5e10062808370df27601ee3f, clean and pushed. Both readings of 2e3cd767 are recorded: the first reader a56cd1817a12a5fc4 **passed it**; the second, a80103061efece9f6 (the other model, round 2), said FAIL with 1 (the list of places: mended in a0c87d47) and 2 (mended in 1aeee0bd, with should-fix 4; 3 is item 280). **Next, in this order:**
-  1. Since 01:09 both readers check `git diff 2e3cd767 1aeee0bd`, each by its id above; GitHub's full run is 53214065881. Record each verdict before a word to the reader, commit, push.
-  2. Only a must-fix changes the text again. A FAIL now is the first failed round: mend NOTHING, to the CTO. Both passed: the head to the CTO.
+- **T-59 is in work, risky** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 1aeee0bda42c407b5e10062808370df27601ee3f, clean and pushed. **Both readers passed it, both recorded (01:12); nothing in it is changed any more.** The first is a56cd1817a12a5fc4, the second a80103061efece9f6 (the other model). **Next, in this order:**
+  1. GitHub's full run of this head, 53214065881: green? Red: look why, and to the CTO before any change.
+  2. The CTO has the head and gets the CEO's go for `skills/atrio/SKILL.md`.
   3. After 05:00 the live try at the last head: `<scratch>/t59-live2/RUN.md` (five cases, the prompts, what to look for).
   4. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO). Of T-59 and T-38, the one that is ready first goes in first.
   5. Into the result: the accepted limit (a spoken answer written into a public file by hand), what each reader alone found, and that SKILL.md's section 4, step 6 is in T-63.
