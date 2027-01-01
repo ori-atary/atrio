@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 09:43. T-60's five questions are answered in its ticket. T-42's last mend (a8c76ba2) and T-67's are with their readers.
+Last event covered: 2027-01-01, 09:46. T-42 is passed at a8c76ba2 and waits for the CEO's go, asked now. T-67's last mend is with its readers.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -17,7 +17,7 @@ Last event covered: 2027-01-01, 09:43. T-60's five questions are answered in its
    - **The second Team Lead is open** since 08:20 on 1 January ("Atrio TL 2nd"). Its order: T-67, T-50's merge, T-57, T-58 (with its plain session), T-62, T-38 (after T-42), T-64.
    - **The CEO wants my judgement of several Team Leads** (1 January, about 09:40: does it make us faster without losing order and standard?). I watch: tasks merged and hours from `take` to `main`; time a seat stands idle or waits for another; the same file wanted by two; what comes to me; faults found after the merge. *Seen so far:* T-67 built and read once within half an hour beside T-42; one push refused because two pushed at once, nothing lost; one line of a page wanted by two, settled by me (T-38). First answer this evening, with the numbers from git.
    - *What must hold:* one whole test run on this PC, one merge, one live test at a time, each after a line to the other. One seat has one task in work: the program holds that, and it isn't to be got around.
-2. **T-42** at the first Team Lead's seat: both readers passed 0b7eff6e, our version; the comparison with the plain one is done (in the ticket). The last mends got FAIL from both for one untrue sentence; one small mend more (a8c76ba2), then only a must-fix changes anything. My decisions stand in the ticket, above "Proof". The Architect has no must-fix on either page. When both readers pass and the Team Lead gives me the commits, I ask the CEO for the go (the last commits that changed the two `SKILL.md`). For acceptance: the submodule setting has no test of its own. Then T-66, T-65, T-59. The order of all: `board/tasks/TE-1/TE-1.md`. No release before T-42.
+2. **T-42** at the first Team Lead's seat: **both readers and the Architect pass a8c76ba273d397ee0cb2b040a6cbafada4585376. The CEO's go is asked (09:46)** for `skills/atrio/SKILL.md` (last changed in 77ed15cb008fde07cea45f1a0395e802fff10f4c, the later of the two: that is `head:`) and `skills/compaction-roleopt/SKILL.md` (a7e8d06d9f948f7667aaaf87a71f227591e39ff3). On the yes: the record as in `2026-12-31-go-t-41-the-atrio-page.md`, one line to the Team Lead. The public check of that head and the one live try are still to come; it also closes T-41's key result 1. For acceptance: the submodule setting has no test of its own; the small ends are item 242. Then T-66, T-65, T-59. The order of all: `board/tasks/TE-1/TE-1.md`.
 3. **T-67** at the second Team Lead's seat: a merge runs its tests side by side on this PC. After the reader's yes it goes in, then T-50's merge. What its second reader found beyond it: items 236 and 241.
 4. **T-50** (private repair): passed at cb876658, whole run green; `planned`, goes over to the second Team Lead and is T-67's first real merge. Branch and worktree stay.
 5. **T-66:** `/atrio` by the CEO's own decision tree, right after T-42. Design agreed. T-63 goes into it if T-38 is on `main` by then.
