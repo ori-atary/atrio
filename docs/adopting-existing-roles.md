@@ -12,28 +12,43 @@ read [this page as it stood at that release](https://github.com/ori-atary/atrio/
 
 ## What to do
 
-Open a window in the project and type `/atrio`. Its first sentence says the kind of your project
+Open a window in the project and type `/atrio`. It answers two questions before anything else, in plain sentences: is
+ATRIO here, and is it as new as the one on this machine? Then it offers the one next step
 (`skills/atrio/SKILL.md`, section 1).
 
-| Kind | What it means | What you are told |
+| Is ATRIO here? | What is so | What is offered |
 |---|---|---|
-| on 2.10 | this command set the project up | nothing to move |
-| on old ATRIO words | every role page names ATRIO's standard | stay on the release you have |
-| with roles of its own | no role page names it | it can be brought over, on your word |
-| a mix | something is missing, damaged or half of each | it is not moved; what is wrong is named |
-| without a trio | no role page and no `.claude/atrio.json` | `/atrio` sets it up |
+| yes | as new as this machine's | no update; what would you like to change? |
+| yes | older than this machine's | it says what is new; the update, on your yes |
+| yes | the same number as this machine's, and some of ATRIO's files differ: nobody can tell which is newer | to show what an update from this machine would change |
+| yes | newer than this machine's: probably another machine brought it | to renew this machine first |
+| yes | and the one on this machine does not say its release | to install this machine's again first |
+| yes | an old ATRIO, from before 2.10: its roles read the rules from this machine, and today's do not fit them | the step is not built; how this machine goes back to the release that fits (`skills/atrio/RELEASE.md`) |
+| in part | this command set it up, and a piece is missing or damaged | to look at how that piece can be put back |
+| no | a team of its own | to bring ATRIO in, on your word |
+| no | something of an old ATRIO beside what is the project's own | nothing yet: that step is not built |
+| can't be said yet | a page or a setting can't be read, or some signs of ATRIO are there and others are missing | to show the place; it is put right first |
+| no | ways of working only: skills, commands, agents, rules, pages of instructions, checks at GitHub | to set ATRIO up; none of them is taken away or replaced |
+| no | nothing | to set ATRIO up |
+
+It says nothing of a newer release on the internet: it knows only the one on this machine.
 
 A role page is a skill or a command whose name is `cto`, `architect`, `tl`, `team-lead` or `orchestrator`, or ends in
-one of them after a hyphen or an underscore. A role under another name is not found by the program, so "without a trio" asks you whether you have one.
+one of them after a hyphen or an underscore. The program does not find a role under another name. The window therefore
+reads the names and descriptions of your skills, commands and agents too; if it finds a team there, it says that bringing
+such a team over is not built yet.
 
 ## What it shows
 
-Three lists, from `atrio_adopt.py own`. It judges nothing.
+Four lists, from `atrio_adopt.py own`. It judges nothing.
 - **Pages:** each role page, agent and command, with its length, whether git holds it, and the lines on which the word
   `hooks:` stands. On 2.10 also the numbers of the lines that are not ATRIO's text, those under "This project" apart,
   and how many of ATRIO's lines are missing. It shows no line of a page, since a secret may stand there: the window
   opens the page at those lines and shows them to you. No program can say which sentence of an old page is yours, so
   read those with the window.
+- **Ways of working:** each skill that is no role page, each rule under `.claude/rules/`, each page of instructions such
+  as `CLAUDE.md` in any folder, and each check under `.github/workflows/`, by its place. None is taken away or replaced; a
+  sign in one that would stop every merge is mended on your yes. Rules set on GitHub's own pages are not seen.
 - **Settings:** what `.claude/atrio.json` and `.claude/roleopt.json` hold beyond ATRIO's, all your other settings, and
   each hook with a number. It shows names and places only, never a value and no word of a hook's command, since a
   secret may stand there. A hook in a settings file has its place in it, and whether it is the guard's, the gauge's or
@@ -73,6 +88,12 @@ It is built and checked in a git working copy of its own, beside your project; y
    git: with their next pull your colleagues' copies of that file go too, so tell them to keep theirs aside first.
    Where a file holds neither what was there nor what the move writes, or git's lock file is left, it stops and names
    it, and you clear it yourself. Nothing is pushed.
+
+   **If git held your `.claude/settings.local.json` until the move,** take care with branches from before it. Switching
+   to one overwrites the new file without a word, and on the way back the file is gone, with the lines that hand a full
+   window over. The new one, as it was at the move, lies as `new-settings.local.json` in the move's folder (step 1):
+   copy it back. Until your main branch has the move, as in a project that takes pull requests only, each switch to that
+   branch does this.
 
 **The way back** is one command in a terminal, before first use and after. Under `.claude/` the old state wins; a page
 there that you changed after the move is named, with the commit that still holds your text. A new

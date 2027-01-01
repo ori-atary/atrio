@@ -13,8 +13,8 @@ again.
 
 **A project on 2.8 stays on 2.8 for now.** The move of such a project is not built yet (ATRIO's task T-35).
 - **If it does not stay:** the role pages of 2.8 read the standard that is installed on the machine. On a machine with
-  2.10 they would read rules that their board and their pages do not fit. `/atrio` of 2.10 says that the project is on
-  old ATRIO words, and writes nothing in it.
+  2.10 they would read rules that their board and their pages do not fit. `/atrio` of 2.10 says that an old
+  ATRIO is set up there, and offers to tell you how to go back.
 - **So:** while a project of yours is on 2.8, do not install 2.10 on that machine.
 - **How to go back:** in your ATRIO clone run `<python> install.py --release v2.8`. Then close each role window and
   open it again.
@@ -24,8 +24,8 @@ its old pages and its own gauge's lines go on your word, its board stays as hist
 first, and one command takes the move back. No real project has made this move yet.
 
 **What you can do with it already:**
-- `/atrio` first says where a project stands: on 2.10, on old ATRIO words, with roles of its own, a mix, or without a
-  trio. It shows what in the project is its own and what would stop a move. This only reads.
+- `/atrio` first says in plain sentences whether ATRIO is in the project and as new as the one on this machine, or what
+  is there in its place, and offers the one next step. Nothing changes before your yes.
 - A change that you make to a project's standard is recorded as the project's own (`keep`). A later release does not
   take it away unseen.
 

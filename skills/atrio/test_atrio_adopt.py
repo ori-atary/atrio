@@ -1293,9 +1293,11 @@ def skill_pages(root, pages):
 
 
 def first_lines(root, skill=HERE):
+    """(the kind, the machine, the first answer): the answer comes first, then a blank line, then the two others."""
     out = []
     ad.drift(str(root), skill=str(skill), out=out.append)
-    return out[:3]
+    at = out.index("")
+    return out[at + 1], out[at + 2], " ".join(out[:at])
 
 
 def edit(root, rel, old, new):
@@ -1304,49 +1306,263 @@ def edit(root, rel, old, new):
     put(root, rel, text.replace(old, new, 1))
 
 
+def machine_with(tmp_path, version=None, change=None):
+    """This machine with another release: a copy of the skill, its number or one of its files changed."""
+    skill = tmp_path / "machine" / "skills" / "atrio"
+    shutil.copytree(HERE, skill, ignore=shutil.ignore_patterns("test_*", "__pycache__"))
+    if version:
+        put(skill, "RELEASE.md", re.sub(r"(?m)^version:.*$", "version: " + version, read(skill, "RELEASE.md")))
+    if change:
+        put(skill, change, read(skill, change) + "\n# a later line\n")
+    return str(skill)
+
+
+@pytest.mark.parametrize("version, change, said", [
+    (None, None, "same"), ("99.1", None, "older"), ("0.9", None, "newer"),
+    (None, "tools/atrio_log.py", "other files"), (None, "STANDARD.md", "other files"),  # the number does not say it
+    ("soon", None, "machine"),
+    ("0.9", "tools/atrio_log.py", "newer")])
+def test_how_new_a_projects_atrio_is_beside_this_machines(bare, tmp_path, version, change, said):
+    ad.copy(str(bare), out=quiet)
+    before = read(bare, ".claude/atrio/tools/upstream.json")
+    assert ad.how_new(str(bare), machine_with(tmp_path, version, change)) == said
+    assert read(bare, ".claude/atrio/tools/upstream.json") == before
+
+
+def test_a_standard_of_the_projects_own_is_as_new_as_the_release_it_was_made_from(bare, tmp_path):
+    ad.copy(str(bare), out=quiet)
+    put(bare, ".claude/atrio/STANDARD.md", read(bare, ".claude/atrio/STANDARD.md") + "\nA rule of ours.\n")
+    ad.keep(str(bare), out=quiet)
+    assert ad.how_new(str(bare)) == "same"
+    assert ad.how_new(str(bare), machine_with(tmp_path, change="STANDARD.md")) == "other files"
+
+
+@pytest.mark.parametrize("version", ["soon", None])
+def test_how_new_is_not_guessed_where_a_record_does_not_say_it(bare, version):
+    ad.copy(str(bare), out=quiet)
+    record = json.loads(read(bare, ".claude/atrio/tools/upstream.json"))
+    put(bare, ".claude/atrio/tools/upstream.json", json.dumps(dict(record, version=version)))
+    assert ad.how_new(str(bare)) is None
+    (bare / ".claude/atrio/tools/upstream.json").unlink()
+    assert ad.how_new(str(bare)) is None
+
+
 def test_a_project_set_up_by_this_command_is_on_2_10(demo):
     roles(demo)
+    ad.board(str(demo), out=quiet)
     project_line, machine_line, told = first_lines(demo)
     assert project_line == "this project: on 2.10 (3 role pages)"
     assert machine_line.startswith("this machine: ATRIO's words 2.10 (")
-    assert told == "so: nothing to move."
+    assert told.startswith("ATRIO is set up here, and it is as new as the one on this machine")
 
 
 FOUR_MARKS = [
-    (lambda r: edit(r, ".claude/roleopt.json", '"words": "2.10"', '"words": "2.9"'), '"words": "2.10"'),
-    (lambda r: (r / STANDARD).unlink(), "missing: .claude/atrio/STANDARD.md"),
-    (lambda r: (r / ".claude/atrio/roles.json").unlink(), "missing: .claude/atrio/roles.json"),
-    (lambda r: edit(r, TL_PAGE, "## This project", "## Ours"), 'the part "This project" in ' + TL_PAGE),
-    (lambda r: put(r, ".claude/roleopt.json", "{"), "damaged: .claude/roleopt.json"),
-    (lambda r: put(r, ".claude/atrio/roles.json", "{}"), "damaged: .claude/atrio/roles.json"),
-    (lambda r: put(r, ".claude/atrio.json", "[]"), "damaged: .claude/atrio.json"),
-    (lambda r: (r / TL_PAGE).write_bytes(b"\xff\xfe"), "damaged: " + TL_PAGE),
+    (lambda r: edit(r, ".claude/roleopt.json", '"words": "2.10"', '"words": "2.9"'), '"words": "2.10"',
+     "the setting that hands a full window over"),
+    (lambda r: (r / STANDARD).unlink(), "missing: .claude/atrio/STANDARD.md", "its rules"),
+    (lambda r: (r / ".claude/atrio/roles.json").unlink(), "missing: .claude/atrio/roles.json", "the answers from its setup"),
+    (lambda r: edit(r, TL_PAGE, "## This project", "## Ours"), 'the part "This project" in ' + TL_PAGE,
+     "the pages of its roles"),
+    (lambda r: put(r, ".claude/roleopt.json", "{"), "damaged: .claude/roleopt.json",
+     "the setting that hands a full window over"),
+    (lambda r: put(r, ".claude/atrio/roles.json", "{}"), "damaged: .claude/atrio/roles.json", "the answers from its setup"),
+    (lambda r: put(r, ".claude/atrio.json", "[]"), "damaged: .claude/atrio.json",
+     "the setting for merges and the guard"),
+    (lambda r: (r / TL_PAGE).write_bytes(b"\xff\xfe"), "damaged: " + TL_PAGE, "the pages of its roles"),
 ]
 
 
-@pytest.mark.parametrize("harm, named", FOUR_MARKS)
-def test_a_mark_missing_or_damaged_makes_a_mix_and_is_named(demo, harm, named):
+@pytest.mark.parametrize("harm, named, piece", FOUR_MARKS)
+def test_a_mark_missing_or_damaged_makes_a_mix_and_is_named(demo, harm, named, piece):
     roles(demo)
+    ad.board(str(demo), out=quiet)
     harm(demo)
     project_line, _machine, told = first_lines(demo)
     assert project_line.startswith("this project: a mix (") and named in project_line, project_line
-    assert told.startswith("so: it is not moved")
+    assert told.startswith("ATRIO is set up here, but a piece of it is missing or damaged: %s. " % piece), told
 
 
 @pytest.mark.parametrize("pages, kind, told", [
     ({"p-cto": OLD_PAGE, "p-architect": OLD_PAGE, "p-tl": OLD_PAGE},
-     "on old ATRIO words (3 role pages; each names ATRIO's standard)", "so: stay on the release you have"),
+     "on old ATRIO words (3 role pages; each names ATRIO's standard)", "An old ATRIO, from before release 2.10, is set up here. Its roles read ATRIO's rules from this machine, and today's rules do not fit them."),
     ({"p-cto": OWN_PAGE, "p-architect": OWN_PAGE, "p-team-lead": OWN_PAGE},
-     "with roles of its own (3 role pages; none names ATRIO's standard)", "so: it can be brought over"),
+     "with roles of its own (3 role pages; none names ATRIO's standard)", "This project has a team of its own: p-architect, p-cto and p-team-lead."),
     ({"orchestrator": OWN_PAGE, "p-architect": OLD_PAGE, "p-tl": OWN_PAGE},
-     "a mix (3 role pages; 1 of them names ATRIO's standard)", "so: it is not moved"),
-    ({"reviewer": OWN_PAGE}, "without a trio (no role page and no .claude/atrio.json)", "so: /atrio sets it up"),
+     "a mix (3 role pages; 1 of them names ATRIO's standard)", "Something of an old ATRIO is here, and something of the project's own: p-architect works by ATRIO's rules, read from this machine, and today's rules do not fit an old team; orchestrator and p-tl work by other rules."),
+    ({"reviewer": OWN_PAGE}, "without a trio (no role page and no .claude/atrio.json)", "There is no ATRIO here, and I found no team by the usual names, but there are ways of working: 1 skill (reviewer)."),
 ])
 def test_the_role_pages_that_name_the_standard_decide_the_kind(bare, pages, kind, told):
     skill_pages(bare, pages)
     project_line, _machine, last = first_lines(bare)
     assert project_line == "this project: " + kind
     assert last.startswith(told), last
+
+
+INNER = re.compile(r"\b(kind|mix|drift|a trio|the trio|T-\d+)\b|\.(md|json|py)\b|[/`]")
+
+
+def test_no_first_answer_holds_an_inner_word():
+    """Whoever reads it has never seen the program."""
+    said = list(ad.FIRST.values()) + list(ad.PIECES.values())
+    assert len(ad.FIRST) >= 10 and not [text for text in said if INNER.search(text)]
+    assert INNER.search("this project: a mix") and INNER.search("see T-35") and INNER.search("roles.json")
+
+
+@pytest.mark.parametrize("version, said", [
+    ("99.1", "older than the one on this machine: release %s here, the newer release 99.1 on this machine. Shall I show you what an update"),
+    ("0.9", "newer than the one on this machine: release %s here, the older release 0.9 on this machine. It probably came from another")])
+def test_the_first_answer_says_which_of_the_two_is_newer(demo, tmp_path, version, said):
+    roles(demo)
+    told = first_lines(demo, machine_with(tmp_path, version))[2]
+    assert said % ad.installed_version() in told, told
+
+
+def test_the_same_number_with_other_files_is_not_said_to_be_as_new(demo, tmp_path):
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    told = first_lines(demo, machine_with(tmp_path, change="tools/atrio_log.py"))[2]
+    assert "with the same number" in told and "some of ATRIO's own files are not the same" in told and "as new as" not in told
+
+
+@pytest.mark.parametrize("gone, named", [
+    (".claude/atrio/tools/atrio_log.py", "its programs"), (".claude/atrio/tools/upstream.json", "its programs"),
+    (".claude/atrio/STANDARD.md", "its rules"), (".claude/atrio/roles.json", "the answers from its setup"),
+    (TL_PAGE, "the pages of its roles"), (".claude/agents/demo-worker.md", "the pages of its roles"),
+    (".claude/atrio.json", "the setting for merges and the guard"), ("journal/PROJECT.md", "its board"), ("journal/state/tl.md", "its board")])
+def test_a_missing_piece_is_named_by_what_it_is_for(demo, gone, named):
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    (demo / gone).unlink()
+    told = first_lines(demo)[2]
+    assert told.startswith("ATRIO is set up here, but a piece of it is missing or damaged: %s." % named), told
+
+
+def test_a_page_that_an_older_project_lacks_comes_with_the_update_and_is_not_missing(demo, tmp_path):
+    roles(demo)
+    (demo / ".claude/agents/demo-worker.md").unlink()
+    assert "older than the one on this machine" in first_lines(demo, machine_with(tmp_path, "99.1"))[2]
+
+
+def test_the_projects_front_page_at_its_root_and_a_board_on_another_branch_are_no_missing_piece(demo):
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    os.replace(demo / "journal" / "BOARD.md", demo / "BOARD.md")
+    assert ad.missing_pieces(str(demo)) == []
+    shutil.rmtree(demo / "journal")
+    assert ad.missing_pieces(str(demo)) == ["board"]
+    config = json.loads(read(demo, ".claude/atrio.json"))
+    put(demo, ".claude/atrio.json", json.dumps(dict(config, records={"branch": "records", "path": "journal"})))
+    assert ad.missing_pieces(str(demo)) == []
+
+
+def whole(root):
+    roles(root)
+    ad.board(str(root), out=quiet)
+    return root
+
+
+def test_a_changed_program_and_a_record_that_says_nothing_are_damaged_programs(demo):
+    whole(demo)
+    told = "missing or damaged: its programs."
+    record = json.loads(read(demo, RECORD_FILE))
+    for harmed in (dict(record, version="soon"), dict(record, own={"merge.py": "x"})):
+        put(demo, RECORD_FILE, json.dumps(harmed))
+        assert told in first_lines(demo)[2]
+    put(demo, RECORD_FILE, json.dumps(record))
+    assert "as new as" in first_lines(demo)[2]
+    put(demo, COPY + "/merge.py", read(demo, COPY + "/merge.py") + "# changed\n")
+    assert told in first_lines(demo)[2]
+
+
+@pytest.mark.parametrize("rel, text", [
+    (".claude/skills/data-architect/SKILL.md", OWN_PAGE), (".claude/commands/release-orchestrator.md", OWN_PAGE)])
+def test_a_page_of_the_projects_own_with_a_roles_name_is_no_damage(demo, rel, text):
+    whole(demo)
+    put(demo, rel, text)
+    assert "as new as the one on this machine" in first_lines(demo)[2]
+
+
+def test_a_machine_that_does_not_name_its_release_is_not_held_against_the_project(demo, tmp_path):
+    whole(demo)
+    told = first_lines(demo, machine_with(tmp_path, "soon"))[2]
+    assert "that one does not say which release it is" in told and "damaged" not in told
+
+
+def test_a_file_that_the_machines_own_skill_lacks_says_nothing_of_the_project(demo, tmp_path):
+    whole(demo)
+    skill = machine_with(tmp_path)
+    os.remove(os.path.join(skill, "tools", "atrio_log.py"))
+    assert ad.how_new(str(demo), skill) == "same"
+
+
+def test_a_guard_that_only_some_places_start_is_a_missing_piece_and_one_that_was_never_armed_is_none(demo):
+    whole(demo)
+    assert ad.missing_pieces(str(demo)) == []
+    assert arm_it(demo)[0] == 0 and ad.missing_pieces(str(demo)) == []
+    settings = read(demo, ".claude/settings.json")
+    (demo / ".claude/settings.json").unlink()
+    assert ad.missing_pieces(str(demo)) == ["guard"]
+    put(demo, ".claude/settings.json", settings)
+    (demo / ".claude/atrio/PROFILE.md").unlink()
+    assert ad.missing_pieces(str(demo)) == ["profile"]
+
+
+@pytest.mark.parametrize("harm, what", [
+    (lambda r: put(r, ".claude/roleopt.json", "{"), "a page or a setting in it can't be read"),
+    (lambda r: put(r, ".claude/atrio.json", "[]"), "a page or a setting in it can't be read"),
+    (lambda r: (r / ".claude/skills/p-tl/SKILL.md").write_bytes(b"\xff\xfe"), "a page or a setting in it can't be read"),
+    (lambda r: put(r, ".claude/skills/p-tl/SKILL.md", OWN_PAGE + "\n## This project\nOurs.\n"),
+     "some signs of ATRIO are here, and others are missing")])
+def test_a_team_of_its_own_with_one_thing_to_put_right_is_not_called_an_old_atrio(bare, harm, what):
+    skill_pages(bare, {"p-cto": OWN_PAGE, "p-tl": OWN_PAGE})
+    harm(bare)
+    told = first_lines(bare)[2]
+    assert told.startswith("I can't say yet how this project stands: %s." % what), told
+
+
+@pytest.mark.parametrize("names, told", [
+    (("shop-lead", "shop-planner"), "There is no ATRIO here, and I found no team by the usual names"),
+    (("p-cto", "p-architect", "p-tl"), "I can't say yet how this project stands: some signs of ATRIO are here")])
+def test_the_gauges_own_setting_does_not_say_that_atrio_is_set_up(bare, names, told):
+    """/compaction-roleopt writes it in any project with roles."""
+    skill_pages(bare, {name: OWN_PAGE for name in names})
+    put(bare, ".claude/roleopt.json", json.dumps({"words": "2.10", "roles": {name: {} for name in names}}))
+    assert first_lines(bare)[2].startswith(told)
+
+
+def test_ways_of_working_are_found_in_every_folder_and_a_handover_page_is_none(bare):
+    for rel in ("claude.md", "src/CLAUDE.md", "lib/CLAUDE.md", "src/AGENTS.md", ".claude/rules/style.md",
+                ".claude/commands/a/ship.md", ".claude/commands/b/ship.md"):
+        put(bare, rel, "Text.\n")
+    assert "2 commands (ship), 1 rule (style), 4 pages of instructions" in first_lines(bare)[2]
+    skill_pages(bare, {"p-tl": OWN_PAGE, "p-tl-oldtonew": OWN_PAGE})
+    assert "skill" not in ad.ways_of_working(str(bare))
+
+
+def test_ways_of_working_are_counted_and_named_and_no_line_of_them_is_shown(bare):
+    for rel in ("CLAUDE.md", ".claude/agents/scout.md", ".claude/commands/ship.md", ".github/workflows/tests.yml",
+                ".claude/skills/a/SKILL.md", ".claude/skills/b/SKILL.md", ".claude/skills/c/SKILL.md",
+                ".claude/skills/d/SKILL.md"):
+        put(bare, rel, SECRET + "\n")
+    told = first_lines(bare)[2]
+    assert "4 skills (a, b, c and more), 1 command (ship), 1 agent (scout), 1 page of instructions, 1 check at GitHub (tests)" in told
+    assert "None of these is taken away or replaced" in told and not any(piece in told for piece in PIECES)
+
+
+def test_own_lists_the_ways_of_working_by_their_place_and_shows_no_line(bare):
+    rels = ("CLAUDE.md", ".github/workflows/tests.yml", ".claude/skills/shop-lead/SKILL.md")
+    for rel in rels + (".claude/skills/shop-tl/SKILL.md", ".claude/agents/scout.md"):
+        put(bare, rel, "token: %s\n" % SECRET)
+    before = {rel: read(bare, rel) for rel in rels}
+    text = own(bare)
+    ways = part(text, "ways of working")
+    assert all(rel in ways for rel in rels), ways
+    assert "shop-tl" not in ways and "scout" not in ways  # a role page and an agent stand under the pages
+    assert not any(piece in text for piece in PIECES) and {rel: read(bare, rel) for rel in rels} == before
+
+
+def test_own_says_where_no_way_of_working_was_found(bare):
+    assert "none" in part(own(bare), "ways of working")
 
 
 def test_roles_as_commands_are_role_pages_too(bare):
@@ -1362,7 +1578,8 @@ def test_a_config_with_no_role_page_is_a_mix(bare):
 
 def test_a_set_up_that_broke_off_before_the_roles_is_of_the_kind_that_is_set_up(demo):
     assert first_lines(demo)[0] == "this project: without a trio (no role page and no .claude/atrio.json)"
-    assert first_lines(demo)[2] == "so: /atrio sets it up. Has it roles under other names, say so."
+    told = first_lines(demo)[2]
+    assert told.startswith("ATRIO is set up here, but a piece of it is missing or damaged: the pages of its roles, "), told
 
 
 def test_atrios_own_repository_is_a_mix_and_is_told_why(bare):
@@ -1382,8 +1599,8 @@ def test_drift_says_the_kind_before_it_fails_for_a_missing_copy_and_keeps_its_ex
     before = snapshot(bare)
     assert ad.main(["drift", "--project", str(bare)]) == 1
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith("this project: ") and lines[1].startswith("this machine: ")
-    assert lines[3:] == ["FAIL  .claude/atrio/tools/upstream.json: absent or unreadable"]
+    assert lines[1] == "" and lines[2].startswith("this project: ") and lines[3].startswith("this machine: ")
+    assert lines[4:] == ["FAIL  .claude/atrio/tools/upstream.json: absent or unreadable"]
     assert snapshot(bare) == before
     ad.copy(str(bare), out=quiet)
     assert ad.main(["drift", "--project", str(bare)]) == 0
@@ -2199,7 +2416,7 @@ def test_all_marks_and_no_role_page_is_a_mix_and_a_folder_for_the_standard_is_da
 
 def test_atrios_own_repository_is_not_told_to_put_anything_right(bare):
     put(bare, "skills/atrio/STANDARD.md", "rules\n")
-    assert first_lines(bare)[2] == "so: this command neither sets it up nor moves it."
+    assert first_lines(bare)[2] == ad.FIRST["itself"]
 
 
 def test_a_skill_with_no_standard_still_says_where_an_own_one_stands(ruled, tmp_path):
@@ -2210,7 +2427,7 @@ def test_a_skill_with_no_standard_still_says_where_an_own_one_stands(ruled, tmp_
     out = []
     ad.drift(str(ruled), skill=str(skill), out=out.append)
     assert any("another than the one it was made from" in line for line in out)
-    assert out[1].startswith("this machine: ATRIO's words unknown")
+    assert out[3].startswith("this machine: ATRIO's words unknown")
 
 
 def test_records_that_cannot_be_read_are_named_for_the_tickets_too(theirs):
@@ -2413,7 +2630,7 @@ def test_drift_fails_on_a_record_that_lists_no_files(ruled, record):
     put(ruled, RECORD_FILE, json.dumps(record))
     out = []
     assert not ad.drift(str(ruled), out=out.append)
-    assert out[3:] == ["FAIL  %s: absent or unreadable" % RECORD_FILE]
+    assert out[4:] == ["FAIL  %s: absent or unreadable" % RECORD_FILE]
 
 
 def test_drift_holds_a_file_that_the_record_does_not_name_against_it(ruled):
@@ -2466,7 +2683,7 @@ def test_drift_names_the_key_of_a_damaged_values_file_and_no_value(demo, more, n
     out = []
     ad.drift(str(demo), out=out.append)
     assert not any(piece in line for piece in PIECES for line in out), out
-    assert out[0] == "this project: a mix (damaged: .claude/atrio/roles.json: %s cannot be taken)" % named
+    assert out[out.index("") + 1] == "this project: a mix (damaged: .claude/atrio/roles.json: %s cannot be taken)" % named
     with pytest.raises(ad.Stop, match="must|bad pattern|are both"):  # who writes the file is still told the reason
         ad.role_values(str(demo))
 
