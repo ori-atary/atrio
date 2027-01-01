@@ -3,13 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, both readers check the last mend, a8c76ba2; T-50 waits for T-67. Seat generation 6.
+Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, the second reader passes the last mend, a8c76ba2, the first still reads; T-50 waits for T-67. Seat generation 6.
 
 ## In work
 - **T-42** (`board/tasks/TE-1/T-42.md`; design `docs/consults/T-42.md`, newest in the main checkout). Worktree `.worktrees/T-42`, branch `issue/T-42`, from 2197ba2d06ec4e6b2d8005a5a708c9ef729466ee. **Our version is 0b7eff6edd8d8851a4e23507bdbce0df86c9e3a2:** both readers pass it, its public check is green.
   1. **Two failed rounds are behind it,** both in `_settle` in `atrio_bring.py` (the ticket, above "Proof"). **The CTO's limit: one more must-fix in this part, found by a reader, and the part goes:** the program then stops after a broken-off merge and says what to type; the CTO changes key result 2. A fault elsewhere goes the usual way.
   2. The readers: the first `ac177414a4133adb2` (`round: 1`, new findings from 16), the second `ad39656e399e178a8` (`fable`, `round: 2`, from 7).
-  3. **The last mend is pushed: head a8c76ba273d397ee0cb2b040a6cbafada4585376,** 231 tests green here; its public check is to be read. Both readers check it now (a958cf31...head); record each verdict. The Architect passes both pages. Only a must-fix changes anything from now on; one more in what came since 0b7eff6e: that part goes back to 0b7eff6e with its words, and to the CTO (the ticket, above "Proof").
+  3. **The last mend is pushed: head a8c76ba273d397ee0cb2b040a6cbafada4585376,** 231 tests green here; its public check is to be read. **The second reader passes it** (recorded; its point 10, a clause in the guide, goes onto the CTO's list with the result); the first reads a958cf31...head now: record the verdict. The Architect passes both pages. Only a must-fix changes anything from now on; one more in what came since 0b7eff6e: that part goes back to 0b7eff6e with its words, and to the CTO (the ticket, above "Proof").
   4. The last commits of the two `SKILL.md`: 77ed15cb (`/atrio`), a7e8d06d (`/compaction-roleopt`).
   5. **The comparison is done** (`## Beside a plain session` in the ticket; answer and key in `<private>/team-engine/plain/T-42/`).
   6. The CEO's go for both `SKILL.md`, **after** those mends (through the CTO: the branch's head and the last commit that changed each file). The live try once, capped, one line to the CTO first: a role boots in a moved made-up project, and what `/atrio` says first (closes T-41's key result 1). Merge with `--on-github`.
@@ -21,7 +21,7 @@ Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparis
 - **The VS Code extension 0.9.0:** the restart ends this window's panel. The CTO gives the moment, only when nothing of mine runs.
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-42 and of T-38 is kept as the readers passed it, its head in the ticket, before anything is mended because of the plain one. Each result begins with what was built and why, so that the CEO could tell someone else.
 - **No usage credits:** at the plan's limit stop at a commit and tell the CTO (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
-- **Small things beside a PASS** go to the CTO for the list; an untrue sentence is mended before the merge. "One job stays whole" (T-60, T-61) is not in force before the CEO's `/atrio` window.
+- **Small things beside a PASS** go to the CTO for the list. "One job stays whole" (T-60, T-61) is not in force before the CEO's `/atrio` window.
 - **Merges:** a task without a file of the CEO's I merge myself once its readers pass and the public check is green at the last head, with `--on-github`. To the CTO only for an open must-fix, a second failed round, a stop, or a file of the CEO's.
 - A push of `board/` alone needs no asking: `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window).
 - T-17 waits for the CEO's one use on the phone. NOBODY begins T-13, T-14, T-15, T-16, T-19 (TE-1.md).
@@ -38,7 +38,7 @@ Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparis
 
 ## Known and written nowhere
 - **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts: `-p tools.check_parts --part <i>/12` behind the profile's command, in the background, 14 to 32 minutes. The move's tests alone: `<scratch>/t42-probe/all.sh`, about ten minutes. Another project's tests are never ended.
-- Older worktrees and branches stay: reasons in `board/tasks/single/T-21.md`, `T-37.md`.
+- Older worktrees and branches stay (`board/tasks/single/T-21.md`, `T-37.md`).
 - `tools/atrio_tasks.py` runs from a worktree with `--project <main checkout>` behind the command.
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither names nor numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
 - **Outside the repository, keep and never publish:** `<scratch>/step0` (UNTOUCHED), `<scratch>/atrio-t8-live-20261226` and `-run2`, `atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`.
@@ -47,7 +47,8 @@ Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparis
 ## Lessons
 - No command of a worker or reader takes longer than about four minutes. Tests in parts, at most four side by side, or I run the long one. Mends go to a fresh, narrow agent; the reader who checks its own findings is the exception.
 - A reader that checks mends again and again gets compacted, and then its answer does not count (T-42).
-- A flag or a case that I think of and put aside is tried first: one of them was the second failed round (T-42).
+- A case that I think of and put aside is tried first (T-42).
+- A program's record says "done" only after the last thing that can fail (T-42).
 - How far a test run is, is read from the collected list; its end is its own notice, never a line that says "exited" (T-50).
 - A file of the CEO's (`ceo_gated`) is written by a worker on the branch, never by me or a script of mine (T-41).
 - No shell command here may start or merely name the Claude program without need, nor run the interpreter with `-`: the guard refuses the whole call. Never the same end by another command.
