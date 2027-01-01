@@ -597,8 +597,9 @@ def test_a_team_is_asked_who_commits_and_nothing_of_the_organisation_a_second_ti
 
 def test_the_three_answers_to_pick_and_not_knowing_is_never_no_restrictions():
     text = demands()
-    assert '"No organisation restrictions", and the matter is closed' in text
-    assert "each with the place where it is written" in text
+    assert '"No organisation restrictions", and the matter of restrictions is closed' in text
+    assert "the rules and what is on offer, each with the place where it is written" in text
+    assert "Something on offer can be named beside the first answer too: say so when you show the three." in text
     assert '"I don\'t know", which is written as Unknown, never as no restrictions' in text
     assert 'with nothing found, "I don\'t know"' in text
 
@@ -618,6 +619,8 @@ def test_what_is_only_on_offer_goes_into_the_project_file_and_never_becomes_a_ha
     assert "What is only there to be used, or recommended, is on offer and never becomes a hard rule" in text
     assert "the project file, What the code does not show, with what is on offer" in text
     assert "Each of its lines says that it is on offer, not demanded." in text
+    assert "Where the answer does not say which it is, write it as on offer, and whether it must be used as an " \
+        "Unknown." in text
     assert "## What the code does not show\n" in template("PROJECT.md")
     for role in ("cto", "architect", "tl"):  # each of the three reads the page at its start
         assert "{{board}}/PROJECT.md" in template("roles/%s.md" % role), role

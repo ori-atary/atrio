@@ -63,12 +63,13 @@ a line that a change can be held against, with the place that shows it.
 - Name a few examples with it: sign-in, shared libraries, logging and monitoring, approved stacks, where things are
   built and run, engineering standards.
 - Always asked, also where the study marks it stated: a rule may stand in no code.
-- Answers to pick: "No organisation restrictions", and the matter is closed; the rules, each with the place where it
-  is written; "I don't know", which is written as Unknown, never as no restrictions.
-- Recommended answer: what the study found, each rule with its place; with nothing found, "I don't know".
+- Answers to pick: "No organisation restrictions", and the matter of restrictions is closed; the rules and what is on
+  offer, each with the place where it is written; "I don't know", which is written as Unknown, never as no
+  restrictions. Something on offer can be named beside the first answer too: say so when you show the three.
+- Recommended answer: what the study found, each with its place; with nothing found, "I don't know".
 - Keep apart what is demanded and what is on offer. What is only there to be used, or recommended, is on offer and
-  never becomes a hard rule. Where the answer does not say which it is, write it as on offer, and that nobody has said
-  whether it must be used.
+  never becomes a hard rule. Where the answer does not say which it is, write it as on offer, and whether it must be
+  used as an Unknown.
 - An Unknown here reads: "Unknown: <what is not known>. It stops no other work. Before a decision that depends on it,
   look in `<board>/decisions/` whether it is answered; if not, settle it or ask the CEO. The next `/atrio` window
   writes the answer here."
