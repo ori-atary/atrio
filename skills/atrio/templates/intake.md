@@ -81,10 +81,10 @@ a line that a change can be held against, with the place that shows it.
 - In a public project "Hard rules" always begins with these words, whatever the answer was: "This project is public:
   ask the CEO about the organisation's rules and services as a private question, so that their words stay in the private
   folder. In the project's files and commits write only what follows for the work and the place, in words that give
-  nothing away."
+  nothing away." Where you cannot tell whether it is public, they begin "This project may be public".
 - Fills: the profile, Hard rules, with what is demanded; the project file, What the code does not show, with what is on
-  offer. Each of its lines says that it is on offer, not demanded. The three roles read both pages at their start, so
-  nothing is written into both.
+  offer. Each of its lines says that it is on offer, and either that it is not demanded or that this is an Unknown under
+  "Hard rules". The three roles read both pages at their start, so nothing else is written into both.
 
 ### 5. What comes first
 

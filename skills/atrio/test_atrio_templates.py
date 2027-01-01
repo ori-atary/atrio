@@ -618,7 +618,9 @@ def test_what_is_only_on_offer_goes_into_the_project_file_and_never_becomes_a_ha
     text = demands()
     assert "What is only there to be used, or recommended, is on offer and never becomes a hard rule" in text
     assert "the project file, What the code does not show, with what is on offer" in text
-    assert "Each of its lines says that it is on offer, not demanded." in text
+    assert ("Each of its lines says that it is on offer, and either that it is not demanded or that this is an Unknown "
+            'under "Hard rules".') in text
+    assert text.count("not demanded") == 1  # never said without its other case
     assert "Where the answer does not say which it is, write it as on offer, and whether it must be used as an " \
         "Unknown." in text
     assert "## What the code does not show\n" in template("PROJECT.md")
@@ -645,6 +647,7 @@ def test_in_a_public_project_the_profile_always_keeps_a_later_answer_out_of_the_
             'that their words stay in the private folder. In the project\'s files and commits write only what follows '
             'for the work and the place, in words that give nothing away."') in text  # no list: a list leaves one out
     assert text.count("private question") == 1
+    assert 'Where you cannot tell whether it is public, they begin "This project may be public".' in text
     asks = (HERE / "tools" / "atrio_asks.py").read_text(encoding="utf-8")
     assert '(short "private": a private one)' in asks  # the private question that the line names
 
