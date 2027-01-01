@@ -266,10 +266,14 @@ def test_beside_a_branch_that_takes_pull_requests_only_each_finished_task_is_nam
     build(80, 0)
     build(60, 1)
     request(55)
+    build(50, 0)  # opened again, and built again with the very words that the request holds
+    build(45, 1)
+    request(43)
     build(40, 2)
     build(10, 3)
     request(5)
-    for last, names in ((24, ["T-3"]), (50, ["T-2", "T-3"]), (58, ["T-2", "T-3"]), (70, ["T-1", "T-2", "T-3"])):
+    for last, names in ((24, ["T-3"]), (42, ["T-2", "T-3"]), (48, ["T-1", "T-2", "T-3"]), (52, ["T-2", "T-3"]),
+                        (58, ["T-2", "T-3"]), (70, ["T-1", "T-2", "T-3"])):
         assert finished(last) == (names, []), last
     assert finished(85) == ([], ["what was finished before " + st._when(ago(80))])
     build(1, 4)  # and the work goes on behind the request
