@@ -320,8 +320,8 @@ def write_stand_ins(folder, own, names):
     """env.sh, which the start line names in BASH_ENV, so that every command of the session reads it. It gives the
     command a configuration folder of its own: an installer that is tried out never touches the live one, while the
     session keeps the real one, where its login is. And it puts a stand-in before each bare name that is forbidden here.
-    Two ways: a function for what is typed in a Bash, which holds also if Claude Code should set PATH anew after this file,
-    and the folder for another shell or program, which reads PATH but knows no function."""
+    Two ways: a function for what is typed in a Bash, which holds also if Claude Code should set PATH anew after
+    this file, and the folder for another shell or program, which reads PATH but knows no function."""
     place = os.path.join(folder, "bin")
     os.makedirs(place)
     say = "echo '%s: " + STAND_IN + "' >&2"
