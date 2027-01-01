@@ -63,7 +63,8 @@ Never "up to date": nothing here looks at the internet. Then wait. Three additio
 own file, or a page to follow: section 8 alone, in any project that has roles, with `roles.json` or without, and
 nothing else of this page. A further Team Lead: section 7. Else go by the answer:
 - **older:** section 6.
-- **the same number, other files:** which files differ (`drift` names them); then section 6.
+- **the same number, other files:** which files differ (`drift` names them). Before the yes, say that an update takes
+  this machine's files, and that these may be the older ones: nothing here can tell which is newer. Then section 6.
 - **a team of its own:** section 9. It alone says what happens with it.
 - **ways of working only, or nothing:** sections 2 to 5. Show what `own` lists under "what stands in the way of a
   move". What stands under its point 2 would stop every merge: put its mend on the page of section 3, so that it is
