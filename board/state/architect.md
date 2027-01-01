@@ -5,15 +5,15 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**HOLD, 2027-01-01: push nothing to `main`, neither docs nor the board, until "Atrio TL 1st" writes that T-66 is in.** Pushes in a row kept its merge out. Commit here only, this file too; push when the line has come.
+**HOLD, 2027-01-01, by "Atrio TL 1st": nothing outside `board/` goes to `main`, nor is it committed here, until T-64 is in.** T-66 is in (`4fc7d23c`). Then run private `architect-scripts/after_T-66_docs.py` with this checkout's root: it writes the lines owed for T-66 (`T-41.md`, `T-66.md`, `INDEX`) and T-77's row 3 (`T-72.md`), tried in a copy. Add T-64's two lines (point 7).
 
-**TE-4, the task window in VS Code.** T-72 is built by "Atrio TL 2nd" and being read; rows 4 to 9 of my step table are mended there, with my yes. **T-77** (1 x 1, after it) changes the first rows (on `main`, `1a7c4b24`, last part of `docs/consults/T-72.md`); the CTO and the VS Code Team Lead know. **Owed once T-66 is in,** a dated line under that part: row 3 also needs that the reader has no record (a pass of stage 1 is none) at a head that holds every commit of its branch, those of docs too; my yes to "Atrio TL 2nd", on must-fix 1 of `board/reviews/issue-T-77-618015e3-a215e6db.md`. When T-72 is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
+**TE-4, the task window in VS Code.** T-72 is built by "Atrio TL 2nd" and being read; rows 4 to 9 of my step table are mended there, with my yes. **T-77** (1 x 1, after it) changes the first rows (on `main`, `1a7c4b24`, last part of `docs/consults/T-72.md`); the CTO and the VS Code Team Lead know. Row 3 has one more condition, my yes to "Atrio TL 2nd" on must-fix 1 of `board/reviews/issue-T-77-618015e3-a215e6db.md`; its text is in the script above. When T-72 is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
 
 **0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now.
 
 **1. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 (`--with-t72`) and T-71's seven (`--with-t71`), the last two only once their program is on `main`. Tried in a copy; the CTO accepts all but T-71's, which are new. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
-**2. T-66, `/atrio` by the CEO's two questions** (first seat): page and sentences fit; the page must say that going back to an old release changes ATRIO for every project on the machine. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`.
+**2. T-66 is in;** its lines are in the script above. T-63 stays a task of its own while T-38 is not on `main`.
 
 **3. T-70, the public check ends sooner:** my design `docs/consults/T-70.md`, built by the third seat. **Point 4 stays:** a red trial came from git's own background upkeep while a fixture copied its repository. The mend is one for all tests, `GIT_TEMPLATE_DIR` in the root `conftest.py` (tried, it holds); I told the third seat that the template needs `hooks/` and `info/exclude` (`test_merge.py`, `test_merge_config.py` write there). Then three trials, none red beside its neighbour. When it is in: a dated line on this in `docs/consults/T-70.md`, its row in `INDEX`, `docs/adopting.md` (row "The public check"), `docs/architecture.md` (section 1, rule 12) and `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand). `check.yml` needs the CEO's go.
 
@@ -25,7 +25,7 @@ No agent and no command of mine runs.
 
 **7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-64 is being built (first seat, who says when it is in); then mine: a line for `tools/atrio_plain.py` in `docs/INDEX.md` and its name in the `tools/` row of `docs/architecture.md` (it doesn't travel yet). Private: `plain/`.
 
-**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62. Due after ten, and before the release. The last one: A24.
+**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62, T-66. Due after ten, and before the release. The last one: A24.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
