@@ -1,11 +1,13 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2027-01-01 23:44 local.
+Refreshed: 2027-01-02 00:39 local.
 
 ## Decisions waiting
 
 Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-needs-the-ceo.md`). An ID is permanent and never reused. The CTO's messages to him end with these, those that block work first. Each is a file in `board/decisions/asks/`; a program writes this list from the files.
+
+Answered on 2027-01-02: CEO-87: yes to the question on the organisation, refined: what is there to be used, what an Unknown means, nothing given away in a public project (`asks/CEO-87.md`, T-59).
 
 Answered on 2027-01-01: CEO-53 (private, `asks/CEO-53.md`); CEO-79, A: the task window is built as the pictures show it, and only then 0.10.0 goes public (`asks/CEO-79.md`, T-74); the final word on "Start lean" (`2027-01-01-directive-start-lean.md`, T-81 and T-82); CEO-85 and CEO-86, A (`2027-01-01-yes-ceo-85-and-86-and-fewer-technical-questions.md`, T-79 and T-80); CEO-82, A: a project's own tests run once when only the board moved (`2027-01-01-yes-a-projects-own-tests-run-once-when-only-the-board-moved.md`, T-68); CEO-83, A: your go for the faster check at GitHub (`2027-01-01-go-t-70-the-public-check.md`); CEO-84, A: this PC's ATRIO is renewed after T-61 and again after T-68 (`asks/CEO-84.md`); CEO-80, A: your go for T-66's page of `/atrio` (`2027-01-01-go-t-66-the-atrio-page.md`); CEO-81, A: your go for T-75's links (`2027-01-01-go-t-75-the-links-to-the-standard.md`); the final word on the task window in VS Code (`2027-01-01-directive-the-task-window.md`, TE-4); one reader and no design for the smallest tasks (`2027-01-01-answer-may-the-smallest-tasks-1-x-1-go-with-one-reader-and-no-desig.md`, T-71); a restart of the PC (`2027-01-01-answer-may-we-restart-the-pc-at-a-moment-you-choose.md`); the third Team Lead builds T-70; T-42 and T-57 are what you meant; your go for T-42's two pages (`2027-01-01-go-t-42-the-two-pages.md`); four of five proposals against waiting (`2027-01-01-yes-four-of-five-against-waiting.md`); your own first try begins with `/atrio` in your project, the one from GitHub comes just before the release (`2027-01-01-answer-should-your-own-experience-start-with-a-typing-atrio-in-your.md`); CEO-77 and CEO-78 (private, `asks/`); `/atrio` goes by your decision tree, right after T-42 (`2027-01-01-answer-shall-atrio-be-built-around-your-decision-tree-right-after-t.md`, T-66).
 
