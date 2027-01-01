@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 15:49: all is committed and pushed for the restart of the PC at 16:20, T-72's branch too, and the CTO knows; T-72 and T-68 wait. Seat generation 1.
+Last event covered: 2027-01-01, 15:49: the CTO has decided on T-68; all is committed and pushed for the restart of the PC at 16:20. Seat generation 1.
 
 ## In work
 - **After the restart, first (the CTO): `take T-72` and start its two readers.** Worktree `.worktrees/T-72`, branch `issue/T-72`, head **86763300**, pushed; no agent ran for it at the restart. Design `docs/consults/T-72.md`; nothing in the code contradicts it. It is followed live by its own program: run `take`, `wait` and `built` for it and for T-68 from the worktree, `<PY> -I .worktrees/T-72/tools/atrio_tasks.py <command> --project <the main checkout>`, and commit the `.steps` file with the ticket (the old `check` calls it a note, no fault, until the merge).
@@ -12,7 +12,7 @@ Last event covered: 2027-01-01, 15:49: all is committed and pushed for the resta
   3. **Tried on this repository** while a merge ran: `data` in 2.0 to 2.8 seconds; T-68, T-72 and T-58 agree with ticket, git and reviews.
   4. **Still to do, in this order:** **two readers at the same time,** the second as `fable`, both at the head above (2 x 2, risky: nobody tries the whole); `data` against a running merge of a task that is not private; the key results for real, with the steps of this very task, whose `take` was before the program (its first line is a `waits`); then `merge.py ... --on-github` after one line to "Atrio TL 3rd".
   5. *Said nowhere else:* `wait` refuses without `--on` in every window from the merge on, and the role pages do not name it: one line to all Team Leads when it is in.
-- **T-62 is in** (f3514f6c, 15:47) and built; worktree and branch are gone. Its merge took 30 minutes 32, so key result 2 of T-67 is true in this run. Result: `<private>/team-engine/tickets/T-62-result.md`. What it left out (points 1 and 4 of the first reader's file) is for T-68 or a small ticket; the CTO decides.
+- **T-62 is in** (f3514f6c, 15:47) and built; worktree and branch are gone. Its merge took 30 minutes 32, so key result 2 of T-67 is true in this run. Result: `<private>/team-engine/tickets/T-62-result.md`. Achieved (the CTO). What it left out is T-76.
 - **T-57** (e824477c) and **T-58** (10a908a0) are built, results in their tickets, worktrees and local branches gone. T-58's plain session: its folder stays until T-55 has its numbers, what is kept lies in `<private>/team-engine/plain/T-58/`.
 - **T-60 is in** (05ff0755). The third Team Lead makes live runs of the public check for T-70, one after the other: one line to "Atrio TL 3rd" before any merge with `--on-github`.
 - **My order (the CTO, 1 January, 14:36):** **T-72, by its number**; T-68 (`docs/consults/T-68.md`; T-62 is in, so it is free); T-38 (takes the line of `docs/adopting.md` on `check_parts.py` along). T-64 is in work at the first seat. **T-38's plain session does not start with the private script as it is:** its settings refuse the interpreter by its full path, so T-42's and T-58's sessions could run no test (the first Team Lead; `T-64.md`, "Found before building"); the CTO decides how T-38 goes on. **T-72** (epic TE-4, design `docs/consults/T-72.md`): it does not touch `merge.py`. The Architect has not read `new` and `check` in `atrio_tasks.py` for it: what contradicts the page goes to the Architect before the building. The page changed after I had its path ("Changed on 2027-01-01", near its end): read it then. When taking it: `tools/atrio_status.py` into its `area` (the Architect).
@@ -22,7 +22,7 @@ Last event covered: 2027-01-01, 15:49: all is committed and pushed for the resta
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The restart (T-72), and the CTO's decision on the two points that T-62 left out (T-68: taken for a minute at 15:48, put down again; ticket and design are read, no question, nothing built).
+- The restart only. **The CTO has decided:** what T-62 left out is T-76, a small private ticket after T-71; T-68 stays as its design has it. So after the restart: `take T-72`, start its two readers, put it down with `wait`, then `take T-68` and build it beside them (ticket and design are read: no question, nothing built yet).
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
