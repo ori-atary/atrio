@@ -42,14 +42,13 @@ holds it yet. How each part was built and tried is in [`docs/status-record.md`](
    - the launch line of each role: its model, its effort and its auto-compact setting;
    - the block under "Values the tools read". Keep it valid JSON.
 4. **In your project,** open Claude Code at its root and type `/atrio` yourself. This is `main`'s `/atrio`; release
-   `v2.8`'s writes a charter and briefs instead. It first says where your project stands. A project that it set up with
-   the words of 2.10 is on 2.10: there it takes a newer release or makes what you came for. A project with roles of its
-   own it brings over, on your word. A project on old ATRIO words or a mix is not moved: `/atrio` says why, shows what
-   would stand in the way of a move, and writes nothing, unless you came for a change to the rules' own files or for a
-   further Team Lead
-   ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md) says what such a project is told). A project without
-   a trio it sets up, but where it finds a role under another name, a gauge or `.claude/roleopt.json` there, it stops as
-   well. In a project that it sets up, it:
+   `v2.8`'s writes a charter and briefs instead. It first says, in plain sentences, whether ATRIO is there and as
+   new as the one on this machine, or what is there in its place, and offers the one next step. An older one it brings up
+   to date, a project with a team of its own it brings over, each on your yes. An old ATRIO from before 2.10, alone or
+   beside roles of the project's own, it does not move yet, and says so; there it still makes a change that you name to
+   the rules' own files. All that it can answer stands in
+   [`docs/adopting-existing-roles.md`](adopting-existing-roles.md). A project with no team it sets up, but where it finds
+   a team under other names or a gauge there, it stops. In a project that it sets up, it:
    - asks whether your branch takes a push, and says first where the guard cannot be armed because the project has a
      `PreToolUse` hook of its own;
    - may write one machine setting, on your yes, and ask you to open a new window and type `/atrio` again;

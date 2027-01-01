@@ -12,19 +12,28 @@ read [this page as it stood at that release](https://github.com/ori-atary/atrio/
 
 ## What to do
 
-Open a window in the project and type `/atrio`. Its first sentence says the kind of your project
+Open a window in the project and type `/atrio`. It answers two questions before anything else, in plain sentences: is
+ATRIO here, and is it as new as the one on this machine? Then it offers the one next step
 (`skills/atrio/SKILL.md`, section 1).
 
-| Kind | What it means | What you are told |
+| Is ATRIO here? | What is so | What is offered |
 |---|---|---|
-| on 2.10 | this command set the project up | nothing to move |
-| on old ATRIO words | every role page names ATRIO's standard | stay on the release you have |
-| with roles of its own | no role page names it | it can be brought over, on your word |
-| a mix | something is missing, damaged or half of each | it is not moved; what is wrong is named |
-| without a trio | no role page and no `.claude/atrio.json` | `/atrio` sets it up |
+| yes | as new as this machine's | no update; what would you like to change? |
+| yes | older than this machine's, by its number or by its files | what is new, and the update on your yes |
+| yes | newer than this machine's: another machine brought it | to renew this machine first |
+| yes | an old ATRIO, from before 2.10 | nothing yet: that step is not built, and it goes on working |
+| in part | this command set it up, and a piece is missing or damaged | to look at how that piece can be put back |
+| no | a team of its own | to bring ATRIO in, on your word |
+| no | something of an old ATRIO beside what is the project's own | nothing yet: that step is not built |
+| no | ways of working only: skills, commands, agents, pages of instructions, checks at GitHub | to set ATRIO up; they stay as they are |
+| no | nothing | to set ATRIO up |
+
+It says nothing of a newer release on the internet: it knows only the one on this machine.
 
 A role page is a skill or a command whose name is `cto`, `architect`, `tl`, `team-lead` or `orchestrator`, or ends in
-one of them after a hyphen or an underscore. A role under another name is not found by the program, so "without a trio" asks you whether you have one.
+one of them after a hyphen or an underscore. The program does not find a role under another name. The window therefore
+reads the names and descriptions of your skills, commands and agents too; if it finds a team there, it says that bringing
+such a team over is not built yet.
 
 ## What it shows
 
@@ -75,6 +84,12 @@ It is built and checked in a git working copy of its own, beside your project; y
    git: with their next pull your colleagues' copies of that file go too, so tell them to keep theirs aside first.
    Where a file holds neither what was there nor what the move writes, or git's lock file is left, it stops and names
    it, and you clear it yourself. Nothing is pushed.
+
+   **If git held your `.claude/settings.local.json` until the move,** take care with branches from before it. Switching
+   to one overwrites the new file without a word, and on the way back the file is gone, with the lines that hand a full
+   window over. The new one, as it was at the move, lies as `new-settings.local.json` in the move's folder (step 1):
+   copy it back. Until your main branch has the move, as in a project that takes pull requests only, each switch to that
+   branch does this.
 
 **The way back** is one command in a terminal, before first use and after. Under `.claude/` the old state wins; a page
 there that you changed after the move is named, with the commit that still holds your text. A new
