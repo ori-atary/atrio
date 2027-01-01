@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, about 16:15. T-66's merge runs at GitHub, T-75 merges right after it; T-70's race in the tests' setup is mended on its branch (f982b88a), and its trials wait until GitHub is free. Seat generation 1.
+Last event covered: 2027-01-01, about 16:55. T-66 was red at GitHub and is mended by the first seat, T-75 merges right after it; **both readers of T-70 run** on 1616cb2e; its trials wait until GitHub is free. Seat generation 1.
 
 ## In work
 - **T-75** (README's links to the standard, docs only): built and pushed, head 29cf70fa. **The CEO's go stands** (`board/decisions/2027-01-01-go-t-75-the-links-to-the-standard.md`). As soon as "Atrio TL 1st" writes that T-66 is in: `take T-75`, `tools/merge.py issue/T-75 <full head> --brief T-75 --on-github`, result, `built`, clear away.
@@ -13,12 +13,12 @@ Last event covered: 2027-01-01, about 16:15. T-66's merge runs at GitHub, T-75 m
   3. **Live so far** (length of the longest part / the whole with its waits, in minutes):
      - f0cb7036, run 53139553746, full: green, 21.9 (Windows; macOS 18.9, Linux 10.9) / 38.2, with old-style runs beside it. Its last job has the full name, and `&&` binds tighter than `||` (the message held the mark and did not begin with "Merge").
      - 523ee28d as `issue/T-70-try1`, run 53144361793, full: green, **13.9** (Windows; macOS 10.9, Linux 6.8) / **18.2**.
-     - The same files as `issue/T-70-again2` (5a667efa), run 53147161012, full: **one test red on macOS**, `test_final_word.py` in its setup: git's background maintenance took its lock file away while the fixture copied. The Architect: no neighbour needed, point 4 stays. **Mended once for all tests** in f982b88a (`conftest.py`, `tools/git_template/config`, a test in `tools/test_git_env.py` that was red without it). The Architect has the way and was asked for holes.
-     - **Still to do: three full trials with the mend,** not while T-66's or T-75's check runs. Each trial branch needs a commit that changes files against what is at GitHub already. A red test beside its neighbour for any other cause: 523ee28d goes. The branches `issue/T-70-again2` and `-again3` are old.
+     - The same files as `issue/T-70-again2` (5a667efa), run 53147161012, full: **one test red on macOS**, `test_final_word.py` in its setup: git's background maintenance took its lock file away while the fixture copied. The Architect: point 4 stays, **if three full trials with the mend have no red beside its neighbour.** Mended once for all tests in 1616cb2e (`conftest.py`, `tools/git_template/`, a test in `tools/test_git_env.py` that was red without it); the Architect said yes to the way.
+     - **Still to do: the three trials,** ready here as `issue/T-70-mend1` to `-mend3`: push one at a time, not while T-66's or T-75's check runs. A red test beside its neighbour for any other cause: 523ee28d goes.
      - Proof 5: `issue/T-70-red` (0b239840, a test that is red on macOS only), run 53146786933: green in 9.6, Linux alone, last job "(every test, on Linux only)". **Then `issue/candidate-trial`,** the same commit, ready here, not pushed: must be red, and `tools/merge_github.py`'s `wait` must refuse it; called by hand, it merges nothing.
      - A push that changes no file starts no run (`paths-ignore`): an empty commit does not do for a trial.
      - `<scratch>/now.py [run]` shows the last runs and a run's jobs; `<scratch>/times.py <run>` waits and prints the times. One full run at a time. Afterwards take every trial branch away, here and at GitHub. Is a test red only beside its neighbour: 523ee28d goes.
-  4. The branch's head is f982b88a, its last commits not pushed. The test files that make repositories run here on it (`<scratch>/t70/*.txt`). **Then both readers at once** (the second on `fable`), beside the trials; record, one round of mends. The CEO's go through the CTO: the last commit that changed `check.yml`. Merge with `--on-github`.
+  4. The branch's head is 1616cb2e, everything after f0cb7036 not pushed on `issue/T-70` itself. **Both readers run since 16:52:** the first `ae9e1109d9a17779a`, the second (`fable`) `a49c18f3bf487a145`. Then record each answer, commit and push it, one round of mends, the same readers again. The CEO's go through the CTO: the last commit that changed `check.yml`. Merge with `--on-github`.
   5. Key result 1 needs the next three merges; the result says so if they are not there yet.
 - The restart of 16:20 is off; the CTO gives half an hour's notice of a new one.
 - **T-61 is timed on this PC: from 17:40** until the CTO says that it has ended, no whole test run and no merge on the PC; single test files and `--on-github` are fine.
