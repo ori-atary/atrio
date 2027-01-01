@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 10:05. The CEO's go for T-42 is recorded; of five proposals against waiting 1 to 4 are in, 5 waits.
+Last event covered: 2027-01-01, 10:17. The CEO's go for T-42 is recorded; of five proposals against waiting 1 to 4 are in, 5 waits.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -12,6 +12,7 @@ Last event covered: 2027-01-01, 10:05. The CEO's go for T-42 is recorded; of fiv
 1. **Three Team Leads, a task each,** no file shared. One whole test run on this PC, one merge, one live test at a time, each after a line to the others. Ready at the same time: T-60, then T-42, then T-67.
    - **Due this evening: a page for the CEO on how three Team Leads worked and what we learn** (asked twice on 1 January). Their questions: has each enough runway; who merges; how do they work together; how heavy is the paperwork; do they race for the same board files; is it clear in git and in the records who did what. Count from git since 08:20: tasks merged, hours from `take` to `main`, idle seats, the same file wanted by two, faults after a merge, commits of paper against commits of work.
    - *Seen by 10:05:* T-67 built and read once in half an hour beside T-42; T-60 built in under 20 minutes. All 56 commits carry one author, so only the ticket's `seat:`, the branch and the subject say who it was: a seat's name in each commit is to be proposed. All windows share one checkout and its index: two pushes refused because two came at once, nothing lost; a finished page of docs waited for a merge. One line wanted by two (now T-38's). `take` and the merge each have a lock.
+   - **The same page has a second, private part** (the CEO, about 10:15): private `night-brief-2027-01-01/ask.md`. Two helpers of mine read for it; nothing is prepared anywhere.
 2. **T-60, first of all,** with "Atrio TL 3rd" (this task only, then its window closes). All answers are in the ticket; the four proposals: `2027-01-01-yes-four-of-five-against-waiting.md`. Next: both readers; the patch for our pages is tried and held against the Architect's page (`docs/consults/T-51-T-52-words.md`). **Then I open the CEO's `/atrio` window:** I tell the other two to hold their merges; the CEO says yes to the finished words; the window commits; T-60 merges within minutes.
    - *Also in that window:* items 234 (sub-projects' pages, private `team-engine/sub-project-pages-210.md`) and 236 (two files onto `risky`), the deletion of `merged.tar` (CEO-6; all 734 files are in git; the guard refused it to me).
 3. **Then T-61, the same day,** then the large private test, which has the CEO's yes if T-61 reaches its goal. Private `swe-marathon/plan-notes.md`, last parts: nothing bought, nothing public. **The bench TL waits for my line with the commit that holds the new words,** and for a free PC.
