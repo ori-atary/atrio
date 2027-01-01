@@ -3,15 +3,15 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 01:01 by the clock. Seat generation 6. One agent of mine runs, T-59's second reader; no new one is started before the hand-over.
+Last event covered: 2027-01-02, 01:06 by the clock. Seat generation 6. Nothing of mine runs: no agent, no test, no live call.
 
 ## In work
-- **T-65 is done** (`main` b0c51075, green on all three systems).
-- **T-59 is in work, risky since 00:55** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head a0c87d4704ac83104d20496da0ab29bbba863c49, pushed. In a public project a later answer of the CEO could go into public files: found twice, now mended by another way, and the first reader a56cd1817a12a5fc4 **passed 2e3cd767**. a0c87d47 is one sentence more, the CTO's correction after the Architect's remark (no list of places). **Now, since 00:58:** the second reader a80103061efece9f6 (the other model, round 2) reads the whole at 2e3cd767. If they name the list of places, that is known and mended. No test on this PC between 01:30 and 05:00. **Next, in this order:**
-  1. Record the second's verdict (`tools/record_review.py <id>`), commit, push. Any other fault of the same kind: mend NOTHING, it goes to the CTO. Else mend all in one round; then both check what came after 2e3cd767, a0c87d47 too (the CTO), and GitHub runs the last head in full.
-  2. The passed head to the CTO. After 05:00 the live try at the last head: `<scratch>/t59-live2/RUN.md` holds the calls, prompts and what to look for (five cases).
-  3. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO). Of T-59 and T-38, the one that is ready first goes in first.
-  4. Into the result: the accepted limit (a spoken answer written into a public file by hand), what each reader alone found, two heads read before the refinement, and that SKILL.md's section 4, step 6 is in T-63.
+- **T-59 is in work, risky** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head a0c87d4704ac83104d20496da0ab29bbba863c49, clean and pushed. Both readings of 2e3cd767 are recorded: the first reader a56cd1817a12a5fc4 **passed it**; the second, a80103061efece9f6 (the other model, round 2), said FAIL with 1 (the list of places: mended in a0c87d47) and 2 (open). **Next, in this order:**
+  1. **Build, the CTO said yes:** in `skills/atrio/templates/intake.md`, question 4, "Fills": "Each of its lines says that it is on offer, and either that it is not demanded or that this is an Unknown under 'Hard rules'." And where nobody can tell whether the project is public, the sentence begins "This project may be public". Before the commit read question 4 from top to bottom for any other line without the third case. Should-fix 3 is item 280.
+  2. Test first, one commit, push; then both readers by their ids check only what came after 2e3cd767 (an id refused: a fresh one from the branch); GitHub's full run. Only a must-fix changes the text again. A FAIL now is the first failed round: mend NOTHING, to the CTO.
+  3. After 05:00 the live try at the last head: `<scratch>/t59-live2/RUN.md` (five cases, the prompts, what to look for).
+  4. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO). Of T-59 and T-38, the one that is ready first goes in first.
+  5. Into the result: the accepted limit (a spoken answer written into a public file by hand), what each reader alone found, and that SKILL.md's section 4, step 6 is in T-63.
 - The older worktrees in `git worktree list` belong to the old work below. After T-59: T-51, by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70** (`main` f13572b9): a branch that has the new `main` runs on Linux alone at a push, all three systems only with `[all systems]` in the last commit's message; older branches, T-59 too, run in full.
 - `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
@@ -19,12 +19,12 @@ Last event covered: 2027-01-02, 01:01 by the clock. Seat generation 6. One agent
 - **No whole test run of mine on this PC** but for a private merge: the whole suite runs at GitHub.
 - **For the CEO to delete** (a safety check refused me): at the root of the work drive `atrio-live`, `atrio-pairs`, `atrio-t65` and, after T-59, `atrio-t59`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1` and `reader-2`.
 - **One at a time on this machine:** merges, live tests, whole runs; **one line before each to both other Team Leads.**
-- **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-38 is kept as the readers passed it, its head in the ticket. Each result begins with what was built and why, for the CEO to retell.
+- **The road to 2.10:** `board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`. Each result begins with what was built and why, for the CEO to retell.
 - **No usage credits:** at the plan's limit stop at a commit and tell the CTO (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
 - **Small things beside a PASS** go to the CTO for the list. They are not mended after a PASS.
 - **Merges:** a task without a file of the CEO's I merge myself once its readers pass and the public check is green at the last head, with `--on-github`. To the CTO only for an open must-fix, a second failed round, a stop, or a file of the CEO's.
 - A push of `board/` alone needs no asking: `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window).
-- T-17 waits for the CEO's one use on the phone. NOBODY begins T-13, T-14, T-15, T-16, T-19 (TE-1.md).
+- NOBODY begins T-13, T-14, T-15, T-16, T-19 (TE-1.md).
 - Old work, each needs a ticket and the CTO's word first: `<private>/team-engine/larger-a-answer-2.md`; short piece 73; PR 11, 13, 14, 16; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
 
 ## Waiting for
@@ -32,7 +32,7 @@ Last event covered: 2027-01-02, 01:01 by the clock. Seat generation 6. One agent
 
 ## Decided, and where
 - What 2.10 is and what left it: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `2026-12-25-directive-atrio-2-10.md` beside it, `board/tasks/TE-1/TE-1.md`.
-- **Never pushed, for good:** every branch of the parked engine (backup `<private>/team-engine/backup-20261224/`), request 1's older branches and records, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no figure of the benchmark goes into anything pushed. Nothing starts on the engine.
+- **Never pushed, for good:** every branch of the parked engine (backup `<private>/team-engine/backup-20261224/`), request 1's older branches and records, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no figure of the benchmark is ever pushed. Nothing starts on the engine.
 - **The lab and the benchmark:** no lab run spends on the benchmark's key, no sign-in file is copied, moved or made. On the Linux machine only the folder of T-8's live run is ours. In the benchmark's repository I read only `SIDE_C_NEEDS.md`. Nobody who builds, designs or reviews the engine sees a task or a result of the long test.
 - The security program's settings: the CEO's alone.
 
@@ -62,3 +62,4 @@ Last event covered: 2027-01-02, 01:01 by the clock. Seat generation 6. One agent
 - A new skip in a test needs its line in `tools/test_known_skips.py`. A test that commits gives git a name of its own (T-41).
 - Ask the program for the reason it has; never work the same state out a second time beside it (T-66).
 - What Claude Code writes into its log is seen only live: the made-up logs knew one form of a refusal, and the real one had two (T-64). A new check on a log gets one short live run before its readers.
+- A list of places or cases in a text leaves one out: three times in T-59. Say the rule for all.
