@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md, 2026-12-31-directive-the-road-to-2-10-second-version.md, 2026-12-31-directive-one-job-stays-whole.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-60, T-61, T-67, T-50, T-57, T-58, T-62, T-70, T-75, T-69, T-42, T-66, T-64, T-38, T-65, T-59, T-68, T-78, T-79, T-71, T-80, T-76, T-51, T-63, T-52, T-53, T-54, T-55, T-56]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-60, T-61, T-81, T-82, T-67, T-50, T-57, T-58, T-62, T-70, T-75, T-69, T-42, T-66, T-64, T-38, T-65, T-59, T-68, T-78, T-79, T-71, T-80, T-76, T-51, T-63, T-52, T-53, T-54, T-55, T-56]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -66,3 +66,4 @@ T-75 was added on 2027-01-01, 13:56 (the CTO, a repair; the CEO: "pass both to t
 T-71 was added on 2027-01-01 at 13:24 on the CEO's yes; its words come into the same `/atrio` window as those of T-51.
 On 2027-01-01, 08:20, the second Team Lead's window opened. Its order: T-67, then T-50's merge, which goes over to it with branch and worktree (the CTO: so the first one stays with T-42), then T-57, T-58, T-62, T-38, T-64. T-38 waits for T-42's pages.
 The same morning T-60 and T-61 moved to the front (the CTO, on the CEO's wake-up call of 2027-01-01, about 09:30: "We need to move fast, but also good"): the leaner way and the test of it wait for nothing that is being built. T-51 comes after them.
+T-81 and T-82 were added on 2027-01-01, 22:21, on the CEO's "Ship it" to `board/decisions/2027-01-01-directive-start-lean.md`: ATRIO begins with the fewest steps and takes one back only when it catches a fault that matters; first on test jobs. They stand at the front, since the benchmark's own Team Lead does them and no seat waits. If they are not done by the release, they leave 2.10 (the directive). Objective, key results and the list above stay.
