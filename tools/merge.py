@@ -1817,7 +1817,8 @@ def local_integration_branch(repo):
 def fetch_records(repo, records_branch):
     """Fetch origin's records branch and return the commit at its tip."""
     ref = _ref(records_branch)
-    fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (records_branch, ref)], repo, check=False)
+    fetched = git(["fetch", "--quiet", "--no-write-fetch-head", REMOTE,
+                   "+refs/heads/%s:%s" % (records_branch, ref)], repo, check=False)
     if fetched.returncode != 0:
         raise Refusal("cannot fetch the records branch %s from %s: %s" % (
             records_branch, REMOTE, fetched.stderr.decode("utf-8", "replace").strip()))
@@ -1994,7 +1995,8 @@ def _push(scratch_path, merged, base=BASE):
 def _landed(repo, branch, merged, result, base=BASE):
     say("merged %s into %s on origin at %s" % (branch, base, merged))
     say("required check: %s" % result)
-    git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
+    git(["fetch", "--quiet", "--no-write-fetch-head", REMOTE,
+         "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
     return finish_merged(repo, merged, base)
 
 
@@ -2069,7 +2071,8 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
     message says so."""
     base, onto = tested.settings.integration, tested.base  # onto: the base of the push that was refused last
     for attempt in range(1, REMERGE_LIMIT + 1):
-        fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
+        fetched = git(["fetch", "--quiet", "--no-write-fetch-head", REMOTE,
+                       "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
         if fetched.returncode != 0:
             say("could not fetch %s/%s to see how it moved: %s. Re-run the same command." % (
                 REMOTE, base, fetched.stderr.decode("utf-8", "replace").strip()))
@@ -2299,7 +2302,8 @@ def local_branch_head(repo, branch):
 def fetched_branch_head(repo, branch):
     """The head of origin's branch, fetched now."""
     remote_ref = "refs/remotes/%s/%s" % (REMOTE, branch)
-    fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (branch, remote_ref)], repo, check=False)
+    fetched = git(["fetch", "--quiet", "--no-write-fetch-head", REMOTE,
+                   "+refs/heads/%s:%s" % (branch, remote_ref)], repo, check=False)
     if fetched.returncode != 0:
         reason = "cannot fetch %s from %s: %s" % (branch, REMOTE, fetched.stderr.decode("utf-8", "replace").strip())
         if local_head(repo, branch) and origin_has_branch(repo, branch)[0] is False:
@@ -2314,7 +2318,7 @@ def _merge(repo, branch, head, brief, scratch, local=False, on_github=False):
                       "with --local-branch")
     check_grafts(repo)
     base = local_integration_branch(repo)
-    git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo)
+    git(["fetch", "--quiet", "--no-write-fetch-head", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo)
     base_sha = git_text(["rev-parse", "--verify", _ref(base) + "^{commit}"], repo)
     if is_ancestor(repo, head, base_sha):
         say("already merged: %s is in %s/%s at %s" % (head, REMOTE, base, base_sha))

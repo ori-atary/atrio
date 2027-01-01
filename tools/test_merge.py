@@ -1830,6 +1830,34 @@ def test_a_board_only_move_through_a_merge_commit_is_merged_again(fx, monkeypatc
     assert "Base: %s (moved on the board only, 3 commit(s)" % seen["moved"] in message
 
 
+def test_the_tools_own_fetches_leave_the_shared_fetch_file_alone(tmp_path, monkeypatch, capsys):
+    """`git pull` merges what FETCH_HEAD names, and every window in the main checkout shares that file (T-77)."""
+    # with a records branch, so that the fetch of the records runs as well
+    fx = Fixture(tmp_path, dict(REAL_CONFIG, records={"branch": "atrio-records", "path": "ops"}))
+    git(fx.main, "push", "-q", "origin", "HEAD:refs/heads/atrio-records")
+    shared = fx.main / ".git" / "FETCH_HEAD"
+    left = "what another window fetched\n"
+
+    def untouched():
+        return shared.read_text(encoding="utf-8") == left
+    # the base moves from a clone of its own: a pull in the main checkout would write the file itself
+    run, head, seen = moving_merge(fx, monkeypatch, lambda f: entry_on_main(f, "100644", "board/state/tl.md"))
+    shared.write_text(left, encoding="utf-8", newline="\n")
+    refused(fx.run("issue/tree", "a" * 40), fx, fx.origin_main(), "not at the head you named")
+    assert untouched(), "after a refused run"
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    merged = fx.origin_main()
+    assert git(fx.remote, "rev-list", "--parents", "-n1", merged).split()[1:] == [seen["moved"], head]
+    assert seen["moved"] != seen["tested"]
+    assert untouched(), "after a merge made again on a moved base"
+    assert git(fx.main, "rev-parse", "refs/remotes/origin/main") == merged
+    assert git(fx.main, "rev-parse", "refs/remotes/origin/issue/tree") == head
+    plain = fx.branch("issue/plain", {"docs/plain.md": "plain\n"})
+    proc = fx.run("issue/plain", plain)
+    assert proc.returncode == mt.EXIT_OK, proc.stdout + proc.stderr
+    assert untouched(), "after a merge"
+
+
 @pytest.mark.parametrize("move,needle", [
     (lambda f: f.records({"tools/race.py": "X = 1\n"}), "'tools/race.py' is code"),
     (lambda f: f.records({"board/state/tl.md": "moved\n", "tools/race.py": "X = 1\n"}), "'tools/race.py' is code"),
