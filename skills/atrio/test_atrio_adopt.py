@@ -97,6 +97,8 @@ def project(tmp_path, monkeypatch):
     put(root, ".claude/roleopt.json", json.dumps({"roles": {role: {} for role in ROLES}}))
     for role in ROLES:
         put(root, ".claude/skills/%s/SKILL.md" % role, role_skill(role))
+    for name in CONFIG["sub_agents"]:  # the check asks for a page for each
+        put(root, ".claude/agents/%s.md" % name, "---\nname: %s\ndescription: x\n---\nBody.\n" % name)
     put(root, ".gitignore", ".claude/atrio/seats/\n")
     return root
 
