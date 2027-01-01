@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 00:14: T-38's public check at 681aaa4b is green in every part on all three systems. T-65 is in (00:12). The comparing reader of T-38 runs since 00:13. T-70 merges at GitHub. One agent runs, no background command. Seat generation 2.
+Last event covered: 2027-01-02, 00:30: T-38 was compared: six serious faults in ours, one in the plain version. **It does not merge before the CTO has answered** the question at the end of its ticket. T-70 merges at GitHub: nothing pushed to `main` from 00:30 until the line of "Atrio TL 3rd". No agent runs, no background command. Seat generation 2.
 
 ## In work
 - **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **681aaa4bc2c5676a5f0849889e792bd689d67699**, pushed at 23:37, `premerge.py private` clean. Its public check runs at GitHub: `<private>/T-38/checks.py <head>` prints one line for each job.
@@ -21,8 +21,8 @@ Last event covered: 2027-01-02, 00:14: T-38's public check at 681aaa4b is green 
      - *A departure from the design,* agreed by the Architect with a dated line there: where git's settings turn our address into another, the program no longer shows the other one.
      - `take T-38` is refused while T-59 has `docs/adopting.md` in work, so the ticket keeps its old `waits:` line until then; the CTO's word of 22:13 lets the work go on. Only "Upgrade, go back, remove" and the list of files are written there; who merges second takes the other's state in first.
   2. **The plain session ended at 22:33,** not at 22:04 as I first wrote. At 22:04 stood its last commit and its first `success`, and its own test run went on behind it; in two short turns more it read the end (948 passed) and changed nothing. So the version kept at 22:05 is the final one. Its time does not count for T-55 (item 267): its tests ran beside others. `check` ends with LOOK, the same four lines, judged: three are `~/.claude` as text in a search pattern and in what it wrote; the fourth is the interpreter told to read its input, which was empty. No clone, fetch or page of ours. It counts. Its code is not looked at while I build. The skill links still lead to `atrio-installed`.
-     - **The pair is drawn** for 681aaa4b (23:39), in the folder `atrio-pair-38` of this machine's temporary folder; the key lies in the plain session's folder and stays shut until the answer is there. The comparing reader is `a260f5d29012e742c`, since 00:13; its order: `atrio-pair-38-order.md` beside that folder. It ends before 01:20. *When it has answered:* one line to "Atrio TL 1st", whose reader of T-59 waits for this computer.
-     - *Then:* `plain.patch`, `key.json`, its answer as `compared.md` and the end of `check` go to `<private>/team-engine/plain/T-38/`. *For the result:* some lines of the team's version name T-38 and its design page, and could tell the reader whose it is (the program's own list, `<scratch>/pair38.txt`).
+     - **Compared** by `a260f5d29012e742c`; A was the team's. Kept in `<private>/team-engine/plain/T-38/`: `compared.md`, `plain.patch`, `key.json`, `pair38.txt`, `check-end.txt`. Ours is kept as 681aaa4b. Fault 4 lies in a shared tool: `<private>/T-38/shared-run-git.md`, told to the CTO. Does the CTO say mend: 1, 2, 3, 5, 6, with 8, 13 and 18, each test first and seen red, then both readers; the plain version's code may be read now.
+     - *For the result:* some lines of the team's version name T-38 and its design page and could have told the reader whose it is. Its point 19 is T-67's line, point 16 is the design's proof 7, and point 14 is the Architect's.
   3. **Tried:** each condition of the program broken one at a time in a copy; what stayed green got a test, seen red, or went. By hand with the real repository and a scratch config folder at 22:46: `v2.8` over `v2.7.2` and back, each time by the printed line, in PowerShell and in Git Bash, with a space in the path; the machine's links stayed. The whole run of `skills/atrio` at 011d7fd0: 924 passed, 1 skipped; after the mends the test file again and the tests that hold git calls, the payload, the docs and the plugins.
   4. **For the result:** the row "Fetching the newest release" in the status table of `docs/adopting.md` is not written, because the CTO allowed two places only; `docs/manual.md`, line 294, names only the road by the clone (the Architect's).
 
@@ -35,7 +35,7 @@ Last event covered: 2027-01-02, 00:14: T-38's public check at 681aaa4b is green 
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- T-38's comparing reader; T-70's merge and T-59, which go before T-38 (ask the CTO when both versions are compared and only T-59 is missing).
+- The CTO's answer on T-38; T-70's merge and T-59, which go before T-38 (ask the CTO when both versions are compared and only T-59 is missing).
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
