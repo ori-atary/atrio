@@ -424,6 +424,13 @@ def test_tickets_that_git_leaves_out_of_an_archive_are_not_known(steps):
         "what was finished: git does not hand out the tickets of that time"]
 
 
+def test_what_was_finished_is_named_though_the_tickets_were_left_out_of_an_archive_later(steps):
+    steps.put(".gitattributes", "board/ export-ignore\nboard/tasks/ export-ignore\n")
+    steps.commit(26)  # the tickets last changed 27 hours ago, and there git still hands them out
+    today = steps.status()["today"]["finished"]
+    assert [text.split(":")[0] for text in texts(today)] == ["T-3"] and today["notKnown"] == []
+
+
 def test_without_git_the_page_is_made_and_names_what_only_git_knows(full, monkeypatch):
     def none(*_args):
         raise st.Stop("git failed")
