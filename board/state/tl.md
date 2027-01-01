@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 15:05 by the clock. T-66: both readers have passed it, the branch is pushed, the CEO's go is the next thing. Seat generation 6.
+Last event covered: 2027-01-01, 15:04 by the clock. T-66: the CTO has been asked for the CEO's go. No agent and no test of mine runs. Seat generation 6.
 
 ## In work
 - **T-66, before its merge:** branch `issue/T-66`, head **aff4fe3fdeee7471844d1be581e3dbabc52aa1b4**, pushed, worktree clean. **Both readers passed it, recorded** (the first at bd771173, the second at aff4fe3f); nothing is changed in it any more. `test_atrio_adopt.py` whole at that head: 457 passed. No text in it is private.
-  - The result stands in the ticket, written before the merge. Open in it: key result 3 for the four answers that changed after the readings (fresh helper `a9763844f65619a75` reads them; what it stumbles over goes onto the list), the public check, the merge.
-  - **Next:** the go for `skills/atrio/SKILL.md` (last changed by 7efea799): one line to the CTO with the ticket's path, if `board/decisions/` has no go yet. Then the ticket read once more, one line to the third Team Lead (it holds back its live runs at GitHub), and `<PY> tools/merge.py issue/T-66 <head> --brief T-66 --on-github`. Never in the half hour before the restart without the CTO's word.
+  - The result stands in the ticket, written before the merge. Open in it: the public check and the merge.
+  - **Waits for the CEO's go** for `skills/atrio/SKILL.md` (last changed by 7efea799), asked of the CTO at 15:04. When it is recorded in `board/decisions/`: the ticket read once more, one line to the third Team Lead (it holds back its live runs at GitHub), then `<PY> tools/merge.py issue/T-66 <head> --brief T-66 --on-github`, half an hour: before the restart only if the go is there by about 15:45.
   - **After it:** the result's last lines, `built T-66 --went 2x3`, one line to the CTO (the list stands in the result) and one to the Architect (the line in `docs/consults/T-41.md`), worktree and branches away.
 - **The times (the CTO):** a restart of the PC about 16:45, half an hour's notice; no reader of mine in the middle of its work then, nothing uncommitted. T-62's private merge before it, T-61 from 17:45. **No whole test run of mine on this PC:** single test files are fine, the whole suite runs at GitHub.
 - **T-42 is built** and accepted. The folder `atrio-live` at the root of the work drive is for the CEO to delete (a safety check refused me).
