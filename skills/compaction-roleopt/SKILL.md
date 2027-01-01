@@ -115,8 +115,7 @@ Each `-oldtonew` skill, under about 30 lines, gets:
 Change only these parts. Keep everything else in the skill as it is.
 
 ## 4. Verify, then report
-1. Run the gauge's tests: `"<PY>" -m pytest <this folder>/test_roleopt_gauge.py -q -p no:cacheprovider`. For a
-   project's own gauge, run its own suite instead.
+1. Run the gauge's tests: `"<PY>" -m pytest <this folder>/test_roleopt_gauge.py -q -p no:cacheprovider`.
 2. Run `"<PY>" -I "<gauge>" hooks "<project folder>"`: it lists the eight entries and exits 0 when each is present
    and right. Then feed each hook one sample JSON on stdin and check its effect. Set each sample's `"cwd"` to a scratch folder that holds
    only a copy of `.claude/roleopt.json`, leave `CLAUDE_PROJECT_DIR` unset and set `ROLEOPT_STATE_DIR` to a scratch
