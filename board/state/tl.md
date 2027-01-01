@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 02:39, T-42 is built at af61500b and gets five small mends before its readers; T-50 waits for T-67. Seat generation 5.
+Last event covered: 2027-01-01, 02:40, a fresh worker makes the five small mends of T-42 before its readers; T-50 waits for T-67. Seat generation 5.
 
 ## In work
-- **T-42** (`board/tasks/TE-1/T-42.md`; design `docs/consults/T-42.md`, with the Architect's three answers of 1 January above "The two answers of the CEO"). Worktree `.worktrees/T-42`, branch `issue/T-42`, from 2197ba2d06ec4e6b2d8005a5a708c9ef729466ee, head af61500b, **not pushed**, nothing uncommitted. No agent runs. I have read the program, the words and the docs; they follow the design.
-  1. **The whole run at af61500b** is at its end (background command of this window; `<scratch>/t42-run/part-*.txt`, each ends with `part i rc 0`; nine of twelve green at 02:38). Change nothing in the worktree before all twelve have ended. A red test there goes into step 2.
-  2. **Start a fresh `atrio-worker` with `<scratch>/t42-mend1.md`:** five narrow changes that the Architect and I want before the readers. A worker, because section 9 of `skills/atrio/SKILL.md` is in the CEO's file.
+- **T-42** (`board/tasks/TE-1/T-42.md`; design `docs/consults/T-42.md`, with the Architect's three answers of 1 January above "The two answers of the CEO"). Worktree `.worktrees/T-42`, branch `issue/T-42`, from 2197ba2d06ec4e6b2d8005a5a708c9ef729466ee, head af61500b, **not pushed**, I have read the program, the words and the docs; they follow the design.
+  1. The whole run at af61500b is green: 10,293 passed, 12 skipped (02:39).
+  2. **Running since 02:40: the worker `aa6a88401c1cc25dc`** with `<scratch>/t42-mend1.md`: five narrow changes that the Architect and I want before the readers. A worker, because section 9 of `skills/atrio/SKILL.md` is in the CEO's file. Its commits stand on `issue/T-42`.
   3. Look at its difference, then the whole run again, `tools/premerge.py private`, push the branch.
   4. **Both readers at once,** fresh `atrio-reviewer`, the second on `fable`; brief `<scratch>/t42-reader.md`, the full head and "first" or "second" in the task. Each answer: `tools/record_review.py <id>`, commit, push. The mends of both in one commit, by a fresh narrow worker.
   5. Both passed: that head is our version; write it into the ticket. Then `<private>/team-engine/plain/T-42/start.md`, step 6: `pair`, and a fresh comparing reader. What comes of it goes under `## Beside a plain session` in the ticket; the same two readers check the mends.
