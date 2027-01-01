@@ -1728,7 +1728,7 @@ def check_untouched(scratch_path, tree, what):
 
 def merge_message(branch, head, built, result, moved=None, local=False):
     """The merge commit's message. `moved`, for a board-only re-merge: (tested base, new base, commits between them,
-    the marked tests' result line)."""
+    the line on the tests that read the board)."""
     lines = ["Merge %s (brief %s)" % (branch, built.brief), "",
              "Brief: %s" % built.brief, "Branch: %s" % branch, "Head: %s" % head,
              "Verdict: %s" % (built.verdict_file or "none (docs-only branch)")]
@@ -1741,9 +1741,8 @@ def merge_message(branch, head, built, result, moved=None, local=False):
     if moved:
         tested, new, count, marked = moved
         lines += ["Tested base: %s (the required check ran on the merge onto it)" % tested,
-                  "Base: %s (moved on the board only, %d commit(s) after the tested base; every check but the suite "
-                  "ran again on it)" % (new, count),
-                  "Marked tests on the new base: %s" % marked]
+                  "Base: %s (moved on the board only, %d commit(s) after the tested base; every check but the required "
+                  "one ran again on it)" % (new, count), marked]
     lines += ["Merged by tools/merge.py"]
     return "\n".join(lines) + "\n"
 
@@ -2062,11 +2061,11 @@ def compare_results(repo, tested_base, new_base, tested_tree, new_tree):
 
 def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
     """After a rejected push: when the base moved on the board only, merge again on the new base, run every check
-    but the suite again there (the same `build`), compare the two results exactly, run the marked tests on the new
-    tree and push, naming both bases. Any other move returns exit 3, and so does a push that was refused though the
+    but the required one again there (the same `build`), compare the two results exactly, run the marked tests on the
+    new tree and push, naming both bases. Any other move returns exit 3, and so does a push that was refused though the
     base did not move. A refusal on the new base (a verdict withdrawn, say) is a refusal (exit 2). With a project's
-    own required check there is no re-merge: the marked tests are a pytest marker of the built-in suite, so the tool
-    cannot run only the tests that read the board."""
+    own required check no test runs again: the marked tests are a pytest marker of the built-in suite, and the merge
+    message says so."""
     base, onto = tested.settings.integration, tested.base  # onto: the base of the push that was refused last
     for attempt in range(1, REMERGE_LIMIT + 1):
         fetched = git(["fetch", "--quiet", REMOTE, "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
@@ -2081,10 +2080,6 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
                 "(.claude/atrio.json); ATRIO's docs/merge-tool.md says how." % (REMOTE, base))
             return EXIT_PUSH_REJECTED
         onto = new_base
-        if tested.settings.check != DEFAULT_CHECK:
-            say("not merged again on a new base: the required check is the project's own command, so the tool cannot "
-                "rerun only the tests that read the board. Re-run the same command; it runs the full check.")
-            return EXIT_PUSH_REJECTED
         count, why = board_only_move(repo, tested.base, new_base, tested.config, base)
         if why:
             say("not merged again on the new base: %s. Re-run the same command; it runs the full check." % why)
@@ -2103,14 +2098,17 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
             if why:
                 say("not merged again on the new base: %s. Re-run the same command; it runs the full check." % why)
                 return EXIT_PUSH_REJECTED
-            marked = run_marked_tests(again.path, new_base, base)
-            check_untouched(again.path, rebuilt.tree, "the marked tests")
+            if tested.settings.check == DEFAULT_CHECK:
+                marked = "Marked tests on the new base: %s" % run_marked_tests(again.path, new_base, base)
+                check_untouched(again.path, rebuilt.tree, "the marked tests")
+            else:
+                marked = "Tests that read the board: not run again (the project's own check has no mark for them)"
             rebuilt = records_before_push(repo, rebuilt, branch, head, brief)
             message = merge_message(branch, head, rebuilt, result, (tested.base, new_base, count, marked), local)
             merged = merge_commit(again.path, rebuilt, new_base, head, message)
             pushed, err = _push(again.path, merged, base)
             if pushed:
-                say("tested base %s, merged onto %s; marked tests: %s" % (tested.base, new_base, marked))
+                say("tested base %s, merged onto %s. %s" % (tested.base, new_base, marked))
                 return _landed(repo, branch, merged, result, base)
             say("push rejected again: %s" % err)
         finally:
