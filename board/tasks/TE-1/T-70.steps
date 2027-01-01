@@ -2,3 +2,5 @@
 {"at": "2027-01-01T18:49:02Z", "what": "waits", "seat": "tl-third", "for": "three trial runs at GitHub, one at a time between the merges; the first after T-77's", "on": "T-77"}
 {"at": "2027-01-01T19:46:17Z", "what": "goes on", "seat": "tl-third"}
 {"at": "2027-01-01T19:46:18Z", "what": "waits", "seat": "tl-third", "for": "three trial runs at GitHub: the first runs, the others go out after T-68's merge", "on": "T-68"}
+{"at": "2027-01-01T20:40:21Z", "what": "goes on", "seat": "tl-third"}
+{"at": "2027-01-01T20:40:22Z", "what": "waits", "seat": "tl-third", "for": "three trial runs at GitHub: the first is green, the second runs; then its own merge", "on": "thing"}
