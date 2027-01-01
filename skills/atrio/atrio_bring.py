@@ -23,7 +23,7 @@ This program does what must not go wrong; the window sorts with the CEO what no 
          file whose later change goes, and each text that it kept aside and did not put back, such as what a clean
          filter hides from git.
 
-A `STOP` line with no `NOTE` under it changed nothing in the project.
+A `STOP` line with no `NOTE` under it changed no file of the project.
 
 Broken off, `in` or `back` finishes when the same line is run again, also where git stopped in the middle of writing: a
 path that holds what the move writes or what was there is put right first. A path that holds anything else stops the
@@ -424,8 +424,8 @@ def _on_its_branch(project, state):
     if _holds(project, "rev-parse", "--verify", "-q", "refs/heads/" + branch):
         way = "`%s %s`" % (here, branch)
     else:
-        way = ("that branch is gone. Stand on the commit that it ended with, or on one that took its work in, make it "
-               "anew with `%s -b %s`" % (here, branch))
+        way = ("that branch is gone. After a pull request stand on the branch that took its work in, pulled first; then "
+               "make it anew with `%s -b %s`" % (here, branch))
     raise Stop("the project does not stand on %s: %s, then run the same line again" % (branch, way))
 
 
@@ -889,11 +889,11 @@ def bring_in(project, out=print):
     state = open_move(project)
     if not state:
         raise Stop("no move is open for this project: `start` comes first")
+    if state["state"] == "backing" or state.get("room"):
+        raise Stop("the way back is under way: `back` finishes it")
     if state["state"] == "in":
         out("this move is in already; `back` gives the old state")
         return
-    if state["state"] == "backing":
-        raise Stop("the way back is under way: `back` finishes it")
     _on_its_branch(project, state)
     broken_off = state["state"] == "moving"
     if state["state"] == "open":
@@ -929,11 +929,11 @@ def bring_in(project, out=print):
     take_commit(state, state["old"], state["new"], broken_off, out)
     drop_old_pages(state)
     replace_local(state)
-    state["state"] = "in"
-    save(state)
     copy_local = _at(state["copy"], LOCAL)
     if os.path.isfile(copy_local):
         os.remove(copy_local)  # the same secrets need not lie twice
+    state["state"] = "in"  # after the last thing that can fail, or a stop there would say that nothing changed
+    save(state)
     out("in         the project is on 2.10, as one commit; nothing is pushed")
     out("the working copy is not needed now: %s" % _without_copy(project, state["copy"]))
 
@@ -1143,19 +1143,18 @@ def back(project, out=print):
     take_commit(state, before, after, False, out)
     restore_files(state)
     drop_seats(state)
-    state["state"] = "closed"
+    before_move = set(state["had"]) | set(_tree(project, state["old"]))
+    lines = ["stays      %s: it was used or changed after the move" % rel for rel in state["kept"]]
+    lines += ["goes       %s: it was changed after the move, and the old state wins; that text is in git, at %s" % (
+        rel, state["from"]) for rel in state.get("lost", [])]
+    lines += ["stays      %s: it came after the move" % rel for rel in sorted(set(_under_claude(project)) - before_move)]
+    lines += ["aside      %s: a text of it that `back` did not put back lies in %s" % found
+              for found in _still_aside(state)]
+    state["state"] = "closed"  # after the last thing that can fail
     save(state)
     out("back       the old state is there again; nothing is pushed")
-    for rel in state["kept"]:
-        out("stays      %s: it was used or changed after the move" % rel)
-    for rel in state.get("lost", []):
-        out("goes       %s: it was changed after the move, and the old state wins; that text is in git, at %s" % (
-            rel, state["from"]))
-    before_move = set(state["had"]) | set(_tree(project, state["old"]))
-    for rel in sorted(set(_under_claude(project)) - before_move):
-        out("stays      %s: it came after the move" % rel)
-    for rel, path in _still_aside(state):
-        out("aside      %s: a text of it that `back` did not put back lies in %s" % (rel, path))
+    for line in lines:
+        out(line)
     out("what was there before each step lies in %s" % state["folder"])
 
 

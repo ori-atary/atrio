@@ -543,6 +543,7 @@ def test_back_says_the_way_out_where_the_branch_of_the_move_was_deleted(tmp_path
     with pytest.raises(ad.Stop, match="does not stand on work") as stop:
         taken_back(root)
     assert 'git -C "%s" checkout -b work`' % root in str(stop.value)
+    assert "stand on the branch that took its work in, pulled first" in str(stop.value)  # the one right place
     git(root, "checkout", "-q", "-b", "work")
     taken_back(root)
     assert gauges(root) == (2, 0) and "Our own lead" in read(root, CTO)
@@ -1590,6 +1591,38 @@ def test_a_record_that_cannot_be_read_is_no_stop_that_changed_nothing(tmp_path, 
     assert "NOTE  the record of a move cannot be read" in capsys.readouterr().out
 
 
+@pytest.mark.parametrize("command", ["in", "back"])
+def test_the_record_says_done_only_after_the_last_thing_that_can_fail(tmp_path, monkeypatch, capsys, command):
+    """A file held open at the very end: the stop has its note, and the same line finishes."""
+    root = prepared(tmp_path, "board-branch")
+    before, copy_local = tree(root), os.path.join(bring.open_move(str(root))["copy"], *LOCAL.split("/"))
+    if command == "back":
+        moved_in(root)
+    remove, aside = os.remove, bring._still_aside
+
+    def held_open(path, *args, **kwargs):
+        if os.path.normpath(str(path)) == os.path.normpath(copy_local):
+            raise PermissionError(13, "held open", str(path))
+        return remove(path, *args, **kwargs)
+
+    def unreadable(state):
+        yield from aside(state)
+        raise PermissionError(13, "held open")
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "remove", held_open)
+        patch.setattr(bring, "_still_aside", unreadable)
+        assert bring.main([command, "--project", str(root)]) == 1
+    text = capsys.readouterr().out
+    assert "STOP" in text and "NOTE" in text, text
+    assert bring.main([command, "--project", str(root)]) == 0
+    text = capsys.readouterr().out
+    if command == "in":
+        assert "the working copy is not needed now" in text and not os.path.exists(copy_local)
+        assert gauges(root) == (0, 8)
+    else:
+        assert "back       the old state is there again" in text and tree(root) == before
+
+
 def test_a_way_back_that_stops_while_it_makes_room_says_so_and_finishes(tmp_path, monkeypatch, capsys):
     root = prepared(tmp_path, "board-branch")
     before = tree(root)
@@ -1611,6 +1644,8 @@ def test_a_way_back_that_stops_while_it_makes_room_says_so_and_finishes(tmp_path
         assert bring.main(["back", "--project", str(root)]) == 1
     text = capsys.readouterr().out
     assert removed and "STOP" in text and "NOTE  the way back is begun" in text, text
+    assert bring.main(["in", "--project", str(root)]) == 1  # not "in already"
+    assert "STOP  the way back is under way" in capsys.readouterr().out
     assert bring.main(["back", "--project", str(root)]) == 0
     assert tree(root)[0][CTO] == before[0][CTO] and gauges(root) == (2, 0)
 
