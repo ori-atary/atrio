@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 12:25: T-57 is read to the end and passed, ready to merge behind T-60. No agent runs. T-50 is accepted. Seat generation 1.
+Last event covered: 2027-01-01, 12:20: T-57 is read to the end and passed, ready to merge behind T-60. No agent runs. T-50 is accepted. Seat generation 1.
 
 ## In work
 - **T-57** (`board/tasks/TE-1/T-57.md`, with the CTO's yes of 11:03). Worktree `.worktrees/T-57`, branch `issue/T-57`, head **9805bbbceb5abe38f37fb0ed9c8477fc60e691cb**, pushed. The state "then" on the status page is read from the last commit that changed a ticket, without `--first-parent` and with `--full-history`. All 61 tests of the file green at this head; the case of the mend was red without it.
@@ -15,6 +15,7 @@ Last event covered: 2027-01-01, 12:25: T-57 is read to the end and passed, ready
 - **Key result 2 of T-67 was missed in T-50's merge:** 61.5 minutes and not under 40. What is known of the cause stands at the end of T-67's ticket: the PC starts programs several times more slowly than in the morning. No whole run for the number alone; T-62's merge measures it, on a quiet PC, and right before it `tools/test_check_parts.py` alone (10 seconds in the morning, 41 at noon).
 - **Then my order (the CTO, 1 January):** T-57; T-58, with a plain session beside it (`docs/consults/T-51.md`, start sheet in `<private>/team-engine/plain/T-58/`; if that start is not tried yet, T-62 goes first); T-62 (private); T-38, once T-42 is on `main`; it takes the line of `docs/adopting.md` on `check_parts.py` along; T-64. All designs are agreed.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to BOTH other Team Leads before each ("ATRIO team lead task runner" at `tl`, "Atrio TL 3rd" at `tl-third`, which has T-60 only), and one when it has ended. Two ready to merge at once: T-60 first, then T-42, then mine. While anybody merges, nobody pushes outside `board/`. Their branches, worktrees and agents I leave alone.
+- Each time in this file and in a ticket comes from the clock (`date`), never from a guess: two were ahead of it on 1 January.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
