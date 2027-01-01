@@ -3,15 +3,14 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 00:41 by the clock. Seat generation 6. Nothing of mine runs: no agent, no test, no live call.
+Last event covered: 2027-01-02, 00:44 by the clock. Seat generation 6. One agent of mine runs: T-59's reader.
 
 ## In work
 - **T-65 is done** (`main` b0c51075, green on all three systems).
-- **T-59 is in work, and its text changes once more** (the CEO, `board/decisions/asks/CEO-87.md`; the CTO's part at the end of the ticket). Worktree `.worktrees/T-59`, branch `issue/T-59`, pushed head b5fbabf8 (read, passed and green, but not the head that merges). **Next, in this order:**
-  1. The ticket is complete; the CTO said yes to my sentence for the Unknown (it sends the role to `board/decisions/` first, since the profile changes in an `/atrio` window only). Building since 00:43.
-  2. Tests first, then `skills/atrio/templates/intake.md` and one clause in `docs/adopting.md`. `skills/atrio/SKILL.md` stays as it is: no sentence there gets untrue. In `test_atrio_charter.py` the list of filled parts gets "What the code does not show"; the intake's "not written into the project file too" must change. Do not take `main` in. At GitHub the tests alone first (red), then the head: a newer push ends the older run.
-  3. One fresh `atrio-reviewer`, the head to the CTO, the Architect reads the text.
-  4. After 05:00 the live try as the ticket's "Proof" says. What was seen at b5fbabf8, and how a call is made: on the work drive, `atrio-t59/out/SEEN.md` and the prompts beside it. The start stops once for the missing `ATRIO_PY` and asks for a new window; it asks three questions at a time. New heads need a new folder (`t18_live_prep.py build`).
+- **T-59 is in work; its refined text is built** (the CEO, `board/decisions/asks/CEO-87.md`; the ticket's last parts). Worktree `.worktrees/T-59`, branch `issue/T-59`, head f1265dca179c4701dadfc5d76901d351684a813e, pushed. **Now:** its reader a0faf6a1f20620f6d (round 1, the only one; no test between 01:30 and 05:00) and GitHub's full run 53211233088; the Architect reads the text (asked through the CTO). **Next, in this order:**
+  1. Record the reading, commit and push it; the head to the CTO. Mends, if any, in one round.
+  2. After 05:00 the live try: `<scratch>/t59-live2/RUN.md` holds the calls, the prompts and what to look for; at the last head only.
+  3. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO how CEO-87 is recorded for it). Of T-59 and T-38, the one that is ready first goes in first.
 - The older worktrees in `git worktree list` belong to the old work below. After T-59: T-51, by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70** (`main` f13572b9): a branch that has the new `main` runs on Linux alone at a push, all three systems only with `[all systems]` in the last commit's message; older branches, T-59 too, run in full.
 - `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
