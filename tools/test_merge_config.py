@@ -227,20 +227,120 @@ def test_a_check_command_that_cannot_start_is_refused(tmp_path):
     tm.refused(fx.run("issue/docs", head), fx, fx.origin_main(), "the required check", "could not start")
 
 
-def test_no_re_merge_with_the_projects_own_check(tmp_path, monkeypatch, capsys):
-    fx = adopter(tmp_path, required_check=OWN_CHECK)
-    seen = {}
+NOT_RUN_AGAIN = "Tests that read the board: not run again (the project's own check has no mark for them)"
+PASSED = "all 3 project checks ok"
+
+
+def no_pytest(monkeypatch):
+    """A project with a command of its own may have no pytest, so the tool must not start it."""
+    monkeypatch.setattr(mt, "_pytest", lambda *_args: pytest.fail("pytest was started"))
+
+
+def test_the_board_is_pushed_while_the_projects_own_command_runs_and_the_merge_goes_in(tmp_path, monkeypatch, capsys):
+    """The command is a real one, and it pushes to the board itself. It runs once."""
+    script, runs = tmp_path / "check.py", tmp_path / "runs"
+    fx = adopter(tmp_path / "project", required_check=["{python}", str(script)])
+    script.write_text("""import pathlib, subprocess
+with open(%r, "a") as handle:
+    handle.write("run\\n")
+work = %r
+pathlib.Path(work, "board", "state.md").write_text("moved on the board only\\n")
+for args in (["add", "board/state.md"], ["commit", "-qm", "board"], ["push", "-q", "origin", "HEAD:main"]):
+    subprocess.run(["git", "-C", work] + args, check=True)
+print("all 3 project checks ok")
+""" % (str(runs), str(fx.work)), encoding="utf-8")
+    for key, value in tm.IDENT.items():
+        monkeypatch.setenv(key, value)
+    no_pytest(monkeypatch)
+    head = fx.branch("issue/tree", {"docs/new.md": "new\n"})
+    git(fx.work, "switch", "-q", "-C", "board-work", "origin/main")
+    tested = fx.origin_main()
+    assert mt.merge(str(fx.main), "issue/tree", head, BRIEF) == mt.EXIT_OK, capsys.readouterr().out
+    assert runs.read_text() == "run\n"
+    merged = fx.origin_main()
+    new = git(fx.remote, "rev-parse", merged + "^1")
+    assert new != tested and git(fx.remote, "rev-parse", new + "^") == tested
+    assert git(fx.remote, "show", merged + ":board/state.md") == "moved on the board only"
+    message = git(fx.remote, "log", "-1", "--format=%B", merged)
+    for line in ("Required check: " + PASSED, "Tested base: " + tested, "Base: " + new, NOT_RUN_AGAIN):
+        assert line in message, message
+    assert "every check but the required one ran again on it" in message and "Marked tests" not in message, message
+    assert NOT_RUN_AGAIN in capsys.readouterr().out and fx.worktrees() == 1
+
+
+@pytest.mark.parametrize("files, named", [
+    ({"src/thing.py": "X = 2\n"}, "src/thing.py"), ({"docs/page.md": "new\n"}, "docs/page.md"),
+    ({"board/state/tl.md": "moved\n", "src/thing.py": "X = 2\n"}, "src/thing.py")],
+    ids=["code", "docs", "the board and code"])
+def test_any_other_move_still_stops_it_with_the_projects_own_check(tmp_path, monkeypatch, capsys, files, named):
+    fx, runs = adopter(tmp_path, required_check=OWN_CHECK), []
 
     def check(path):
-        seen["tested"] = fx.origin_main()
-        fx.records({"board/state/tl.md": "moved on the board only\n"})
-        return "all 3 project checks ok"
+        fx.records(files)
+        runs.append(fx.origin_main())
+        return PASSED
+    no_pytest(monkeypatch)
     _head, run = tm.in_process_merge(fx, monkeypatch, check)
     assert run() == mt.EXIT_PUSH_REJECTED
     out = capsys.readouterr().out
-    assert "the required check is the project's own command" in out and "rebuild" not in out, out
-    assert fx.origin_main() != seen["tested"] and fx.worktrees() == 1
-    assert "pull requests only" not in out, out  # it lost against another push: that is another matter
+    assert "not merged again on the new base" in out and named in out and "it runs the full check" in out, out
+    assert "pull requests only" not in out  # a race that was lost is no branch that takes no push
+    assert [fx.origin_main()] == runs and fx.worktrees() == 1
+
+
+def test_a_second_result_that_differs_in_more_is_not_pushed_with_the_projects_own_check(tmp_path, monkeypatch, capsys):
+    fx, real, bases, moved = adopter(tmp_path, required_check=OWN_CHECK), mt.build, [], []
+
+    def sneaky(repo, base, branch, head, brief, scratch, *rest):
+        built = real(repo, base, branch, head, brief, scratch, *rest)
+        bases.append(base)
+        if len(bases) == 2:  # one more file than the board's move explains
+            Fixture.put(scratch.path, "docs/sneak.md", "sneaked\n")
+            git(scratch.path, "add", "docs/sneak.md")
+            built = built._replace(tree=git(scratch.path, "write-tree"))
+        return built
+
+    def check(path):
+        fx.records({"board/state/tl.md": "moved\n"})
+        moved.append(fx.origin_main())
+        return PASSED
+    monkeypatch.setattr(mt, "build", sneaky)
+    no_pytest(monkeypatch)
+    _head, run = tm.in_process_merge(fx, monkeypatch, check)
+    assert run() == mt.EXIT_PUSH_REJECTED
+    out = capsys.readouterr().out
+    assert "differs from the tested one" in out and "docs/sneak.md" in out, out
+    assert [fx.origin_main()] == moved and len(bases) == 2
+
+
+def test_the_ceos_page_at_the_root_is_the_board_too(tmp_path, monkeypatch, capsys):
+    """`roles` names a BOARD.md at the project's root in main_only, so a push of it costs no merge either."""
+    paths = dict(REAL_CONFIG["paths"], docs=REAL_CONFIG["paths"]["docs"] + ["ops/**", "BOARD.md"])
+    fx = adopter(tmp_path, required_check=OWN_CHECK, paths=paths, main_only=["board/**", "BOARD.md"])
+
+    def check(path):
+        fx.records({"BOARD.md": "What waits for you.\n"})
+        return PASSED
+    no_pytest(monkeypatch)
+    _head, run = tm.in_process_merge(fx, monkeypatch, check)
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    assert git(fx.remote, "show", fx.origin_main() + ":BOARD.md") == "What waits for you."
+
+
+def test_a_verdict_withdrawn_while_the_projects_own_check_runs_stops_the_merge(tmp_path, monkeypatch):
+    fx, moved = adopter(tmp_path, required_check=OWN_CHECK), []
+
+    def check(path):
+        fx.records({"board/reviews/v.md": verdict_text("issue/tree", head, "FAIL", must_fix=[1])})
+        moved.append(fx.origin_main())
+        return PASSED
+    no_pytest(monkeypatch)
+    head, run = tm.in_process_merge(fx, monkeypatch, check, files={"src/thing.py": "X = 1\n"})
+    fx.records({"board/reviews/v.md": verdict_text("issue/tree", head)})
+    with pytest.raises(mt.Refusal) as caught:
+        run()
+    assert "the checks run again on the new base refuse the merge" in str(caught.value), caught.value
+    assert [fx.origin_main()] == moved
 
 
 def refuse_pushes_to(fx, branch):
