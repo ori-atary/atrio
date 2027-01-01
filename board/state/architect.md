@@ -1,6 +1,6 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01, in the afternoon.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01, at about 16:20.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
@@ -9,19 +9,19 @@ No agent and no command of mine runs.
 
 **0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now.
 
-**1. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 (`--with-t72`) and T-71's seven (`--with-t71`), the last two only once their program is on `main`. Tried in a copy, 95 tests green. Accepted by the CTO but for T-71's, which are new. One public page for all before the window, as `docs/consults/T-51-T-52-words.md` was.
+**1. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 (`--with-t72`) and T-71's seven (`--with-t71`), the last two only once their program is on `main`. Tried in a copy; the CTO accepts all but T-71's, which are new. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
-**2. T-66, `/atrio` by the CEO's two questions** (first seat): page and sentences fit, the three new answers at `dcf6594a` too; the page must say that going back to an old release changes ATRIO for every project on the machine. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`.
+**2. T-66, `/atrio` by the CEO's two questions** (first seat; its merge ran at 16:00): page and sentences fit; the page must say that going back to an old release changes ATRIO for every project on the machine. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`.
 
-**3. T-70, the public check ends sooner:** my design `docs/consults/T-70.md`, built by the third seat. Point 4 stays (a red trial came from git's own background upkeep while a fixture copied its repository), but goes onto `main` only when all four fixtures switch it off; who mends three of them the CTO says. Then a line in `docs/consults/T-70.md`. When it is in, I mend `docs/adopting.md` (row "The public check"), `docs/architecture.md` (section 1, rule 12) and `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand). `check.yml` needs the CEO's go.
+**3. T-70, the public check ends sooner:** my design `docs/consults/T-70.md`, built by the third seat. **Point 4 stays:** a red trial came from git's own background upkeep while a fixture copied its repository. The mend is one for all tests, `GIT_TEMPLATE_DIR` in the root `conftest.py` (tried, it holds); I told the third seat that the template needs `hooks/` and `info/exclude` (`test_merge.py`, `test_merge_config.py` write there). Then three trials, none red beside its neighbour. When it is in: a dated line on this in `docs/consults/T-70.md`, its row in `INDEX`, `docs/adopting.md` (row "The public check"), `docs/architecture.md` (section 1, rule 12) and `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand). `check.yml` needs the CEO's go.
 
 **4. T-68, a merge with a project's own test command:** design accepted, `docs/consults/T-68.md`, after T-62, before T-53. When it is in, A24's point 1 in `docs/architect-findings.md` and `INDEX` get a line.
 
 **5. T-71, the smallest tasks with one reader and no design:** my design `docs/consults/T-71.md` (`a827a68f`), sent to the CTO. After T-62 and T-68, not beside T-72. When it is in: the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
-**6. Private tasks:** T-62 is on `main` (`f3514f6c`), held by me at `a0f9cc89` against its design and against T-50 as it went in: it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
+**6. Private tasks:** T-62 is on `main` (`f3514f6c`), it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
-**7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`: `check`, `page`, `apply`) for the CEO's next window, now with those of T-71. T-64 is being built (first seat). Private: `plain/`.
+**7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-64 is being built (first seat); private: `plain/`.
 
 **The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62. Due after ten, and before the release. The last one: A24.
 
@@ -64,6 +64,7 @@ All in `board/decisions/` where no other place is named.
 ## Lessons
 - **Before a push of docs, ask whether a merge runs:** an empty `.git/atrio-merge.lock` means none. Between two merges a background command that waits for the empty lock, looks whether the merge is really in, and then pushes, hits the gap.
 - **Measure an idea before it becomes a task** (T-69).
+- **Asked for one mend in four places, look for the one place first,** and name a way closed only after trying the variables that git itself offers (T-70).
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. No new folder right under a drive's root: its removal is refused.
 - A form for a file is tried on the program that reads it, a rule on real records, before either is proposed (T-45). One try in a made-up project finds what no reading does (T-42).
 - A check that finds nothing is tried on a known-bad input, and a hindrance on the good one: ours also stopped the allowed interpreter (T-51).
