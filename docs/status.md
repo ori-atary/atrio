@@ -23,7 +23,7 @@ In the CTO's window the CEO types `/atrio-status`: the CTO runs both and answers
 | **The big picture:** what the work is for | the first epic in work, in the backlog's order: its `## Objective`, word for word, and the day of the file in which the CEO approved it |
 | how many tasks are done | the epic's `tasks:` and the state of each ticket. A dropped task counts on neither side |
 | what is still missing | the tasks that are not built, folded; the open boxes under the epic's `## Definition of done`; the date |
-| **Today:** finished | the tickets' states now against those in the last commit of the main line before the period |
+| **Today:** finished | the tickets' states now against those in the last commit before the period that changed a ticket |
 | in work | the tickets in work, whose they are, and the newest commit on a branch `issue/<number>...` or of the ticket |
 | stuck, and why | `waits:` in a ticket; a paused queue; when nothing is in work, why the next task cannot be taken; each decision with `blocks: yes`; and "Blocked" in `BOARD.md` |
 | **What needs you** | the open decisions, one file each, those that block work first |

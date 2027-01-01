@@ -223,9 +223,10 @@ def _finished(board, old):
 
 
 def finished(project, folder, board, start):
-    """The tickets' states now against those in the last commit before `start`. That commit is one of the main line:
-    the newest one of all may lie on a branch, which holds the tickets as they were when it was cut."""
-    commit = tasks._git(project, "rev-list", "-1", "--first-parent", "--before=" + start.isoformat(), "HEAD").strip()
+    """The tickets' states now against those in the last commit before `start` that changed a ticket. Only the line of the
+    work changes them: the newest commit of all may lie on a branch, which holds them as they were when it was cut, and
+    the first parents lead onto the old `main` where the work line moved forward to a pull request's merge commit."""
+    commit = tasks._git(project, "rev-list", "-1", "--before=" + start.isoformat(), "HEAD", "--", folder + "/").strip()
     if commit and tasks._git(project, "ls-tree", "--name-only", commit, "--", folder + "/").strip():
         with tempfile.TemporaryDirectory(prefix="atrio-status-") as temp:
             packed = os.path.join(temp, "then.tar")
@@ -238,7 +239,7 @@ def finished(project, folder, board, start):
                 return [], ["what was finished: git does not hand out the tickets of that time"]
         if old.tickets:
             return _finished(board, old)
-    first = _commits(project, "--first-parent", "--reverse", "HEAD", "--", folder)
+    first = _commits(project, "--reverse", "HEAD", "--", folder)
     return [], ["what was finished before %s" % _when(datetime.datetime.fromisoformat(first[0])) if first
                 else "what was finished: no ticket is in git yet"]
 
