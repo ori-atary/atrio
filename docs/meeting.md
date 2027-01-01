@@ -32,8 +32,9 @@ The first line in the window must be `Hands tied: checked`. If another line stan
 The check runs at every start, after a compaction too. It says `checked` only in the folder it checks. It compares the
 folder with what the command would write now, names mods that could approve a refused call, and names each key of an
 organisation's settings that leaves out or overrules what the folder sets. It lists every bullet under "Decisions
-waiting" in `board/BOARD.md`; other text there it does not understand, and it says that such text is there. The meeting
-may talk about the decisions and can close none.
+waiting" on the CEO's page; other text there it does not understand, and it says that such text is there. The meeting
+may talk about the decisions and can close none. That page is `board/BOARD.md`, or `BOARD.md` at the project's root where
+the board's folder has none; the check names the one it read.
 
 `board` is the project's board folder. Where `records.path` in its `.claude/atrio.json` names another one, the page, the
 reader for gaps and the check name that one. After a change of it run the command again: until then the check says that
