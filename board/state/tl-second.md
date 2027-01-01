@@ -3,9 +3,11 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 12:20: T-57 is read to the end and passed, ready to merge behind T-60. No agent runs. T-50 is accepted. Seat generation 1.
+Last event covered: 2027-01-01, 12:22: T-57 is ready and waits (`waits:` in its ticket) for T-60's merge; T-58 is taken, its plain session runs. Seat generation 1.
 
 ## In work
+- **T-58** (`board/tasks/TE-1/T-58.md`, design `docs/consults/T-58.md`, risky: two readers). Worktree `.worktrees/T-58`, branch `issue/T-58`, base **ea4389de7f2ea3011bc09ab2d16531525fda9695**, nothing built yet, not pushed.
+  - **Running beside it: the plain session,** a background command of this window (`b4skc727s`), in the folder that the start sheet names, by the private start sheets `team-engine/plain/T-58/start.md` and `../T-42/start.md`, steps 4 to 7: `check` after a minute and at the end, then `keep`. I read none of its code before both readers have passed mine. The CTO and both Team Leads have my line; one line when it has ended. Do they need the PC quiet, I end it.
 - **T-57** (`board/tasks/TE-1/T-57.md`, with the CTO's yes of 11:03). Worktree `.worktrees/T-57`, branch `issue/T-57`, head **9805bbbceb5abe38f37fb0ed9c8477fc60e691cb**, pushed. The state "then" on the status page is read from the last commit that changed a ticket, without `--first-parent` and with `--full-history`. All 61 tests of the file green at this head; the case of the mend was red without it.
   1. **Read to the end, both answers recorded:** round 1 PASS-WITH-MINORS at 9440eeb5, the mend PASS at 9805bbbc (`board/reviews/issue-T-57-9805bbbc-aac4ba9b.md`). Its header says `round: 2` because I asked for it; it is the SAME reader on the mend, no second one, and its text says so. The result says it too.
   2. Then, behind T-60: one line to both other Team Leads, the ticket read once more, `tools/merge.py issue/T-57 <head> --brief T-57 --on-github`.
