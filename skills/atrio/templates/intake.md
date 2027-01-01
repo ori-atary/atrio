@@ -1,20 +1,22 @@
 # The intake: the questions and the shape of the study's guess
 
 `/atrio` reads this page at the intake. `SKILL.md` holds the case, the budgets, the stop rule and the rhythm; this
-page holds the questions, their order and the shape of a guess. The answers fill the project file (`PROJECT.md`) and
-the trust page (`docs/trust.md`).
+page holds the questions, their order and the shape of a guess. The answers fill the project file (`PROJECT.md`), the
+trust page (`docs/trust.md`) and "Hard rules" of the profile (`.claude/atrio/PROFILE.md`).
 
 ## The rules of asking
 
 - Look a fact up in the repository before asking it. Ask only what the study marks inferred or absent. A field the
-  study marks stated is not asked: it shows on the one page, for the CEO to strike or edit.
+  study marks stated is not asked: it shows on the one page, for the CEO to strike or edit. One question is always
+  asked, stated or not: what the organisation demands (4).
 - Every question carries a recommended answer. "Yes" accepts it. "Skip" and "I don't know" are always allowed, and
   either one makes the field an Unknown.
 - Say how many questions remain: "question 4 of at most 8".
 - Where an answer changes the next question, ask one question and wait. Where it does not, ask up to three together.
   Never show every question at once.
 - Write the CEO's answer in their words. Never write a guess as a fact. A field with no answer is written as
-  "Unknown: <what is not known>, to be settled by <the role>", one line each under **Open** in the project file.
+  "Unknown: <what is not known>, to be settled by <the role>", one line each under **Open** in the project file. For
+  question 4 that line stands under "Hard rules" of the profile instead.
 
 ## The study's guess
 
@@ -30,7 +32,7 @@ For each question below the study returns one row, in this shape:
 
 ## The questions
 
-Ask them in this order. Each shows its words, its recommended answer and what its answer fills. The first four are
+Ask them in this order. Each shows its words, its recommended answer and what its answer fills. The first five are
 about the project. The last four are those of the trust page, which the CEO helps to write once: an answer there is
 a line that a change can be held against, with the place that shows it.
 
@@ -54,32 +56,43 @@ a line that a change can be held against, with the place that shows it.
   found; with nothing found, "nothing yet" and an Unknown.
 - Fills: the project file, Assumptions and principles.
 
-### 4. What comes first
+### 4. What the organisation demands
+
+- Ask: What does the organisation around this project demand? What is forbidden, what must be reused, who must
+  approve, and where is it written down?
+- Always asked, also where the study marks it stated: a rule may stand in no code.
+- Answers to pick: "No organisation restrictions", and the matter is closed; the rules, each with the place where it
+  is written; "I don't know", which is written as Unknown, never as no restrictions.
+- Recommended answer: what the study found, each rule with its place; with nothing found, "I don't know".
+- In a public project write only the place where a rule stands, never its text.
+- Fills: the profile, Hard rules. Every role reads it there, so it is not written into the project file too.
+
+### 5. What comes first
 
 - Ask: What should be done first, and what would you name next?
 - Recommended answer: the study's guess from the open issues, the roadmap and the last commits; on an empty folder,
   a remote and a first design by the Architect.
 - Fills: the project file, Now what. The CTO makes the tickets, not this window.
 
-### 5. Testable
+### 6. Testable
 
 - Ask: What may a test never fake here, which faults must be tried too, and where must the tests be green?
 - Recommended answer: the study's guess from the tests and the pipeline it found.
 - Fills: the trust page, 1. Testable.
 
-### 6. Mergeable
+### 7. Mergeable
 
 - Ask: What does good code of this project do, and what does it never do, that a new builder would get wrong?
 - Recommended answer: the study's guess from the conventions it sees in the code and the contributing page.
 - Fills: the trust page, 2. Mergeable.
 
-### 7. Trustworthy
+### 8. Trustworthy
 
 - Ask: Before a finished task is accepted, what must have been seen beyond the tests, and what is the way back?
 - Recommended answer: it is tried once the way a user would, and the way back is to take the merge back.
 - Fills: the trust page, 3. Trustworthy.
 
-### 8. Risky
+### 9. Risky
 
 - Ask: Where would a fault reach far: sign-in and secrets, money, personal data, stored data, the road to production?
 - Recommended answer: the study's list of those paths; with nothing found, none.
@@ -89,7 +102,7 @@ a line that a change can be held against, with the place that shows it.
 
 ### A team repository
 
-- Ask: Who else commits here, and which rules come from the organisation?
+- Ask: Who else commits here?
 - Recommended answer: the study's list of authors in the last 90 days and the code-owners file it found.
 - Fills: the project file, Assumptions and principles.
 
