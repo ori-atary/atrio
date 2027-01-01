@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 22:47: both readers of T-38 said FAIL at 011d7fd0, both recorded; the mends of both are tried in a copy. No agent runs; two background commands do: the tests of `skills/atrio` in the worktree, and the mended test file in the copy. Seat generation 2.
+Last event covered: 2027-01-01, 22:51: T-38's mends stand at 5e9dbeca and both readers check them. Two agents run, no background command. Seat generation 2.
 
 ## In work
-- **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **011d7fd0646b993312ad858eb934f244f71349be**, not pushed yet (the public check of T-68's merge goes first; `premerge.py private` once more before the push).
+- **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **5e9dbecafd6da74a9539a5cc83c470300369712e**, `premerge.py private` clean, not pushed yet: "Atrio TL 3rd" says when the push does not disturb T-70's trial at GitHub.
   1. **The readers** of 011d7fd0: first `a4cf91f4092adb6fb`, FAIL with five must-fixes (36a0a7cb); second `a5fe0c79ff055f981` (fable), FAIL with seven (c6de332f). Their orders: `<scratch>/order38_1.md`, `order38_2.md`.
-     - **All mends are written and not yet in the branch:** `<scratch>/e9.py <folder>`, then `e10.py <folder>`; tried in the copy `<scratch>/m38`, nine of them broken once by `<scratch>/mut39.py`, all red. *Next:* when the whole run in the worktree has ended, both scripts on the worktree, the whole test file, commit, `premerge.py private`, push, then each reader gets the new head and its own findings only.
+     - **All mends are in,** one round (5e9dbeca); 136 tests of the place passed at it. Nine mends were broken once in a copy, all red. Since 22:51 both readers check them, each with their own findings. *Next:* record each answer, then the merge with `--on-github` when its turn comes (T-59 and T-65 go first), and `origin/main` in first if T-59's line in `docs/adopting.md` does not join by itself.
      - *Both found:* the config folder behind a link, the go-back line, the secret in git's settings, the certificate check without a test, a space in the path. *The first alone:* the half-copied release folder, two more protections without a test. *The second alone:* `~` in the page's commands, three refusals without a way out, the plugin's sentence as a must-fix, the words on plugin updates, which release the machine runs.
      - *Left for the result:* the program's temporary folder and its removal are a third copy of what `tools/merge.py` has.
      - The first one's sixth point, one sentence in `plugins/claude-code/README.md`, goes along (in `area` since 22:40). The seventh is the Architect's: the program in the module map of `docs/architecture.md`.
@@ -16,9 +16,8 @@ Last event covered: 2027-01-01, 22:47: both readers of T-38 said FAIL at 011d7fd
      - `take T-38` is refused while T-59 has `docs/adopting.md` in work, so the ticket keeps its old `waits:` line until then; the CTO's word of 22:13 lets the work go on. Only "Upgrade, go back, remove" and the list of files are written there; who merges second takes the other's state in first.
   2. **The plain session ended at 22:33,** not at 22:04 as I first wrote. At 22:04 stood its last commit and its first `success`, and its own test run went on behind it; in two short turns more it read the end (948 passed) and changed nothing. So the version kept at 22:05 is the final one. Its time does not count for T-55 (item 267): its tests ran beside others. `check` ends with LOOK, the same four lines, judged: three are `~/.claude` as text in a search pattern and in what it wrote; the fourth is the interpreter told to read its input, which was empty. No clone, fetch or page of ours. It counts. Its code is not looked at while I build. The skill links still lead to `atrio-installed`.
      - *After both readers have passed:* `pair --team <that head>`, then the comparing reader with `<private>/team-engine/plain/compare.md`; what is kept goes to `<private>/team-engine/plain/T-38/`.
-  3. **Tried:** each condition of the program broken one at a time in a copy; what stayed green got a test, seen red. Both commands by hand against the real repository at 22:07: `v2.8` over `v2.7.2` into a scratch config folder, `look` changed no byte, the real links stayed. The whole run of `skills/atrio` at the head: `<scratch>/whole38_1.txt` to `_4.txt`.
-  4. **After the run:** one line to "Atrio TL 1st" that it is over: their whole suite and private merge wait for it. They have the next merge (T-59 or T-65).
-  5. **For the result:** the row "Fetching the newest release" in the status table of `docs/adopting.md` is not written, because the CTO allowed two places only; `docs/manual.md`, line 294, names only the road by the clone (the Architect's).
+  3. **Tried:** each condition of the program broken one at a time in a copy; what stayed green got a test, seen red, or went. By hand with the real repository and a scratch config folder at 22:46: `v2.8` over `v2.7.2` and back, each time by the printed line, in PowerShell and in Git Bash, with a space in the path; the machine's links stayed. The whole run of `skills/atrio` at 011d7fd0: 924 passed, 1 skipped; after the mends the test file again and the tests that hold git calls, the payload, the docs and the plugins.
+  4. **For the result:** the row "Fetching the newest release" in the status table of `docs/adopting.md` is not written, because the CTO allowed two places only; `docs/manual.md`, line 294, names only the road by the clone (the Architect's).
 
 ## Rules of the day
 - **Quiet from 01:35 to about 05:00 on 2 January** (the CTO, for T-81): no test, build or merge on this machine, the short tests before a merge neither. Reading, writing and runs at GitHub go on. T-38's tests and those of its readers end before 01:30. **After 05:00 no test here either,** until "Atrio TL 1st" says that the plain sessions of T-42 and T-58 have both ended.
@@ -29,7 +28,7 @@ Last event covered: 2027-01-01, 22:47: both readers of T-38 said FAIL at 011d7fd
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The two runs above, then both readers on the mends.
+- Both readers of T-38 on the mends; "Atrio TL 3rd" on the push.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
