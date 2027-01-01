@@ -9,15 +9,15 @@ No agent and no command of mine runs.
 
 **0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line.
 
-**1. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md` hold the six points of T-60's readers (item 254), item 253 (no more "is it what you meant?") and `--on` of T-72 (only once T-72 is in: `--with-t72`). Tried in a copy, 95 tests green. T-71's own words are missing until its design is there; then one public page for all, as `docs/consults/T-51-T-52-words.md` was.
+**1. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 (`--with-t72`) and T-71's seven (`--with-t71`), the last two only once their program is on `main`. Tried in a copy, 95 tests green. Accepted by the CTO but for T-71's, which are new. One public page for all before the window, as `docs/consults/T-51-T-52-words.md` was.
 
-**2. T-66, `/atrio` by the CEO's two questions.** I read the finished page at `1a07a7f6`: it fits, with three sentences to change ("other files" can't say which is newer; no "nothing to update"; "probably" from another computer). "Atrio TL 1st" has that and need not ask me again. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`.
+**2. T-66, `/atrio` by the CEO's two questions.** I read the finished page at `1a07a7f6`: it fits, with three sentences to change ("other files" can't say which is newer; no "nothing to update"; "probably" from another computer). "Atrio TL 1st" has that and need not ask me again. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`. At `dcf6594a` three answers of `FIRST` are new; they fit, and the page must say that going back to an old release changes ATRIO for every project on the machine.
 
 **3. T-70, the public check ends sooner:** my design `docs/consults/T-70.md`, built by the third seat. When it is in, I mend `docs/adopting.md` (row "The public check"), `docs/architecture.md` (section 1, rule 12) and `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand). `check.yml` needs the CEO's go.
 
 **4. T-68, a merge with a project's own test command:** design accepted, `docs/consults/T-68.md`, after T-62, before T-53. When it is in, A24's point 1 in `docs/architect-findings.md` and `INDEX` get a line.
 
-**5. T-71, the smallest tasks with one reader and no design:** 2 x 1, risky, after T-68. It touches what the merge tool asks for, so a design of mine is likely to be asked. Ticket read.
+**5. T-71, the smallest tasks with one reader and no design:** my design `docs/consults/T-71.md` (`a827a68f`), sent to the CTO. After T-62 and T-68, not beside T-72. When it is in: the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
 **6. Private tasks:** T-62 is built (`a0f9cc89`), held by me against its design and against T-50 as it went in: it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
