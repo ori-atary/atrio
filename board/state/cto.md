@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 14:37. T-60 is on `main` (05ff0755, 14:35); everyone has the word; T-61 is prepared.
+Last event covered: 2027-01-01, 14:38. T-60 is on `main` (05ff0755, 14:35), everyone has the word, the CEO too; T-72's design is on `main` (00f585c1), its `area` is complete (75b051e6).
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -23,7 +23,7 @@ Last event covered: 2027-01-01, 14:37. T-60 is on `main` (05ff0755, 14:35); ever
 
 ## Waiting for
 - **The CEO:** CEO-79 (the pictures); one setting of their account (private notes); CEO-53 (private; never open the file); by hand, when they like: the folder `atrio-live` at the root of the work drive can go.
-- **Before T-53:** T-68, item 245 (this PC's installed ATRIO is still v2.6; the CEO was told at 14:05 not to type `/atrio` elsewhere until then; **I owe them a short plan with a way back,** then their yes), item 248. Nothing is prepared in their two projects: they type `/atrio` there themselves, on a day of their own.
+- **Before T-53:** T-68, item 245 (this PC's installed ATRIO is still v2.6; the CEO was told at 14:05 not to type `/atrio` elsewhere until then; **I owe them a short plan with a way back,** then their yes; one helper of mine gathers the facts since 14:38), item 248. Nothing is prepared in their two projects: they type `/atrio` there themselves, on a day of their own.
 - **The Architect:** the next look at the whole after ten more merges (last one at e824477c).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
 
