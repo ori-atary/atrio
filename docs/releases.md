@@ -32,7 +32,8 @@ Plain words, written for the CEO of an adopting project, not for a developer. Ea
 1. **What this release is:** one short paragraph.
 2. **What you get:** what is in it that a project can use.
 3. **What changed for a project:** the differences that touch a project's own files or habits, with numbers where there
-   are numbers, and "nothing" where there is nothing.
+   are numbers, and "nothing" where there is nothing. It also says what the new gauge does in a project that stays on
+   older words: the gauge is the one part that changes in every project as soon as the machine has the release.
 4. **How to upgrade:** the two steps below.
 
 The note is part of the release: it is written and reviewed on the branch that cuts the release, and the CEO reads it
@@ -92,6 +93,10 @@ before the tag.
      with the state file older than the last decision, inside gate 1's known bound. The signings then stopped, by the CTO's
      ruling `/cto/20`; the causes are in the lane file of brief `atrio-20261219-1`, the lines of 04:16 and 04:27 UTC. A
      signature holds only while nothing of the mechanism differs between `7f109de` and the release's commit.
+
+   **The change of the gauge is tried under an open role window,** before each release and both ways: the last release's
+   gauge begins a seat and the new one takes over, then back again. The seat must stay. It was tried once, on 2026-12-27,
+   between v2.8 and the `main` of that day, and holds for those two only (`docs/consults/T-38.md`).
 2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
    The same change sets `version` in both tracked plugin manifests, `plugins/claude-code/.claude-plugin/plugin.json`
    and `plugins/codex/plugin.json`: the plugin check and its test fail while they differ from `RELEASE.md`.
@@ -160,9 +165,14 @@ release goes beside it), links every skill folder from there into `<config>/skil
 ## How an upgrade goes
 
 Two separate choices, both deliberate:
-- **The machine:** in the clone, `git pull --tags`, then `<python> install.py` (read `--dry-run` first). The new
-  release is extracted beside the old one and the links move; the old release stays, so going back is
-  `<python> install.py --release v2.6`, naming it.
+- **The machine,** by one of two roads. On both the new release is extracted beside the old one and the links move; the
+  old release stays.
+  - *With the program* `atrio_fetch.py`, which the releases after v2.8 carry in `skills/atrio/`. It needs no clone.
+    `look` names the newest release and shows what is new in it, and changes nothing. `get <tag> <commit>`, with the two
+    values that `look` printed, installs exactly that release; with an older tag it goes back. Both need the network.
+    The commands stand in [`adopting.md`](adopting.md).
+  - *In a clone:* `git pull --tags`, then `<python> install.py` (read `--dry-run` first). Going back is
+    `<python> install.py --release v2.6`, naming it.
 - **A project:** run `/atrio` in it. It first says where the project stands (`skills/atrio/SKILL.md`, section 1).
   - In a project that it set up with the words of 2.10, it shows what differs and the newer release notes, and on the
     CEO's yes replaces the copy and renews the pages (section 6). A standard that is the project's own stays where the

@@ -4,6 +4,7 @@ Each test has a made-up ATRIO repository with release tags and a config folder o
 install.py has put v2.8. Nothing here reaches the network or the real config folder.
 """
 import os
+import shlex
 import shutil
 import socket
 import subprocess
@@ -162,6 +163,16 @@ def test_what_is_not_a_release_folder_is_not_offered_one(world, capsys, tmp_path
     assert world.leads_to("v2.8")
 
 
+def test_a_copy_nobody_knows_the_origin_of_is_not_renewed(world, capsys, tmp_path):
+    """Skills copied by hand, and a release folder that was moved out of its place: where would the new one go?"""
+    copied, moved = tmp_path / "copied" / "skills" / "atrio", tmp_path / "moved" / "v2.8"
+    copied.mkdir(parents=True)
+    shutil.copytree(world.cfg / "atrio-releases" / "v2.8", moved)
+    for skill in (copied, moved / "skills" / "atrio"):
+        code, out = world.run(capsys, "look", skill=skill)
+        assert code == af.NOTHING and "not known how" in out and len(out.splitlines()) == 1
+
+
 def test_the_newest_and_a_newer_one_than_the_newest_are_said(world, capsys):
     assert world.run(capsys, "get", "v2.10", world.new)[0] == 0
     code, out = world.run(capsys, "look")
@@ -182,6 +193,27 @@ def test_get_installs_exactly_that_release_and_goes_back(world, capsys):
     assert back in out
     code, out = world.run(capsys, *back.split())
     assert code == 0 and world.leads_to("v2.8"), out
+
+
+def test_a_printed_command_runs_in_either_shell_as_it_stands(world, capsys):
+    """Git Bash on Windows swallows an open backslash."""
+    _code, out = world.run(capsys, "look")
+    line = out.rstrip().splitlines()[-1].strip()
+    assert "\\" not in line and shlex.split(line)[1:] == [
+        "-I", Path(af.__file__).as_posix(), "get", "v2.10", world.new]
+
+
+def test_get_once_more_finishes_what_was_broken_off(world, capsys):
+    """The machine went down while the installer remade the links: one skill is missing, one still leads to v2.8."""
+    assert world.run(capsys, "get", "v2.10", world.new)[0] == 0
+    gone = world.cfg / "skills" / "compaction-roleopt"
+    gone.rmdir() if os.name == "nt" else gone.unlink()
+    code, out = world.run(capsys, "get", "v2.10", world.new)
+    assert code == 0 and world.leads_to("v2.10"), out
+    assert "stays beside" not in out and "go back" not in out
+    gone.rmdir() if os.name == "nt" else gone.unlink()
+    code, out = world.run(capsys, "get", "v2.10", world.new, skill=world.cfg / "atrio-releases" / "v2.8" / "skills" / "atrio")
+    assert code == 0 and world.leads_to("v2.10"), out
 
 
 def test_get_changes_only_the_release_folder_and_the_links(world, capsys):

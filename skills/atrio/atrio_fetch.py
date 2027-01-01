@@ -120,7 +120,7 @@ def clone(url, tag, commit, to, *how):
 
 
 def news(text, tag, here):
-    """The sections of the note for what is newer than the release `here`, up to `tag`."""
+    """The sections of the note of `tag` for what is newer than the release `here`."""
     said = re.search(r"^version:[ \t]*(\S+)", text, re.M)
     if not said or said.group(1) != tag[1:]:
         raise Stop(STOPPED, "the release %s and its own note disagree: the note says version %s" % (
@@ -131,8 +131,7 @@ def news(text, tag, here):
         of = number("v" + named.group()) if named else None
         if of and of <= number(here):
             break
-        if not of or of <= number(tag):
-            kept.append(part.strip())
+        kept.append(part.strip())
     return "\n\n".join(kept) or "Its note has no section for it."
 
 
@@ -152,7 +151,10 @@ def installed(skill):
 
 
 def command(*words):
-    return subprocess.list2cmdline([sys.executable, os.path.abspath(__file__), *words])
+    """The line to type. With open slashes, because Git Bash swallows a backslash; quoted only where there is a space,
+    because PowerShell takes a quoted first word for a text."""
+    words = [word.replace(os.sep, "/") for word in (sys.executable, "-I", os.path.abspath(__file__), *words)]
+    return " ".join('"%s"' % word if " " in word else word for word in words)
 
 
 def look(url, here):
@@ -204,10 +206,10 @@ def get(url, cfg, here, old, tag, commit):
         print(said)
         raise Stop(STOPPED, "the installer of %s did not finish; its own words stand above. The same command once more "
                             "goes on from there" % tag)
-    print("ATRIO %s is installed; %s stays beside it. Close this window, open a new one and type /atrio there.\n"
+    print("ATRIO %s is installed%s. Close this window, open a new one and type /atrio there.\n"
           "Your projects keep their own rules and programs until you run /atrio in them. Only the gauge is new in all of "
           "them at once.\nA project set up before 2.10 reads its rules from this machine: see the release note." % (
-              tag[1:], here[1:]))
+              tag[1:], "; %s stays beside it" % here[1:] if tag != here else ""))
     if old and tag != here:
         print("To go back:\n  %s" % command("get", here, old))
 
