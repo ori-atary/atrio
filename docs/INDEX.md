@@ -32,6 +32,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | How does a machine or a project move from the old names? | [`migrating-to-atrio.md`](migrating-to-atrio.md) |
 | Does the standard say what the README says? | [`standard-vs-readme.md`](standard-vs-readme.md) (it measures the long README, now [`vision.md`](vision.md)) |
 | What has the Architect found wrong, and what happened to it? | [`architect-findings.md`](architect-findings.md) |
+| How does a plain session build a risky task beside the team, and how are the two versions compared blind? | no page: the head of [`tools/atrio_plain.py`](../tools/atrio_plain.py) (`make`, `check`, `keep`, `pair`) with its limits; the design is [`T-51`](consults/T-51.md), what the next one must know [`plain-session.md`](notes/plain-session.md) |
 | How many tokens did the roles and their sub-agents spend, and how large are a boot, a hand-over and a step? | no page: the head of [`tools/atrio_spend.py`](../tools/atrio_spend.py) (`spend`, `agents`, `measures`); its status is in [`adopting.md`](adopting.md) |
 | What would the standard's next revision change, and why? | [`consults/atrio-20261212-2.md`](consults/atrio-20261212-2.md) |
 | What may be said in public about ATRIO, and what is supported where today? | [`facts.md`](facts.md) |
@@ -166,13 +167,13 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`T-51-T-52-words`](consults/T-51-T-52-words.md) | the new words of both tasks, of T-60 (one job stays whole) and of CEO-76 (when a round has failed), and the lines of T-59 for the reader and the worker, old beside new, for the CEO's window | 2026-12-31; all of it in force since 2027-01-01 (`6d0e6e81`), the templates since `05ff0755` |
 | [`T-58`](consults/T-58.md) | the programs find a CEO's page at the project's root: only the meeting's program is wrong | a design for the CTO, 2026-12-31; built and on `main` (`10a908a0`) |
 | [`T-60`](consults/T-60.md) | a job that one session can build stays one task: when it is cut all the same, one round of mends, nothing changed after a reader has passed it, all questions first | a design for the CTO, 2026-12-31; in force (`6d0e6e81`) and on `main` (`05ff0755`) |
-| [`T-66`](consults/T-66.md) | `/atrio` goes by the CEO's two questions: is ATRIO here, is it up to date; the program writes the first answer in plain sentences | a design for the CTO, 2027-01-01; nothing built |
+| [`T-66`](consults/T-66.md) | `/atrio` goes by the CEO's two questions: is ATRIO here, is it up to date; the program writes the first answer in plain sentences; what was built otherwise | a design for the CTO, 2027-01-01; built (`4fc7d23c`) |
 | [`T-67`](consults/T-67.md) | a merge runs its tests in parts side by side on this machine, and the parts are held against the whole | a design for the CTO, 2027-01-01; built (`f6986684`) |
 | [`T-68`](consults/T-68.md) | a merge in a project with its own test command goes on when only the board moved | a design for the CTO, 2027-01-01, accepted; nothing built |
 | [`T-69`](consults/T-69.md) | the tests of the joined code run beside the readers: how, and why not now | a design for the CTO, 2027-01-01, with the advice not to build it; dropped by the CTO the same day, T-70 takes its place |
 | [`T-70`](consults/T-70.md) | the public check ends sooner: all three systems only for what goes onto `main`, Linux alone for every other push | a design for the CTO, 2027-01-01; nothing built |
 | [`T-71`](consults/T-71.md) | the smallest tasks, 1 x 1, go with one reader and no design, also at a place on the list `risky`: the merge tool reads the ticket, and the reader checks the size | a design for the CTO, 2027-01-01; nothing built |
-| [`T-72`](consults/T-72.md) | one command hands out all that is recorded about a task, and the step it is in: the form of the data, number 1, for the task window in VS Code | a design for the CTO, 2027-01-01, accepted; nothing built |
+| [`T-72`](consults/T-72.md) | one command hands out all that is recorded about a task, and the step it is in: the form of the data, number 1, for the task window in VS Code; then the order of the steps (T-77) | a design for the CTO, 2027-01-01; built (`a0ea0873`), and the form stands in [`task-data.md`](task-data.md) |
 
 ## What is not here
 
