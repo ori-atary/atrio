@@ -862,11 +862,10 @@ Named limits:
 The suite takes half an hour or more (31 to 56 minutes in the merges of 2026-12-22), and three role windows commit
 to `main` all day. A push to `main` during a run rejects the tool's push. What happens next depends on what moved.
 
-**The board only: the tool merges again, without the suite.** This holds for the built-in suite only; with a
-project's own required check every rejected push is exit 3 ("The three keys for an adopting project"). No branch can
-touch a main-only path ("What the
-tool trusts"), so a board commit cannot change what the branch does. The tool fetches, and carries on only when
-all of this holds:
+**The board only: the tool merges again, without the required check.** This holds for the built-in suite and for a
+project's own check; with the second no test runs again ("The three keys for an adopting project"). No branch can touch a
+main-only path ("What the tool trusts"), so a board commit cannot change what the branch does. The tool fetches, and
+carries on only when all of this holds:
 
 1. The tested base is an ancestor of the new base. Every commit between them is compared with each of its parents,
    merge commits included, and the net move is compared too; a move that puts code in and takes it out again does

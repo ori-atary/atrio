@@ -8,8 +8,8 @@ conditions of a merge at that exact head (and that the lane's state line in the 
 the verdict it merges on), merges in a scratch worktree, runs the required check on the merge result,
 pushes that exact commit to `origin`'s integration branch with a plain push, then fast-forwards the main checkout.
 When the push is rejected because that branch moved on the board only, it merges again on the new base, runs every
-check but the suite again there, and pushes that (at most three times). The contract, every refusal and the record formats are in
-`docs/merge-tool.md`; this docstring only fixes the exit codes.
+check but the required one again there, and pushes that (at most three times). The contract, every refusal and the
+record formats are in `docs/merge-tool.md`; this docstring only fixes the exit codes.
 With `--local-branch` the branch is this repository's `refs/heads/<branch>` and origin must have no branch of
 that name; the tool pushes the merge commit only, so the branch is never pushed as a branch.
 Before the required check, `premerge.py` beside the tool searches what the branch adds for private text.
@@ -58,7 +58,8 @@ BASE = "main"
 SUITE = ["skills", "tools"]
 # The required check (the config key `required_check`, ruling atrio-20261214-1/cto/2): the command's words, run with
 # no shell in the scratch worktree. PYTHON_ARG as the first word is the tool's own interpreter, so no tracked file
-# names a machine path. This default is this repository's suite; only with it does a board-only move re-merge.
+# names a machine path. This default is this repository's suite; only with it do marked tests run again after a board-only
+# move.
 PYTHON_ARG = "{python}"
 DEFAULT_CHECK = [PYTHON_ARG, "-m", "pytest"] + SUITE + ["-q", "-p", "no:cacheprovider"]
 # Seconds for one run of the required check. It ends a hung run; it does not judge a slow machine.

@@ -284,6 +284,7 @@ def test_any_other_move_still_stops_it_with_the_projects_own_check(tmp_path, mon
     assert run() == mt.EXIT_PUSH_REJECTED
     out = capsys.readouterr().out
     assert "not merged again on the new base" in out and named in out and "it runs the full check" in out, out
+    assert "pull requests only" not in out  # a race that was lost is no branch that takes no push
     assert [fx.origin_main()] == runs and fx.worktrees() == 1
 
 
