@@ -3,13 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, both readers read the last mends, a958cf31; T-50 waits for T-67. Seat generation 6.
+Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, both readers say FAIL on the last mends, a958cf31, the CTO decides; T-50 waits for T-67. Seat generation 6.
 
 ## In work
 - **T-42** (`board/tasks/TE-1/T-42.md`; design `docs/consults/T-42.md`, newest in the main checkout). Worktree `.worktrees/T-42`, branch `issue/T-42`, from 2197ba2d06ec4e6b2d8005a5a708c9ef729466ee. **Our version is 0b7eff6edd8d8851a4e23507bdbce0df86c9e3a2:** both readers pass it, its public check is green.
   1. **Two failed rounds are behind it,** both in `_settle` in `atrio_bring.py` (the ticket, above "Proof"). **The CTO's limit: one more must-fix in this part, found by a reader, and the part goes:** the program then stops after a broken-off merge and says what to type; the CTO changes key result 2. A fault elsewhere goes the usual way.
   2. The readers: the first `ac177414a4133adb2` (`round: 1`, new findings from 16), the second `ad39656e399e178a8` (`fable`, `round: 2`, from 7).
-  3. **The one round of mends is built and pushed: head a958cf31fff875a8cbe5535646e72a5f94c20cb8,** with the fault of the squashed pull request. Its 229 tests are green here, the private-text check too; its public check is to be read. **Both readers read 0b7eff6e...a958cf31 now.** After each verdict `tools/record_review.py <id>`, commit, push. FAIL goes to the CTO. Then the go (6).
+  3. **The one round of mends is built and pushed: head a958cf31fff875a8cbe5535646e72a5f94c20cb8,** with the fault of the squashed pull request. **Both readers say FAIL there on one point** (16 of the first, 7 of the second, recorded). Fault and proposal stand in the ticket above "Proof"; **it waits for the CTO's word.** Then the mend, the tests, both readers on a958cf31...head, the go (6).
   4. The last commits of the two `SKILL.md`: af937201 (`/atrio`), a7e8d06d (`/compaction-roleopt`).
   5. **The comparison is done:** ours 0 serious faults and 11 small ones, the plain one 2 and 7; `## Beside a plain session` in the ticket says what is mended now and what is left. Answer and key lie in `<private>/team-engine/plain/T-42/`.
   6. The CEO's go for both `SKILL.md`, **after** those mends (through the CTO: the branch's head and the last commit that changed each file). The live try once, capped, one line to the CTO first: a role boots in a moved made-up project, and what `/atrio` says first (closes T-41's key result 1). Merge with `--on-github`.
@@ -34,7 +34,7 @@ Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparis
 - What 2.10 is and what left it: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `2026-12-25-directive-atrio-2-10.md` beside it, `board/tasks/TE-1/TE-1.md`.
 - **Never pushed, for good:** every branch of the parked engine (backup `<private>/team-engine/backup-20261224/`), request 1's older branches and records, GuardQuote28 (e68c2105), GuardGaps171 (8d5005af). No detail of a guard gap and no figure of the benchmark goes into anything pushed. Nothing starts on the engine.
 - **The lab and the benchmark:** no lab run spends on the benchmark's key, no sign-in file is copied, moved or made. On the Linux machine only the folder of T-8's live run is ours. In the benchmark's repository I read only `SIDE_C_NEEDS.md`. Nobody who builds, designs or reviews the engine sees a task or a result of the long test.
-- The security program's settings are the CEO's alone.
+- The security program's settings: the CEO's alone.
 
 ## Known and written nowhere
 - **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts: `-p tools.check_parts --part <i>/12` behind the profile's command, in the background, 14 to 32 minutes. The move's tests alone: `<scratch>/t42-probe/all.sh`, about ten minutes. Another project's tests are never ended.
