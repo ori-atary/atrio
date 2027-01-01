@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/ori-atary/atrio/actions/workflows/check.yml"><img src="https://github.com/ori-atary/atrio/actions/workflows/check.yml/badge.svg" alt="Check"></a>
-  <a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.8-blue" alt="Standard"></a>
+  <a href="https://github.com/ori-atary/atrio/blob/v2.8/skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.8-blue" alt="Standard"></a>
   <a href="https://github.com/ori-atary/atrio/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
@@ -21,7 +21,7 @@
 <p align="center">
   <a href="https://atriostandard.com">Website</a> ·
   <a href="https://github.com/ori-atary/atrio/tree/main/docs">Docs</a> ·
-  <a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md">The Standard</a> ·
+  <a href="https://github.com/ori-atary/atrio/blob/v2.8/skills/atrio/STANDARD.md">The Standard</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#known-limitations">Limitations</a>
 </p>
@@ -30,6 +30,7 @@
   <strong>New here? Start with <a href="https://github.com/ori-atary/atrio/blob/main/docs/manual.md">Working with a trio</a></strong>,
   the one-page manual, from install to upgrade.<br>
   The current version is v2.8 (<a href="https://github.com/ori-atary/atrio/blob/main/skills/atrio/RELEASE.md">what it brings</a>).
+  Version 2.10 is in use in this repository and not released yet.
   v3.0 follows the benchmarks.
 </p>
 
@@ -190,7 +191,7 @@ What that means day to day:
   conditions, where `/atrio` can arm them. (They stop drift and accidents; they are not a security boundary. See [limitations](#known-limitations).)
 - **Process that scales with risk.** Small changes are meant to take a fast path; today that path is still heavy, and
   making it light is the next work. Security, data and public interfaces get the high-assurance path.
-- **A written standard.** One [canonical document](https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md)
+- **A written standard.** One [canonical document](https://github.com/ori-atary/atrio/blob/v2.8/skills/atrio/STANDARD.md)
   defines who decides what, so the behaviour can be read, audited and argued with.
 
 ## The five principles
@@ -242,7 +243,7 @@ Details: [Known limitations](https://github.com/ori-atary/atrio/blob/main/docs/v
 
 - [Working with a trio](https://github.com/ori-atary/atrio/blob/main/docs/manual.md): the manual, one page.
 - [The docs](https://github.com/ori-atary/atrio/tree/main/docs): which page to read for what.
-- [The ATRIO standard](https://github.com/ori-atary/atrio/blob/main/skills/atrio/STANDARD.md): the full operating
+- [The ATRIO standard](https://github.com/ori-atary/atrio/blob/v2.8/skills/atrio/STANDARD.md): the full operating
   model.
 - [Why I built this, and the principles in full](https://github.com/ori-atary/atrio/blob/main/docs/vision.md).
 - [Documentation](https://atriostandard.com/docs) on the website.
