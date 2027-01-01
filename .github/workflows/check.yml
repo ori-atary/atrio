@@ -115,8 +115,15 @@ jobs:
           overwrite: true
 
   whole:
-    # Red when a test of any system did not run or ran twice, when a part did not run, and when a part is not green.
-    name: suite (every test, once)
+    # Red when a test of a system did not run or ran twice, when a part did not run, and when a part is not green.
+    # The merge tool asks for a job named "suite (every test, once)", so only a full run may give this job that name.
+    name: >-
+      ${{ (github.event_name != 'push'
+      || startsWith(github.ref, 'refs/heads/issue/candidate-')
+      || contains(github.event.head_commit.message, '[all systems]')
+      || github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Merge ')
+      && !contains(github.event.head_commit.message, 'on the passing branch issue/candidate-'))
+      && 'suite (every test, once)' || 'suite (every test, on Linux only)' }}
     needs: suite
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
