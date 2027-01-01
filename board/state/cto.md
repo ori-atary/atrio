@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 12:05. T-42 and T-41 accepted, T-50 is on `main` (f7cbf728); all is ready for the CEO's window, which waits only for the CEO.
+Last event covered: 2027-01-01, 12:10. T-50 accepted; all is ready for the CEO's window, which waits only for the CEO; a restart of the PC is proposed.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -17,11 +17,11 @@ Last event covered: 2027-01-01, 12:05. T-42 and T-41 accepted, T-50 is on `main`
    - *Also in that window:* the list `risky` (item 236; the Architect kept the gauge and `tools/signing/sign_turns.py` on it, I agree) and the deletion of `merged.tar` (CEO-6). Item 234 needs texts first and waits for another window. T-60's six small points: item 246 (next number 247).
 3. **Then T-61, the same day,** then the large private test, which has the CEO's yes if T-61 reaches its goal. Private `swe-marathon/plan-notes.md`, last parts: nothing bought, nothing public. **Both are ready; the bench TL waits only for my line with the commit that holds the new words,** and for a free PC (T-50's merge would take it: not both at once).
 4. **T-42 is on `main`** (501e6701, 10:55) and accepted, T-41 with it. **The two questions on T-42 are asked of the CEO.** Its small points: items 242 to 245; for the CEO's hand: the folder `atrio-live` at the root of the work drive. "ATRIO team lead task runner" goes on with T-66 (the CEO's decision tree, takes T-63 in if T-38 is on `main`), then T-65, T-59.
-5. **T-67 is on `main`** (f6986684), `built`: key result 2 was NOT true in T-50's merge (61.5 minutes, not under 40), the tests themselves right. I had four test processes of my own beside it, others tested too; "Atrio TL 2nd" looks for the cause, and the next private merge, T-62, measures it on a quiet PC. **T-50 is to be accepted** (private). Then T-57, T-58 (with a plain session), T-62, T-38, T-64. The CEO's two answers on T-67: yes and yes.
+5. **T-67 is on `main`** (f6986684), `built`: key result 2 was NOT true in T-50's merge (61.5 minutes, not under 40), the tests themselves right. I had four test processes of my own beside it, others tested too; "Atrio TL 2nd" looks for the cause, and the next private merge, T-62, measures it on a quiet PC. T-50 is accepted. Then T-57, T-58 (with a plain session), T-62, T-38, T-64. The CEO's two answers on T-67: yes and yes.
 6. **Too many risky tasks?** Counted (24 of 35 finished ones): private `night-brief-2027-01-01/risky-count.md`. The list itself saves little now that the gauge stays; what saves is the second half: one reader and no design for a task of 1 x 1, unless someone calls it risky. That is asked of the CEO in the chat; on the yes `tools/final_word.py answer` and a small ticket.
 7. **T-51's words wait;** its trial on T-42 is done. **The CEO tries ATRIO by themselves, nothing prepared:** T-53 first, from GitHub before the release (T-56).
 8. **The week of real use runs:** after each finished task two questions, is it what you meant, and could you tell someone else what was built and why? Answers under `## Acceptance`. The CEO may end it early (CEO-74, B). The bar for speed stands in T-55.
-9. **The VS Code extension 0.9.0 (T-46):** the restart waits for my words "restart now", only when nothing runs; it ends every panel.
+9. **A restart of the PC is proposed to the CEO** (12:10): programs start slowly, T-50's merge took three times as long as its tests in the morning (T-67, end). When: right after T-60 is in, before T-61, only on the CEO's yes and with every seat handed over; it ends every window, those of the other projects too. The VS Code extension 0.9.0 (T-46) goes in with it. Before and after it: `tools/test_check_parts.py` (41 s at 12:05, 10 s at 08:26).
 10. **The plan's week:** 24% on 1 January, 09:43, until 6 January. Warn at 75% and 90%, and before anything large.
 11. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone), T-22 (false alarms).
 
