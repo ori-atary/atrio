@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, about 21:00. T-75 is in (8e7e5ecf), built and cleared away. T-77 stands on `main` as 4e972fb2; run 53183198247 decides (the CTO). Red: this seat takes it back at once with `git revert -m 1 4e972fb2`, without asking again, and writes to the CTO and "Atrio TL 2nd". Green: the second seat ends it. Until then no code, no docs and no trial to GitHub. No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-01, about 21:00. T-75 is in (8e7e5ecf), cleared away and accepted by the CTO (3922c802). T-77 stands on `main` as 4e972fb2; run 53183198247 decides (the CTO). Red: this seat takes it back at once with `git revert -m 1 4e972fb2`, without asking again, and writes to the CTO and "Atrio TL 2nd". Green: the second seat ends it. Until then no code, no docs and no trial to GitHub. No agent of this seat runs. Seat generation 1.
 
 ## In work
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my task now; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`. `.github/workflows/check.yml` is the CEO's file: only a worker changes it, on the branch; the CTO gets the go for the finished head.
