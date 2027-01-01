@@ -100,6 +100,40 @@ def test_the_program_exits_red(tmp_path, capsys):
     assert "::error::" in capsys.readouterr().out
 
 
+def _all_ran(tmp_path, *systems):
+    """The reports of a run in which these systems ran every part."""
+    for system in systems:
+        for k in range(1, check_parts.PARTS[system] + 1):
+            report = tmp_path / ("report-%s-%d" % (system, k))
+            report.mkdir()
+            (report / "ran.txt").write_text("test_%d\n" % k, encoding="utf-8")
+        (tmp_path / ("report-%s-1" % system) / "all-out.txt").write_text(
+            "".join("test_%d\n" % k for k in range(1, check_parts.PARTS[system] + 1)), encoding="utf-8")
+
+
+def test_told_one_system_the_last_job_asks_for_that_one_alone(tmp_path, capsys):
+    _all_ran(tmp_path, "ubuntu-latest")
+    assert check_parts.main([str(tmp_path), "--only", "ubuntu-latest"]) == 0
+    out = capsys.readouterr().out
+    assert "ubuntu-latest: " in out and "windows" not in out and "macos" not in out
+    assert check_parts.main([str(tmp_path), "--only", "windows-latest"]) == 1
+    assert "windows-latest: part 1 of " in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("missing", list(check_parts.PARTS))
+def test_told_nothing_the_last_job_is_red_when_a_system_is_missing(tmp_path, capsys, missing):
+    _all_ran(tmp_path, *[system for system in check_parts.PARTS if system != missing])
+    assert check_parts.main([str(tmp_path)]) == 1
+    assert "%s: no list of the tests that exist" % missing in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("word", ["ubuntu", ""])
+def test_a_system_that_the_last_job_does_not_know_is_refused(tmp_path, word):
+    with pytest.raises(SystemExit) as stop:
+        check_parts.main([str(tmp_path), "--only", word])
+    assert stop.value.code == 2
+
+
 def test_the_workflow_runs_the_parts_the_program_expects():
     text = WORKFLOW.read_text(encoding="utf-8")
     entries = re.findall(r"- \{os: ([\w-]+), part: (\d+), of: (\d+)\}", text)

@@ -8,7 +8,8 @@ As a pytest plugin (`-p tools.check_parts`) it keeps one part of the collected t
 
 As a program (`python tools/check_parts.py FOLDER`), the check's last job, it holds the two against each other for each
 system of PARTS. FOLDER has one folder per part, `report-<system>-<part>`, with `ran.txt` in each and `all-out.txt` in
-the first. `all-out.txt` is what a plain collection of pytest prints, made without this plugin, so a fault in the
+the first. It asks for every system of PARTS; with `--only SYSTEM` for that one alone, as the check's small run does.
+`all-out.txt` is what a plain collection of pytest prints, made without this plugin, so a fault in the
 plugin cannot also hide the test it dropped.
 """
 import argparse
@@ -198,14 +199,16 @@ def run_here(command, folder, env, reports, parts, limit):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Hold the tests that ran against the tests that exist.")
     parser.add_argument("folder", help="the folder with one report folder per part")
-    folder = parser.parse_args(argv).folder
-    found = problems(folder)
+    parser.add_argument("--only", choices=list(PARTS), help="ask for this system alone")
+    asked = parser.parse_args(argv)
+    folder, parts = asked.folder, {asked.only: PARTS[asked.only]} if asked.only else PARTS
+    found = problems(folder, parts)
     for line in found:
         # GitHub shows an ::error line on the run's page
         print("::error::" + line.replace("%", "%25"))
     if found:
         return 1
-    for system, count in PARTS.items():
+    for system, count in parts.items():
         total = len(_collected(Path(folder) / ("report-%s-1" % system) / "all-out.txt"))
         print("%s: %d tests, each ran once, in %d parts" % (system, total, count))
     return 0
