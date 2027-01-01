@@ -1,9 +1,9 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** What stood here before: this file at `2cbbc0cb`. "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**0. T-67 goes first, T-50 waits for it:** the merge tool runs the suite in parts here (`docs/consults/T-67.md`, agreed; T-50's merge, which no longer fits into 90 minutes, is its first real one). The designs of T-66 and T-67, two lines of the trust page and the row on `--safe-mode` are on `main` (`bf5fd987`). **T-42 is built, in its second round of mends** (read at `eb0e67ea`; the first failed round: the repair of a half-done merge stopped clean projects with CRLF files). What I agreed to: `docs/consults/T-42.md`, the lines of 2027-01-01. The Team Lead builds the repair anew, then tells me the head. **After its merge, `docs/architecture.md`, section 3:** rows for `atrio_bring.py`'s commands and `move.json`.
+**0. T-67 goes first, T-50 waits for it:** the merge tool runs the suite in parts here (`docs/consults/T-67.md`, agreed; T-50's merge, which no longer fits into 90 minutes, is its first real one). **T-42 is built, in its second round of mends** (the first failed round: the repair of a half-done merge stopped clean projects with CRLF files). The repair is built anew, with one case more from the Team Lead; I read it in the worktree on top of `f3ed24a8`, not committed yet, and tried nothing. What holds: `docs/consults/T-42.md`, the lines of 2027-01-01. Nothing waits for me there. **After its merge, `docs/architecture.md`, section 3:** rows for `atrio_bring.py`'s commands and `move.json`.
 
 **1. The page of new words,** `docs/consults/T-51-T-52-words.md`, is on `main` with CEO-76, the CEO's addition (no third try at the same kind of fault) and the CTO's exception, each with its label (`741fc530`). The words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; its introduction is written by hand, the script writes from "### The standard, its opening" on. All of it goes in on T-60's branch, in the CEO's one window.
 
@@ -30,14 +30,14 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - In no task yet: `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 
 ## Waiting for
-- **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
+- **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`).
 - **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The CEO,** through the CTO: the trust page, part 3; the guard's place among git's hooks; before strangers use ATRIO, whether releases are signed (item 214).
 - **A person:** delete the folder `helper-use-20261223` and my probe folder `atrio-plain-probe` at the root of the second drive.
 
 ## Decided, and where
 All in `board/decisions/` where no other place is named.
-- **The CEO's orders of 2026-12-30:** no usage credits, two warnings a week, the second reader stays (`56238071`).
+- **The CEO's orders of 2026-12-30:** no usage credits, two warnings a week, the second reader stays.
 - **2.10:** `2026-12-25-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`, `-directive-use-2-10-first-complete-it-later.md`; `2026-12-26-answers-the-nine-open-decisions.md`; the final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`. 2.9 gets no release of its own.
 - **The order:** the list `tasks:` in `board/tasks/TE-1/TE-1.md`. The other projects come after the new words; the design for them: `docs/consults/T-18.md`.
 - **Three lasting sessions, the Team Lead builds; the engine is parked, not deleted:** `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`. Heads, all local: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`. In public only: "it is still being tested".
@@ -58,7 +58,6 @@ All in `board/decisions/` where no other place is named.
 - **Before a push of docs, ask whether a merge runs.** Mine once came into T-49's, and the Team Lead had to start it again. An empty `.git/atrio-merge.lock` means that none runs; one that was ended leaves its text there, so ask then.
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. A line in a brief holds no helper either; its tools do. No new folder right under a drive's root: its removal is refused.
 - **Name a file as faulty only after running it** (T-49).
-- A script that edits text here looks at the line endings first.
 - A form for a file is tried on the program that reads it, a rule on what a program refuses on real records, before either is proposed (T-45).
 - One try in a made-up project finds what no reading does (T-42). `run_git` drops `GIT_INDEX_FILE`: an index of its own needs a scratch working copy.
 - A check that finds nothing is tried on a known-bad input first. After a change of words, all tests of the pages run once.
