@@ -3,15 +3,15 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, both readers say FAIL on the last mends, a958cf31, the CTO decides; T-50 waits for T-67. Seat generation 6.
+Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, the last mends are built, a8c76ba2; T-50 waits for T-67. Seat generation 6.
 
 ## In work
 - **T-42** (`board/tasks/TE-1/T-42.md`; design `docs/consults/T-42.md`, newest in the main checkout). Worktree `.worktrees/T-42`, branch `issue/T-42`, from 2197ba2d06ec4e6b2d8005a5a708c9ef729466ee. **Our version is 0b7eff6edd8d8851a4e23507bdbce0df86c9e3a2:** both readers pass it, its public check is green.
   1. **Two failed rounds are behind it,** both in `_settle` in `atrio_bring.py` (the ticket, above "Proof"). **The CTO's limit: one more must-fix in this part, found by a reader, and the part goes:** the program then stops after a broken-off merge and says what to type; the CTO changes key result 2. A fault elsewhere goes the usual way.
   2. The readers: the first `ac177414a4133adb2` (`round: 1`, new findings from 16), the second `ad39656e399e178a8` (`fable`, `round: 2`, from 7).
-  3. **The one round of mends is built and pushed: head a958cf31fff875a8cbe5535646e72a5f94c20cb8,** with the fault of the squashed pull request. **Both readers say FAIL there on one point** (16 of the first, 7 of the second, recorded). Fault and proposal stand in the ticket above "Proof"; **it waits for the CTO's word.** Then the mend, the tests, both readers on a958cf31...head, the go (6).
-  4. The last commits of the two `SKILL.md`: af937201 (`/atrio`), a7e8d06d (`/compaction-roleopt`).
-  5. **The comparison is done:** ours 0 serious faults and 11 small ones, the plain one 2 and 7; `## Beside a plain session` in the ticket says what is mended now and what is left. Answer and key lie in `<private>/team-engine/plain/T-42/`.
+  3. **The last mends.** Both readers said FAIL at a958cf31 on one point (recorded). The CTO: mend as proposed, four points and nothing else (the ticket, above "Proof"). **Built, not pushed: head a8c76ba2;** the move's tests run whole now. Then `tools/premerge.py private`, push, both readers on a958cf31...head (16, 17, 18 and 7, 8, 9), record each. The Architect reads both pages at 77ed15cb beside them (asked). From now on only a must-fix changes anything; one more must-fix in what came since 0b7eff6e: that part goes back to 0b7eff6e with its words, and to the CTO.
+  4. The last commits of the two `SKILL.md`: 77ed15cb (`/atrio`), a7e8d06d (`/compaction-roleopt`).
+  5. **The comparison is done** (`## Beside a plain session` in the ticket; answer and key in `<private>/team-engine/plain/T-42/`).
   6. The CEO's go for both `SKILL.md`, **after** those mends (through the CTO: the branch's head and the last commit that changed each file). The live try once, capped, one line to the CTO first: a role boots in a moved made-up project, and what `/atrio` says first (closes T-41's key result 1). Merge with `--on-github`.
   - For the result: what only one reader found: the first A2, A4, A5, A6, A10, the links, the filter trials; the second B3, B5, B6, a page that `roles` writes over, git's stale index. The area grew by four pages. To the CTO went: `atrio_bring.py` onto the list `risky`; to the Architect: a row in `docs/architecture.md` after the merge. Not tried: real symbolic links outside the public check, submodules in the program (the setting against them has no test), two runs of `in` at once.
 - **The plain session's version** may be read now; no reader of ours hears of it while ours is open.
