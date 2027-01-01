@@ -414,7 +414,7 @@ def test_a_fail_under_another_brief_blocks_whoever_said_it(other_brief, at, who,
 @pytest.mark.parametrize("brief", [BRIEF, "brief-2"])
 def test_a_fail_under_another_brief_is_answered_by_the_same_readers_later_pass(other_brief, brief):
     other_brief.fail(other_brief.docs)
-    other_brief.review("c0", other_brief.code, C, brief=brief)
+    other_brief.review("c0", other_brief.code, C, brief="brief-2")
     other_brief.refused(other_brief.head, "reader %s failed it at %s" % (C, other_brief.docs))  # that pass came before
     other_brief.review("c2", other_brief.head, C, brief=brief)
     lines = other_brief.merges(other_brief.head)

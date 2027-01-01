@@ -111,7 +111,8 @@ Docs-only branches have landed since: `74019dc` later the same day, then `733cd9
     python tools/merge.py issue/<slug> <full 40-character head> [--brief ID] [--repo DIR] [--local-branch] [--on-github]
 
 `--repo` is the main checkout; by default it is found from the current folder. `--brief` is required for a
-docs-only branch, which has no verdict to take the brief from. When a verdict exists, it must carry that brief.
+docs-only branch, which has no verdict to take the brief from. When a verdict exists, it must carry that brief. It does
+not hide a FAIL under another one ("The acceptance conditions as the tool applies them", point 1).
 
 | Exit | Meaning |
 |---|---|
@@ -499,8 +500,11 @@ holds an entry: one that stands on the base, so it is public already.
    the docs class, the branch is docs-only and needs no verdict. Otherwise the last commit that touches a code or
    CEO-gated path, **the last head**, needs a stage-2 verdict, and every other such commit must be its ancestor. **A
    verdict on a later commit of the branch counts at the last head too,** since only docs lie between them:
-   - With `--brief`, only the verdicts that name that brief are asked here. A FAIL that names another brief can hold a
-     risky change only, as "A risky change: two readers" says.
+   - With `--brief`, only the verdicts that name that brief can carry the merge. **A FAIL that names another brief holds
+     it all the same,** from the last head on and at either stage: a finding is about the code, whatever the brief. It
+     stands until the same reader passes a later commit, under any brief, or each Must-fix is waived under the brief
+     that the FAIL names. For a risky change such a FAIL can hold from an earlier commit on: "A risky change: two
+     readers".
    - Of each reader the newest one counts, by the order of the commits. So a pass answers the same reader's earlier
      FAIL, and a FAIL takes back the same reader's earlier pass. A newer one also settles two of that reader's at one
      earlier commit.
@@ -608,7 +612,7 @@ fast-forward the main checkout. A busy lock is not a refusal either: it prints `
   other one is missing.
 - **A risky change whose two readers met at an earlier commit,** when the branch touches a new name on the list after
   it (the refusal names the file), or another reader's FAIL there or later stands (it names the reader and the commit).
-- A FAIL whose Must-fix has no waiver, or whose `ceo_only` finding has no CEO waiver.
+- A FAIL whose Must-fix has no waiver, or whose `ceo_only` finding has no CEO waiver; a FAIL under another brief too.
 - A CEO-gated path without a go that matches the branch, the last gated head and every gated path.
 - **A merge commit** in `origin/main..<head>`: any commit with more than one parent.
 - The config on `origin/main` lacks any of the seven required patterns (the list at the top): four as governing
@@ -931,8 +935,9 @@ not origin`.
 Where more than one verdict counted, `Verdict:` names the one at the last head (the first by file name, when several
 stand there), and the other verdicts the merge relied on follow as `Record:`, before the waivers and the go. They
 are no list of every verdict. Where the second reader's pass is at an earlier commit, another reader's answered FAIL
-from there on is among them, with the pass or the waivers that answered it. A FAIL from the last head on that the same
-reader's newer verdict replaced is not named, since only the newest is read there. The last reader's own FAIL after that
+from there on is among them, with the pass or the waivers that answered it; so is an answered FAIL under another brief
+from the last head on. One there that the same reader's newer verdict under the same brief replaced is not named, since
+only the newest is read there. The last reader's own FAIL after that
 commit is not named, and after two passes at the last head no FAIL at an earlier commit is.
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
