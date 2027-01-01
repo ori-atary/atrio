@@ -696,7 +696,7 @@ def test_start_stops_where_the_hooks_cannot_be_read(tmp_path):
 
 def test_a_page_with_hooks_that_stays_needs_its_own_answer(tmp_path):
     root = make(tmp_path, "board-branch")
-    put(root, ".claude/skills/notes/SKILL.md", "---\nname: notes\nhooks: {}\n---\n" + SECRET + "\n")
+    put(root, ".claude/skills/notes/SKILL.md", "---\nname: notes\nhooks: \"" + SECRET + "\"\n---\nNotes.\n")  # in its header
     commit(root, "a page with hooks")
     text = start(root, "board-branch")
     assert "line 3" in text and SECRET not in text
