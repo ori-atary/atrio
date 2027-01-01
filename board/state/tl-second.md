@@ -3,15 +3,15 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 23:00: **this computer restarts at about 23:30** (the CTO). T-38 stands at 6511985f, pushed; its second reader checks the last mend and should answer by 23:15. No merge of mine runs, and none begins before the restart. One agent runs, no background command. Seat generation 2.
+Last event covered: 2027-01-01, 23:02: **this computer restarts at about 23:30** (the CTO). T-38 stands at 6511985f and both readers have passed it, all recorded. No agent runs, no command of mine, no merge. Seat generation 2.
 
 ## In work
 - **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **6511985fb45c578be2fc9c630d2278e66847c7f1**, pushed at 22:58, `premerge.py private` clean. Its public check runs at GitHub: `<private>/T-38/checks.py <head>` prints one line for each job.
   1. **The readers:** first `a4cf91f4092adb6fb`, second `a5fe0c79ff055f981` (fable). Their orders: `<private>/T-38/order38_1.md`, `order38_2.md`.
      - At 011d7fd0 both FAIL (five and seven must-fixes), all mended in one round (5e9dbeca). There the first passed (PASS-WITH-MINORS) and is not asked again; the second said FAIL: all seven gone, and one new fault that a mend had made (finding 13, a damaged marker). All four answers are recorded.
      - **That was the first failed round.** The rule behind it: a value was replaced after its check. Mended at 6511985f: the one check stands where release and commit are final; five forms of a damaged marker are tested, seen red; 118 tests of the place passed.
-     - *Now:* the second alone checks 6511985f since 23:00. Is there no answer by the restart, ask the same id again; is it refused, a fresh `atrio-reviewer` (fable) gets `order38_2.md` with the new head.
-     - *Then:* record it, and the merge with `--on-github` when its turn comes (T-59 and T-65 go first), with `origin/main` in first if T-59's line in `docs/adopting.md` does not join by itself. After it: `atrio_plain.py pair --team <that head>`, as in point 2. `take T-38` is refused while T-59 has `docs/adopting.md`, so the old `waits:` line stays until then; the CTO's word of 22:13 lets the work go on.
+     - **Passed at 6511985f** by the second (PASS-WITH-MINORS, 23:01, recorded), who had read 5e9dbeca as well. Nothing more is changed in it.
+     - **Next, in this order:** (1) the comparison with the plain session, point 2, which the ticket wants before the merge: it only reads, so it may run in the quiet hours too, but starts after the restart and in a fresh window; (2) `<private>/T-38/checks.py <head>`: is the public check green on all systems; (3) the merge with `--on-github` after the restart, when T-59 and T-65 are in, or the CTO says otherwise. Its marked tests run on this computer for about a minute, so not from 01:35 to about 05:00. Does T-59's line in `docs/adopting.md` not join by itself, `origin/main` goes in first and the readers look at that place again.
      - *Both found:* the config folder behind a link, the go-back line, the secret in git's settings, the certificate check without a test, a space in the path. *The first alone:* the half-copied release folder, two more protections without a test. *The second alone:* `~` in the page's commands, three refusals without a way out, the plugin's sentence as a must-fix, the words on plugin updates, which release the machine runs.
      - *Left for the result:* the program's temporary folder and its removal are a third copy of what `tools/merge.py` has.
      - The first one's sixth point, one sentence in `plugins/claude-code/README.md`, goes along (in `area` since 22:40). The seventh is the Architect's: the program in the module map of `docs/architecture.md`.
@@ -31,7 +31,7 @@ Last event covered: 2027-01-01, 23:00: **this computer restarts at about 23:30**
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- T-38's second reader on the last mend, and its public check; the restart.
+- The restart; T-38's public check; T-59 and T-65, which merge before T-38.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
