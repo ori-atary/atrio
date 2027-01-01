@@ -18,7 +18,8 @@ This program does what must not go wrong; the window sorts with the CEO what no 
          comes. Broken off, the same command finishes. It stops, with nothing changed, at anything that does not fit.
   back   gives the old state again, before use and after: the local settings, one commit that undoes the move, the
          saved files, and our seat files go. Under `.claude/` the old state wins; a board that was used stays whole,
-         and so does a new page of docs that was changed. Broken off, the same command finishes.
+         and so does a new page of docs that was changed, or a `BOARD.md` at the root that was used. Broken off, the
+         same command finishes.
 
 `in` and `back` are typed in a terminal with every session of the project closed: a session with half the state would
 refuse its own calls. No value of a settings file, of a hook or of a page is printed: names, numbers and places only.
@@ -516,6 +517,11 @@ def bring_in(project, out=print):
         out("what goes:")
         for entry in filter(_gone, state["entries"]):
             out(_entry_line(entry))
+        no_gauge = [entry for entry in state["entries"] if entry["answer"] == "stays, no gauge"]
+        if no_gauge:
+            out("stays, no gauge:")
+            for entry in no_gauge:
+                out(_entry_line(entry))
         local = _read(_at(state["copy"], LOCAL))
         if local is not None:
             _write(os.path.join(state["folder"], "new-settings.local.json"), local)
@@ -586,7 +592,8 @@ def _undo_plan(state, head):
         else:
             want = _joined(state, made, here, was)
             if want is None:
-                stuck.append(rel)
+                # the CEO's page at the root lives on like the board: a used one stays, or `back` would stop for good
+                (kept if rel == ad.ROOT_PAGE else stuck).append(rel)
                 continue
         if want != here:
             plan[rel] = want

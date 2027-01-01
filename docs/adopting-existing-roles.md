@@ -70,8 +70,9 @@ It is built and checked in a git working copy of its own, beside your project; y
    commit; what it does not hold follows in the same command. Broken off, the same command finishes. Nothing is pushed.
 
 **The way back** is one command in a terminal, before first use and after. Under `.claude/` the old state wins. A new
-board that was used stays whole, and so does a new page of docs that was changed. Where a later change and the old
-state cannot be joined, it stops and changes nothing. After a push the way back is a new commit too.
+board that was used stays whole, and so does a new page of docs that was changed. A `BOARD.md` at your root that was
+used stays as it is too, and is named. Where a later change to another file and the old state cannot be joined, it
+stops and changes nothing. After a push the way back is a new commit too.
 
 **What it does not do:** it judges none of your rules, converts no old board, and sees no gauge in your own user
 settings, which act in every project.

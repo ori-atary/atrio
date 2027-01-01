@@ -290,7 +290,7 @@ def test_the_move_brings_the_project_over_and_its_first_ticket_is_made(tmp_path,
     assert not (copy / LOCAL).exists()  # it holds what the project's own holds, so it does not lie twice
     for piece in PIECES:
         assert piece not in text, piece
-    assert piece not in git(root, "log", "-p", old + "..HEAD")
+        assert piece not in git(root, "log", "-p", old + "..HEAD"), piece
     moves = Path(os.environ["CLAUDE_CONFIG_DIR"]) / "atrio" / "moves"
     saved = b"".join(p.read_bytes() for p in moves.rglob("*") if p.is_file() and p.name != "move.json")
     assert SECRET.encode() in saved
@@ -694,6 +694,32 @@ def test_start_stops_where_the_hooks_cannot_be_read(tmp_path):
     assert SECRET not in str(stopped.value)
 
 
+def test_a_root_board_page_that_was_used_stays_and_the_setup_check_passes(tmp_path):
+    page = "# Harbor\n\nOur page.\n"
+    headed = page + "\nRefreshed: 2027-01-01\n\n## Waits for you\n\n## In work\n"
+    root = make(tmp_path, "board-branch")
+    put(root, "BOARD.md", page)
+    commit(root, "the CEO's page")
+    start(root, "board-branch")
+    work(root, "board-branch", extra=lambda c: put(c, "BOARD.md", headed))
+    answer(root)
+    moved_in(root)
+    named_in = [read(root, ".claude/roleopt.json")] + [p.read_text(encoding="utf-8")
+                                                       for p in (root / ".claude" / "skills").glob("*/SKILL.md")]
+    assert "BOARD.md" in named_in[0] and any("BOARD.md" in text for text in named_in[1:])
+    assert not any("journal/BOARD.md" in text for text in named_in)
+    assert read(root, "BOARD.md") == headed and not (root / "journal" / "BOARD.md").exists()
+    lines, out = said()
+    assert ad._check(str(root), out=out)[0] == 0, lines
+    later = headed.replace("2027-01-01", "2027-01-02").replace("## In work\n", "## In work\n- T-1\n")
+    put(root, "BOARD.md", later)
+    commit(root, "the first day of use")
+    text = taken_back(root)
+    assert read(root, "BOARD.md") == later and "stays      BOARD.md:" in text
+    assert "Our own lead" in read(root, CTO) and read(root, "docs/trust.md") == TRUST
+    assert gauges(root) == (2, 0) and not (root / ".claude/atrio").exists()
+
+
 def test_a_page_with_hooks_that_stays_needs_its_own_answer(tmp_path):
     root = make(tmp_path, "board-branch")
     put(root, ".claude/skills/notes/SKILL.md", "---\nname: notes\nhooks: \"" + SECRET + "\"\n---\nNotes.\n")  # in its header
@@ -722,7 +748,10 @@ def test_a_hook_that_only_looks_like_a_gauge_stays_with_its_own_answer(tmp_path)
     with pytest.raises(ad.Stop, match="may be a gauge"):
         moved_in(root)
     set_answer(root, "stays, no gauge", kind="hook", place="Stop, group 1, hook 1")
-    moved_in(root)
+    text = moved_in(root)
+    shown = text.split("stays, no gauge:\n")[1].split("\n")[0]
+    assert "hook in %s, Stop, group 1, hook 1" % LOCAL in shown
+    assert "gauge_readings" not in text and SECRET not in text
     assert "gauge_readings" in read(root, LOCAL)
 
 

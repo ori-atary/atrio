@@ -36,7 +36,7 @@ relying on one.
 | Fact | Source |
 |---|---|
 | A PreToolUse hook's `deny` blocks the call, even in `bypassPermissions` mode | live test |
-| A program that a session's Bash tool starts finds the environment variable `CLAUDECODE` set. `atrio_bring.py` stops its `in` and `back` on it. Seen in a sub-agent's shell on Windows only; not in a `!` command, a hook or the panel | a worker's run of `atrio_bring.py`, 2027-01-01 |
+| A program that a session's Bash tool starts finds the environment variable `CLAUDECODE` set. `atrio_bring.py` stops its `in` and `back` on it. Seen in a sub-agent's shell and in the Bash tool of a panel window, 2.1.354, Windows; not in a `!` command or a hook | a worker's run of `atrio_bring.py` and the Team Lead's window, 2027-01-01 |
 | Inside a sub-agent, PreToolUse input carries `agent_type` (the definition's name) and `agent_id`; in the main window both are absent | live test |
 | A skill's frontmatter `hooks` apply to the main window from its invocation on, and not to the sub-agents it spawns | live test; again on 2.1.345 (`docs/atrio-guard.md`) |
 | Skill hooks end at `/clear` or `/resume`; survival across `/compact` is not documented | docs (hooks) |
