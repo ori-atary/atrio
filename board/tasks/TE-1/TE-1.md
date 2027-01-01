@@ -4,7 +4,7 @@ tid: TE-1
 type: epic
 state: in work
 approved: [2026-12-25-directive-everything-is-a-task.md, 2026-12-25-directive-use-2-10-first-complete-it-later.md, 2026-12-31-directive-the-road-to-2-10-second-version.md, 2026-12-31-directive-one-job-stays-whole.md]
-tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-67, T-50, T-57, T-58, T-62, T-42, T-66, T-38, T-64, T-65, T-59, T-51, T-60, T-63, T-52, T-53, T-61, T-54, T-55, T-56]
+tasks: [T-1, T-2, T-3, T-4, T-11, T-22, T-5, T-6, T-12, T-20, T-7, T-25, T-27, T-8, T-9, T-17, T-29, T-32, T-44, T-45, T-46, T-43, T-10, T-33, T-40, T-34, T-36, T-18, T-49, T-41, T-60, T-61, T-67, T-50, T-57, T-58, T-62, T-42, T-66, T-38, T-64, T-65, T-59, T-51, T-63, T-52, T-53, T-54, T-55, T-56]
 made: 2026-12-25
 ---
 # TE-1: ATRIO 2.10
@@ -61,3 +61,4 @@ T-66 was added on 2027-01-01 on the CEO's yes, "Build right after 42" (`2027-01-
 T-67 was added on 2027-01-01 (the CTO, on the CEO's "Run in parallel what ever possible"): a private merge takes over an hour because its tests run one after the other. It comes before T-62, the next private one. The second Team Lead takes T-57, T-58, T-67, T-62, T-38, T-64.
 The same night T-67 moved before T-50: T-50's merge can't end in time without it. The second Team Lead takes T-67 first, then T-50's merge is due (the first Team Lead's), then T-57, T-58, T-62, T-38, T-64.
 On 2027-01-01, 08:20, the second Team Lead's window opened. Its order: T-67, then T-50's merge, which goes over to it with branch and worktree (the CTO: so the first one stays with T-42), then T-57, T-58, T-62, T-38, T-64. T-38 waits for T-42's pages.
+The same morning T-60 and T-61 moved to the front (the CTO, on the CEO's wake-up call of 2027-01-01, about 09:30: "We need to move fast, but also good"): the leaner way and the test of it wait for nothing that is being built. T-51 comes after them.
