@@ -15,8 +15,8 @@ trust page (`docs/trust.md`) and "Hard rules" of the profile (`.claude/atrio/PRO
 - Where an answer changes the next question, ask one question and wait. Where it does not, ask up to three together.
   Never show every question at once.
 - Write the CEO's answer in their words. Never write a guess as a fact. A field with no answer is written as
-  "Unknown: <what is not known>, to be settled by <the role>", one line each under **Open** in the project file. For
-  question 4 that line stands under "Hard rules" of the profile instead.
+  "Unknown: <what is not known>, to be settled by <the role>", one line each under **Open** in the project file. An
+  Unknown of question 4 stands under "Hard rules" of the profile instead, in the words given there.
 
 ## The study's guess
 
@@ -58,15 +58,28 @@ a line that a change can be held against, with the place that shows it.
 
 ### 4. What the organisation demands
 
-- Ask: What does the organisation around this project demand? What is forbidden, what must be reused, who must
-  approve, and where is it written down?
+- Ask: What does the organisation around this project demand? What is forbidden, what must be reused, which existing
+  services, tools or standards should we know about, who must approve, and where is it written down?
+- Name a few examples with it: sign-in, shared libraries, logging and monitoring, approved stacks, where things are
+  built and run, engineering standards.
 - Always asked, also where the study marks it stated: a rule may stand in no code.
 - Answers to pick: "No organisation restrictions", and the matter is closed; the rules, each with the place where it
   is written; "I don't know", which is written as Unknown, never as no restrictions.
 - Recommended answer: what the study found, each rule with its place; with nothing found, "I don't know".
-- In a public project write only the place where a rule stands, never its text. Where you cannot tell whether it is
-  public, treat it as public.
-- Fills: the profile, Hard rules. Every role reads it there, so it is not written into the project file too.
+- Keep apart what is demanded and what is on offer. What is only there to be used, or recommended, is on offer and
+  never becomes a hard rule. Where the answer does not say which it is, write it as on offer, and that nobody has said
+  whether it must be used.
+- An Unknown here reads: "Unknown: <what is not known>. It stops no other work. Before a decision that depends on it,
+  look in `<board>/decisions/` whether it is answered; if not, settle it or ask the CEO. The next `/atrio` window
+  writes the answer here."
+- In a public project write only the place where a rule stands, never its text, and the place in words that give
+  nothing away: no internal address, server name, file path or document number, but for example "the company's security
+  policy; the CEO has it". A rule that is written nowhere: only that there is one, and that the CEO is to be asked. The
+  same holds for what is on offer, and for every file: the trust page and the record too. Where you cannot tell whether
+  it is public, treat it as public.
+- Fills: the profile, Hard rules, with what is demanded; the project file, What the code does not show, with what is on
+  offer. Each of its lines says that it is on offer, not demanded. The three roles read both pages at their start, so
+  nothing is written into both.
 
 ### 5. What comes first
 

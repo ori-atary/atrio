@@ -54,7 +54,8 @@ holds it yet. How each part was built and tried is in [`docs/status-record.md`](
    - may write one machine setting, on your yes, and ask you to open a new window and type `/atrio` again;
    - studies the project, then asks only what the repository cannot say, each question with a recommended answer, four
      of them for the trust page. One question it always asks: what the organisation around the project forbids, demands
-     or wants reused, and where that is written. In a public project only the place goes into the files;
+     or wants reused, what it offers, and where that is written. In a public project only the place goes into the files,
+     in words that give nothing away;
    - measures what a session loads before its first word, and proposes a cut where that is large;
    - shows you one page with every file it will write or change ([below](#what-a-project-gets)), and waits for your yes;
    - lets programs copy the tools and the standard into the project, write the role pages and the board, hooks the
