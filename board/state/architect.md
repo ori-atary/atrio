@@ -3,7 +3,7 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** What stood here before: this file at `2cbbc0cb`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**0. T-67 goes first, T-50 waits for it:** the merge tool runs the suite in parts here (`docs/consults/T-67.md`, agreed; T-50's merge, which no longer fits into 90 minutes, is its first real one). The designs of T-66 and T-67, two lines of the trust page and the row on `--safe-mode` are on `main` (`bf5fd987`). **T-42 is being built, and its plain session was given my yes** on 1 January at 01:41: the probe is plain, since `check` lets the program's own built-in plugins pass (private `plain/T-42/start.md`, its end).
+**0. T-67 goes first, T-50 waits for it:** the merge tool runs the suite in parts here (`docs/consults/T-67.md`, agreed; T-50's merge, which no longer fits into 90 minutes, is its first real one). The designs of T-66 and T-67, two lines of the trust page and the row on `--safe-mode` are on `main` (`bf5fd987`). **T-42 is built** (`af61500b`, local); its plain session ran and is kept. I answered three questions from the build (`docs/consults/T-42.md`, the lines of 2027-01-01); the Team Lead makes two small changes, then the readers start.
 
 **1. The page of new words,** `docs/consults/T-51-T-52-words.md`, is on `main` with CEO-76, the CEO's addition (no third try at the same kind of fault) and the CTO's exception, each with its label (`741fc530`). The words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; its introduction is written by hand, the script writes from "### The standard, its opening" on. All of it goes in on T-60's branch, in the CEO's one window.
 
@@ -30,7 +30,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - In no task yet: `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9.
 
 ## Waiting for
-- **The Team Lead:** whether T-42's plain session ran well; the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
+- **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`). Until then none does.
 - **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`); `docs/project-map.md` and what "a public interface" means, if the CTO wants them.
 - **The CEO,** through the CTO: the trust page, part 3; the guard's place among git's hooks; before strangers use ATRIO, whether releases are signed (item 214).
 - **A person:** delete the folder `helper-use-20261223` and my probe folder `atrio-plain-probe` at the root of the second drive.
