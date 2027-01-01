@@ -4,11 +4,12 @@ id: CEO-79
 rev: 2
 short: the pictures of the task window
 type: decision
-state: open
+state: answered
 request: none
 blocks: no
 private: no
 asked: 2027-01-01 14:02
+closed: 2027-01-01 23:44
 ---
 # May the task window in VS Code be built as the five pictures show it?
 
@@ -32,3 +33,8 @@ The tree with every Team Lead (T-73), and the command that hands out the facts (
 
 ## Changes
 - r2 (2027-01-01 14:05): three lines of the pictures are named that will not be in the window.
+
+## Answer
+> Choice: A, Yes, as in the pictures
+> 
+> Note (the CEO in the VS Code Team Lead's window, 2027-01-01, 23:42): "yes build the task window as the picture show (yes for ceo-79) and only after that publish 0.10.0"
