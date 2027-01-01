@@ -3,14 +3,14 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 13:55. T-66: program, guides and page are built on the branch. T-58 is on `main`. Seat generation 6.
+Last event covered: 2027-01-01, 14:00. T-66 is tried and nearly ready for its two readers. T-60 merges at GitHub. The words of T-60 are in force (6d0e6e81). Seat generation 6.
 
 ## In work
-- **T-66, at step 5:** worktree `.worktrees/T-66`, branch `issue/T-66`, head **9fbcfae2**, clean, not pushed; it joins `main` without conflict. Ticket and design: `docs/consults/T-66.md`. Built: the first answer (`FIRST`, `PIECES`, `first_answer`, `missing_pieces` in `atrio_adopt.py`), the guides, the release notes; a worker wrote section 1 of `skills/atrio/SKILL.md` and T-42's sentence in section 9.
-  - Tried: each missing piece. Git puts every one back; `copy`, `roles`, `board` only what is gone, and with an armed guard only `copy` (the page says so). `<scratch>/t66_pieces.py`, `<scratch>/t66-try/` (`test_rows.py` prints the first answer of each branch).
-  - Key result 3: a fresh helper understood all ten; its stumbles are mended, a second one reads the new sentences.
-  - **Next:** its mends; the Architect reads the finished page; the three test files whole (one line to both others first); `tools/premerge.py private`, push; two readers (the second on `fable`); one capped live try (one line to the CTO first); the CEO's go for `skills/atrio/SKILL.md` through the CTO; merge `--on-github`, after T-60.
-  - For the result: same number but other files is no longer called "older", as the design had it: nobody can know which is older. T-38 is not on `main`: "as new as the one on this machine", T-63 stays.
+- **T-66, at step 5:** worktree `.worktrees/T-66`, branch `issue/T-66`, head d0de7ff8 and one commit of the worker to come, not pushed. Ticket and design: `docs/consults/T-66.md`. The Architect has passed the page (the three sentences it asked for are in) and need not be asked again.
+  - Running: the page's worker `ae45ea04ad303fd2b` (three small clarifications in section 1, commits itself); the whole run of the three test files (`<scratch>/t66-all.sh`, results in `<scratch>/t66-all/`), begun at 7facfd43; both others know of it, one line when it has ended.
+  - Tried: each missing piece (`<scratch>/t66_pieces.py`); the first answer of ten branches by two fresh helpers; the live try (`<private>/team-engine/live/T-66/`): the answer alone, then it waits, nothing changed, no secret shown; the older branch by a helper with the page.
+  - **Next, when T-60 is in:** the page tests once more, `tools/premerge.py private`, push; **both readers together** on the same head, the second on `fable`, each told only whether it is the first or the second; all mends in one round, nothing changed after a PASS; the CEO's go for `skills/atrio/SKILL.md` through the CTO; merge `--on-github`.
+  - For the result: same number but other files is not called "older" (the Architect agrees). "As new as the one on this machine": T-38 is not on `main`, T-63 stays. For the list: section 6 runs `"$ATRIO_PY"` and nothing says what to do where it is not set. For the Architect: the line in `docs/consults/T-41.md` that the design asks for. The folder `atrio-live` holds `T-66` too, for the CEO to delete.
 - **A restart of the PC comes** (the CEO's yes), after T-60, half an hour's notice from the CTO: then nothing uncommitted, no agent, no merge.
 - **T-42 is built** (result in its ticket); worktree and local branch gone. Logs of the live try: `<private>/team-engine/live/T-42/`; the folder `atrio-live` at the root of the work drive is for the CEO to delete (a safety check refused me).
 - **The order: T-66,** then T-65, T-59, T-51, by name and never by `next` (T-51 after T-60 and T-61: the CTO, 2027-01-01, `board/tasks/TE-1/TE-1.md`, its last lines; read them first, the order moves). T-66 is risky and wants the Architect's design first (`docs/consults/T-66.md` is there, bf5fd987): it changes `skills/atrio/SKILL.md`, a file of the CEO's, so a worker writes the page and the CEO's go is needed for the last head. Its area touches neither T-60 nor T-57. Is T-38 on `main` when the building begins, T-63 goes into it (the ticket, "Design").
@@ -19,14 +19,13 @@ Last event covered: 2027-01-01, 13:55. T-66: program, guides and page are built 
 - **The VS Code extension 0.9.0:** the restart ends this window's panel. The CTO gives the moment, only when nothing of mine runs.
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-38 is kept as the readers passed it, its head in the ticket, before anything is mended because of the plain one. Each result begins with what was built and why, so that the CEO could tell someone else.
 - **No usage credits:** at the plan's limit stop at a commit and tell the CTO (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
-- **Small things beside a PASS** go to the CTO for the list. "One job stays whole" (T-60, T-61) is not in force before the CEO's `/atrio` window.
+- **Small things beside a PASS** go to the CTO for the list. They are not mended after a PASS.
 - **Merges:** a task without a file of the CEO's I merge myself once its readers pass and the public check is green at the last head, with `--on-github`. To the CTO only for an open must-fix, a second failed round, a stop, or a file of the CEO's.
 - A push of `board/` alone needs no asking: `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window).
 - T-17 waits for the CEO's one use on the phone. NOBODY begins T-13, T-14, T-15, T-16, T-19 (TE-1.md).
 - Old work, each needs a ticket and the CTO's word first: the old tests' list (`<private>/team-engine/larger-a-answer-2.md`); short piece 73 (`.worktrees/atrio-20261223-1-short73`); PR 11, 13, 14, 16; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
 
 ## Waiting for
-- For the CTO's list, with my next line: gate 1 of the gauge took a commit of the CTO's (e47c4c6f), made in the same main checkout seconds after mine, for my own work, and held my turn.
 - From the CTO: the moment of the restart. From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
