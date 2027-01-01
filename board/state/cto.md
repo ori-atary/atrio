@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 15:28. **The plain sessions of T-42 and T-58 could run no test, by our own settings: both comparisons are thrown away and repeated after T-64 (T-55); the CEO is told.** "ATRIO bench team leader" checks by 17:30 whether the plain run behind T-61 had the same fault; if so, T-61 does not start. T-62 merges on the PC since 15:17. **Asked of the CEO, not answered:** the go for T-66 (`skills/atrio/SKILL.md`, head 7efea799, branch head aff4fe3f, both readers passed, the Architect read it), the go for T-75 (README.md and docs/vision.md, head 29cf70fa), CEO-79. Each go is recorded as `2027-01-01-go-t-<n>-....md` in the form of T-42's; then one line to its Team Lead.
+Last event covered: 2027-01-01, 15:29. **The plain sessions of T-42 and T-58 could run no test, by our own settings: both comparisons are thrown away and repeated after T-64 (T-55); the CEO is told.** "ATRIO bench team leader" checks by 17:30 whether the plain run behind T-61 had the same fault; if so, T-61 does not start. T-62 merges on the PC since 15:17. **Asked of the CEO, not answered:** the go for T-66 (`skills/atrio/SKILL.md`, head 7efea799, branch head aff4fe3f, both readers passed, the Architect read it), the go for T-75 (README.md and docs/vision.md, head 29cf70fa), CEO-79. Each go is recorded as `2027-01-01-go-t-<n>-....md` in the form of T-42's; then one line to its Team Lead.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -52,6 +52,7 @@ Last event covered: 2027-01-01, 15:28. **The plain sessions of T-42 and T-58 cou
 - While a window of the CEO's writes: no commit of mine in the main checkout.
 - For whatever other projects get, I try the whole road, up to a merge. Before I say what a record or a program did, I open it.
 - The gauge counts only the Read tool. Never `-` behind the interpreter. The guard refuses the word for the assistant's name in any shell text: use the Write tool.
+- **Run `check` before the push, not beside it,** and stop on a fault: on 1 January I pushed an order with one. And a comparison counts only when somebody saw that both sides could run a test.
 - Only `git fetch`. Commit by named paths, `[skip ci]` on board-only pushes, `premerge.py private` before each push, then look that `main` is level.
 - The guard refuses any removal under `board/`. Made-up projects: begin with `cd <full scratch path> &&`, and stage nothing under `.claude`.
 - Say what my own order makes wait: a date or a `needs:` that nothing real asks for cost a week (1 January).
