@@ -44,13 +44,18 @@ project and `tools/` here, where it equals the hooks armed today:
   `name: <role>`, a folded `description: >`, and the canonical `hooks` block naming `role <role>` with the nine-name
   matcher. Compared as text after line endings, so any other key or line fails.
 - no other skill under `.claude/skills/`, and no `.md` at any depth below `.claude/agents/` or `.claude/commands/`,
-  has `hooks:` in its frontmatter: a role window runs those too.
-- each agent that `sub_agents` in `.claude/atrio.json` names has exactly one page below `.claude/agents/` with that
-  `name:`. Of two pages with one name only one is loaded, and nothing says which; the line names both.
+  has `hooks:` in its frontmatter: a role window runs those too. A page whose frontmatter this check cannot read and
+  Claude Code can (`---` with a space behind it, no line end after the closing one, a byte that is not UTF-8) is named
+  as well.
+- no agent that `sub_agents` in `.claude/atrio.json` names has a second page below `.claude/agents/` with that `name:`.
+  Of two pages with one name only one is loaded, and nothing says which; the line names both. The check reads a name
+  that stands there once, on one line, plain or in quotes. A page there that writes its name in another way is named
+  too: it could be a second one. A page without a frontmatter or a name is no agent. An agent without a page in the
+  project, as one that Claude Code brings itself, is said in the same line and is no fault.
 - `disableAllHooks` is not true in `.claude/settings.json` or `.claude/settings.local.json`.
 
 **A limit of the two lines on pages:** a `.claude/` folder deeper in the project is not looked at, and neither are the
-user's own agents and skills.
+user's own agents and skills. So an agent without a page in the project is taken from outside it, unseen.
 
 A hook that differs is reported as "a hook this check did not write: read it yourself", never as broken. The merge
 tool reads hooks for its own job (finding the guard in a branch's settings); a test holds that its reader finds the

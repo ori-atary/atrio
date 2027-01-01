@@ -95,6 +95,7 @@ NOT_CHECKED = ("Not checked: that the harness runs any hook; that a role skill's
                "a hook; that any window is guarded; hooks from outside the project's tracked files (user or managed "
                "settings, personal skills, plugins, a --settings flag); branch protection; any platform but this one.")
 NOT_CANON = "a hook this check did not write: read it yourself"
+UNREAD = "%s: its header cannot be read"
 COPY_DIR = ".claude/atrio/tools"  # where /atrio puts the copy in an adopting project
 GUARD = "atrio_guard.py"
 UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py", "atrio_asks.py",
@@ -198,6 +199,19 @@ def _frontmatter(path):
     return parts[0][len("---\n"):] if text.startswith("---\n") and len(parts) == 2 else None
 
 
+def _header(path):
+    """(the page's header, or None; whether it has one that `_frontmatter` cannot read). Claude Code reads headers that
+    `_frontmatter` does not (docs/harness-facts.md), so the check names such a page and never calls it clean."""
+    front = _frontmatter(path)
+    if front is not None:
+        return front, False
+    try:
+        with open(path, "rb") as handle:
+            return None, bool(re.match(rb"(?ms)(?:\xef\xbb\xbf)?---[ \t]*\r?\n.*?^---[ \t]*\r?$", handle.read()))
+    except OSError:
+        return None, True
+
+
 def _role_front(front, role):
     """(the frontmatter's `name` and folded `description` are the canonical ones, the rest of it)."""
     lines = front.split("\n")
@@ -232,11 +246,18 @@ def header_pages(project):
     return sorted(os.path.relpath(path, project).replace(os.sep, "/") for path in found if os.path.isfile(path))
 
 
+_ANY_NAME = re.compile(r"""\bname["']?\s*:""")  # also indented, or on a line of its own before the colon
+_NAME_KEY = r"""(?m)^(?:name|"name"|'name')[ \t]*:"""
+_NAME = re.compile(_NAME_KEY + r"""[ \t]*(?:"([^"\\\n]*)"|'([^'\n]*)'|(\w[^\n]*?))[ \t]*(?:[ \t]#.*)?$""")
+
+
 def _name_of(front):
-    """The `name` in a page's header, without its quotes or a comment behind it; None when there is none."""
-    found = re.search(r"""(?m)^["']?name["']?[ \t]*:[ \t]*(?:"([^"\n]*)"|'([^'\n]*)'|([^\n]*?))[ \t]*(?:[ \t]#.*)?$""",
-                      front or "")
-    return next((text for text in found.groups() if text is not None), None) if found else None
+    """The `name` in a page's header, without its quotes or a comment behind it; None when it does not stand there
+    once, on one line and in plain letters. YAML has many more ways to write one name; they are not read here."""
+    found = _NAME.search(front)
+    if not found or len(re.findall(_NAME_KEY, front)) != 1:
+        return None
+    return next(text for text in found.groups() if text is not None)
 
 
 def _find_agent(agents, marks, suffix=""):
@@ -326,8 +347,11 @@ def _hook_lines(rep, project, rel, roles, before):
                          "" if ok else NOT_CANON, names=(role,))
     # a hook in any other skill, agent or command runs in a role window too, and can lock it
     mine = {".claude/skills/%s/SKILL.md" % role for role in roles}
-    others = [page[len(".claude/"):].removesuffix("/SKILL.md") for page in header_pages(project)
-              if page not in mine and _has_hooks(_frontmatter(os.path.join(project, *page.split("/"))) or "")]
+    others = []
+    for page in header_pages(project):
+        front, unread = _header(os.path.join(project, *page.split("/")))
+        if page not in mine and (unread or _has_hooks(front or "")):
+            others.append((UNREAD if unread else "%s") % page[len(".claude/"):].removesuffix("/SKILL.md"))
     rep.add_flag("a hook in any other skill, agent or command under .claude/", not others, ABSENT, PRESENT,
                  "" if not others else NOT_CANON, extra=", ".join(others))
     disabled = [n for n in ("settings.json", "settings.local.json")
@@ -336,17 +360,30 @@ def _hook_lines(rep, project, rel, roles, before):
                  extra=", ".join(disabled))
 
 
-def _agents_line(rep, project, agents):
-    """One page of two with the same name is loaded, and nothing says which, so a second one could take the reader's
-    place."""
-    pages = {}
+def agent_faults(project, agents):
+    """(the pages that could stand in for one of `agents`, those of `agents` without a page that can be read). One page
+    of two with the same name is loaded, and nothing says which, so a second one could take the reader's place; and a
+    page whose name cannot be read may be that second one. A page without a header or a name is no agent."""
+    pages, faults = {}, []
     for page in header_pages(project):
         if page.startswith(".claude/agents/"):
-            pages.setdefault(_name_of(_frontmatter(os.path.join(project, *page.split("/")))), []).append(page)
-    wrong = ["%s: %s" % (name, " and ".join(pages.get(name) or ["no page"])) for name in sorted(agents)
-             if len(pages.get(name, [])) != 1]
-    rep.add_flag("one page for each agent that .claude/atrio.json names", not wrong, PRESENT, ABSENT,
-                 extra="; ".join(wrong))
+            front, unread = _header(os.path.join(project, *page.split("/")))
+            name = _name_of(front) if front is not None else None
+            if name is not None:
+                pages.setdefault(name, []).append(page)
+            elif unread:
+                faults.append(UNREAD % page)
+            elif _ANY_NAME.search(front or ""):
+                faults.append("%s: its name cannot be read; write `name: <name>` once, on one line" % page)
+    faults += ["%s: %s" % (name, " and ".join(pages[name])) for name in sorted(agents) if len(pages.get(name, [])) > 1]
+    return faults, [name for name in sorted(agents) if name not in pages]
+
+
+def _agents_line(rep, project, agents):
+    faults, without = agent_faults(project, agents)
+    said = faults + (["no page in this project for " + ", ".join(without)] if without else [])
+    rep.add_flag("a second page for an agent that .claude/atrio.json names", not faults, ABSENT, PRESENT,
+                 extra="; ".join(said))
 
 
 def _standard_line(rep, project, folder):

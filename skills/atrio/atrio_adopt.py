@@ -1278,9 +1278,12 @@ def _stops_arm(project, hooks, unread):
     check, rel = _unit("atrio_check"), ".claude/settings.json"
     stop = ["hook %d, in %s" % (hook["number"], rel) for hook in hooks
             if hook["file"] == rel and hook["event"] == "PreToolUse" and hook["whose"] != "guard"]
-    roles_there = role_page_files(project)
+    roles_there = [page for page in role_page_files(project) if page.startswith(".claude/skills/")]
     for page in check.header_pages(project):
-        front = check._frontmatter(os.path.join(project, *page.split("/"))) or ""
+        front, unread_header = check._header(os.path.join(project, *page.split("/")))
+        front = front or ""
+        if unread_header and not page.startswith(".claude/agents/"):  # of an agent `agent_faults` says it
+            stop.append(check.UNREAD % page)
         if page in roles_there:  # of it the check passes over ATRIO's name and description, and `arm` adds its hooks
             role = page.split("/")[-2]
             named, rest = check._role_front(front, role)
@@ -1289,6 +1292,8 @@ def _stops_arm(project, hooks, unread):
                 front = front.replace(check.role_hooks(guard, role), "", 1)
         if check._has_hooks(front):
             stop.append("a hook in %s" % page)
+    agents = (_read_json(os.path.join(project, ".claude", "atrio.json")) or {}).get("sub_agents")
+    stop += check.agent_faults(project, agents if isinstance(agents, dict) else {})[0]
     for name in _SETTINGS_FILES:
         data = _read_json(os.path.join(project, *name.split("/")))
         if isinstance(data, dict) and data.get("disableAllHooks") is True:
