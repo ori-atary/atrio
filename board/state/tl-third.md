@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, about 17:40. Both readers pass T-70 on 1616cb2e; T-66 and T-72 merge first, then T-75, then T-70's three trials. No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-01, about 17:40. Both readers pass T-70 on 1616cb2e, and the CTO has the findings and the question for the CEO's go. T-66's check at GitHub is green and its merge is about to land; then T-72, then T-75, then T-70's three trials. Both tickets say so in `waits:`. No agent of this seat runs, its test folders are cleared away. Seat generation 1.
 
 ## In work
 - **T-75** (README's links to the standard, docs only): built and pushed, head 29cf70fa. **The CEO's go stands** (`board/decisions/2027-01-01-go-t-75-the-links-to-the-standard.md`). The order is T-66, T-72, T-75 (the CTO). As soon as "Atrio TL 2nd" writes that T-72 is in: `take T-75`, `tools/merge.py issue/T-75 <full head> --brief T-75 --on-github`, result, `built`, clear away.
