@@ -570,7 +570,7 @@ WINDOWS = os.name == "nt"
 @pytest.mark.parametrize("kind, name, counts", [
     ("own name", "atrio", True), ("second name", "my-atrio", False), ("relative target", "atrio", False),
     ("a link in between", "atrio", False), ("another config folder", "atrio", False), ("a checkout", "atrio", False),
-    ("the name in capitals", "ATRIO", WINDOWS), ("the target in capitals", "atrio", WINDOWS),
+    ("the name in capitals", "atrio".upper(), WINDOWS), ("the target in capitals", "atrio", WINDOWS),
     ("the real path", "atrio", True), ("no release", "atrio", False)])
 def test_the_links_counted_are_the_ones_the_installer_counts(tmp_path, installer, kind, name, counts):
     """The rule stands in install.py alone ("A link is ours only if ..."); here both are asked about each kind."""

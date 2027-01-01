@@ -328,8 +328,9 @@ def get(url, cfg, here, program, tag, commit):
         print(said)
         half = os.path.join(cfg, RELEASES, tag + ".partial")
         raise Stop(STOPPED, "the installer of %s did not finish; its own words stand above. Clear what they name first%s%s" % (
-            tag, ", and remove the half-copied folder %s" % half if os.path.lexists(half) else "", "" if standing(cfg, program) else "; then the same command goes on from there. This machine has ATRIO "
-                                                   "%s, and it is whole" % (linked(cfg)[0] or here)[1:]))
+            tag, ", and remove the half-copied folder %s" % half if os.path.lexists(half) else "",
+            "" if standing(cfg, program) else "; then the same command goes on from there. This machine has ATRIO "
+                                              "%s, and it is whole" % (linked(cfg)[0] or here)[1:]))
     print("ATRIO %s is installed%s. Close this window, open a new one and type /atrio there.\n%s" % (
         tag[1:], "; %s stays beside it" % back[1:] if back else "", OTHERS))
     if back and commit_of(cfg, back):
