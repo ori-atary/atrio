@@ -4,7 +4,7 @@ tid: TE-4
 type: epic
 state: planned
 approved: 2027-01-01-directive-the-task-window.md
-tasks: [T-72, T-73, T-74]
+tasks: [T-72, T-73, T-77, T-74]
 private: no
 made: 2027-01-01
 ---
