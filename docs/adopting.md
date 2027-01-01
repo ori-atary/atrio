@@ -43,9 +43,10 @@ holds it yet. How each part was built and tried is in [`docs/status-record.md`](
    - the block under "Values the tools read". Keep it valid JSON.
 4. **In your project,** open Claude Code at its root and type `/atrio` yourself. This is `main`'s `/atrio`; release
    `v2.8`'s writes a charter and briefs instead. It first says where your project stands. A project that it set up with
-   the words of 2.10 is on 2.10: there it takes a newer release or makes what you came for. A project on old ATRIO words,
-   with roles of its own, or a mix is not moved: `/atrio` says why, shows what would stand in the way of a move, and
-   writes nothing, unless you came for a change to the rules' own files or for a further Team Lead
+   the words of 2.10 is on 2.10: there it takes a newer release or makes what you came for. A project with roles of its
+   own it brings over, on your word. A project on old ATRIO words or a mix is not moved: `/atrio` says why, shows what
+   would stand in the way of a move, and writes nothing, unless you came for a change to the rules' own files or for a
+   further Team Lead
    ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md) says what such a project is told). A project without
    a trio it sets up, but where it finds a role under another name, a gauge or `.claude/roleopt.json` there, it stops as
    well. In a project that it sets up, it:
@@ -260,7 +261,7 @@ Two words this page uses:
 | The signing run's harness ([`tools/signing/`](../tools/signing)) | In use here: it runs and judges the live test that signs a release. No release delivers it. |
 | The plugins ([`plugins/`](../plugins)) | Built, not released. The one for Codex is packaging only: no ATRIO skill has run under Codex. |
 | The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS, in parts side by side, at each push to `main` or an `issue/` branch that changes anything outside [`board/`](../board), and on each pull request. It is evidence, not a gate, except for a merge run with `--on-github`, which waits for it. |
-| A guide for a project with an older trio ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md)) | Written: what `main`'s `/atrio` tells such a project. It cannot bring one over yet. |
+| A guide for a project with an older trio ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md)) | Written: how `main`'s `/atrio` brings such a project over, and back (`atrio_bring.py`). Tried in made-up projects with no model; no live session has run it, and no release delivers it. |
 
 ### Tests
 
@@ -321,6 +322,7 @@ skills/                      what a release delivers: install.py links every ski
     atrio_adopt.py           what /atrio runs in a project: copies the programs and the standard into it, records
                              them, writes the role pages, the settings files, the profile and the board from the
                              templates, and arms
+    atrio_bring.py           brings a project with roles of its own to 2.10 through a checked working copy, and back
     templates/               the pages a project's roles read, which the board step fills: the project file, the
                              CEO's page, the finds, the order of the tasks (order.md), a state file, the standing
                              rules, the trust page, the glossary, the gauge's page and the review record's form;

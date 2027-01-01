@@ -58,21 +58,25 @@ Three lists, from `atrio_adopt.py own`. It judges nothing.
 
 It is built and checked in a git working copy of its own, beside your project; your project changes in one last step.
 
-1. **Saved first.** Git overwrites a file that it ignores without a word, so every page, program and local setting under
+1. **Saved first.** Git overwrites a file that it ignores without a word, so every page, program and settings file under
    `.claude/` that git does not hold is copied to `atrio/moves/<project>-<date>/` in the Claude Code config folder. That
    folder holds your local settings, so perhaps secrets; only you delete it.
 2. **You answer.** For each old page and each hook line: goes or stays. A role page always goes. No line of your old
-   gauge goes without your word, and two gauges never run side by side.
+   gauge goes without your word, and two gauges never run side by side. A settings file that git did not hold and will
+   hold from now on, you look through for secrets first; a secret moves to your local settings.
 3. **The new state is made in the copy:** the role pages, a new board in a folder of its own, the tools, the gauge and
    the guard. Your old board stays as history; nothing in it is converted. What was your own in your old pages gets a
    place on your word, or stays in the saved page and in git.
 4. **You type the last step** in a terminal, with every session of the project closed. What git holds comes in as one
-   commit; what it does not hold follows in the same command. Broken off, the same command finishes. Nothing is pushed.
+   commit; what it does not hold follows in the same command. Broken off, the same command finishes, also where git
+   stopped in the middle of writing. Where a file holds neither what was there nor what the move writes, or git's lock
+   file is left, it stops and names it, and you clear it yourself. Nothing is pushed.
 
 **The way back** is one command in a terminal, before first use and after. Under `.claude/` the old state wins. A new
 board that was used stays whole, and so does a new page of docs that was changed. A `BOARD.md` at your root that was
 used stays as it is too, and is named. Where a later change to another file and the old state cannot be joined, it
-stops and changes nothing. After a push the way back is a new commit too.
+stops and changes nothing. What came under `.claude/` after the move stays and is named. After a push the way back is a
+new commit too.
 
 **What it does not do:** it judges none of your rules, converts no old board, and sees no gauge in your own user
 settings, which act in every project.
