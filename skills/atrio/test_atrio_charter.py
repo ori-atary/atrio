@@ -59,15 +59,15 @@ def test_what_a_question_fills_is_a_part_of_the_project_file_the_trust_page_or_t
         if page in ("the project file", "the trust page"):
             where = trust if page == "the trust page" else project
             parts = [h.split(":")[0] for h in where if rest.startswith(h.split(":")[0])]
-            assert len(parts) == 1, item
-            named.add(parts[0])
+            assert parts, item
+            named.add(max(parts, key=len))  # "What the code does not show" begins with "What", a part of its own
         elif page == "the profile":
-            assert rest.startswith("Hard rules.") and "**Hard rules:**" in template("profile.md"), item
+            assert rest.startswith("Hard rules,") and "**Hard rules:**" in template("profile.md"), item
             named.add("Hard rules")
         else:
             assert item.startswith(("`risky` in the values", "an Unknown for")), item
     assert {"Background", "So what", "Assumptions and principles", "Now what", "1. Testable", "2. Mergeable",
-            "3. Trustworthy", "Hard rules"} == named
+            "3. Trustworthy", "Hard rules", "What the code does not show"} == named
     assert "risky" in ad.VALUE_KEYS
 
 
