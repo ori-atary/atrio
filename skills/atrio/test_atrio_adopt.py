@@ -2003,10 +2003,14 @@ def test_an_attribute_is_named_and_its_value_is_not(theirs, name):
 
 
 def arm_stops(root):
-    """What the setup's check says before arming of the hooks alone, and whether the hooks can be written then."""
+    """What the setup's check says before arming of the hooks and the agents' pages alone, and whether the hooks can be
+    written then."""
     check = ad._unit("atrio_check")
     report = check.Report()
     check._hook_lines(report, str(root), COPY + "atrio_guard.py", [], True)
+    config = root / ".claude" / "atrio.json"
+    agents = json.loads(config.read_text("utf-8"))["sub_agents"] if config.exists() else {}
+    check._agents_line(report, str(root), agents)
     try:
         ad.settings_with_hooks(str(root), {"PreToolUse": [check.settings_entry(COPY + "atrio_guard.py")]})
     except (ad.Stop, ValueError):
@@ -2021,6 +2025,10 @@ HOOKED = "---\nname: x\nhooks:\n  Stop: []\n---\nx\n"
     (".claude/agents/x.md", HOOKED), (".claude/agents/team/x.md", HOOKED), (".claude/agents/x.txt", HOOKED),
     (".claude/skills/x/SKILL.md", HOOKED), (".claude/skills/x/more.md", HOOKED),
     (".claude/skills/a/b/SKILL.md", HOOKED), (".claude/commands/x.md", HOOKED),
+    (".claude/commands/team/x.md", HOOKED), (".claude/commands/team/x.md", "---\nname: x\n---\nx\n"),
+    (".claude/commands/team/x.md", HOOKED.replace("\n---\nx", "\n--- \nx")),
+    (".claude/agents/x.md", "---\nname:\n  x\n---\n"),
+    (".claude/skills/x/SKILL.md", "---\nname:\n  x\n---\n"),
     (".claude/agents/x.md", HOOKED.replace("\nhooks:", "\nx: {hooks: 1}\ny:")),
     (".claude/agents/x.md", HOOKED.replace("\n---\nx", "\n--- \nx")), (".claude/agents/x.md", "hooks: none\n"),
     (".claude/agents/x.md", "---\nhooks:\n  PreToolUse:\n    - matcher: \"Bash\"\n      hooks:\n"
@@ -2039,6 +2047,43 @@ def test_own_says_that_arm_stops_exactly_where_it_does(bare, rel, text):
     put(bare, rel, text)
     found = in_the_way(own(bare))
     assert (": arm stops there" in found) == arm_stops(bare), found
+
+
+def test_two_pages_for_one_agent_are_in_the_way_and_none_is_not(bare):
+    plain = "---\nname: %s\n---\nx\n"
+    put(bare, ".claude/atrio.json", json.dumps({"sub_agents": {"x": {}}}))
+    put(bare, ".claude/agents/x.md", plain % "x")
+    put(bare, ".claude/agents/team/y.md", plain % "y")
+    assert not arm_stops(bare) and "3. " not in in_the_way(own(bare))
+    put(bare, ".claude/agents/team/y.md", plain % "x")
+    both = "3. x: .claude/agents/team/y.md and .claude/agents/x.md: arm stops there"
+    assert arm_stops(bare) and both in in_the_way(own(bare))
+    for rel in (".claude/agents/x.md", ".claude/agents/team/y.md"):
+        (bare / rel).unlink()
+    assert not arm_stops(bare) and "3. " not in in_the_way(own(bare))
+
+
+@pytest.mark.parametrize("config", ["[1]", '"x"', "7", "true", '{"sub_agents": [1]}', '{"sub_agents": null}', "{"])
+def test_own_goes_on_where_the_config_is_no_object_or_names_no_agents(bare, config):
+    put(bare, ".claude/atrio.json", config)
+    put(bare, ".claude/agents/x.md", HOOKED)
+    found = in_the_way(own(bare))
+    assert "2. .claude/atrio.json: " in found and "3. a hook in .claude/agents/x.md" in found
+
+
+def test_a_command_with_a_roles_header_and_hook_is_in_the_way(bare):
+    """Only a role's skill is the place for the guard's own hook."""
+    hook = ad._unit("atrio_check").role_hooks(COPY + "atrio_guard.py", "x-tl")
+    put(bare, ".claude/commands/x-tl/x-tl.md", "---\nname: x-tl\ndescription: >\n  x\n%s\n---\nx\n" % hook)
+    assert arm_stops(bare) and "3. a hook in .claude/commands/x-tl/x-tl.md" in in_the_way(own(bare))
+
+
+@pytest.mark.parametrize("rel", [".claude/agents/team/x.md", ".claude/commands/x.md", ".claude/commands/team/x.md"])
+def test_a_hook_in_a_sub_folder_or_a_command_is_in_the_way(bare, rel):
+    put(bare, rel, HOOKED.replace("hooks:\n  Stop: []\n", ""))
+    assert not arm_stops(bare) and "3. " not in in_the_way(own(bare))
+    put(bare, rel, HOOKED)
+    assert arm_stops(bare) and "3. a hook in %s" % rel in in_the_way(own(bare))
 
 
 @pytest.mark.parametrize("more, named", [
@@ -2439,6 +2484,8 @@ def test_records_that_cannot_be_read_are_named_for_the_tickets_too(theirs):
 def test_a_page_whose_hooks_cannot_be_read_is_said_under_point_3(theirs):
     a_file(".claude/agents/latin.md", b"---\nhooks:\n\xe9\n---\n")(theirs)
     assert "3. .claude/agents/latin.md cannot be read" in in_the_way(own(theirs))
+    a_file(".claude/commands/team/latin.md", b"---\nhooks:\n\xe9\n---\n")(theirs)
+    assert "3. .claude/commands/team/latin.md cannot be read" in in_the_way(own(theirs))
 
 
 def test_what_own_cannot_read_it_says(theirs, monkeypatch):

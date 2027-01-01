@@ -1268,8 +1268,7 @@ def _hooks_unread(project):
         data = _read_json(path)
         if os.path.lexists(path) and not (isinstance(data, dict) and isinstance(data.get("hooks", {}), dict)):
             settings.append(rel)
-    pages = [rel for rel in _files(project, ".claude/skills", "*/SKILL.md")
-             + _files(project, ".claude/agents", "**/*.md") if _page_text(project, rel) is None]
+    pages = [rel for rel in _unit("atrio_check").header_pages(project) if _page_text(project, rel) is None]
     return settings, pages
 
 
@@ -1279,9 +1278,12 @@ def _stops_arm(project, hooks, unread):
     check, rel = _unit("atrio_check"), ".claude/settings.json"
     stop = ["hook %d, in %s" % (hook["number"], rel) for hook in hooks
             if hook["file"] == rel and hook["event"] == "PreToolUse" and hook["whose"] != "guard"]
-    roles_there = role_page_files(project)
-    for page in _files(project, ".claude/skills", "*/SKILL.md") + _files(project, ".claude/agents", "*"):
-        front = check._frontmatter(os.path.join(project, *page.split("/"))) or ""
+    roles_there = [page for page in role_page_files(project) if page.startswith(".claude/skills/")]
+    for page in check.header_pages(project):
+        front, unread_header = check._header(os.path.join(project, *page.split("/")))
+        front = front or ""
+        if unread_header and not page.startswith(".claude/agents/"):  # of an agent `agent_faults` says it
+            stop.append(check.UNREAD % page)
         if page in roles_there:  # of it the check passes over ATRIO's name and description, and `arm` adds its hooks
             role = page.split("/")[-2]
             named, rest = check._role_front(front, role)
@@ -1290,6 +1292,9 @@ def _stops_arm(project, hooks, unread):
                 front = front.replace(check.role_hooks(guard, role), "", 1)
         if check._has_hooks(front):
             stop.append("a hook in %s" % page)
+    config = _read_json(os.path.join(project, ".claude", "atrio.json"))
+    agents = config.get("sub_agents") if isinstance(config, dict) else None
+    stop += check.agent_faults(project, agents if isinstance(agents, dict) else {})[0]
     for name in _SETTINGS_FILES:
         data = _read_json(os.path.join(project, *name.split("/")))
         if isinstance(data, dict) and data.get("disableAllHooks") is True:

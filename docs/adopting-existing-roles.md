@@ -62,7 +62,9 @@ Four lists, from `atrio_adopt.py own`. It judges nothing.
      - an instruction file for which git has a `filter` or `working-tree-encoding` attribute set;
      - a submodule under `.claude/`, or under another path that your config holds for the CEO or for this window;
      - a `.claude/atrio.json` that the merge tool will not work with.
-  3. A `PreToolUse` hook of your own, a hook in a skill or an agent, or `disableAllHooks`. The guard cannot be armed.
+  3. A `PreToolUse` hook of your own, a hook in a skill, an agent or a command, in a sub-folder too, or
+     `disableAllHooks`; such a page whose frontmatter, or an agent's whose `name`, the check cannot read; two pages
+     for one of the agents that `.claude/atrio.json` names. The guard cannot be armed.
   4. A context gauge of your own, with its hooks in a settings file. Two must never run side by side. If its hooks
      stand in a page, it is not named here: look at the lines with `hooks:` in the first list, and at the pages named
      under point 3.

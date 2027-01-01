@@ -95,6 +95,7 @@ NOT_CHECKED = ("Not checked: that the harness runs any hook; that a role skill's
                "a hook; that any window is guarded; hooks from outside the project's tracked files (user or managed "
                "settings, personal skills, plugins, a --settings flag); branch protection; any platform but this one.")
 NOT_CANON = "a hook this check did not write: read it yourself"
+UNREAD = "%s cannot be read: save it as UTF-8, with plain `---` lines around its header"
 COPY_DIR = ".claude/atrio/tools"  # where /atrio puts the copy in an adopting project
 GUARD = "atrio_guard.py"
 UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py", "atrio_asks.py",
@@ -198,6 +199,19 @@ def _frontmatter(path):
     return parts[0][len("---\n"):] if text.startswith("---\n") and len(parts) == 2 else None
 
 
+def _header(path):
+    """(the page's header, or None; whether it has one that `_frontmatter` cannot read). Claude Code reads headers that
+    `_frontmatter` does not (docs/harness-facts.md), so the check names such a page and never calls it clean."""
+    front = _frontmatter(path)
+    if front is not None:
+        return front, False
+    try:
+        with open(path, "rb") as handle:
+            return None, bool(re.match(rb"(?ms)(?:\xef\xbb\xbf)?---[ \t]*\r?\n.*?^---[ \t]*\r?$", handle.read()))
+    except OSError:
+        return None, True
+
+
 def _role_front(front, role):
     """(the frontmatter's `name` and folded `description` are the canonical ones, the rest of it)."""
     lines = front.split("\n")
@@ -211,6 +225,55 @@ def _role_front(front, role):
 
 def _has_hooks(front):
     return bool(re.search("\\bhooks[\"']?\\s*:", front))  # also a quoted key: "hooks": or 'hooks':
+
+
+def header_pages(project):
+    """Each page whose header can bring a hook, from the project's root with /: the skills, and every .md below
+    `agents` and `commands`, since both are read with their sub-folders. The one list for this check and for what
+    /atrio says of a project (atrio_adopt.py)."""
+    place = os.path.join(project, ".claude")
+    skills = os.path.join(place, "skills")
+    found = [os.path.join(skills, name, "SKILL.md") for name in (os.listdir(skills) if os.path.isdir(skills) else [])]
+    seen = set()
+    for folder in ("agents", "commands"):
+        for top, folders, names in os.walk(os.path.join(place, folder), followlinks=True):
+            real = os.path.realpath(top)
+            if real in seen:  # a link that leads back into what was read
+                folders.clear()
+                continue
+            seen.add(real)
+            found += [os.path.join(top, name) for name in names if name.lower().endswith(".md")]
+    return sorted(os.path.relpath(path, project).replace(os.sep, "/") for path in found if os.path.isfile(path))
+
+
+_KEY = re.compile(r"""(?:(\w[\w-]*)|"(\w[\w-]*)"|'(\w[\w-]*)')[ \t]*:(?:[ \t]+(.*))?$""")
+_PLAIN = re.compile(r"""(?:"([^"\\]*)"|'([^']*)'|(\w.*?))[ \t]*(?:[ \t]#.*)?$""")
+
+
+def _name_of(front):
+    """(the `name` in a page's header, or None; whether the header is plain enough to say so). YAML has many ways to
+    write one name, so no list of them is kept here: each line at the left edge must be a plain key, a list item or a
+    comment, and `name` must stand there once at most, with its value on the same line."""
+    keys, names = [], []
+    for line in front.split("\n"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line[0] in " \t":  # it belongs to the key above it
+            if not keys or keys[-1] == "name":
+                return None, False
+            continue
+        if keys and re.match(r"-(?:[ \t]|$)", line):
+            continue
+        key = _KEY.match(line)
+        if not key:
+            return None, False
+        keys.append(key.group(1) or key.group(2) or key.group(3))
+        if keys[-1] == "name":
+            value = _PLAIN.match(key.group(4) or "")
+            if names or not value:
+                return None, False
+            names.append(next(text for text in value.groups() if text is not None))
+    return (names[0] if names else None), True
 
 
 def _find_agent(agents, marks, suffix=""):
@@ -298,23 +361,46 @@ def _hook_lines(rep, project, rel, roles, before):
             ok = named and rest == role_hooks(rel, role)
             rep.add_flag(".claude/skills/%s/SKILL.md with the canonical hook", ok, PRESENT, ABSENT,
                          "" if ok else NOT_CANON, names=(role,))
-    # a hook in any other skill or agent runs in a role window too, and can lock it
+    # a hook in any other skill, agent or command runs in a role window too, and can lock it
+    mine = {".claude/skills/%s/SKILL.md" % role for role in roles}
     others = []
-    for folder, pattern in (("skills", "*/SKILL.md"), ("agents", "*.md")):
-        base = os.path.join(claude, folder)
-        for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
-            path = os.path.join(base, name, "SKILL.md") if folder == "skills" else os.path.join(base, name)
-            if folder == "skills" and name in roles or not os.path.isfile(path):
-                continue
-            front = _frontmatter(path)
-            if front is not None and _has_hooks(front):
-                others.append("%s/%s" % (folder, name))
-    rep.add_flag("a hook in any other skill or agent under .claude/", not others, ABSENT, PRESENT,
+    for page in header_pages(project):
+        front, unread = _header(os.path.join(project, *page.split("/")))
+        if page not in mine and (unread or _has_hooks(front or "")):
+            others.append((UNREAD if unread else "%s") % page[len(".claude/"):].removesuffix("/SKILL.md"))
+    rep.add_flag("a hook in any other skill, agent or command under .claude/", not others, ABSENT, PRESENT,
                  "" if not others else NOT_CANON, extra=", ".join(others))
     disabled = [n for n in ("settings.json", "settings.local.json")
                 if (_read_json(os.path.join(claude, n)) or {}).get("disableAllHooks") is True]
     rep.add_flag("disableAllHooks in the project's settings files", not disabled, ABSENT, PRESENT,
                  extra=", ".join(disabled))
+
+
+def agent_faults(project, agents):
+    """(the pages that could stand in for one of `agents`, those of `agents` without a page that can be read). One page
+    of two with the same name is loaded, and nothing says which, so a second one could take the reader's place; and a
+    page whose name cannot be read may be that second one. A page without a header or a name is no agent."""
+    pages, faults = {}, []
+    for page in header_pages(project):
+        if page.startswith(".claude/agents/"):
+            front, unread = _header(os.path.join(project, *page.split("/")))
+            name, plain = _name_of(front or "")
+            if unread:
+                faults.append(UNREAD % page)
+            elif not plain:
+                faults.append("%s: its name cannot be read; write each key plainly at the left edge, and "
+                              "`name: <name>` once, on one line" % page)
+            elif name is not None:
+                pages.setdefault(name, []).append(page)
+    faults += ["%s: %s" % (name, " and ".join(pages[name])) for name in sorted(agents) if len(pages.get(name, [])) > 1]
+    return faults, [name for name in sorted(agents) if name not in pages]
+
+
+def _agents_line(rep, project, agents):
+    faults, without = agent_faults(project, agents)
+    said = faults + (["no page in this project for " + ", ".join(without)] if without else [])
+    rep.add_flag("a second page for an agent that .claude/atrio.json names", not faults, ABSENT, PRESENT,
+                 extra="; ".join(said))
 
 
 def _standard_line(rep, project, folder):
@@ -373,6 +459,7 @@ def check(project, scratch, before=False):
 
     # -- the probe: the guard script is run in a scratch folder, as a hook runs it
     agents = config.get("sub_agents") if config and isinstance(config.get("sub_agents"), dict) else {}
+    _agents_line(rep, project, agents)
     probed = config is not None and all(os.path.isfile(os.path.join(project, *folder.split("/"), n))
                                         for n in ("atrio_guard.py", "atrio_paths.py"))
     if probed:
