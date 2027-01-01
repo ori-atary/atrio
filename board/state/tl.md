@@ -3,14 +3,15 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 00:53 by the clock. Seat generation 6. One agent of mine runs: T-59's reader.
+Last event covered: 2027-01-02, 00:58 by the clock. Seat generation 6. Two agents of mine run, both readers of T-59; no new one is started before the hand-over.
 
 ## In work
 - **T-65 is done** (`main` b0c51075, green on all three systems).
-- **T-59 is in work; its refined text is built** (the CEO, `board/decisions/asks/CEO-87.md`; the ticket's last parts). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 9e8b12882d54f5e72d72cbdc3ba73143dc51408a, pushed. Its reader a56cd1817a12a5fc4 said FAIL at 4b7d82d8 (one must-fix, recorded; in a public project a later answer would have gone into public files); mended, and the CTO has read the mend and wants no further change. **Now:** the same reader checks the mend (since 00:52; no test between 01:30 and 05:00), and GitHub's full run 53212158830. The Architect had nothing against 4b7d82d8. **Next, in this order:**
-  1. Record the reading, commit and push it; the head to the CTO. Mends, if any, in one round.
-  2. After 05:00 the live try: `<scratch>/t59-live2/RUN.md` holds the calls, the prompts and what to look for; at the last head only.
-  3. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO how CEO-87 is recorded for it). Of T-59 and T-38, the one that is ready first goes in first.
+- **T-59 is in work, risky since 00:55** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 2e3cd767c7e68dc243d95b07a374518408bf0a72, pushed. In a public project a later answer of the CEO could go into public files: found twice by the first reader (4b7d82d8, 9e8b1288, both recorded), now mended by another way. **Now, since 00:58:** the first reader a56cd1817a12a5fc4 checks that mend (round 1); the second, a80103061efece9f6 (the other model, round 2), reads the whole; GitHub's full run 53212807113; the Architect looks at the new lines. No test on this PC between 01:30 and 05:00. **Next, in this order:**
+  1. Record each verdict (`tools/record_review.py <id>`) before a word to the reader, commit, push. A fault of the same kind once more: mend NOTHING, it goes to the CTO. Anything else: one round of mends, then each checks until it has passed once.
+  2. The passed head to the CTO. After 05:00 the live try at the last head: `<scratch>/t59-live2/RUN.md` holds the calls, prompts and what to look for (five cases).
+  3. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO). Of T-59 and T-38, the one that is ready first goes in first.
+  4. Into the result: the accepted limit (a spoken answer written into a public file by hand), what each reader alone found, two heads read before the refinement, and that SKILL.md's section 4, step 6 is in T-63.
 - The older worktrees in `git worktree list` belong to the old work below. After T-59: T-51, by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70** (`main` f13572b9): a branch that has the new `main` runs on Linux alone at a push, all three systems only with `[all systems]` in the last commit's message; older branches, T-59 too, run in full.
 - `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
