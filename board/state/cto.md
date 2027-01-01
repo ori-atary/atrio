@@ -2,7 +2,7 @@
 
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-02, 01:12. **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** No decision waits.
+Last event covered: 2027-01-02, 01:21. **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** No decision waits.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -12,8 +12,8 @@ Last event covered: 2027-01-02, 01:12. **The CEO said "Ship it" to "Start lean"*
 2. **Merges, one after the other** (the merging seat says from when nobody pushes). When one is in: look at `main`, accept, tell the CEO what and why. **Never `git pull` in the main checkout:** `git fetch origin main`, `git merge origin/main`, a look at what goes out, then the push.
    - **T-70** stays `built` until three merges by GitHub's road have shown its key result 1 (18 minutes; the first took 25): I look at each (item 271). Its window may close, told at 00:50.
    - **T-59** ("Atrio TL 1st"): both readers passed 1aeee0bd, and the go for `SKILL.md` is recorded from CEO-87 (`2027-01-02-go-t-59-*`), on the condition that the live try holds. Left: the green run, the live try after 05:00 (five cases), the merge. Nothing in it is changed any more. Then `docs/adopting.md` goes back into T-38's `area`.
-   - **T-38** ("Atrio TL 2nd"): a blind comparison found six serious faults in ours, one in the plain version. All eight mends hold; one of them made a new, narrow fault, so f9058b81 was the second failed round. Another way since 01:08: the program takes the installer's rule for its links, held by a test. **The last round:** a must-fix after it, and points 1 and 2 leave the task, or it is not merged; I decide. `docs/adopting.md` is out of its `area` on purpose, and its branch writes it all the same.
-   - **Of T-38 and T-59 the one that is ready first goes in first;** the other takes its state. **T-78** is written (0c84916b), then its readers. After them T-79, T-83, T-84 (private, design accepted, before T-53 and the signing run), T-71, T-80.
+   - **T-38** ("Atrio TL 2nd"): both readers passed 8f591312; it merges after 05:00, first of all. A blind comparison had found six serious faults in ours, one in the plain version (for T-55); five of them are mended, the sixth is T-84. Known limit: item 281. `docs/adopting.md` is out of its `area` on purpose.
+   - **The order after 05:00:** T-38 merges at GitHub while T-59's live try has the PC; then T-59; then **T-78** (both readers passed e9035dc9). After them T-79, T-83, T-84 (private, design accepted, before T-53 and the signing run), T-71, T-80.
 3. **Item 245 is done,** both times; the links lead to the fixed copy at 525b0f0c. In the two sub-projects `/atrio` is not typed: their step is not built. The way back: that copy's `install.py --release v2.6`.
 4. **On this PC:** T-65 is in and accepted, green on all three systems (00:38). Quiet from 01:35. **After 05:00:** T-59's live try; the plain sessions of T-42 and T-58, one after the other, nothing beside them ("Atrio TL 1st").
 5. **For T-67, cause open:** `tools/test_check_parts.py` took 19 and 22 s at 23:35 after the restart, nothing beside it; 10 s on the morning of 1 January. **The CEO wants the lean run's result shown when it is done.**
@@ -22,7 +22,7 @@ Last event covered: 2027-01-02, 01:12. **The CEO said "Ship it" to "Start lean"*
 8. **The next `/atrio` window** needs: T-71's words (only with its program), T-51's, items 234, 246, 253 to 255, 257, 263, 266, T-80's check. Draft: private `team-engine/architect-scripts/words_next.md`. T-76 (private, small) comes after T-71.
 9. **At each acceptance I write two things into the ticket,** under `## Acceptance`: a paragraph "**What was built, and why.**", and a line "- **The CEO** was told ..., no answer asked", or their answer. The task window shows both first. **The week of real use runs:** tell what was built and why, with a picture from daily life, and **ask nothing** (the CEO, 14:04). At its end one page with a line for each task (T-55).
 10. **The plan's week:** 40% on 1 January, 21:40, until 6 January, 17:00. The bench Team Lead can read it. Warn at 75% and 90%.
-11. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone), T-22 (false alarms). Next number on the list of finds: 281.
+11. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone), T-22 (false alarms). Next number on the list of finds: 282.
 
 ## Waiting for
 - **The CEO:** CEO-53 is answered, A (private): two steps by their own hand are left, in that order; never open the file; on their word that the first is done I may offer to do the second; one setting of their account (private notes); by hand, when they like, on the work drive: `atrio-live`, `atrio-pairs`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1`, `reader-2` (the last three not told yet), and `atrio-t65` at its root; `T-42` and `T-58` stay.
