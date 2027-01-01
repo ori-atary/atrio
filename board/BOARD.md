@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2027-01-01 21:46 local.
+Refreshed: 2027-01-01 22:40 local.
 
 ## Decisions waiting
 
