@@ -1486,8 +1486,8 @@ def test_drift_says_the_kind_before_it_fails_for_a_missing_copy_and_keeps_its_ex
     before = snapshot(bare)
     assert ad.main(["drift", "--project", str(bare)]) == 1
     lines = capsys.readouterr().out.splitlines()
-    assert lines[0].startswith("this project: ") and lines[1].startswith("this machine: ")
-    assert lines[3:] == ["FAIL  .claude/atrio/tools/upstream.json: absent or unreadable"]
+    assert lines[1] == "" and lines[2].startswith("this project: ") and lines[3].startswith("this machine: ")
+    assert lines[4:] == ["FAIL  .claude/atrio/tools/upstream.json: absent or unreadable"]
     assert snapshot(bare) == before
     ad.copy(str(bare), out=quiet)
     assert ad.main(["drift", "--project", str(bare)]) == 0
@@ -2518,7 +2518,7 @@ def test_drift_fails_on_a_record_that_lists_no_files(ruled, record):
     put(ruled, RECORD_FILE, json.dumps(record))
     out = []
     assert not ad.drift(str(ruled), out=out.append)
-    assert out[3:] == ["FAIL  %s: absent or unreadable" % RECORD_FILE]
+    assert out[4:] == ["FAIL  %s: absent or unreadable" % RECORD_FILE]
 
 
 def test_drift_holds_a_file_that_the_record_does_not_name_against_it(ruled):
