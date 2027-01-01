@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 16:38. T-66 waits for GitHub's check; T-64 and T-72 are in their one round of mends; T-77 is cut (a task that waits and is being read says so), before T-74. Another project's paid run plays until about 18:15: no restart before its CTO and T-61 are through.
+Last event covered: 2027-01-01, 16:39. T-66 waits for GitHub's check; T-64 and T-72 are in their one round of mends; T-77 is cut and its design accepted (a task that waits and is being read says so), before T-74. Another project's paid run plays until about 18:15: no restart before its CTO and T-61 are through.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
