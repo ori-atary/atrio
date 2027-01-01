@@ -5,14 +5,11 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**TE-4, the task window in VS Code.** The cut fits. **T-72's design is written and sent** to the CTO and to "Atrio TL 2nd" on 2027-01-01: `docs/consults/T-72.md`, on disk, **not committed yet**. It doesn't touch `merge.py`, so it need not wait for T-68. After it and T-68 are in: my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record, and the row in `docs/INDEX.md`. T-73 and T-74 are the extension's.
+**TE-4, the task window in VS Code.** T-72's design is accepted and on `main` (`00f585c1`), the form of the data settled with the VS Code Team Lead; "Atrio TL 2nd" builds it. After it and T-68 are in: my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record, and the row in `docs/INDEX.md`.
 
-**0. No push of docs until the CTO says that T-60 is in.** This file alone may go.
+**0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line.
 
-**1. Then, in one commit of docs:**
-- `docs/consults/T-72.md` with its row in `docs/INDEX.md`; there the rows of T-58 (in, `10a908a0`), T-60 and `T-51-T-52-words`, which are stale.
-- `docs/consults/T-51-T-52-words.md`, line 3, "Nothing of it is in force". Held against `6d0e6e81` by a program: **all of it is in force** in our own pages, T-52, T-59, T-60 and CEO-76; five items stand as a later item of the same page changed them. The templates come with T-60's merge. T-51's words are not on that page and not in force.
-- `docs/harness-facts.md`, a row: a sub-agent's transcript is there and grows while it works, and its turn ends while it waits for its own background command (2.1.354, seen 2027-01-01 on two readers of T-66 and on the readers of T-42 and T-58).
+**1. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md` hold the six points of T-60's readers (item 254), item 253 (no more "is it what you meant?") and `--on` of T-72 (only once T-72 is in: `--with-t72`). Tried in a copy, 95 tests green. T-71's own words are missing until its design is there; then one public page for all, as `docs/consults/T-51-T-52-words.md` was.
 
 **2. T-66, `/atrio` by the CEO's two questions.** I read the finished page at `1a07a7f6`: it fits, with three sentences to change ("other files" can't say which is newer; no "nothing to update"; "probably" from another computer). "Atrio TL 1st" has that and need not ask me again. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`.
 
@@ -20,13 +17,13 @@ No agent and no command of mine runs.
 
 **4. T-68, a merge with a project's own test command:** design accepted, `docs/consults/T-68.md`, after T-62, before T-53. When it is in, A24's point 1 in `docs/architect-findings.md` and `INDEX` get a line.
 
-**5. T-71, the smallest tasks with one reader and no design:** new, 2 x 1, risky, after T-60 and T-68. It touches what the merge tool asks for, so a design of mine is likely to be asked. Read only its head so far.
+**5. T-71, the smallest tasks with one reader and no design:** 2 x 1, risky, after T-68. It touches what the merge tool asks for, so a design of mine is likely to be asked. Ticket read.
 
 **6. Private tasks:** T-62 is built (`a0f9cc89`), held by me against its design and against T-50 as it went in: it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
 **7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`: `check`, `page`, `apply`) for the CEO's next window, now with those of T-71. T-64 waits for a plain session that has really run. Private `plain/`: start sheets, tasks, `compare.md`, and `plain_trial.py`.
 
-**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58. Due after ten, and before the release. The last one: A24.
+**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60. Due after ten, and before the release. The last one: A24.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header). Only the second one's merges count.
