@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 10:26. T-67 is on `main` and accepted but for one proof; T-42's merge runs, its live try found no fault; both readers read T-60 since 10:07.
+Last event covered: 2027-01-01, 10:28. T-67 is on `main` and accepted but for one proof; T-42's merge runs, its live try found no fault; both readers read T-60 since 10:07.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -15,7 +15,7 @@ Last event covered: 2027-01-01, 10:26. T-67 is on `main` and accepted but for on
    - **The same page has a second, private part** (the CEO, about 10:15): private `night-brief-2027-01-01/ask.md`. Two helpers of mine read for it since 10:15 and answer in this window; their answers go into that folder first. For part one: T-67 took 1 h 51 from `take` to `main`, 15 minutes of it building.
 2. **T-60, first of all,** with "Atrio TL 3rd" (this task only, then its window closes). All answers are in the ticket; the four proposals: `2027-01-01-yes-four-of-five-against-waiting.md`. Next: both readers; the patch for our pages is tried and held against the Architect's page (`docs/consults/T-51-T-52-words.md`, pushed in 3d693709). **Then I open the CEO's `/atrio` window:** I tell the other two to hold their merges; the CEO says yes to the finished words; the window commits; T-60 merges within minutes.
    - *Also in that window:* items 234 (sub-projects' pages, private `team-engine/sub-project-pages-210.md`) and 236 (two files onto `risky`), the deletion of `merged.tar` (CEO-6; all 734 files are in git; the guard refused it to me).
-3. **Then T-61, the same day,** then the large private test, which has the CEO's yes if T-61 reaches its goal. Private `swe-marathon/plan-notes.md`, last parts: nothing bought, nothing public. **The bench TL waits for my line with the commit that holds the new words,** and for a free PC.
+3. **Then T-61, the same day,** then the large private test, which has the CEO's yes if T-61 reaches its goal. Private `swe-marathon/plan-notes.md`, last parts: nothing bought, nothing public. **Both are ready; the bench TL waits only for my line with the commit that holds the new words,** and for a free PC (T-50's merge would take it: not both at once).
 4. **T-42** with "ATRIO team lead task runner": the CEO's go is there, the live try is done without a fault (it shows T-41's key result 1 too), **the merge runs since 10:14.** When it is in: accept it, then T-41; the submodule setting has no test of its own; small ends are item 242; then the two questions to the CEO. After it T-66 (the CEO's decision tree, design agreed, takes T-63 in if T-38 is on `main`), T-65, T-59.
 5. **T-67 is on `main`** (f6986684), `built`: key result 2 is awaited from T-50's merge (private, passed at cb876658), which "Atrio TL 2nd" runs after T-42's and T-60's. Then T-57, T-58 (with a plain session), T-62, T-38, T-64. The CEO's two answers on T-67: yes and yes.
 6. **Too many risky tasks?** Counted (24 of 35 finished ones): private `night-brief-2027-01-01/risky-count.md`, with my proposal. Asked of the CEO: in this window three entries off the list `risky` and two on; after it, as a small task, one reader and no design for 1 x 1. On the yes: the exact lines for the window, and a ticket.
