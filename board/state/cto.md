@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 09:40. CEO-77 and CEO-78 are answered, both A. The CEO brings their first project over by themselves. T-42: one last small mend, as I decided in the ticket.
+Last event covered: 2027-01-01, 09:23. CEO-77 and CEO-78 are answered, both A. The CEO brings their first project over by themselves. T-42: one last small mend, as I decided in the ticket.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
