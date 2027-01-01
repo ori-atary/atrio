@@ -293,17 +293,23 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
    hold secrets, and only the CEO deletes it.
 3. **The one page,** as in section 3, with `own` for the project: each entry, goes or stays, with your recommendation;
    each file that changes; what of the old pages gets a place; the launch lines. A role page always goes. Each hook
-   line goes only on the CEO's word. A page with `hooks:`, or a hook that may be a gauge, is opened with the CEO: name
-   the file and the place, and read the entry yourself only when the CEO says so, since what you read stays in your
-   transcript. A gauge reads how full a window is, tells a role to hand over, or holds a compaction up. It goes, or the
-   CEO finds it no gauge. Write each answer into `move.json`: `goes`, `stays`, or `stays, no gauge`.
+   line goes only on the CEO's word. A page with `hooks:`, and **every hook that is not ATRIO's**, is opened with the
+   CEO before it may stay, whatever its name: name the file and the place, and read the entry yourself only when the CEO
+   says so, since what you read stays in your transcript. A gauge reads how full a window is, tells a role to hand over,
+   or holds a compaction up. It goes, or the CEO finds it no gauge. Write each answer into `move.json`: `goes`, `stays`,
+   or `stays, no gauge`.
+   A settings file that git does not hold and will hold from now on has an entry too. The CEO looks through the file in
+   the copy before the commit, and a secret moves to `.claude/settings.local.json`. Then: `looked through, no secret`.
 4. **In the copy, on the yes:**
    - Take out the old role pages and each hook line that goes, and a `.claude/atrio.json` or `.claude/roleopt.json`
      from before: `roles` never changes one that is there, and `board` stops on the old words. What was the project's
      own in them goes into the values, or by hand into the new files.
    - Sort what was the project's own: rules of safety and tests to `docs/trust.md` and the profile, borders to
      `docs/architecture.md`, a few lines to `this_project`. The rest stays in the saved page and in git.
-   - Where git ignores role pages, narrow the ignore rule: from now on git holds them.
+   - Where git ignores role pages or a settings file, narrow the ignore rule: from now on git holds them. Afterwards
+     `git check-ignore -q .claude/settings.local.json` must still hold in the copy, and git must hold
+     `.claude/settings.json`. A page or file that stays and that git ignored keeps an ignore line or goes into the
+     commit.
    - `board` in the values names a folder that is **not there yet**. The old board stays as it is, as history: add it
      to the values' `paths.docs`. Open work that the CEO names becomes tickets.
    - A `BOARD.md` at the project's root stays the CEO's page, and its missing headings are added on the CEO's word, as
