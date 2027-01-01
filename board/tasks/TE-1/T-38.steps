@@ -1,1 +1,2 @@
 {"at": "2027-01-01T19:47:29Z", "what": "begun", "seat": "tl-second"}
+{"at": "2027-01-01T20:01:15Z", "what": "waits", "seat": "tl-second", "for": "its plain session, and the merge of T-68", "on": "T-68"}
