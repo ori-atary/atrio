@@ -15,6 +15,7 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 
 ## 2. Mergeable: the reader's second stage
 - **In doubt the guard and the merge tool refuse; the gauge lets go and says so once.** *`gate_fault`.*
+- **What a check holds the tests against never comes through the code under test.** *T-67: the list of all tests went through the branch's own plugin.*
 - **A broken setting refuses.** It is never read as the default. *`merge_settings`.*
 - **A new setting that is absent changes nothing.** *`records_place`.*
 - **Of a project's settings and page headers a program shows the name and the place, never the value.** Which word is harmless can't be told. *T-41: guessed four times, wrong each time.*
