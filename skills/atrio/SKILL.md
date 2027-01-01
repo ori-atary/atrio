@@ -2,12 +2,12 @@
 name: atrio
 description: >
   The CEO's own command for the trio. Type it yourself in a window of the project; it is set so the model does not
-  start it (`disable-model-invocation`). It sets up a CTO, an Architect and a Team Lead in a project that has no roles
-  yet: it asks only what the repository cannot say, shows one page that names every file before it writes, lets
-  programs write the pages, and arms the guard only after its check passes. It brings a project with roles of its own
-  over to 2.10. In a project that it set up it takes a
-  newer release or opens a further Team Lead. In any project with roles it makes a change that the CEO names to the
-  rules' own files. Close the window when it is done.
+  start it (`disable-model-invocation`). It first says whether ATRIO is there and as new as this machine's. It sets up
+  a CTO, an Architect and a Team Lead in a project that has no roles yet: it asks only what the repository cannot say,
+  shows one page that names every file before it writes, lets programs write the pages, and arms the guard only after
+  its check passes. It brings a project with roles of its own over to 2.10. In a project that it set up it takes a
+  newer release, puts a lost piece back or opens a further Team Lead. In any project with roles it makes a change that
+  the CEO names to the rules' own files. Close the window when it is done.
 disable-model-invocation: true
 ---
 
@@ -36,35 +36,62 @@ line: "Use no connector (MCP) tool and send no message. Your final answer is you
   ends when the window closes. Sub-agents read and draft; this window writes every file.
 
 ## 1. Before anything is written
-In this order. Each step only reads, but for the last.
+In this order. Up to step 5 nothing is written, but for a piece that is put back (step 1).
 
 **1. Where does the project stand? What did the CEO come for?** First run `"<PY>" -I "<skill>/atrio_adopt.py" drift
 --project <the project>`, then the same command with `own` in the place of `drift`. Both only read. `own` gives names,
 places and numbers of lines, never a value and never a line of a page: open the file at those lines and show the CEO
-what matters, but of a value that may be a secret, name only the place. The first three lines of `drift` give the
-project's kind, the words this machine has, and what that kind is told; where the project has no copy of the tools, its
-`FAIL` line is no fault here. Say the kind in your first sentence to the CEO. In a folder without git, skip both
-commands: it has no trio, unless you find a role there by looking (below, "Without a trio").
-Then ask what they came for, unless they have said it. A change that they name to a rule's own file, or a page to
-follow: section 8 alone, in any project that has roles, with `roles.json` or without, and nothing else of this page.
-Else go by the kind:
-- **On 2.10** (`"words": "2.10"` in `.claude/roleopt.json` is one of its marks): this command set it up. Do
-  what the CEO came for: section 6 or 7. Did a setup break off before arming, run section 4 again: a step that has
-  run says `unchanged` or `kept`. Did it break off after arming (the guard's hook is in `.claude/settings.json`, and
-  the setup is not committed or not pushed), run
-  `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`: on exit 0 go on at section 4, step 9, where the list of section
-  3 stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
-- **Without a trio:** this command sets it up. A role can have another name, so look for one: a skill under
-  `.claude/skills/` that acts as a CTO, orchestrator, architect or team lead; `.claude/roleopt.json`; a context gauge of
-  its own in a settings file. With one of these and no `.claude/atrio/roles.json`, the project has roles already, and
-  this command does not move them: say so, name what you found, and stop. Nothing is written. Else go on: a setup that
-  broke off before `roles` is of this kind too, and section 4 runs again. Show what `own` lists under "what stands in
-  the way of a move". What stands under its point 2 would stop every merge: put its mend on the page of section 3, so
-  that it is made on the CEO's yes and committed with the setup.
-- **With roles of its own:** section 9. It alone says what happens with this kind.
-- **On old ATRIO words, or a mix:** this command does not move it. Say why, with `drift`'s third
-  line and, for a mix, what its first line names. Show what `own` lists under "what stands in the way of a move". Then
-  end there. Nothing is written. (Section 7 alone may still be asked for.)
+what matters, but of a value that may be a secret, name only the place. Where the project has no copy of the tools, the
+`FAIL` line of `drift` is no fault here. In a folder without git both only say `no git project found`: look for a team
+and for ways of working yourself, and say where it stands in the same plain words.
+
+**Say the first answer:** the lines of `drift` before its blank line (those after it are for you), in the CEO's
+language, with nothing before them and no inner word added: no kind, no name of a program or a file, no task number.
+Never "up to date": nothing here looks at the internet. Then wait. Two additions only:
+- **Ways of working only, or nothing:** first read the names and descriptions of the skills, commands and agents that
+  `own` lists. A role can have another name: one that acts as a CTO, orchestrator, architect or team lead; or
+  `.claude/roleopt.json`; or a context gauge of its own in a settings file. With one of these and no
+  `.claude/atrio/roles.json`, the project has roles already, and this command does not move them. Say that instead:
+  it has a team of its own, who is in it, and that bringing such a team over is not built yet. Nothing is offered.
+  Nothing is written.
+- **A team of its own,** and `own` lists something under "what stands in the way of a move": one sentence, how many
+  things must be put right first. What they are comes after the CEO's yes.
+
+**Then go on.** What the CEO typed behind the command, or asks for now, goes first. A change that they name to a rule's
+own file, or a page to follow: section 8 alone, in any project that has roles, with `roles.json` or without, and
+nothing else of this page. A further Team Lead: section 7. Else go by the answer:
+- **older:** what is new, in at most three points, from the sections of `<skill>/RELEASE.md` newer than the version
+  in `.claude/atrio/tools/upstream.json`; then section 6.
+- **the same number, other files:** which files differ (`drift` names them); then section 6.
+- **a team of its own:** section 9. It alone says what happens with it.
+- **ways of working only, or nothing:** sections 2 to 5. Show what `own` lists under "what stands in the way of a
+  move". What stands under its point 2 would stop every merge: put its mend on the page of section 3, so that it is
+  made on the CEO's yes and committed with the setup.
+- **an old ATRIO, alone or beside roles of its own:** nothing is offered and nothing written. End there.
+- **newer here:** say how the machine is renewed: `git pull --tags` in the ATRIO clone and its installer again, or the
+  plugin's own update where it is a plugin; then `/atrio` in a new window.
+- **a piece missing or damaged:** below.
+
+**A setup that broke off** (`"words": "2.10"` in `.claude/roleopt.json` is one mark of this command's setup) may be
+told that a piece is missing. Did it break off before arming, run section 4 again: a step that has run says `unchanged`
+or `kept`. Did it break off after arming (the guard's hook is in `.claude/settings.json`, and the setup is not committed
+or not pushed), run `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`: on exit 0 go on at section 4, step 9, where the
+list of section 3 stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
+
+**Putting a piece back.** The list of section 3 says where each lies. A damaged file that is still there is put aside
+first, on the CEO's yes.
+- **Git first:** find the last commit that held the piece whole (`git log -- <path>`). Did a commit take it out or
+  change it on purpose, show the CEO that. Then, on the yes, `git restore --source=<commit> -- <path>`. While git holds
+  the old board, never write one from the templates: it would be empty.
+- **Git never held it, and the guard is not armed:** `copy`, `roles` and `board` of `atrio_adopt.py`, in that order,
+  write what is gone and keep what is there; what is damaged they do not replace. The answers of the setup
+  (`.claude/atrio/roles.json`) no program writes anew: section 4, step 2, with the CEO.
+- **Git never held it, and the guard is armed:** only `copy`, for the programs and the rules. `roles` stops there, so
+  say of the rest that putting it back is not built.
+- **Git does not hold it, and the project's recorded release is older than the machine's:** this is the update of
+  section 6 instead.
+- **Afterwards** `drift` names no piece any more, and where the guard is armed `atrio_check.py` exits 0. Commit and
+  push as section 4, step 9.
 
 **2. Does the project's branch take a push?** Ask: "Can a commit be pushed straight to `<branch>`, or does it take
 pull requests only?" The merge tool pushes. Where it takes pull requests only, the roles work on a branch of their own
@@ -226,7 +253,8 @@ all in one permission mode, and say: talk to your CTO. Tell them to close this w
 
 ## 6. A newer release, in a project this command set up
 A release on the machine changes no project; the CEO chooses it here. Show what `"<PY>" -I "<skill>/atrio_adopt.py"
-drift` says and each section of `<skill>/RELEASE.md` newer than the version in `.claude/atrio/tools/upstream.json`.
+drift` says of the project's files, and each section of `<skill>/RELEASE.md` newer than the version in
+`.claude/atrio/tools/upstream.json`.
 Make a page as in section 3 that also names each line of the CEO's own that would go: in the role and agent pages
 (section 8), and in the standard. A standard that is the project's own (`drift` says since when) stays where the release
 changed no word of the rules. Where it changed one, or where `drift` says `FAIL` because nobody ran `keep` after a
@@ -290,7 +318,10 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
    .claude/settings.local.json` fails in the project, its line in `.gitignore` comes before the variable, committed on
    the CEO's yes. Where git holds that file, the line alone does not help: `git rm --cached .claude/settings.local.json`
    (the file stays on the disk) goes into the same commit, before the variable is written. Tell the CEO with it that
-   colleagues lose their copy of the file with their next pull, so they keep theirs aside first. A gauge in the CEO's
+   colleagues lose their copy of the file with their next pull, so they keep theirs aside first. Tell the CEO
+   beforehand, too, that switching to a branch that still holds the old file overwrites the new one without a word, and
+   on the way back it is gone, the gauge's lines with it; the copy lies as `new-settings.local.json` in the move's
+   folder. A project that takes pull requests only meets this until its main branch has the move. A gauge in the CEO's
    own user settings acts in every project and no program here sees it: look there for one by name, and ask.
 2. **`"<PY>" -I "<skill>/atrio_bring.py" start --branch <branch> --project <the project>`.** It saves what git does not
    hold, makes the copy and lists one entry for each old page and hook line. Say where the saved folder is: it may
