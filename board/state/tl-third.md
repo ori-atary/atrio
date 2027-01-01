@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 23:45, after the restart. T-70's three trials meet the condition; its branch is pushed and has a run of its own at GitHub (53203581430, small by the new rule). It is ready to merge and waits for T-65's private merge on this PC (until about 00:30). No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-02, 00:15. T-65 is in (b0c51075). **T-70 merges since 00:13** (`issue/candidate-T-70`), beside a run of `main` and one of T-59. After it: one line to both Team Leads, the CTO and the Architect (docs are theirs then). No agent of this seat runs. Seat generation 1.
 
 ## In work
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my only task; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`, **head 1616cb2efc5b3bb80be9a380894498b7dfd8bdba, pushed**.
@@ -20,7 +20,7 @@ Last event covered: 2027-01-01, 23:45, after the restart. T-70's three trials me
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. If "ATRIO bench team leader" writes "hold", nobody begins a merge or a test until "free". Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
-- "Atrio TL 1st": T-65 has ended. Then T-70 merges (point 5), if it can start by about 00:50; else after 05:00.
+- The merge tool: T-70. After a compaction ask it by the same command; never assume that it went through. Not landed by 01:30: nothing on this PC until about 05:00.
 
 ## Decided, and where
 - T-70's design and its order: `docs/consults/T-70.md`. The CEO's yes that this seat builds it: in the ticket, under "Design".
