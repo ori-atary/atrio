@@ -49,6 +49,9 @@ project and `tools/` here, where it equals the hooks armed today:
   `name:`. Of two pages with one name only one is loaded, and nothing says which; the line names both.
 - `disableAllHooks` is not true in `.claude/settings.json` or `.claude/settings.local.json`.
 
+**A limit of the two lines on pages:** a `.claude/` folder deeper in the project is not looked at, and neither are the
+user's own agents and skills.
+
 A hook that differs is reported as "a hook this check did not write: read it yourself", never as broken. The merge
 tool reads hooks for its own job (finding the guard in a branch's settings); a test holds that its reader finds the
 guard and its entry in the canonical commands.
@@ -214,9 +217,6 @@ the cut takes warnings before faults. The closing line is `ok    board records: 
 stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback.
 
 It reads no brief and no lane file: since 2.10 a task has a ticket (`docs/tasks.md`).
-
-**A limit of the two lines on pages:** a `.claude/` folder deeper in the project is not looked at, and neither are the
-user's own agents and skills.
 
 **Named limits.**
 - A page's time means something only in the zone of the machine that wrote it. A check run on a machine in another
