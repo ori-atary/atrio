@@ -3,27 +3,29 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 14:12. T-66: the first reader says FAIL with six must-fixes (recorded), the second still reads. T-60 merges at GitHub. Seat generation 6.
+Last event covered: 2027-01-01, 14:40. T-66: both readers said FAIL, the program's mends are in, the page's are not. T-60 is on `main` (05ff0755). No agent runs. Seat generation 6.
 
 ## In work
-- **T-66, at step 5:** worktree `.worktrees/T-66`, branch `issue/T-66`, head **317aea24**, clean, not pushed. Ticket and design: `docs/consults/T-66.md`. The Architect has passed the page.
-  - First reader `a88700ff609eb3372`: FAIL, `board/reviews/issue-T-66-317aea24-a88700ff.md`. Second reader `ad154f537a5c8d054` (`fable`) runs: record it, then mend everything in ONE round; nothing in the worktree before it has answered. Then each gets the new head and its own findings only.
-  - **My mends, thought out:** (1) old ATRIO: its roles read the rules from this machine, today's do not fit them, it needs its release again; no "nothing to do"; the mix with old pages too. (2) `how_new` catches `Stop` of `own_standard`. (3) `missing_pieces` judges only the pages that `roles.json` names; a "mix" that this command set up and that lacks nothing goes on to `how_new`; a machine without a readable number gets a sentence of its own. (4) Two pieces more: the guard's lines (in the pages and not in `settings.json`, or the other way round), and the profile. (5) "None of these is taken away or replaced", and the page's count of what must be put right holds for ways of working too. (6) The two tests. (7) Instruction files in every folder, as `_refused_files` finds them, and `.claude/rules/`. (8), (9): the page, by a worker.
-  - Tried: each missing piece (`<scratch>/t66_pieces.py`); the first answer of ten branches by two fresh helpers; the live try (`<private>/team-engine/live/T-66/`): the answer alone, then it waits, nothing changed, no secret shown; the older branch by a helper with the page.
-  - **Next, when T-60 is in:** the three test files whole after the last mend (`<scratch>/t66-all.sh`, one line to both others), `tools/premerge.py private`, push; the readers check; nothing changed after a PASS; the CEO's go for `skills/atrio/SKILL.md` through the CTO; merge `--on-github`.
-  - For the result: same number but other files is not called "older" (the Architect agrees). "As new as the one on this machine": T-38 is not on `main`, T-63 stays. For the list: section 6 runs `"$ATRIO_PY"` and nothing says what to do where it is not set. For the Architect: the line in `docs/consults/T-41.md` that the design asks for. The folder `atrio-live` holds `T-66` too, for the CEO to delete.
-- **A restart of the PC comes** (the CEO's yes), after T-60, half an hour's notice from the CTO: then nothing uncommitted, no agent, no merge.
+- **T-66, at step 5, in its one round of mends:** worktree `.worktrees/T-66`, branch `issue/T-66`, head **dcf6594a**, clean, not pushed, joins `main` without conflict. Ticket; design `docs/consults/T-66.md`; the Architect passed the page before the readings.
+  - **Readings at 317aea24, both FAIL, recorded:** first `a88700ff609eb3372` (`board/reviews/issue-T-66-317aea24-a88700ff.md`), second `ad154f537a5c8d054`, `fable` (`...-ad154f53.md`).
+  - **Mended in the program, the guide and the notes** (86ef6e05, dcf6594a): first reader 1 to 7, second 1 to 5, 7, 8, 9. `first_answer` goes by `project_kind`'s reason. New branches in `FIRST`: "machine", "unclear"; "on old ATRIO words" now ends "Shall I tell you how to go back to it?". New pieces: "guard", "profile". 89 picked tests green.
+  - **Next, 1: the page,** `skills/atrio/SKILL.md`, section 1, by a fresh narrow worker (or `ae45ea04ad303fd2b`, which wrote it): (a) old ATRIO: on a yes say how this machine goes back to the release that fits, as `RELEASE.md` says, nothing in the project; beside roles of its own: nothing offered, end; (b) "can't say yet": on a yes name the place from the line after the blank line, the CEO has it put right, then from the beginning; (c) "this machine's does not say its release": like "newer here"; (d) "how many things must be put right first" holds for ways of working too; (e) "Putting a piece back": the parent commit only where that commit did the damage, else the newest that is whole; the guard's lines and the profile come back from git only; (f) a setup broken off: before `roles` it is now told that pieces are missing, after the board and before arming "as new": look for the guard.
+  - **2:** the sentences of `<scratch>/t66-try/test_rows.py` once more by eye; one line to the Architect with the changed text on an old ATRIO, which was the design's. **3:** the page tests, `skills/atrio/test_atrio_adopt.py` alone (single files are allowed), `tools/premerge.py private`, push. **4:** both readers again, together, each with the new head and only its own findings; nothing changed after a PASS. **5:** the CEO's go for `skills/atrio/SKILL.md` through the CTO. **6:** one line to the third Team Lead (it holds back its live runs at GitHub), then merge `--on-github`.
+  - Tried: each missing piece (`<scratch>/t66_pieces.py`); ten first answers by two fresh helpers; the live try (`<private>/team-engine/live/T-66/`), right in all.
+  - For the result: what each reader found that the other did not (first: the lost guard, the own page called damaged, the stop signs in `CLAUDE.md`; second: a team with one damaged file, the setup broken off early). Same number, other files: not "older" (the Architect agrees). T-38 is not on `main`, so T-63 stays. For the list: section 6 runs `"$ATRIO_PY"` and nothing says what to do where it is not set; a project set up from `main` carries the number 2.8 and will be told the whole 2.10 note as new. For the Architect: the line in `docs/consults/T-41.md`. `atrio-live` holds `T-66` too.
+- **No whole test run on this PC until the CTO says that T-61 has ended** (it is timed); single test files are fine, the whole suite runs at GitHub.
+- **A restart of the PC comes,** half an hour's notice from the CTO: then nothing uncommitted, no agent, no merge.
 - **T-42 is built** and accepted. The folder `atrio-live` at the root of the work drive is for the CEO to delete (a safety check refused me).
 - **The order: T-66,** then T-65, T-59, T-51, by name and never by `next` (`board/tasks/TE-1/TE-1.md`, its last lines: read them first, the order moves).
-- **One at a time on this machine:** whole test runs, merges, live tests. **One line before each to both other Team Leads.** The third (`tl-third`) has T-60 and T-70. T-60 merges before everything. Reading and building go on beside them.
+- **One at a time on this machine:** merges, live tests, whole runs; **one line before each to both other Team Leads.** The third (`tl-third`) has T-70.
 - **The VS Code extension 0.9.0:** the restart ends this window's panel. The CTO gives the moment, only when nothing of mine runs.
-- **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-38 is kept as the readers passed it, its head in the ticket, before anything is mended because of the plain one. Each result begins with what was built and why, so that the CEO could tell someone else.
+- **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-38 is kept as the readers passed it, its head in the ticket. Each result begins with what was built and why, for the CEO to retell.
 - **No usage credits:** at the plan's limit stop at a commit and tell the CTO (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
 - **Small things beside a PASS** go to the CTO for the list. They are not mended after a PASS.
 - **Merges:** a task without a file of the CEO's I merge myself once its readers pass and the public check is green at the last head, with `--on-github`. To the CTO only for an open must-fix, a second failed round, a stop, or a file of the CEO's.
 - A push of `board/` alone needs no asking: `git status` first, and hold it while `.claude/atrio.json`, `.claude/skills/atrio-cto/SKILL.md`, `skills/atrio/STANDARD.md` or `skills/atrio/test_role_templates.py` shows as changed (the CEO's `/atrio` window).
 - T-17 waits for the CEO's one use on the phone. NOBODY begins T-13, T-14, T-15, T-16, T-19 (TE-1.md).
-- Old work, each needs a ticket and the CTO's word first: the old tests' list (`<private>/team-engine/larger-a-answer-2.md`); short piece 73 (`.worktrees/atrio-20261223-1-short73`); PR 11, 13, 14, 16; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
+- Old work, each needs a ticket and the CTO's word first: `<private>/team-engine/larger-a-answer-2.md`; short piece 73; PR 11, 13, 14, 16; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
 
 ## Waiting for
 - From the CTO: the moment of the restart. From the CEO, through the CTO: the go for Retro.
@@ -36,7 +38,6 @@ Last event covered: 2027-01-01, 14:12. T-66: the first reader says FAIL with six
 
 ## Known and written nowhere
 - **How the tests run here:** with `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1` and `ATRIO_PUBLIC_CHECK=1`, in parts: `-p tools.check_parts --part <i>/12` behind the profile's command, in the background, 14 to 32 minutes. Parts of one file side by side: `<scratch>/t42-probe/all.sh` shows how. Another project's tests are never ended.
-- Older worktrees and branches stay (`board/tasks/single/T-21.md`, `T-37.md`).
 - `tools/atrio_tasks.py` runs from a worktree with `--project <main checkout>` behind the command.
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither names nor numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
 - **Outside the repository, keep and never publish:** `<scratch>/step0` (UNTOUCHED), `<scratch>/atrio-t8-live-20261226` and `-run2`, `atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`.
@@ -47,17 +48,12 @@ Last event covered: 2027-01-01, 14:12. T-66: the first reader says FAIL with six
 - A reader's small finding can hide a large one: the message about a deleted branch led to a `back` that did nothing after a squashed pull request (T-42). When a message sends someone somewhere, go there and try it.
 - No command of a worker or reader takes longer than about four minutes. Tests in parts, at most four side by side, or I run the long one. Mends go to a fresh, narrow agent; the reader who checks its own findings is the exception.
 - A reader that checks mends again and again gets compacted, and then its answer does not count (T-42).
-- A case that I think of and put aside is tried first (T-42).
-- A program's record says "done" only after the last thing that can fail (T-42).
-- How far a test run is, is read from the collected list; its end is its own notice, never a line that says "exited" (T-50).
 - A file of the CEO's (`ceo_gated`) is written by a worker on the branch, never by me or a script of mine (T-41).
 - No shell command here may start or merely name the Claude program without need, nor run the interpreter with `-`: the guard refuses the whole call. Never the same end by another command.
 - Staging and committing each in a command of its own, by full path, nothing else in it; never a write and what rests on it in one batch. Leave a worktree (`cd`) before it is removed.
 - While a merge runs, nobody pushes outside `board/`. `[skip ci]` only on pushes that change `board/` alone; after a window of the CEO's run `skills/atrio/test_words_210.py` on `main`.
-- A private task's branch, and this file about it: neutral words from the first line on (T-39).
 - A worker's own list of what it did not build is where the holes are. Of two readers' findings on one head make one commit. Start the whole run only when no mend is due any more.
 - Tell a reader in the brief: begin with the header itself, no code fence, no machine path; a folder of its own.
 - A page that goes into a project is tried with other values than ours (T-40). What a program shows of a project is names, never values (T-41).
-- `pytest -k` matches the file's and the folder's name too (T-42).
 - A new skip in a test needs its line in `tools/test_known_skips.py`. A test that commits gives git a name of its own (T-41).
-- Read the public check of a head before the next step rests on it (T-41).
+- Ask the program for the reason it has; never work the same state out a second time beside it (T-66).
