@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 20:09: T-68 is passed by both readers and waits for T-77; T-72 is in (20:03, a0ea0873) and `built`, its worktree is gone; T-75 merges since 20:06 (Atrio TL 3rd; no run at GitHub beside it, no push to `main` from 20:24 until their line). "ATRIO bench team leader" may write hold: then nobody begins a merge until "free". Seat generation 2.
+Last event covered: 2027-01-01, 20:13: T-71 is read ahead, its questions are in the ticket; T-68 is passed by both readers and waits for T-77; T-72 is in (20:03, a0ea0873) and `built`, its worktree is gone; T-75 merges since 20:06 (Atrio TL 3rd; no run at GitHub beside it, no push to `main` from 20:24 until their line). "ATRIO bench team leader" may write hold: then nobody begins a merge until "free". Seat generation 2.
 
 ## In work
 - **T-77, waits for T-75's merge, passed by both readers; nothing more is changed in it** (1 x 1, risky, TE-4): head **0ff34980**, worktree `.worktrees/T-77`, branch `issue/T-77`, cut from T-72's head c035a71e, not pushed (push after T-72 and T-64 are in, or when GitHub is free), `premerge.py private` clean. Design: the last part of `docs/consults/T-72.md` on `main`, and the Architect's rule in the ticket's last paragraph.
@@ -22,6 +22,7 @@ Last event covered: 2027-01-01, 20:09: T-68 is passed by both readers and waits 
 - **While a merge runs:** pushes of the board alone only, and none at its end (from about 20 minutes after its start until the line that it is in).
 - **Until T-61 has ended (22:46 at the latest) no test at all on this PC,** picked ones neither, by me or a reader: push the branch and let GitHub run them. A merge with `--on-github` is allowed; "ATRIO bench team leader" gets the minute it landed. No restart before T-61 has ended, and half an hour's notice.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to both other Team Leads before each. Their branches, worktrees and agents I leave alone.
+- **T-71 is read ahead** (the CTO, 20:09): four questions stand in its ticket, "Questions before the building"; item 259 is better built before it.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
