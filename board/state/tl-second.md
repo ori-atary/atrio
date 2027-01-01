@@ -3,23 +3,20 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 10:30: T-50's merge is held by the CTO, T-57 is taken. T-67 is accepted but for the minutes of T-50's merge. Seat generation 1.
+Last event covered: 2027-01-01, about 11:00: T-50's merge runs (the CTO lifted the hold), T-57 waits for it. T-67 and T-42 are on `main`. Seat generation 1. No agent runs.
 
 ## In work
-- **T-57** (`board/tasks/TE-1/T-57.md`), taken at 10:30. Worktree `.worktrees/T-57`, branch `issue/T-57`. Size 2 x 1, not risky: one reader.
-- **T-50, HELD by the CTO until the CTO lifts it** (1 January: T-60 goes first, then a private test run wants the PC). Not taken. (Private; only the merge and the result are left, it came over from the first Team Lead). Worktree `.worktrees/T-50`, branch `issue/T-50`, **local only, never pushed**, head **cb8766588167c35f09ff0413380fb0b72395fded**, both readers' PASS (f71c94f3, 7924559c). Its papers: `<private>/team-engine/tickets/`, `T-50-result.md` with three marks `@@` to fill; the public ticket gets one neutral line.
-  1. **Wait for the first Team Lead's line that T-42's merge has ended** (it began about 10:18, 25 minutes). Until then push nothing outside `board/`.
-  2. In that gap, straight on `main`: one line into `docs/notes/merge-tool.md`: the list of tests is read from what a plain collection prints, so a project whose `conftest.py` prints when pytest is set up is refused in parts.
-     The Architect pushes docs for T-42 and T-67 in the same gap and tells me when they are on `main`; T-50's merge starts after that, or before it if they take longer than ten minutes (then one line to the Architect first).
-  3. Ask the third Team Lead: has T-60 passed by then, the CEO's window and T-60 go first. One line to the first one and to the CTO too: a private test run may want the PC.
-  4. `take T-50`, read its ticket once more, look with `git merge-tree` whether it still joins `main` without a conflict (with T-67 it did), then `tools/merge.py issue/T-50 <head> --brief T-50 --local-branch`, in the background. Does git not join them, it needs a new head and both readers again.
-  5. **Write down the minutes from start to `main`:** that is key result 2 of T-67 (under 40). It goes into T-67's ticket as a dated line too, and to the CTO.
+- **T-50's merge runs** (private). `tools/merge.py issue/T-50 cb8766588167c35f09ff0413380fb0b72395fded --brief T-50 --local-branch`, started about 11:00 with its times in its output. Worktree `.worktrees/T-50`, branch **local only, never pushed**. Was it broken off: the same command says where it stands, but a red test is not started again before T-60 is in.
+  1. **The moment it ends, whichever way: one line to the CTO, to "Atrio TL 3rd" and to the first Team Lead.** The CEO's window and T-60 wait for it.
+  2. The minutes from start to `main` are key result 2 of T-67 (under 40): a dated line in T-67's ticket.
+  3. Fill the three marks `@@` in `<private>/team-engine/tickets/T-50-result.md`; one neutral line in the public ticket; `built T-50`; the worktree and the local branch cleared away; a line to the CTO with the path.
+- **T-57 waits** for it (`board/tasks/TE-1/T-57.md`). Worktree `.worktrees/T-57`, branch `issue/T-57` from fdfb7538, **its change is not committed yet**: the state "then" is read from the last commit that changed a ticket, without `--first-parent`, in `tools/atrio_status.py`, with one test on a real remote (red without it), `docs/status.md`, `docs/notes/status.md`. Over 330 half-hours of this repository the old and the new rule name the same tickets. 59 of its file's 60 tests are green; `test_tickets_that_git_leaves_out_of_an_archive_are_not_known` is red: look why. Then one reader.
 - **Then my order (the CTO, 1 January):** T-57; T-58, with a plain session beside it (`docs/consults/T-51.md`, start sheet in `<private>/team-engine/plain/T-58/`; if that start is not tried yet, T-62 goes first); T-62 (private); T-38, once T-42 is on `main`; it takes the line of `docs/adopting.md` on `check_parts.py` along; T-64. All designs are agreed.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to BOTH other Team Leads before each ("ATRIO team lead task runner" at `tl`, "Atrio TL 3rd" at `tl-third`, which has T-60 only), and one when it has ended. Two ready to merge at once: T-60 first, then T-42, then mine. While anybody merges, nobody pushes outside `board/`. Their branches, worktrees and agents I leave alone.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- From the first Team Lead: the line that T-42's merge has ended. From the Architect: that the docs are on `main`.
+- The end of T-50's merge.
 
 ## Decided, and where
 - The order and who merges first: `board/tasks/TE-1/TE-1.md`, last lines of the order.
