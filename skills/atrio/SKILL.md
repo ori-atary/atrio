@@ -309,7 +309,7 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
    - Where git ignores role pages or a settings file, narrow the ignore rule: from now on git holds them. Afterwards
      `git check-ignore -q .claude/settings.local.json` must still hold in the copy, and git must hold
      `.claude/settings.json`. A page or file that stays and that git ignored keeps an ignore line or goes into the
-     commit.
+     commit; before that the CEO looks through it, like a settings file: a page's header may hold a secret too.
    - `board` in the values names a folder that is **not there yet**. The old board stays as it is, as history: add it
      to the values' `paths.docs`. Open work that the CEO names becomes tickets.
    - A `BOARD.md` at the project's root stays the CEO's page, and its missing headings are added on the CEO's word, as
@@ -330,8 +330,9 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
    "<PY>" -I "<skill>/atrio_bring.py" in --project "<the project>"
    ```
 
-   Say what they will see: what goes, what stays as no gauge, a line with the way out should the machine stop, then
-   `in`. A `STOP` line changed nothing, or says so: open a window again and mend what it names. Broken off, the same
-   line finishes. The way back is the same line with `back` in the place of `in`, before first use and after. Nothing is
-   pushed: say that the commit is pushed with `git push` afterwards, and that the merge tool refuses every merge until
-   then. Then each role starts with its launch line. Other working copies keep the old pages: no role window runs in one.
+   Say what they will see: what goes, each hook that stays and is not ATRIO's, what stays as no gauge, a line with
+   the way out should the machine stop, then `in`. A `STOP` line changed nothing, or says so: open a window again and
+   mend what it names. Broken off, the same line finishes. The way back is the same line with `back` in the place of
+   `in`, before first use and after. Nothing is pushed: say that the commit is pushed with `git push` afterwards, and
+   that the merge tool refuses every merge until then. Then each role starts with its launch line. Other working copies
+   keep the old pages: no role window runs in one.
