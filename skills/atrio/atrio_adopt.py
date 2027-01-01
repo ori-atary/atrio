@@ -1268,8 +1268,7 @@ def _hooks_unread(project):
         data = _read_json(path)
         if os.path.lexists(path) and not (isinstance(data, dict) and isinstance(data.get("hooks", {}), dict)):
             settings.append(rel)
-    pages = [rel for rel in _files(project, ".claude/skills", "*/SKILL.md")
-             + _files(project, ".claude/agents", "**/*.md") if _page_text(project, rel) is None]
+    pages = [rel for rel in _unit("atrio_check").header_pages(project) if _page_text(project, rel) is None]
     return settings, pages
 
 
@@ -1280,7 +1279,7 @@ def _stops_arm(project, hooks, unread):
     stop = ["hook %d, in %s" % (hook["number"], rel) for hook in hooks
             if hook["file"] == rel and hook["event"] == "PreToolUse" and hook["whose"] != "guard"]
     roles_there = role_page_files(project)
-    for page in _files(project, ".claude/skills", "*/SKILL.md") + _files(project, ".claude/agents", "*"):
+    for page in check.header_pages(project):
         front = check._frontmatter(os.path.join(project, *page.split("/"))) or ""
         if page in roles_there:  # of it the check passes over ATRIO's name and description, and `arm` adds its hooks
             role = page.split("/")[-2]

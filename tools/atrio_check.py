@@ -213,6 +213,32 @@ def _has_hooks(front):
     return bool(re.search("\\bhooks[\"']?\\s*:", front))  # also a quoted key: "hooks": or 'hooks':
 
 
+def header_pages(project):
+    """Each page whose header can bring a hook, from the project's root with /: the skills, and every .md below
+    `agents` and `commands`, since both are read with their sub-folders. The one list for this check and for what
+    /atrio says of a project (atrio_adopt.py)."""
+    place = os.path.join(project, ".claude")
+    skills = os.path.join(place, "skills")
+    found = [os.path.join(skills, name, "SKILL.md") for name in (os.listdir(skills) if os.path.isdir(skills) else [])]
+    seen = set()
+    for folder in ("agents", "commands"):
+        for top, folders, names in os.walk(os.path.join(place, folder), followlinks=True):
+            real = os.path.realpath(top)
+            if real in seen:  # a link that leads back into what was read
+                folders.clear()
+                continue
+            seen.add(real)
+            found += [os.path.join(top, name) for name in names if name.lower().endswith(".md")]
+    return sorted(os.path.relpath(path, project).replace(os.sep, "/") for path in found if os.path.isfile(path))
+
+
+def _name_of(front):
+    """The `name` in a page's header, without its quotes or a comment behind it; None when there is none."""
+    found = re.search(r"""(?m)^["']?name["']?[ \t]*:[ \t]*(?:"([^"\n]*)"|'([^'\n]*)'|([^\n]*?))[ \t]*(?:[ \t]#.*)?$""",
+                      front or "")
+    return next((text for text in found.groups() if text is not None), None) if found else None
+
+
 def _find_agent(agents, marks, suffix=""):
     """The name of the sub_agents entry that holds one of the `marks` fields; None when none does. A helper (an entry
     with a `tools` list) is never the one: it carries the reviewer's fields too, and would otherwise stand in for the
@@ -298,23 +324,29 @@ def _hook_lines(rep, project, rel, roles, before):
             ok = named and rest == role_hooks(rel, role)
             rep.add_flag(".claude/skills/%s/SKILL.md with the canonical hook", ok, PRESENT, ABSENT,
                          "" if ok else NOT_CANON, names=(role,))
-    # a hook in any other skill or agent runs in a role window too, and can lock it
-    others = []
-    for folder, pattern in (("skills", "*/SKILL.md"), ("agents", "*.md")):
-        base = os.path.join(claude, folder)
-        for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
-            path = os.path.join(base, name, "SKILL.md") if folder == "skills" else os.path.join(base, name)
-            if folder == "skills" and name in roles or not os.path.isfile(path):
-                continue
-            front = _frontmatter(path)
-            if front is not None and _has_hooks(front):
-                others.append("%s/%s" % (folder, name))
-    rep.add_flag("a hook in any other skill or agent under .claude/", not others, ABSENT, PRESENT,
+    # a hook in any other skill, agent or command runs in a role window too, and can lock it
+    mine = {".claude/skills/%s/SKILL.md" % role for role in roles}
+    others = [page[len(".claude/"):].removesuffix("/SKILL.md") for page in header_pages(project)
+              if page not in mine and _has_hooks(_frontmatter(os.path.join(project, *page.split("/"))) or "")]
+    rep.add_flag("a hook in any other skill, agent or command under .claude/", not others, ABSENT, PRESENT,
                  "" if not others else NOT_CANON, extra=", ".join(others))
     disabled = [n for n in ("settings.json", "settings.local.json")
                 if (_read_json(os.path.join(claude, n)) or {}).get("disableAllHooks") is True]
     rep.add_flag("disableAllHooks in the project's settings files", not disabled, ABSENT, PRESENT,
                  extra=", ".join(disabled))
+
+
+def _agents_line(rep, project, agents):
+    """One page of two with the same name is loaded, and nothing says which, so a second one could take the reader's
+    place."""
+    pages = {}
+    for page in header_pages(project):
+        if page.startswith(".claude/agents/"):
+            pages.setdefault(_name_of(_frontmatter(os.path.join(project, *page.split("/")))), []).append(page)
+    wrong = ["%s: %s" % (name, " and ".join(pages.get(name) or ["no page"])) for name in sorted(agents)
+             if len(pages.get(name, [])) != 1]
+    rep.add_flag("one page for each agent that .claude/atrio.json names", not wrong, PRESENT, ABSENT,
+                 extra="; ".join(wrong))
 
 
 def _standard_line(rep, project, folder):
@@ -373,6 +405,7 @@ def check(project, scratch, before=False):
 
     # -- the probe: the guard script is run in a scratch folder, as a hook runs it
     agents = config.get("sub_agents") if config and isinstance(config.get("sub_agents"), dict) else {}
+    _agents_line(rep, project, agents)
     probed = config is not None and all(os.path.isfile(os.path.join(project, *folder.split("/"), n))
                                         for n in ("atrio_guard.py", "atrio_paths.py"))
     if probed:
