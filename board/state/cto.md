@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 09:53. T-67's merge is running. The CEO said yes to T-60's three points; nothing yet on T-42's go.
+Last event covered: 2027-01-01, 09:55. T-60 is built at 12093af0; its readers start with the CEO's answer or after T-67's merge (ticket). T-67's merge is running. The CEO said yes to T-60's three points; nothing yet on T-42's go.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
