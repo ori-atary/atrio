@@ -4,11 +4,12 @@ id: CEO-82
 rev: 1
 short: tests that read the board
 type: decision
-state: open
+state: answered
 request: none
 blocks: yes
 private: no
 asked: 2027-01-01 17:30
+closed: 2027-01-01 19:08
 ---
 # In your other projects, may a change go in when only the board moved meanwhile, without running the tests a second time (T-68)?
 
@@ -27,3 +28,6 @@ T-68, and behind it your two other projects (T-53) and the smallest tasks with o
 
 ## Goes on without it
 All other work.
+
+## Answer
+Choice: A, Yes. The tests run once, and the message of the change says openly that tests which read the board did not run again. In ATRIO itself the condition stays as it is.

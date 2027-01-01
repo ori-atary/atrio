@@ -4,11 +4,12 @@ id: CEO-83
 rev: 1
 short: the go for a faster check
 type: decision
-state: open
+state: answered
 request: none
 blocks: no
 private: no
 asked: 2027-01-01 17:31
+closed: 2027-01-01 19:08
 ---
 # May the faster test run at GitHub go in (T-70)?
 
@@ -27,3 +28,6 @@ T-70.
 
 ## Goes on without it
 All other work, and the three trials.
+
+## Answer
+Choice: A, Yes. While we work, the tests run on Linux alone, and two parts share one computer. Before a change goes in by GitHub's road, they all run on all three systems, as today.
