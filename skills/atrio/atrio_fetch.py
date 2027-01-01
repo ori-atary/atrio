@@ -13,6 +13,8 @@ Limits:
 - Whoever can push a tag to that address reaches each machine whose CEO says yes, as at a first install by hand.
 - Ended while the installer remakes the links, a skill can be missing. `get` again finishes it; is /atrio itself gone,
   the lines for a first install in docs/adopting.md do.
+- Ended while the installer copies the release, a folder `<tag>.partial` stays in `atrio-releases`. The installer names it
+  and stops until it is removed by hand.
 
 Exit 0 done, or a newer release is there; 1 stopped; 2 a wrong command line; 3 nothing to fetch here; 4 the releases
 could not be reached. Standard library only.
@@ -35,6 +37,7 @@ TAG = re.compile(r"v([0-9]{1,6})\.([0-9]{1,6})(?:\.([0-9]{1,6}))?")
 COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 NOTE = "skills/atrio/RELEASE.md"
 RELEASES = "atrio-releases"  # the installer's folder in the config folder
+BY_HAND = "docs/adopting.md in ATRIO's repository"
 LIST_TIMEOUT, CLONE_TIMEOUT, INSTALL_TIMEOUT = 30, 300, 300
 
 
@@ -80,8 +83,9 @@ def releases(url):
     """{tag: commit} of the numbered releases at `url`, which git's own settings must leave as it is."""
     real = git(["ls-remote", "--get-url", url], url, LIST_TIMEOUT).strip()
     if real != url:
-        raise Stop(STOPPED, "git's settings on this machine turn ATRIO's address %s into %s, so what comes from there is "
-                            "not known to be ATRIO" % (url, plain(re.sub(r"//[^/@]*@", "//", real))))
+        raise Stop(STOPPED, "an `insteadOf` entry in git's settings on this machine turns ATRIO's address %s into another "
+                            "one, so what comes from there is not known to be ATRIO. Take that entry out, or bring "
+                            "the release by a clone (%s)" % (url, BY_HAND))  # its value may hold a password
     found = {}
     for line in git(["ls-remote", "--tags", url], url, LIST_TIMEOUT).splitlines():
         commit, _, name = line.partition("\trefs/tags/")
@@ -110,13 +114,18 @@ class Folder:
             print("The temporary folder %s could not be removed; it can go." % self.path)
 
 
+def moved(tag, was, now):
+    return Stop(STOPPED, "the release %s moved: it was %s and is %s now. `look` shows what stands there now: read its note "
+                         "again before you take it" % (tag, was, now))
+
+
 def clone(url, tag, commit, to, *how):
     """The one tag at `url` in the folder `to`, which must hold exactly `commit`."""
     git(["clone", "-q", "--template=", "--depth", "1", "--single-branch", "--branch", tag, *how, url, to], url,
         CLONE_TIMEOUT)
     came = git(["rev-parse", "refs/tags/%s^{commit}" % tag], url, LIST_TIMEOUT, to).strip()
     if came != commit:
-        raise Stop(STOPPED, "the release %s moved: it was %s and is %s now" % (tag, commit, came))
+        raise moved(tag, commit, came)
 
 
 def news(text, tag, here):
@@ -135,29 +144,59 @@ def news(text, tag, here):
     return "\n\n".join(kept) or "Its note has no section for it."
 
 
+def up(path, steps):
+    for _ in range(steps):
+        path = os.path.dirname(path)
+    return path
+
+
+def as_installed(cfg):
+    """The config folder by the name its links were made with: the installer knows its own links by their text alone."""
+    try:
+        links = [os.path.join(cfg, "skills", name) for name in sorted(os.listdir(os.path.join(cfg, "skills")))]
+    except OSError:
+        return cfg
+    for link in links:
+        try:
+            named = up(os.readlink(link).removeprefix("\\\\?\\"), 4)  # <config>/atrio-releases/<tag>/skills/<name>
+            if os.path.samefile(named, cfg):
+                return named
+        except OSError:
+            continue  # no link, or one that leads nowhere
+    return cfg
+
+
 def installed(skill):
-    """(the config folder, the tag, the commit) of the release that this skill folder belongs to."""
+    """(the config folder, the tag and the commit that this machine runs, the program in its own release folder)."""
     how, commit = ad.origin(skill)
     if how.startswith("plugin"):
-        raise Stop(NOTHING, "ATRIO runs here as a plugin, and Claude Code renews its plugins itself: type /plugin")
+        raise Stop(NOTHING, "ATRIO runs here as a plugin, and the plugin's own update renews it")
     if how.startswith("checkout"):
         raise Stop(NOTHING, "ATRIO runs here from a checkout of its repository, %s: a git pull there renews it" %
                    os.path.dirname(os.path.dirname(skill)))
-    folder = os.path.dirname(os.path.dirname(skill))
     tag = how.removeprefix("release ")
-    if not number(tag) or os.path.basename(os.path.dirname(folder)) != RELEASES:
-        raise Stop(NOTHING, "it is not known how ATRIO came onto this machine, so nothing is fetched")
-    return os.path.dirname(os.path.dirname(folder)), tag, commit
+    if not number(tag) or os.path.basename(up(skill, 3)) != RELEASES:
+        raise Stop(NOTHING, "it is not known how ATRIO came onto this machine, so nothing is fetched. Install it from a "
+                            "clone, as at a first install (%s)" % BY_HAND)
+    cfg = as_installed(up(skill, 4))
+    program = os.path.join(cfg, RELEASES, tag, "skills", "atrio", "atrio_fetch.py")
+    runs = os.path.realpath(os.path.join(cfg, "skills", "atrio"))  # another release, after a `get` back or broken off
+    if up(runs, 3) == up(skill, 3):
+        how, commit = ad.origin(runs)
+        tag = how.removeprefix("release ")
+    return cfg, tag, commit, program
 
 
-def command(*words):
-    """The line to type. With open slashes, because Git Bash swallows a backslash; quoted only where there is a space,
-    because PowerShell takes a quoted first word for a text."""
-    words = [word.replace(os.sep, "/") for word in (sys.executable, "-I", os.path.abspath(__file__), *words)]
-    return " ".join('"%s"' % word if " " in word else word for word in words)
+def to_type(what, program, *words):
+    """The line to type, with what it is for. It names the program in its own release folder: the skills link may lead to
+    a release without it. With open slashes, because Git Bash swallows a backslash."""
+    words = [word.replace(os.sep, "/") for word in (sys.executable, "-I", program, *words)]
+    line = " ".join('"%s"' % word if " " in word else word for word in words)
+    return "%s%s:\n  %s" % (what, " (in PowerShell with `& ` before it)" if line.startswith('"') and os.name == "nt" else "",
+                            line)
 
 
-def look(url, here):
+def look(url, here, program):
     found = releases(url)
     if not found:
         raise Stop(STOPPED, "there is no numbered release at %s" % url)
@@ -171,7 +210,7 @@ def look(url, here):
         text = git(["show", "%s:%s" % (found[tag], NOTE)], url, LIST_TIMEOUT, to)
         fresh = news(plain(text), tag, here)
     print("ATRIO %s is out; this machine has %s. Nothing has changed here.\n\n%s\n" % (tag[1:], here[1:], fresh))
-    print("To install exactly this release:\n  %s" % command("get", tag, found[tag]))
+    print(to_type("To install exactly this release", program, "get", tag, found[tag]))
 
 
 def leads_there(cfg, tag):
@@ -185,13 +224,13 @@ def leads_there(cfg, tag):
         return False
 
 
-def get(url, cfg, here, old, tag, commit):
+def get(url, cfg, here, old, program, tag, commit):
     if not number(tag) or not COMMIT.fullmatch(commit):
         raise Stop(STOPPED, "`get` takes a release such as v2.10 and its full commit, as `look` prints them")
     now = releases(url).get(tag)
     if now != commit:
-        raise Stop(STOPPED, "the release %s moved: it was %s and is %s now" % (tag, commit, now) if now else
-                   "there is no release %s at %s" % (tag, url))
+        raise moved(tag, commit, now) if now else Stop(STOPPED, "there is no release %s at %s; `look` names the newest" % (
+            tag, url))
     with Folder() as folder:
         to = os.path.join(folder, "atrio")
         clone(url, tag, commit, to)
@@ -204,14 +243,14 @@ def get(url, cfg, here, old, tag, commit):
             said, code = "It did not end within %d seconds." % INSTALL_TIMEOUT, None
     if code != 0 or not leads_there(cfg, tag):
         print(said)
-        raise Stop(STOPPED, "the installer of %s did not finish; its own words stand above. The same command once more "
-                            "goes on from there" % tag)
+        raise Stop(STOPPED, "the installer of %s did not finish; its own words stand above. Clear what they name first; "
+                            "then the same command goes on from there" % tag)
     print("ATRIO %s is installed%s. Close this window, open a new one and type /atrio there.\n"
           "Your projects keep their own rules and programs until you run /atrio in them. Only the gauge is new in all of "
           "them at once.\nA project set up before 2.10 reads its rules from this machine: see the release note." % (
               tag[1:], "; %s stays beside it" % here[1:] if tag != here else ""))
     if old and tag != here:
-        print("To go back:\n  %s" % command("get", here, old))
+        print(to_type("To go back", program, "get", here, old))
 
 
 def main(argv=None, *, url=ad.UPSTREAM, skill=ad.HERE):
@@ -224,11 +263,11 @@ def main(argv=None, *, url=ad.UPSTREAM, skill=ad.HERE):
     a = parser.parse_args(argv)
     here = None
     try:
-        cfg, here, old = installed(os.path.realpath(skill))
+        cfg, here, old, program = installed(os.path.realpath(skill))
         if a.step == "look":
-            look(url, here)
+            look(url, here, program)
         else:
-            get(url, cfg, here, old, a.tag, a.commit)
+            get(url, cfg, here, old, program, a.tag, a.commit)
     except Stop as stop:
         code, why = stop.args
         if code == NOT_REACHED:

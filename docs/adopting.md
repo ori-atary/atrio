@@ -162,8 +162,8 @@ for a link the installer made while the clone or the config folder was reached u
   [`atrio_fetch.py`](../skills/atrio/atrio_fetch.py) comes with it:
 
   ```text
-  <python> -I ~/.claude/skills/atrio/atrio_fetch.py look
-  <python> -I ~/.claude/skills/atrio/atrio_fetch.py get <tag> <commit>
+  <python> -I "$HOME/.claude/skills/atrio/atrio_fetch.py" look
+  <python> -I "$HOME/.claude/skills/atrio/atrio_fetch.py" get <tag> <commit>
   ```
 
   1. `look` names the newest release and shows what is new in it since yours. It fetches only the list of releases and
@@ -174,13 +174,15 @@ for a link the installer made while the clone or the config folder was reached u
   4. Close your windows, open a new one and type `/atrio` there.
 
   It works with git and never asks for a sign-in. Without a network it says so, and your release stays. If it was broken
-  off while it installed, run the second line again; if `/atrio` itself is missing then, do the steps of
+  off while it installed, run the second line again. Is a folder `<tag>.partial` left in `atrio-releases`, the installer
+  names it and stops: remove that folder first. If `/atrio` itself is missing, do the steps of
   [Install](#install) once more. Where ATRIO runs from a checkout or as a plugin it changes nothing, and says what renews
   it there. It trusts what a first install trusts: whoever can push a release to this repository on GitHub.
-  No release carries it yet. Its tests use a made-up repository; once, on Windows, it fetched `v2.8` from GitHub over
-  `v2.7.2`, into a scratch config folder.
+  No release carries it yet. Its tests use a made-up repository. On Windows it was also tried with GitHub and a scratch
+  config folder: it fetched `v2.8` over `v2.7.2` and went back, each time by the line it had printed.
 - **Go back:** `<python> install.py --release <older tag>` in the clone, or the line that `get` printed at its end. A
-  release up to `v2.8` has no `atrio_fetch.py`: from there, forward again goes by the clone.
+  release up to `v2.8` has no `atrio_fetch.py`. Forward again from there goes by the line that `get` printed then, which
+  starts the program in the newer release's own folder, or by the clone.
 - **Upgrade a project:** a separate choice. Run `/atrio` in it (`main`'s text does it for a project that it set up
   itself); a project never moves because the machine did
   ([`docs/releases.md`](releases.md#how-an-upgrade-goes), "How an upgrade goes").

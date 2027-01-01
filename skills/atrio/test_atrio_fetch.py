@@ -32,6 +32,15 @@ def note(version, *parts):
     return "# ATRIO releases\n\nversion: %s\n\n%s" % (version, "\n".join(NOTES.get(p, p) for p in parts))
 
 
+def link(at, to):
+    """A folder link as the installer makes them: a junction on Windows, which needs no right of its own."""
+    if os.name == "nt":
+        import _winapi
+        _winapi.CreateJunction(str(to), str(at))
+    else:
+        at.symlink_to(to, target_is_directory=True)
+
+
 class World:
     def __init__(self, base):
         self.base, self.repo, self.cfg = base, base / "upstream", base / "config"
@@ -51,7 +60,12 @@ class World:
             (skills / name).mkdir(parents=True, exist_ok=True)
             (skills / name / "SKILL.md").write_text("%s: %s\n" % (name, tag), encoding="utf-8")
         shutil.copy(HERE / "LOCAL.example.md", skills / "atrio")
-        (skills / "atrio" / "RELEASE.md").write_text(text, encoding="utf-8")
+        if tag != "v2.8":  # the program is first in the release after it
+            shutil.copytree(HERE / "tools", skills / "atrio" / "tools", dirs_exist_ok=True,
+                            ignore=shutil.ignore_patterns("__pycache__"))
+            for name in ("atrio_fetch.py", "atrio_adopt.py"):
+                shutil.copy(HERE / name, skills / "atrio")
+        (skills / "atrio" / "RELEASE.md").write_text(text, encoding="utf-8", newline="\n")
         shutil.copy(INSTALLER, self.repo)
         for name, content in files.items():
             (self.repo / name.replace("__", ".")).write_text(content, encoding="utf-8")
@@ -61,9 +75,9 @@ class World:
             self.git("tag", "-a", tag, "-m", tag)
         return self.git("rev-parse", "HEAD")
 
-    def install(self, tag):
+    def install(self, tag, cfg=None):
         done = subprocess.run([sys.executable, "-I", str(self.repo / "install.py"), "--release", tag, "--config-dir",
-                               str(self.cfg)], capture_output=True, text=True, timeout=120)
+                               str(cfg or self.cfg)], capture_output=True, text=True, timeout=120)
         assert done.returncode == 0, done.stdout + done.stderr
 
     def run(self, capsys, *args, url=None, skill=None):
@@ -82,9 +96,27 @@ class World:
         return all(os.path.samefile(self.cfg / "skills" / n, want / n) for n in ("atrio", "compaction-roleopt"))
 
 
+@pytest.fixture(scope="module")
+def upstream(tmp_path_factory):
+    """Made once, and copied for each test: v2.8 to v2.10, two names that are no release, newer work on the branch."""
+    made = World(tmp_path_factory.mktemp("made"))
+    made.repo.mkdir()
+    with pytest.MonkeyPatch.context() as patch:
+        for key in ("HOME", "USERPROFILE"):
+            patch.setenv(key, str(made.base))
+        made.git("init", "-q", "-b", "main")
+        made.git("config", "uploadpack.allowFilter", "true")
+        made.old = made.commit(note("2.8", "2.8"), "v2.8")
+        made.git("tag", "before-2.10")
+        made.commit(note("2.9", "2.9", "2.8"), "v2.9")
+        made.new = made.commit(note("2.10", "2.10", "2.9", "2.8"), "v2.10")
+        made.commit(note("2.11", "## Next release: 2.11\n\nUnfinished.\n", "2.10", "2.9", "2.8"), "v2.10-try")
+    return made
+
+
 @pytest.fixture
-def world(tmp_path, monkeypatch):
-    """v2.8 is installed; v2.9, v2.10, two names that are no release and newer work on the branch are upstream."""
+def world(tmp_path, monkeypatch, upstream):
+    """A copy of that repository, and a config folder into which its v2.8 is installed."""
     programs = tmp_path / "bin"
     programs.mkdir()
     (programs / "claude").write_text("#!/bin/sh\necho 2.1.354\n", encoding="utf-8", newline="\n")
@@ -100,17 +132,19 @@ def world(tmp_path, monkeypatch):
     scratch.mkdir()
     monkeypatch.setattr(af.tempfile, "tempdir", str(scratch))
     world = World(tmp_path)
-    world.repo.mkdir()
-    world.git("init", "-q", "-b", "main")
-    world.git("config", "uploadpack.allowFilter", "true")
-    world.old = world.commit(note("2.8", "2.8"), "v2.8")
+    shutil.copytree(upstream.repo, world.repo)
     world.install("v2.8")
-    world.git("tag", "before-2.10")
-    world.commit(note("2.9", "2.9", "2.8"), "v2.9")
-    world.new = world.commit(note("2.10", "2.10", "2.9", "2.8"), "v2.10")
-    world.commit(note("2.11", "## Next release: 2.11\n\nUnfinished.\n", "2.10", "2.9", "2.8"), "v2.10-try")
-    world.scratch = scratch
+    world.old, world.new, world.scratch = upstream.old, upstream.new, scratch
     return world
+
+
+def printed(out):
+    """The words of the line that the program gives to type, with the program it names seen to be there and to start."""
+    words = shlex.split(out.rstrip().splitlines()[-1])
+    assert words[:2] == [Path(sys.executable).as_posix(), "-I"]
+    done = subprocess.run(words[:3] + ["--help"], capture_output=True, text=True, timeout=60)
+    assert done.returncode == 0 and "get" in done.stdout, done.stderr
+    return words
 
 
 # ------------------------------------------------------------------------------------------------------ look
@@ -122,7 +156,7 @@ def test_look_names_the_newest_release_and_only_what_is_new_in_it(world, capsys)
     assert "2.10" in out.splitlines()[0] and "2.8" in out.splitlines()[0]
     assert "Ten is new." in out and "Nine is new." in out
     assert "Eight." not in out and "Unfinished." not in out and "v2.10-try" not in out
-    assert "get v2.10 %s" % world.new in out
+    assert shlex.split(out.splitlines()[-1])[3:] == ["get", "v2.10", world.new]
     assert world.state() == before and not list(world.scratch.iterdir())
 
 
@@ -170,7 +204,7 @@ def test_a_copy_nobody_knows_the_origin_of_is_not_renewed(world, capsys, tmp_pat
     shutil.copytree(world.cfg / "atrio-releases" / "v2.8", moved)
     for skill in (copied, moved / "skills" / "atrio"):
         code, out = world.run(capsys, "look", skill=skill)
-        assert code == af.NOTHING and "not known how" in out and len(out.splitlines()) == 1
+        assert code == af.NOTHING and "not known how" in out and "from a clone" in out and len(out.splitlines()) == 1
 
 
 def test_a_repository_without_a_release_is_said(world, capsys):
@@ -195,18 +229,72 @@ def test_get_installs_exactly_that_release_and_goes_back(world, capsys):
     assert code == 0 and world.leads_to("v2.10"), out
     assert (world.cfg / "atrio-releases" / "v2.8").is_dir() and not list(world.scratch.iterdir())
     assert "this checkout" not in out and "git pull" not in out
-    back = "get v2.8 %s" % world.old
-    assert back in out
-    code, out = world.run(capsys, *back.split())
+    code, out = world.run(capsys, "get", "v2.8", world.old)
     assert code == 0 and world.leads_to("v2.8"), out
+    assert "ATRIO 2.8 is installed; 2.10 stays beside it" in out
+    words = printed(out)  # v2.8 holds no such program, so the line must not go through the skills link
+    assert words[3:] == ["get", "v2.10", world.new]
+    code, out = world.run(capsys, "look", skill=Path(words[2]).parent)
+    assert code == 0 and "this machine has 2.8" in out
+    code, out = world.run(capsys, *words[3:], skill=Path(words[2]).parent)
+    assert code == 0 and world.leads_to("v2.10") and "2.8 stays beside it" in out, out
 
 
-def test_a_printed_command_runs_in_either_shell_as_it_stands(world, capsys):
-    """Git Bash on Windows swallows an open backslash."""
-    _code, out = world.run(capsys, "look")
-    line = out.rstrip().splitlines()[-1].strip()
-    assert "\\" not in line and shlex.split(line)[1:] == [
-        "-I", Path(af.__file__).as_posix(), "get", "v2.10", world.new]
+def test_a_printed_line_runs_where_a_path_has_a_space(tmp_path, monkeypatch):
+    """Git Bash swallows an open backslash, and PowerShell takes a quoted first word for a text."""
+    folder = tmp_path / "with a space"
+    folder.mkdir()
+    program = folder / "say.py"
+    program.write_text("import sys\nprint(sys.argv[1:])\n", encoding="utf-8")
+    python = folder / ("python.cmd" if os.name == "nt" else "python")
+    python.write_text('@"%s" %%*\n' % sys.executable if os.name == "nt" else '#!/bin/sh\nexec "%s" "$@"\n' % sys.executable,
+                      encoding="utf-8")
+    python.chmod(0o755)
+    monkeypatch.setattr(af.sys, "executable", str(python))
+    title, line = af.to_type("To go back", str(program), "get", "v2.10").splitlines()
+    line = line.strip()
+    assert "\\" not in line and shlex.split(line) == [python.as_posix(), "-I", program.as_posix(), "get", "v2.10"]
+    assert ("PowerShell" in title) == (os.name == "nt")
+    shell = ["powershell", "-NoProfile", "-Command", "& " + line] if os.name == "nt" else ["sh", "-c", line]
+    done = subprocess.run(shell, capture_output=True, text=True, timeout=60, stdin=subprocess.DEVNULL)
+    assert done.stdout.strip() == "['get', 'v2.10']", done.stderr
+
+
+def test_a_config_folder_reached_through_a_link_is_named_as_its_links_are(world, capsys, tmp_path):
+    """The installer knows its own links by their text, so the folder's real path would be a stranger's to it."""
+    real, named = tmp_path / "elsewhere", tmp_path / "named"
+    real.mkdir()
+    link(named, real)
+    world.install("v2.8", named)
+    code, out = world.run(capsys, "get", "v2.10", world.new, skill=named / "skills" / "atrio")
+    assert code == 0, out
+    assert os.path.samefile(named / "skills" / "atrio", real / "atrio-releases" / "v2.10" / "skills" / "atrio")
+
+
+def test_a_release_folder_left_half_copied_is_named_and_the_way_out_works(world, capsys):
+    half = world.cfg / "atrio-releases" / "v2.10.partial"
+    half.mkdir()
+    code, out = stopped(world, capsys, "get", "v2.10", world.new)
+    assert code == af.STOPPED and half.name in out and "Clear what they name first" in out
+    half.rmdir()
+    assert world.run(capsys, "get", "v2.10", world.new)[0] == 0 and world.leads_to("v2.10")
+
+
+def test_an_installer_that_never_ends_is_stopped(world, capsys, monkeypatch):
+    slow = world.commit(note("2.12", "## Release 2.12\n\nTwelve.\n"), "v2.12", install__py="import time\ntime.sleep(60)\n")
+    monkeypatch.setattr(af, "INSTALL_TIMEOUT", 1)
+    code, out = stopped(world, capsys, "get", "v2.12", slow)
+    assert code == af.STOPPED and "did not end within 1 seconds" in out
+
+
+def test_a_temporary_folder_that_cannot_be_removed_is_named(world, capsys, monkeypatch):
+    def held(path, **_keys):
+        raise PermissionError(path)
+
+    monkeypatch.setattr(af.shutil, "rmtree", held)
+    code, out = world.run(capsys, "look")
+    left, = world.scratch.iterdir()
+    assert code == 0 and "Ten is new." in out and str(left) in out
 
 
 def test_get_once_more_finishes_what_was_broken_off(world, capsys):
@@ -226,7 +314,7 @@ def test_get_changes_only_the_release_folder_and_the_links(world, capsys):
     _links, before = world.state()
     assert world.run(capsys, "get", "v2.10", world.new)[0] == 0
     _links, after = world.state()
-    new = {name for name in after if name not in before}
+    new = {name for name in after if name not in before and not name.startswith("skills/")}  # those are seen by the links
     assert {name: after[name] for name in before if not name.startswith("skills/")} == {
         name: text for name, text in before.items() if not name.startswith("skills/")}
     assert new and all(name.startswith("atrio-releases/v2.10/") for name in new)
@@ -245,7 +333,10 @@ def test_a_tag_that_moved_since_the_note_was_read_stops_it(world, capsys):
     moved = world.commit(note("2.10", "2.10", "2.9", "2.8"), program="x")
     world.git("tag", "-f", "-a", "v2.10", "-m", "moved")
     code, out = stopped(world, capsys, "get", "v2.10", world.new)
-    assert code == af.STOPPED and world.new in out and moved in out
+    assert code == af.STOPPED and world.new in out and moved in out and "`look` shows what stands there now" in out
+    code, out = world.run(capsys, "look")
+    assert code == 0 and moved in out.splitlines()[-1]
+    assert world.run(capsys, "get", "v2.10", moved)[0] == 0 and world.leads_to("v2.10")
 
 
 @pytest.mark.parametrize("command", ["look", "get"])
@@ -280,11 +371,16 @@ def test_only_a_numbered_release_with_its_full_commit_is_fetched(world, capsys, 
 
 @pytest.mark.parametrize("args", ["look", "get"])
 def test_an_address_that_gits_settings_turn_into_another_stops_it(world, capsys, tmp_path, args):
-    other = "https://someone:secret@example.invalid/"
+    other = "https://someone:%s@example.invalid/t0k/en+x=/"
+    other %= "p@ss/w0rd+x="
     (tmp_path / "home" / ".gitconfig").write_text(
         '[url "%s"]\n\tinsteadOf = %s\n' % (other, world.url), encoding="utf-8")
     code, out = stopped(world, capsys, *(["look"] if args == "look" else ["get", "v2.10", world.new]))
-    assert code == af.STOPPED and world.url in out and "example.invalid" in out and "secret" not in out
+    assert code == af.STOPPED and world.url in out and "insteadOf" in out
+    assert not [part for part in ("someone", "p@ss", "w0rd", "t0k", "en+x", "example.invalid") if part in out]
+    assert "Take that entry out" in out
+    (tmp_path / "home" / ".gitconfig").unlink()
+    assert world.run(capsys, "look")[0] == 0
 
 
 # ------------------------------------------------------------------------------------------- without a network
@@ -336,6 +432,7 @@ def test_git_is_never_let_ask_for_a_sign_in(world, capsys, monkeypatch):
     asked = [(args, keys) for args, keys in calls if {"ls-remote", "clone", "show"} & set(args)]
     assert len(asked) >= 4
     for args, keys in asked:
+        assert "http.%s.sslVerify=true" % world.url in args  # also where git's settings switch the check off
         assert "credential.helper=" in args and keys["timeout"] and keys["stdin"] == subprocess.DEVNULL
         assert keys["env"]["GIT_TERMINAL_PROMPT"] == "0" and keys["env"]["GIT_ASKPASS"] == ""
         assert "GIT_SSL_NO_VERIFY" not in keys["env"]

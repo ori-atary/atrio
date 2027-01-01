@@ -5,4 +5,5 @@ What the next one must know and cannot see in the code. An untrue line is delete
 - `look` needs a server that can leave files out of a clone (`--filter=blob:none`). GitHub does; a made-up repository needs `uploadpack.allowFilter`, or git loads the whole release with only a warning.
 - A time limit ends git, not the helper git started for the network. That helper keeps its output open, so git's output goes into files: a pipe would wait for the helper.
 - The release's own installer runs, not this one's. A change of `install.py`'s `--release` or `--config-dir` breaks `get` in every release that is already out.
-- After `get` back to a release before 2.10 this program is no longer behind `~/.claude/skills/atrio`: forward again goes by a clone, or by the newer release's own folder in `atrio-releases`.
+- After `get` back to a release before 2.10 this program is no longer behind `~/.claude/skills/atrio`. So each line it prints names it in its own release folder, and which release the machine runs is read from the link, not from where the program lies.
+- The installer knows its own links by their text. Where the config folder is reached through a link, it must be handed the name that stands in those links (`as_installed`), never the real path.
