@@ -3,16 +3,13 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 00:40. The CTO's answer on T-38: mend first, no merge tonight. T-70 merges at GitHub: nothing pushed to `main` from 00:30 until the line of "Atrio TL 3rd". T-59's live try runs on this PC until about 01:30 ("Atrio TL 1st" says when it ends): no test of mine beside it. No agent runs, no background command. Seat generation 2.
+Last event covered: 2027-01-02, 00:53. T-70 is in, pushes are free. Four readers run since 00:52, with tests until 01:30 at most. Seat generation 2.
 
 ## In work
-- **T-78, built, waits** (1 x 1, risky, two readers): `.worktrees/T-78`, branch `issue/T-78`, head 0c84916b, **not pushed**. Its one test was green, and red without each of the five fetches; after that only lines were wrapped (same syntax tree), so it runs once more. Then: `premerge.py private`, push, the tests of `tools/test_merge.py`, both readers, merge. T-38 has to wait meanwhile, or T-78: one in work at a time. For the result: `docs/adopting.md` gets its line on git 2.29 with the next change there.
-- **T-38, in work, mended and not run:** the round of mends the CTO allowed (the ticket, "Answer: mend first"; the design, last part) is written and committed in the worktree, **not pushed**. Next, when the PC is free:
-  a. run `skills/atrio/test_atrio_fetch.py`; then the new tests against the program of 681aaa4b, to see each red;
-  b. try both commands by hand with the real repository: does GitHub answer with redirects forbidden;
-  c. T-59 goes in first: take its state in, ask the CTO for `docs/adopting.md` in `area`, and write there: what a broken-off change looks like (the two lines), and who is not offered;
-  d. the name check, `premerge.py private`, push; then the same two readers, on the change only, each also breaking 1 and 2 off by hand and following the printed line. A FAIL for one of these is the second failed round: back to the CTO.
-  What follows here up to "Tried" is from before the mends, and 681aaa4b stays kept for T-55.
+- **T-78, waits in the header, is being read** (1 x 1, risky): `issue/T-78`, head 0c84916b, pushed 00:51. First reader `afa35c4bf55421445`, second `a8868e9771d082267` (fable); orders in `<private>/T-78/`. Its test green, red without each of the five fetches. Then: record both, mend or merge (`--on-github`). `built` needs `take T-78` first, and that needs T-38 put down. For the result: `docs/adopting.md` gets its line on git 2.29 with the next change there.
+- **T-38, in work, mended, being read** (2 x 1, risky): `issue/T-38`, head **f9058b81**, pushed 00:51. The same two readers as before, on the change only; orders `<private>/T-38/order38_1b.md` (since 5e9dbeca) and `order38_2b.md` (since 681aaa4b). All eight points of the CTO's answer are mended by the design's last part; 66 tests of the file green; each new one red with the old program; 18 conditions broken one at a time, all red. Tried by hand with the real repository: redirects forbidden does not stop GitHub.
+  A FAIL because one of the eight is still there is the second failed round: back to the CTO, nothing mended. Both pass: merge with `--on-github`, not from 01:35 to about 05:00 (its marked tests run here). **Whichever of T-59 and T-38 is ready first goes in first** (the CTO, 00:42); the other takes its state in. `docs/adopting.md` belongs to the change, though the header leaves it out.
+  What follows here up to "Tried" is from before the mends; 681aaa4b stays kept for T-55.
   1. **The readers:** first `a4cf91f4092adb6fb`, second `a5fe0c79ff055f981` (fable). Their orders: `<private>/T-38/order38_1.md`, `order38_2.md`.
      - At 011d7fd0 both FAIL (five and seven must-fixes), all mended in one round (5e9dbeca). There the first passed (PASS-WITH-MINORS) and is not asked again; the second said FAIL: all seven gone, and one new fault that a mend had made (finding 13, a damaged marker). All four answers are recorded.
      - **That was the first failed round.** The rule behind it: a value was replaced after its check. Mended at 6511985f: the one check stands where release and commit are final; five forms of a damaged marker are tested, seen red; 118 tests of the place passed.
@@ -35,7 +32,7 @@ Last event covered: 2027-01-02, 00:40. The CTO's answer on T-38: mend first, no 
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- A free PC (T-59's try, then the quiet from 01:35, then the plain sessions of T-42 and T-58); the end of T-70's merge; T-59, which goes in before T-38.
+- The four readers; the public checks of both heads (`<private>/T-38/checks.py <head>`).
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
