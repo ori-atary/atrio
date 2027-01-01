@@ -3,14 +3,14 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 21:50. Handed over in place at 21:46. T-75 is in and accepted, T-77's run was green and it stays on `main`, T-61 has ended and the PC is free. T-70's first trial with the mend runs at GitHub since 21:44. No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-01, 22:02. T-70's first trial with the mend is green; T-68 merges now, then trial 2. T-38's plain session runs on this PC since 21:48, about half an hour: only picked tests here until "Atrio TL 2nd" writes. No agent of this seat runs. Seat generation 1.
 
 ## In work
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my only task; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`, **head 1616cb2e, not pushed since f0cb7036** (push it only for the merge).
   1. **Built, and read.** Both readers pass 1616cb2e without a must-fix (`board/reviews/issue-T-70-1616cb2e-*.md`). Nothing more is changed in it. Their small findings are the CTO's items 257 and 258, and one is private. **The CEO's go** stands for `check.yml` at 523ee28d (`board/decisions/2027-01-01-go-t-70-the-public-check.md`). The mend in 1616cb2e (git's background maintenance off in every test) is on `main` already, through T-72.
   2. **The Architect's condition for point 4** (two parts side by side): three full trials with the mend, none with a test that is red because of its neighbour. Else 523ee28d goes: tell the CTO at once; then a new go and a new reading.
   3. **The trials, one at a time, never beside a merge's check:**
-     - Trial 1: `issue/T-70-mend1`, run **53189874721**, since 21:44. When it has ended: one line to "Atrio TL 2nd" in the same minute, then T-68 merges.
+     - Trial 1: `issue/T-70-mend1`, run 53189874721: **green, longest part 13.0 (Windows; macOS 12.1, Linux 5.8), the whole 13.3,** on an empty GitHub. Told to "Atrio TL 2nd" at 22:01.
      - Trial 2: `issue/T-70-mend2`, ready here, after that seat's line that T-68 has ended.
      - Trial 3: `issue/candidate-trial`, rebuilt on the same files plus one test that is red on macOS only. It is also the design's proof 5: **only that one test may be red,** and the merge tool must refuse the run. For that call `wait` in `tools/merge_github.py` by hand for this commit and branch: it reads only and merges nothing. (`issue/T-70-mend3` is then not needed.)
   4. **Seen live before** (longest part / whole with its waits, in minutes): first step alone, f0cb7036, run 53139553746: green, 21.9 / 38.2. Two parts per machine, run 53144361793: green, 13.9 / 18.2. The same files again, run 53147161012: one test red on macOS, by git's background maintenance; mended since. The small run of a branch with a test that is red on macOS only, run 53146786933: green in 9.6, Linux alone, last job "(every test, on Linux only)". A small and a full run side by side needed no long wait.
@@ -19,7 +19,7 @@ Last event covered: 2027-01-01, 21:50. Handed over in place at 21:46. T-75 is in
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. If "ATRIO bench team leader" writes "hold", nobody begins a merge or a test until "free". Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
-- GitHub: the end of trial 1. Then "Atrio TL 2nd": T-68 has ended.
+- "Atrio TL 2nd": T-68 has ended. Then trial 2 goes out.
 
 ## Decided, and where
 - T-70's design and its order: `docs/consults/T-70.md`. The CEO's yes that this seat builds it: in the ticket, under "Design".
