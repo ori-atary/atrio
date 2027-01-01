@@ -7,7 +7,7 @@ No agent and no command of mine runs.
 
 **TE-4, the task window in VS Code.** T-72's design is accepted and on `main` (`00f585c1`), the form of the data settled with the VS Code Team Lead; built on its branch by "Atrio TL 2nd", its readers come next. After it and T-68 are in: my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record, and the row in `docs/INDEX.md`.
 
-**0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now. The PC restarts on 2027-01-01 at 16:20, on the CEO's yes.
+**0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now.
 
 **1. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 (`--with-t72`) and T-71's seven (`--with-t71`), the last two only once their program is on `main`. Tried in a copy, 95 tests green. Accepted by the CTO but for T-71's, which are new. One public page for all before the window, as `docs/consults/T-51-T-52-words.md` was.
 
