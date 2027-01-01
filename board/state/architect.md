@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**1. T-70 is in (`f13572b9`, 00:38), and its docs are the step in work, nothing of them written yet:** the places under 4, and `docs/status-record.md` and a line for `docs/trust.md`; both reviews name them and propose words (`board/reviews/issue-T-70-1616cb2e-*.md`). Two parts run side by side on each machine. A25, T-38's answer and the other pages are pushed (`8afbb37a`).
+**1. T-70's docs are done** but for `docs/adopting.md` (under 4): that page waits until T-59 and T-38 are in.
 
 **1a. T-84 (private) is next: its design,** one page or less, no hurry, needed before T-53. Ticket `tickets/T-84.md`, my notes beside it, `T-84-notes.md`. Nothing of its subject into a public file, this one too.
 
@@ -16,7 +16,7 @@ No agent and no command of mine runs.
 **3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 and the `.steps` file (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`, once it is on `main`). **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
 **4. Merges to come, and what I owe after each:**
-- **T-70, the public check ends sooner** (third seat; the CEO's go is there; three trials first): a dated line in `docs/consults/T-70.md` on git's background upkeep, mended for all tests by `GIT_TEMPLATE_DIR` (it came in with T-72); its row in `INDEX`; `docs/adopting.md` (row "The public check"; and lines 11 and 243, "no live session", are untrue: made-up projects, T-18, T-41, T-66; its list of files lacks `atrio_plain.py`, `git_template/`, `task-data.md`; only when T-59 and T-38 are in); `docs/architecture.md` (section 1, rule 12); `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand).
+- **`docs/adopting.md`, once T-59 and T-38 are in:** the row "The public check" and the list of files say three systems at each push (since T-70: `docs/architecture.md`, rule 12); "no live session" near lines 11 and 243 is untrue (made-up projects, T-18, T-41, T-66); its list of files lacks `atrio_plain.py`, `git_template/`, `task-data.md`.
 - **T-78** (the merge tool's own fetches leave no trace): `docs/adopting.md` names the lowest version of git, if the task has not done it.
 - **T-79** (item 259, my way is its design): the row on a moved base in `docs/architecture.md`, section 5, says "the tests that read the board run again"; then it is once only.
 - **T-71, the smallest tasks with one reader:** the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
@@ -63,6 +63,7 @@ All in `board/decisions/` where no other place is named.
 
 ## Lessons
 - **No `git pull` in the main checkout, ever:** `git fetch origin main`, `git merge origin/main`, and a look at `git log` before the push. A push can carry another role's commit along. So while a merge runs, no docs are committed here either: anyone's push of the board would take them out and end the run.
+- **A commit of mine that joins `origin/main` is named "Join ...", never "Merge ...":** the public check would run on all three systems for it.
 - **Docs need a gap between two merges:** ask for it beforehand, and have the lines ready as a script tried on the joined tree.
 - **Measure an idea before it becomes a task** (T-69), and replay a rule on old records before it is sent (T-72, T-80).
 - **Look for the one place first** when asked for a mend in four, and try what git itself offers (T-70, T-78).
