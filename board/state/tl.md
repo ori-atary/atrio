@@ -3,14 +3,15 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 14:45 by the clock. T-66: everything is mended, both readers check the new head. Seat generation 6.
+Last event covered: 2027-01-01, 14:48 by the clock. T-66: the first reader passes bd771173, the second still checks. Seat generation 6.
 
 ## In work
 - **T-66, at step 5, in its one round of mends:** worktree `.worktrees/T-66`, branch `issue/T-66`, head **bd771173** (bd771173242336881c87921edc819737cd1be65d), clean, not pushed, joins `main` without conflict. Ticket; design `docs/consults/T-66.md`; the Architect passed the page before the readings.
   - **Readings at 317aea24, both FAIL, recorded:** first `a88700ff609eb3372` (`board/reviews/issue-T-66-317aea24-a88700ff.md`), second `ad154f537a5c8d054`, `fable` (`...-ad154f53.md`).
   - **Mended in the program, the guide and the notes** (86ef6e05, dcf6594a): first reader 1 to 7, second 1 to 5, 7, 8, 9. `first_answer` goes by `project_kind`'s reason. New branches in `FIRST`: "machine", "unclear"; "on old ATRIO words" now ends "Shall I tell you how to go back to it?". New pieces: "guard", "profile". 89 picked tests green.
   - The page is mended too (bd771173), the Architect passed the new answers; its one addition, going back affects every project on the machine, is in.
-  - **Running since 14:45:** both readers, by their ids above, on bd771173 with their own findings; `test_atrio_adopt.py` whole (`<scratch>/t66-one.sh`, results in `<scratch>/t66-one/`; TL 2nd may ask me to stop it for T-62's merge).
+  - **First reader: PASS-WITH-MINORS at bd771173, recorded** (`board/reviews/issue-T-66-bd771173-a88700ff.md`). Its 10, 11, 12 are for the CTO's list, and are mended only if the second reader makes a round due. It is not asked again.
+  - **Running since 14:45:** the second reader `ad154f537a5c8d054`; `test_atrio_adopt.py` whole (`<scratch>/t66-one.sh`, results in `<scratch>/t66-one/`; TL 2nd may ask me to stop it for T-62's merge).
   - **Next:** record each answer with `tools/record_review.py <id>`, commit, push; whether a reader was compacted: `tools/atrio_spend.py compacted <id>`. Both PASS: nothing is changed any more; `tools/premerge.py private`, push the branch; the CEO's go for `skills/atrio/SKILL.md` at the last head through the CTO; one line to the third Team Lead (it holds back its live runs at GitHub), then merge `--on-github`. A FAIL: say which must-fix it is; the same kind again, or a second failed round: the CTO decides, I mend nothing.
   - Tried: each missing piece (`<scratch>/t66_pieces.py`); ten first answers by two fresh helpers; the live try (`<private>/team-engine/live/T-66/`), right in all.
   - For the result: what each reader found that the other did not (first: the lost guard, the own page called damaged, the stop signs in `CLAUDE.md`; second: a team with one damaged file, the setup broken off early). Same number, other files: not "older" (the Architect agrees). T-38 is not on `main`, so T-63 stays. For the list: section 6 runs `"$ATRIO_PY"` and nothing says what to do where it is not set; a project set up from `main` carries the number 2.8 and will be told the whole 2.10 note as new. For the Architect: the line in `docs/consults/T-41.md`. `atrio-live` holds `T-66` too.
