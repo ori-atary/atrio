@@ -2,7 +2,7 @@
 
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 23:40. **The PC was restarted at about 23:30 and is back.** **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). T-61 is done (missed), T-77 accepted, this PC's ATRIO renewed. **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.**
+Last event covered: 2027-01-01, 23:42. **The PC was restarted at about 23:30 and is back.** **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). T-61 is done (missed), T-77 accepted, this PC's ATRIO renewed. **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.**
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -18,13 +18,13 @@ Last event covered: 2027-01-01, 23:40. **The PC was restarted at about 23:30 and
 8. **The next `/atrio` window** needs: T-71's words (only with its program), T-51's, items 234, 246, 253 to 255, 257, 263, 266, T-80's check. Draft: private `team-engine/architect-scripts/words_next.md`. T-76 (private, small) comes after T-71.
 9. **The week of real use runs:** tell what was built and why, with a picture from daily life, and **ask nothing** (the CEO, 14:04). At its end one page with a line for each task (T-55).
 10. **The plan's week:** 40% on 1 January, 21:40, until 6 January, 17:00. The bench Team Lead can read it. Warn at 75% and 90%.
-11. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone), T-22 (false alarms). Next number on the list of finds: 268.
+11. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone), T-22 (false alarms). Next number on the list of finds: 269.
 
 ## Waiting for
 - **The CEO:** CEO-79 (not urgent, they leave it open: do not repeat it); CEO-53 (private; never open the file); one setting of their account (private notes); by hand, when they like, on the work drive: `atrio-live`, `atrio-pairs`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1`, `reader-2` (the last three not told yet); `T-42` and `T-58` stay.
 - **Before T-53:** item 248. Nothing is prepared in their two projects: they type `/atrio` there themselves, on a day of their own.
 - **The Architect:** the next look at the whole after ten more merges (last one at e824477c; nine since; the docs for T-68 are in, 736d08cc).
-- **The larger other project's CTO,** asked at 23:38: is something off there, and what is missing before ATRIO can come? The CEO asked for ATRIO there tonight; I said not tonight (its own rules wait for its CTO's word; T-53's conditions are not met), start it as it is. The answer goes to the CEO. Nothing was changed there.
+- **The larger other project's CTO** answered: nothing is broken there, ATRIO not tonight. They write when their next fix is merged; then a moment between two jobs. Their CEO ruling of 24 December waits for a release and for my written word; the directive of 31 December says before the release: the CEO confirms it to them on the day. I prepare nothing there, and told them the same.
 - **The other project's CTO:** step 1 of the two savings, a measurement after three working days.
 
 ## Decided, and where
