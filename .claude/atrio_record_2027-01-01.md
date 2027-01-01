@@ -51,3 +51,15 @@ good, `6d0e6e81` is taken back here.
 - CTO: has the third Team Lead merge T-60 at once and holds the others until it is in; reads the public check on `main`;
   tells every role to read its page anew.
 - Architect, Team Leads: read your page anew when the CTO says so. An open window works by its old page until then.
+
+## The end of the window (added the same day)
+
+- **T-60 is in:** `05ff0755`. The three test files were run here again on `main`: 494 passed, none failed, the six among them.
+  The CTO reports all tests green on all three systems on the joined code; this window did not read that run itself.
+  `6d0e6e81` stays.
+- **The CEO asked** whether the docs on GitHub show the same rules. The standard, the role pages, and the worker's and the
+  reader's do. Behind were the templates and `docs/tasks.md` (T-60 brought them), two rows of `docs/INDEX.md` (with the
+  Architect), the first lines of `docs/consults/T-51-T-52-words.md`, and the links of the README and `docs/vision.md`, which
+  name v2.8 and open the standard of 2.10.
+- **The CEO's words on the last two:** "yes, pass both to the CTO". Done: the README's links are T-75, the line in the page of
+  words is with the Architect. The README and the vision still need the CEO's go for the finished change.
