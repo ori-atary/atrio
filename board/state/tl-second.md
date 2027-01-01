@@ -3,10 +3,10 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 01:19. Three readers' answers are due (below). No test on this PC from 01:35 to about 05:00. Seat generation 2.
+Last event covered: 2027-01-02, 01:20. T-78 has passed both readers; the two answers on T-38 are due. No test and no merge on this PC from 01:35 to about 05:00, and none begun before that would end in time. Seat generation 2.
 
 ## In work
-- **T-78, waits in the header, is being read** (1 x 1, risky): `issue/T-78`, head **e9035dc9** (one sentence of docs after 0c84916b). First reader `afa35c4bf55421445` passed 0c84916b and is not asked again. Second `a8868e9771d082267` said FAIL for that sentence and checks it now. Passed: merge with `--on-github`. `built` needs `take T-78` first, and that needs T-38 put down. For the result: git 2.29 belongs into `docs/adopting.md`, `README.md`, `docs/facts.md`, `docs/manual.md` and the plugin's README too (both readers; none in `area`).
+- **T-78, passed, waits for its merge** (1 x 1, risky): `issue/T-78`, head **e9035dc9ce6c6fc49b71283ad25e4b1c7b67e622**. First reader `afa35c4bf55421445` passed 0c84916b, second `a8868e9771d082267` passed e9035dc9 (one sentence of docs later); all recorded and pushed. Nothing more is changed in it. After 05:00, when "Atrio TL 1st" says that the plain sessions of T-42 and T-58 have ended: read the ticket, then `tools/merge.py issue/T-78 <head> --brief T-78 --on-github`. `built` needs `take T-78` first, and that needs T-38 put down. For the result: the second reader alone found the untrue sentence on an older git as a must-fix, the first had it as a should-fix; git 2.29 belongs into `docs/adopting.md`, `README.md`, `docs/facts.md`, `docs/manual.md` and the plugin's README too (none in `area`).
 - **T-38, in work, the last round is being read** (2 x 1, risky): `issue/T-38`, head **8f591312**, pushed 01:16. At f9058b81 both readers said FAIL: the eight points gone, one new fault by a mend (a link under a second name). The CTO chose another way (the ticket, last part): the links counted are the installer's. **It is the last round:** a must-fix of whatever kind after it, and nothing is mended; the CTO decides whether T-38 goes in without points 1 and 2. Orders `<private>/T-38/order38_1c.md`, `order38_2c.md`. Record with `bash <private>/T-38/rec.sh <agent id> "<subject>"`.
   Both pass: merge with `--on-github`, not from 01:35 to about 05:00. Whichever of T-59 and T-38 is ready first goes in first; the other takes its state in. `docs/adopting.md` belongs to the change, though the header leaves it out.
   For the result: 79 tests in the file, the relative target skipped here (no right to symbolic links); 25 conditions broken one at a time, all red; walked by hand; `test_only_the_links_...` was turned round (the CTO wants it named).
@@ -33,7 +33,7 @@ Last event covered: 2027-01-02, 01:19. Three readers' answers are due (below). N
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The four readers; the public checks of both heads (`<private>/T-38/checks.py <head>`).
+- The two readers of T-38 (`a4cf91f4092adb6fb`, `a5fe0c79ff055f981`) at 8f591312; the public checks; the end of the quiet hours.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
