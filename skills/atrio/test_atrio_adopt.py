@@ -1403,7 +1403,7 @@ def test_no_first_answer_holds_an_inner_word():
 
 
 @pytest.mark.parametrize("version, said", [
-    ("99.1", "older than the one on this machine: release %s here, the newer release 99.1 on this machine. Shall I bring it up to date?"),
+    ("99.1", "older than the one on this machine: release %s here, the newer release 99.1 on this machine. Shall I show you what an update"),
     ("0.9", "newer than the one on this machine: release %s here, the older release 0.9 on this machine. It came from another")])
 def test_the_first_answer_says_which_of_the_two_is_newer(demo, tmp_path, version, said):
     roles(demo)

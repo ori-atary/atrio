@@ -520,30 +520,31 @@ FIRST = {
     "same": "ATRIO is set up here, and it is as new as the one on this machine: release {here}. There is nothing to "
             "update. What would you like to change?",
     "older": "ATRIO is set up here, but it is older than the one on this machine: release {here} here, the newer "
-             "release {machine} on this machine. Shall I bring it up to date? I show you every file first; nothing "
-             "changes before you say yes to it.",
+             "release {machine} on this machine. Shall I show you what an update would change? Nothing changes before "
+             "you have seen it and said yes.",
     "other files": "ATRIO is set up here with the same number as on this machine, release {here}, but some of ATRIO's "
                    "own files are not the same. Shall I show you what an update from this machine would change? "
-                   "Nothing changes before you say yes to it.",
+                   "Nothing changes before you have seen it and said yes.",
     "newer": "ATRIO is set up here, and it is newer than the one on this machine: release {here} here, the older "
              "release {machine} on this machine. It came from another computer. Nothing has to change in the project; "
              "the ATRIO on this machine has to be renewed first. Shall I tell you how?",
     "in part": "ATRIO is set up here, but a piece of it is missing or damaged: {what}. Shall I look at how it can be "
-               "put back? Nothing changes before you say yes to it.",
+               "put back? Nothing changes before you have seen it and said yes.",
     "on old ATRIO words": "An old ATRIO, from before release 2.10, is set up here, and it goes on working. The step "
                           "from it to today's ATRIO is not built yet, so there is nothing that I can offer, and "
                           "nothing that you have to do.",
     "with roles of its own": "This project has a team of its own: {what}. ATRIO can take its place, if you want that. "
-                             "Your work and your old board stay as they are. The pages of these roles would be "
-                             "replaced, you decide on each other page and setting, and there is a way back. Shall I "
-                             "show you what would change? Nothing changes before you say yes to it.",
+                             "Your work stays as it is, and your old board stays too, beside a new one. The pages of "
+                             "these roles would be replaced, you decide on each other page and setting, and there is "
+                             "a way back. Shall I show you what would change? Nothing changes before you have seen it "
+                             "and said yes.",
     "a mix": "Something of an old ATRIO is here, and something of the project's own: {what}. The step from that to "
-             "today's ATRIO is not built yet, so there is nothing that I can offer.",
+             "today's ATRIO is not built yet, so there is nothing that I can offer, and I change nothing.",
     "ways": "There is no ATRIO here, and I found no team by the usual names, but there are ways of working: {what}. "
             "All of these stay as they are. Shall I set ATRIO up beside them? I ask a few questions and show you "
-            "every file first; nothing is written before you say yes to it.",
+            "every file first. Nothing changes before you have seen them and said yes.",
     "nothing": "There is no ATRIO here, and I found no team and no way of working. Shall I set ATRIO up? I ask a few "
-               "questions and show you every file first; nothing is written before you say yes to it.",
+               "questions and show you every file first. Nothing changes before you have seen them and said yes.",
     "itself": "This is the repository that ATRIO itself is made in, so there is nothing to set up or to update. Which "
               "of its own rules would you like to change?",
 }
