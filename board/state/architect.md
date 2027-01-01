@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**HOLD, 2027-01-01, 20:50: T-77 merges next, then T-68.** Board only, and not even that once "Atrio TL 2nd" writes that the end is near; no docs, and none committed here, until T-68 is in. The docs owed for T-66, T-64, T-72 and T-77's rule are out (`46d329f1`). **No test on this computer, not even a picked one, until the CTO writes that T-61 has ended** (22:46 at the latest); so the page tests have not run on that commit here, the public check has it.
+**HOLD, 2027-01-01, 21:00: no docs to `main`, and none committed here, until "Atrio TL 2nd" writes how T-77's run ended, and then until T-68 is in.** The board is free. **No `git pull` in the main checkout, ever:** `git fetch origin main`, `git merge origin/main`, and a look at `git log -1` before the push. The docs owed for T-66, T-64, T-72 and T-77's rule are out (`46d329f1`). **No test on this computer, not even a picked one, until the CTO writes that T-61 has ended** (22:46 at the latest); so the page tests have not run on that commit here, the public check has it.
 
 **TE-4, the task window in VS Code.** T-72 is in (`a0ea0873`); T-77, passed, follows and brings the new order of the first rows onto `docs/task-data.md` (why: the end of `docs/consults/T-72.md`, and my yes in its ticket).
 
@@ -21,7 +21,7 @@ No agent and no command of mine runs.
 
 **5. T-71, the smallest tasks with one reader and no design:** my design `docs/consults/T-71.md` (`a827a68f`), sent to the CTO. After T-62 and T-68, not beside T-72. When it is in: the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
-**6. Private tasks:** T-62 is on `main` (`f3514f6c`), it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
+**6. Private tasks:** item 264 is answered (`tickets/item-264-architect.md`). T-62 is on `main` (`f3514f6c`), it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
 **7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-64 is in (`0510e666`). Private: `plain/`.
 
