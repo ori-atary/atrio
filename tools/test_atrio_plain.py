@@ -328,6 +328,13 @@ def test_only_the_project_is_closed_when_its_parent_holds_the_home_folder(world,
     assert closed() == [str(world.repo), str(home / ".claude")]
 
 
+def test_the_folder_around_is_never_a_whole_drive():
+    """It is closed to the session, and the pair must lie outside it: a whole drive would leave no place for either."""
+    root = os.path.abspath(os.sep)
+    assert plain.around(os.path.join(root, "one")) == os.path.join(root, "one")
+    assert plain.around(os.path.join(root, "one", "two")) == os.path.join(root, "one")
+
+
 def test_a_broken_profile_is_refused(world):
     world.profile.write_text("## Values the tools read\n\n```json\n{broken\n```\n", encoding="utf-8")
     assert world.make() == 1 and "LOCAL.md" in world.out
@@ -912,6 +919,14 @@ def test_the_key_says_when_the_session_did_not_finish(fresh):
     assert pair(fresh) == 0, fresh.out
     assert json.loads((fresh.dir / "key.json").read_text(encoding="utf-8"))["finished"] is False
     assert "not finished" in fresh.out
+
+
+def test_a_commit_that_is_not_there_is_said_in_gits_own_words(built):
+    nowhere = "0123456789" * 4
+    assert pair(built, team=nowhere) == 1 and "git rev-parse failed" in built.out
+    assert not built.to.exists()
+    assert built.make(dir=built.tmp / "plain" / "two", base=nowhere) == 1 and "git rev-parse failed" in built.out
+    assert not (built.tmp / "plain" / "two").exists()
 
 
 def test_a_folder_that_make_did_not_make_is_refused(world):

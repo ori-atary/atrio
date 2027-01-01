@@ -105,6 +105,12 @@ def inside(path, folder):
     return path == folder or path.startswith(folder.rstrip(os.sep) + os.sep)
 
 
+def around(folder):
+    """The folder that holds it, with its neighbours; itself where that is a root, which would be a whole drive."""
+    up = os.path.dirname(folder)
+    return folder if os.path.dirname(up) == up else up
+
+
 def write(path, data):
     """Beside its place first, then moved there, so that nobody reads a half one."""
     with open(path + ".new", "wb") as f:
@@ -282,11 +288,9 @@ def make(a):
         raise Refused("no home folder is known, so the user's configuration can't be kept from the session")
     stand_ins = bare_names(forbidden_forms())
     config = os.path.realpath(os.path.dirname(os.path.dirname(profile)))
-    # the parent too, where the sister projects and the worktrees are; not when it holds the home folder or is a root:
-    # the session's own temporary folder can lie there
-    around = os.path.dirname(main)
-    closed = [main if os.path.dirname(around) == around or
-              inside(os.path.realpath(os.path.expanduser("~")), around) else around, config]
+    # the folder around it too, where the sister projects and the worktrees are; not when it holds the home folder: the
+    # session's own temporary folder can lie there
+    closed = [main if inside(os.path.realpath(os.path.expanduser("~")), around(main)) else around(main), config]
 
     work = os.path.join(folder, "work")
     lay(files, work)
@@ -717,7 +721,7 @@ def named_lines(diff, traces):
             head = False
         elif head and line.startswith(b"+++ "):
             name = text_of(line[4:]).removeprefix("b/")
-        elif not head and line.startswith(b"+") and traces.search(line):
+        elif line.startswith(b"+") and traces.search(line):
             found.append("%s: %s" % (name, cut(text_of(line[1:]))))
     return found
 
@@ -731,10 +735,9 @@ def pair(a):
     if os.path.lexists(key):
         raise Refused("%s is there: a pair is drawn already, and a second lot would mix them up. For a later head of "
                       "the team, move the old key away first" % key)
-    beside = os.path.dirname(folder)
-    if inside(to, folder if os.path.dirname(beside) == beside else beside) or inside(to, made["repo"]):
+    if inside(to, around(folder)) or inside(to, made["repo"]):
         raise Refused("--to must lie outside %s and the project: the reader gets that folder, and must not find the "
-                      "key from it" % beside)
+                      "key from it" % around(folder))
     if traces_of(made["words"]).search(slash(to).encode("utf-8")):
         raise Refused("--to names the task or its design, and the reader sees the path. Name the folder otherwise")
     refuse_full(to, "--to")
