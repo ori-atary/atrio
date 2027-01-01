@@ -629,11 +629,22 @@ def test_what_is_only_on_offer_goes_into_the_project_file_and_never_becomes_a_ha
 def test_an_unknown_demand_says_itself_what_it_stops_and_where_its_answer_goes():
     text = demands()
     assert ('"Unknown: <what is not known>. It stops no other work. Before a decision that depends on it, look in '
-            '`<board>/decisions/` whether it is answered; if not, settle it or ask the CEO. The next `/atrio` window '
-            'writes the answer here."') in text
+            '`<board>/decisions/` whether it is answered; if not, find it out or ask the CEO. Its answer is written here '
+            'only in an `/atrio` window, on the CEO\'s word."') in text
     rules = flat(between(template("intake.md"), "\n## The rules of asking\n", "\n## "))
     assert 'An Unknown of question 4 stands under "Hard rules" of the profile instead, in the words given there.' \
         in rules
+
+
+def test_in_a_public_project_the_line_itself_keeps_a_later_answer_out_of_the_files():
+    """The intake page is read once, by the setup's window. Only the line in the profile reaches whoever asks later."""
+    text = demands()
+    assert "In a public project an Unknown, and a rule that is written nowhere, ends with these words too:" in text
+    assert ('"This project is public: ask it as a private question, so that the CEO\'s words stay in the private folder. '
+            'In `<board>/decisions/` and here stand only what follows for the work and the place of the rule, in words '
+            'that give nothing away."') in text
+    asks = (HERE / "tools" / "atrio_asks.py").read_text(encoding="utf-8")
+    assert '(short "private": a private one)' in asks  # the private question that the line names
 
 
 def test_the_question_is_always_asked_on_both_pages():
