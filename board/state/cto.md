@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 09:46. T-42 is passed at a8c76ba2 and waits for the CEO's go, asked now. T-67's last mend is with its readers.
+Last event covered: 2027-01-01, 09:49. The bench TL has my four answers (private plan-notes). T-42 is passed at a8c76ba2 and waits for the CEO's go, asked now. T-67's last mend is with its readers.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -12,7 +12,7 @@ Last event covered: 2027-01-01, 09:46. T-42 is passed at a8c76ba2 and waits for 
    - **T-60 first,** without T-51's words, with the third Team Lead ("Atrio TL 3rd", this task only). The order around the window is in the ticket, "The CTO's answers": readers pass, the window commits, the merge follows within minutes, **the other two hold their merges, which I tell them.**
    - **Asked of the CEO at 09:45, by number:** 1 the worker's two sentences; 2 the Architect's two additions (key results tried before the reading, a large task tried whole before its merge); 3 my exception to CEO-76. I recommended yes to each. On the answer: one line in the ticket, one to the third Team Lead.
    - **With the Architect since 09:34:** the page of words without T-51, and where else time goes.
-   - **Then T-61 the same day, then the large private test:** the CEO's yes is in private `swe-marathon/plan-notes.md`, last part; nothing bought, nothing public. The bench TL makes both ready and waits for my line.
+   - **Then T-61 the same day, then the large private test:** the CEO's yes is in private `swe-marathon/plan-notes.md`, last part; nothing bought, nothing public. The bench TL has the first one ready but for the commit with the new words, **which I give it as soon as T-60 is merged and the PC is free;** the large one is being made ready.
 1. **Everything in parallel that can be** (the CEO, 1 January: "Run in parallel what ever possible").
    - **The second Team Lead is open** since 08:20 on 1 January ("Atrio TL 2nd"). Its order: T-67, T-50's merge, T-57, T-58 (with its plain session), T-62, T-38 (after T-42), T-64.
    - **The CEO wants my judgement of several Team Leads** (1 January, about 09:40: does it make us faster without losing order and standard?). I watch: tasks merged and hours from `take` to `main`; time a seat stands idle or waits for another; the same file wanted by two; what comes to me; faults found after the merge. *Seen so far:* T-67 built and read once within half an hour beside T-42; one push refused because two pushed at once, nothing lost; one line of a page wanted by two, settled by me (T-38). First answer this evening, with the numbers from git.
@@ -26,8 +26,8 @@ Last event covered: 2027-01-01, 09:46. T-42 is passed at a8c76ba2 and waits for 
 8. **A plain session beside each risky task** (T-51): tried on T-42; T-38 and T-58 still get one, for T-55. Its words wait.
 9. **The `/atrio` window of the CEO's, as soon as T-60's branch is ready:** the words of T-52, T-59, T-60 and CEO-76, without T-51's (`docs/consults/T-51-T-52-words.md`, one change on T-60's branch; the CEO decides by themselves on the worker's two sentences, the Architect's three additions, and mine to CEO-76). Also: the role pages of the two sub-projects (item 234, private `team-engine/sub-project-pages-210.md`), `atrio_bring.py` onto the list `risky` (item 236), and the deletion of `merged.tar` in the checkout's root (CEO-6; all 734 files are in git; the guard refused it to me).
 10. **The VS Code extension 0.9.0 (T-46):** the CEO has the steps and waits for my words "restart now". Only when no merge, reader, worker or plain session runs and all have saved. It ends every Claude panel of the ATRIO window. Told twice: not now.
-11. **Private work with the bench TL:** see 0. Asked of it: what is missing, and the week's share.
-12. **The plan's week:** 18% on 1 January, about 01:45. Warn at 75% and 90%, and before anything large.
+11. **Private work with the bench TL:** see 0.
+12. **The plan's week:** 24% on 1 January, 09:43. Warn at 75% and 90%, and before anything large.
 13. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone; ask whether CEO-74 to CEO-76 came from it), T-22 (false alarms, more days).
 
 ## Waiting for
