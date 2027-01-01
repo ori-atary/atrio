@@ -1,5 +1,5 @@
-"""The plain session that builds a risky task beside the team: its copy, whether it was really plain, what is kept of it,
-and the pair that a reader compares without knowing which version is whose (docs/consults/T-51.md).
+"""The plain session that builds a risky task beside the team: its copy, whether it was really plain, what is kept of
+it, and the pair that a reader compares without knowing which version is whose (docs/consults/T-51.md).
 
     atrio_plain.py make  --repo DIR --base COMMIT --dir DIR --task T-7 --text FILE --design PAGE
                          --model M --effort E --autocompact N --cap N [--trace WORD] [--but FILE] [--leave-out FILE]
@@ -22,13 +22,15 @@ for in every file's name and text; a hit is refused until the file is named with
 
 Limits, each until a run shows that it matters:
 - Claude Code's log does not say which instruction files were loaded. The start line's --safe-mode loads none.
-- A command is judged by the places it names. One that climbs there by `..` or `cd ~`, or through a program of its own, is
-  not seen; the settings' refusals hold for the file tools.
+- A command is judged by the places it names. One that climbs there by `..` or `cd ~`, or through a program of its own,
+  is not seen; the settings' refusals hold for the file tools.
 - A stand-in holds for a forbidden name that is typed, or stands in a shell script. What another program starts (`env`,
-  `timeout`, `xargs`, `nohup`, `command`, `exec`, a Windows program), or a name in capitals, finds the real one. The
-  check shows each such command that the guard's own reader finds.
-- What a .gitattributes leaves out of archives (`export-ignore`) is missing in the copy and in both versions, and what it
-  fills in there (`export-subst`) tells the team's version by its commit.
+  `timeout`, `xargs`, `nohup`, `command`, `exec`), or a name in capitals, meets it only while the stand-ins' folder is
+  first in the search path: so it was in both live sessions (2.1.354), and more is not known. What a Windows program
+  starts, or `NAME.exe` behind one of those words, finds the real one. The check shows each such command that the
+  guard's own reader finds and no stand-in answered.
+- What a .gitattributes leaves out of archives (`export-ignore`) is missing in the copy and in both versions, and what
+  it fills in there (`export-subst`) tells the team's version by its commit.
 
 Exit 0 done, or PLAIN; 1 refused; 2 a wrong command line; 3 NOT PLAIN or paid use; 4 LOOK. Standard library only.
 """
@@ -229,20 +231,21 @@ def refuse_traces(files, prompt, traces, but):
     box, members = files
     named = []
     for m in members:
-        held = m.name.encode("utf-8") + b"\n" + (box.extractfile(m).read() if m.isfile() else m.linkname.encode("utf-8"))
+        inside = box.extractfile(m).read() if m.isfile() else m.linkname.encode("utf-8")
+        held = m.name.encode("utf-8") + b"\n" + inside
         if traces.search(held):
             named.append(m.name)
     bad = [n for n in named if n not in but]
     if bad:
-        raise Refused("these files name the task or its design:\n  %s\nLeave each out with --leave-out FILE. If one tells "
-                      "no more than the task's own text, let it stay with --but FILE" % "\n  ".join(bad))
+        raise Refused("these files name the task or its design:\n  %s\nLeave each out with --leave-out FILE. If one "
+                      "tells no more than the task's own text, let it stay with --but FILE" % "\n  ".join(bad))
     return named
 
 
 def check_place(folder, main):
     if inside(folder, os.path.dirname(main)):
-        raise Refused("--dir must lie outside %s: a session there would be beside the project, and the guard refuses its "
-                      "start" % os.path.dirname(main))
+        raise Refused("--dir must lie outside %s: a session there would be beside the project, and the guard refuses "
+                      "its start" % os.path.dirname(main))
     if inside(folder, os.path.realpath(os.path.expanduser("~"))):
         raise Refused("--dir must lie outside the home folder, where the user's own configuration is")
     refuse_full(folder, "--dir")
@@ -302,8 +305,8 @@ def make(a):
     print("files that name the task and stay, by --but: %s" % (", ".join(named) or "none"))
     print("stand-ins for what this machine forbids: %s" % (", ".join(stand_ins) or "none"))
     if stand_ins:
-        print("  they hold for what is typed and for shell scripts; what `timeout`, `env` or `xargs` starts passes them, "
-              "and the check shows it")
+        print("  they hold for what is typed and for shell scripts; what `timeout`, `env` or `xargs` starts may pass "
+              "them, and the check shows it")
     print("\nStart it in the background:\n%s" % start_line(a, folder))
     print("\nBeside it, in the background too: atrio_plain.py check --follow --dir %s" % shlex.quote(slash(folder)))
     return 0
@@ -313,8 +316,8 @@ def write_stand_ins(folder, own, names):
     """env.sh, which the start line names in BASH_ENV, so that every command of the session reads it. It gives the
     command a configuration folder of its own: an installer that is tried out never touches the live one, while the
     session keeps the real one, where its login is. And it puts a stand-in before each name that is forbidden here. Two
-    ways, because Claude Code sets PATH anew after this file: a function for what is typed in a Bash, the folder for a
-    script of another shell, which reads PATH but knows no function."""
+    ways: a function for what is typed in a Bash, which holds also if Claude Code should set PATH anew after this file,
+    and the folder for another shell or program, which reads PATH but knows no function."""
     place = os.path.join(folder, "bin")
     os.makedirs(place)
     say = "echo '%s: " + STAND_IN + "' >&2"
@@ -332,9 +335,10 @@ def write_stand_ins(folder, own, names):
 def start_line(a, folder):
     q = shlex.quote
     return ("cd %s && BASH_ENV=%s DISABLE_AUTOUPDATER=1 CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 "
-            "ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p --safe-mode --setting-sources local --settings ../settings.json "
-            "--strict-mcp-config --model %s --effort %s --autocompact %s --permission-mode bypassPermissions "
-            "--max-budget-usd %g --output-format stream-json --verbose < ../prompt.md >> ../stream.jsonl "
+            "ENABLE_CLAUDEAI_MCP_SERVERS=false claude -p --safe-mode --setting-sources local "
+            "--settings ../settings.json --strict-mcp-config --model %s --effort %s --autocompact %s "
+            "--permission-mode bypassPermissions --max-budget-usd %g "
+            "--output-format stream-json --verbose < ../prompt.md >> ../stream.jsonl "
             "2>> ../stderr.txt" % (q(slash(os.path.join(folder, "work"))), q(slash(os.path.join(folder, "env.sh"))),
                                    q(a.model), q(a.effort), q(a.autocompact), a.cap))
 
@@ -593,7 +597,8 @@ def follow(folder, made):
         elif judge.first is None and quiet > NO_START or judge.last and quiet > QUIET:
             break
         elif quiet > SILENT:
-            judge.look.append("nothing new in the log for %d minutes: see whether the session still runs" % (SILENT // 60))
+            judge.look.append("nothing new in the log for %d minutes: see whether the session still runs"
+                              % (SILENT // 60))
             break
         time.sleep(POLL)
     if judge.stop():
@@ -616,8 +621,9 @@ def report(judge):
     if last is None:
         print("no end yet: it still runs, or was broken off")
     else:
-        print("ended: %s, %.1f minutes, %s turns%s" % (last.get("subtype"), (last.get("duration_ms") or 0) / 60000,
-                                                      last.get("num_turns"), "" if judge.finished() else ", not finished"))
+        print("ended: %s, %.1f minutes, %s turns%s" % (
+            last.get("subtype"), (last.get("duration_ms") or 0) / 60000, last.get("num_turns"),
+            "" if judge.finished() else ", not finished"))
     print(judge.answer())
 
 
@@ -645,9 +651,11 @@ def keep(a):
     inner = [line.split("\t", 1)[1] for line in text_of(git(["ls-files", "-s"], work)).split("\n")
              if line.startswith("160000 ")]
     if inner:
-        git(["rm", "-q", "-f", "--cached", "--"] + inner, work)  # else git keeps the entry, and the way out leads back here
-        raise Refused("the session made a repository of its own inside the copy, and a patch does not hold what is in it: "
-                      "%s. Move its .git folder out of %s, the files stay, and run `keep` again" % (", ".join(inner), work))
+        # Without this git keeps the entry, and the way out that the message names leads back here.
+        git(["rm", "-q", "-f", "--cached", "--"] + inner, work)
+        raise Refused("the session made a repository of its own inside the copy, and a patch does not hold what is in "
+                      "it: %s. Move its .git folder out of %s, the files stay, and run `keep` again"
+                      % (", ".join(inner), work))
     diff = ["diff", "--cached", "--no-renames", made["start"]]
     patch = git(diff + ["--binary"], work)
     if not patch:
@@ -721,12 +729,12 @@ def pair(a):
         raise Refused("there is no plain.patch: run `keep` first")
     key = os.path.join(folder, "key.json")
     if os.path.lexists(key):
-        raise Refused("%s is there: a pair is drawn already, and a second lot would mix them up. For a later head of the "
-                      "team, move the old key away first" % key)
+        raise Refused("%s is there: a pair is drawn already, and a second lot would mix them up. For a later head of "
+                      "the team, move the old key away first" % key)
     beside = os.path.dirname(folder)
     if inside(to, folder if os.path.dirname(beside) == beside else beside) or inside(to, made["repo"]):
-        raise Refused("--to must lie outside %s and the project: the reader gets that folder, and must not find the key "
-                      "from it" % beside)
+        raise Refused("--to must lie outside %s and the project: the reader gets that folder, and must not find the "
+                      "key from it" % beside)
     if traces_of(made["words"]).search(slash(to).encode("utf-8")):
         raise Refused("--to names the task or its design, and the reader sees the path. Name the folder otherwise")
     refuse_full(to, "--to")
@@ -736,8 +744,8 @@ def pair(a):
         raise Refused("this session does not count, whatever it built. Start a new one in a new folder")
     if (judge.look or judge.paid) and not looked:
         report(judge)
-        raise Refused("decide on each line above first. Write what you decided and why into the ticket, and give it here "
-                      "with --looked")
+        raise Refused("decide on each line above first. Write what you decided and why into the ticket, and give it "
+                      "here with --looked")
     repo, base = made["repo"], made["base"]
     head = text_of(git(["rev-parse", "--verify", a.team + "^{commit}"], repo))
     begun = atrio_paths.run_git(["merge-base", base, head], cwd=repo, capture_output=True)
@@ -766,8 +774,8 @@ def pair(a):
     if not judge.finished():
         print("the plain session had not finished: say so when you compare")
     if told:
-        print("these lines of the team's version name the task, and could tell a reader whose it is. Say in the result that "
-              "they were there:\n  %s" % "\n  ".join(told))
+        print("these lines of the team's version name the task, and could tell a reader whose it is. Say in the result "
+              "that they were there:\n  %s" % "\n  ".join(told))
     return 0
 
 

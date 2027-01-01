@@ -170,8 +170,8 @@ def tree_of(folder):
 def test_the_copy_holds_the_project_and_nothing_of_the_design(world):
     assert world.make() == 0, world.out
     have = tree_of(world.work)
-    assert sorted(have) == [".claude/agents/demo-reader.md", ".claude/skills/demo-lead/SKILL.md", ".gitignore", "app.py",
-                            "docs/INDEX.md", "docs/consults/old-1.md", "kept.log", "run.sh"]
+    assert sorted(have) == [".claude/agents/demo-reader.md", ".claude/skills/demo-lead/SKILL.md", ".gitignore",
+                            "app.py", "docs/INDEX.md", "docs/consults/old-1.md", "kept.log", "run.sh"]
     assert all(have[name] == FILES[name].encode() for name in have)
     assert git(["rev-list", "--count", "HEAD"], world.work) == "1" and git(["remote"], world.work) == ""
     assert git(["status", "--porcelain"], world.work) == ""
@@ -278,8 +278,8 @@ def test_a_key_for_paid_use_stops_it_and_its_value_is_not_shown(world, monkeypat
 
 
 def profile(w, *forms):
-    w.profile.write_text("## Values the tools read\n\n```json\n%s\n```\n" % json.dumps({"forbidden_commands": list(forms)}),
-                         encoding="utf-8")
+    values = json.dumps({"forbidden_commands": list(forms)})
+    w.profile.write_text("## Values the tools read\n\n```json\n%s\n```\n" % values, encoding="utf-8")
 
 
 def test_the_settings_refuse_our_places_and_ways_out_but_no_interpreter(world):
@@ -360,11 +360,14 @@ def test_each_command_gets_the_stand_ins_and_a_config_folder_of_its_own(world):
         p = subprocess.run([bash, "-c", command], env=env, capture_output=True, text=True, timeout=60,
                            cwd=world.dir)
         return p.returncode, p.stdout.strip(), p.stderr
-    anew = "export PATH='%s':/usr/bin:/bin; " % plain.shell_path(str(real))  # as Claude Code does after the start-up file
-    for command in ("frobnicate --version", "frobnicate.exe", "echo frobnicate > s.sh; bash ./s.sh"):
-        code, out, err = say(anew + command)
+    # The worst case: Claude Code sets the search path anew after the start-up file. Seen live it did not (2.1.354).
+    anew = "export PATH='%s':/usr/bin:/bin; " % plain.shell_path(str(real))
+    wrapped = ("env frobnicate", "timeout 20 frobnicate", "command frobnicate")
+    typed = ("frobnicate --version", "frobnicate.exe", "echo frobnicate > s.sh; bash ./s.sh")
+    for command in [anew + c for c in typed] + list(typed + wrapped):
+        code, out, err = say(command)
         assert code == 126 and out == "" and "full path" in err, command
-    for command in ("env frobnicate", "timeout 20 frobnicate", "command frobnicate"):  # the limit that the head names
+    for command in wrapped:  # the limit that the head names
         assert say(anew + command)[:2] == (0, "it ran"), command
     assert say(anew + "'%s/frobnicate'" % plain.slash(str(real))) == (0, "it ran", "")
     assert say('echo "$CLAUDE_CONFIG_DIR"')[1] == plain.slash(str(world.dir / "config"))
@@ -840,8 +843,8 @@ def test_a_second_lot_is_refused(built):
     assert (built.dir / "key.json").read_bytes() == key
 
 
-@pytest.mark.parametrize("place, ok", [("plain/one/pair", False), ("plain", False), ("plain/two", False), ("projects/demo/pair", False),
-                                       ("pairs/T-7", False), ("pairs/T-70", True)])
+@pytest.mark.parametrize("place, ok", [("plain/one/pair", False), ("plain", False), ("plain/two", False),
+                                       ("projects/demo/pair", False), ("pairs/T-7", False), ("pairs/T-70", True)])
 def test_the_pair_lies_away_from_its_key_the_project_and_the_tasks_number(built, place, ok):
     assert (pair(built, to=built.tmp / place) == 0) is ok, built.out
     assert (built.dir / "key.json").exists() is ok
