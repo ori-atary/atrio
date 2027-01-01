@@ -450,6 +450,18 @@ def test_a_fail_under_another_brief_is_waived_under_that_brief(other_brief):
         "Record: board/reviews/c.md", "Record: board/decisions/w.md"]
 
 
+@pytest.mark.parametrize("stage,must_fix", [(2, [1]), (1, [])])
+def test_a_fail_without_a_reader_is_answered_the_way_the_refusal_says(other_brief, stage, must_fix):
+    def fail(reader):
+        other_brief.review("c", other_brief.docs, reader, "FAIL", must_fix, stage=stage, brief="brief-2")
+    fail(None)
+    other_brief.review("c2", other_brief.head, C, brief="brief-2")
+    other_brief.refused(other_brief.head, "until the record has the line `reader: <the reader's agent id>` and that reader "
+                                          "passes a later commit up to " + other_brief.head)
+    fail(C)
+    assert other_brief.merges(other_brief.head) == other_brief.passed
+
+
 @pytest.mark.parametrize("risky", [None, RISKY])
 def test_whose_waiver_it_is_counts_only_with_a_list(project, risky):
     world = project(risky)

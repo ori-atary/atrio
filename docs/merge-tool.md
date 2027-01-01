@@ -503,7 +503,7 @@ holds an entry: one that stands on the base, so it is public already.
    - With `--brief`, only the verdicts that name that brief can carry the merge. **A FAIL that names another brief holds
      it all the same,** from the last head on and at either stage: a finding is about the code, whatever the brief. It
      stands until the same reader passes a later commit, under any brief, or each Must-fix is waived under the brief
-     that the FAIL names. For a risky change such a FAIL can hold from an earlier commit on: "A risky change: two
+     that the FAIL names. A FAIL whose record names no reader needs the line `reader:` first, or the waivers. For a risky change such a FAIL can hold from an earlier commit on: "A risky change: two
      readers".
    - Of each reader the newest one counts, by the order of the commits. So a pass answers the same reader's earlier
      FAIL, and a FAIL takes back the same reader's earlier pass. A newer one also settles two of that reader's at one
@@ -561,6 +561,8 @@ malformed list refuses every merge.
 **Known limits:**
 - A task that a role calls risky, though the list does not name its files, is unknown to the tool.
 - After a rebase no verdict fits, as with one reader.
+- Where the two readers met at an earlier commit, a FAIL from the last head on is not answered by a later pass under a
+  third brief, neither the FAIL's nor the merge's. A pass under one of those two answers it, or the waivers.
 - If B's first answer was never put on record, the tool cannot know that B read what A read. A must then read again at
   the last head, and the refusal says so.
 - The tool counts readers by the ids in the records. It does not check that an id belongs to a real reader.
@@ -937,8 +939,8 @@ stand there), and the other verdicts the merge relied on follow as `Record:`, be
 are no list of every verdict. Where the second reader's pass is at an earlier commit, another reader's answered FAIL
 from there on is among them, with the pass or the waivers that answered it; so is an answered FAIL under another brief
 from the last head on. One there that the same reader's newer verdict under the same brief replaced is not named, since
-only the newest is read there. The last reader's own FAIL after that
-commit is not named, and after two passes at the last head no FAIL at an earlier commit is.
+only the newest is read there. The last reader's own FAIL after that commit is not named, unless it is an answered one
+under another brief from the last head on; and after two passes at the last head no FAIL at an earlier commit is.
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
 own first parent: `Tested base:` (the base the required check ran on), `Base:` (the new base, with the number of

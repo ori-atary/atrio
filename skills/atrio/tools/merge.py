@@ -1217,10 +1217,12 @@ def later_fails(after, verdicts, waivers, branch, reader, head, by_reader=True):
                     files += [path, passed[who]]
                     continue
                 if faults:
-                    problems.append("%s failed it at %s (%s, stage %d) under brief %s, and that stands until the same "
-                                    "reader passes a later commit up to %s, or each Must-fix is waived%s: %s" % (
+                    problems.append("%s failed it at %s (%s, stage %d) under brief %s, and that stands until %s passes "
+                                    "a later commit up to %s, or each Must-fix is waived%s: %s" % (
                                         "reader " + who if who else "a reader whom the record does not name",
-                                        verdict["head"], path, verdict["stage"], verdict["brief"], head,
+                                        verdict["head"], path, verdict["stage"], verdict["brief"],
+                                        "the same reader" if who else "the record has the line `reader: <the reader's "
+                                        "agent id>` and that reader", head,
                                         ", or a second reader passes %s too" % after[0] if reader else " under that brief",
                                         "; ".join(faults)))
                     continue
@@ -1328,10 +1330,9 @@ def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, r
             raise Refusal(*problems)
         verdict_file, verdict = found[0]
         brief = verdict["brief"]
-        # `brief` says whose passes carry the merge. A finding is about the code, which is the same under every brief.
-        # Those of `brief` have just passed, and each verdict counts here at the commit it names.
-        everyone = [(p, dict(v, counts_at=v["head"], verdict="PASS" if v["brief"] == brief else v["verdict"]))
-                    for p, v in verdicts]
+        # `brief` says whose passes carry the merge. A finding is about the code, which is the same under every brief, so
+        # each FAIL from the last head on is asked about here, at the commit it names.
+        everyone = [(p, dict(v, counts_at=v["head"])) for p, v in verdicts]
         fails, answered, used = later_fails(since, everyone, waivers, branch, None, head, by_reader)
         if fails:
             raise Refusal(*fails)
