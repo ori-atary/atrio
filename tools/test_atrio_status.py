@@ -235,6 +235,51 @@ def test_the_state_of_then_is_that_of_the_main_line_and_not_of_a_branch(world):
     assert world.status()["today"]["finished"]["items"] == []
 
 
+def test_beside_a_branch_that_takes_pull_requests_only_each_finished_task_is_named_once(world, tmp_path):
+    """The project works on `work` beside such a `main` (docs/merge-tool.md): each request is merged on a real remote by a
+    merge commit, and `work` then moves forward to it. Its first parent is the old `main`, not the line of the work."""
+    remote, host = str(tmp_path / "remote.git"), str(tmp_path / "host")
+    world.commit(90)
+    world.git("init", "-q", "--bare", "-b", "main", remote)
+    world.git("remote", "add", "origin", remote)
+    world.git("push", "-q", "origin", "main")
+    world.git("switch", "-q", "-c", "work")
+    world.git("clone", "-q", remote, host)
+
+    def build(hours, built):
+        for n in (1, 2, 3, 4):
+            world.ticket(task("T-%d" % n, "Shelf %d" % n, state="built" if n <= built else "planned"))
+        world.commit(hours)
+
+    def request(hours):
+        world.git("push", "-q", "origin", "work")
+        world.git("-C", host, "fetch", "-q")
+        world.git("-C", host, "merge", "-q", "--no-ff", "-m", "request", "origin/work", hours=hours)
+        world.git("-C", host, "push", "-q", "origin", "main")
+        world.git("pull", "-q", "--ff-only", "origin", "main")
+        assert len(world.git("log", "-1", "--format=%P").split()) == 2
+
+    def finished(last):
+        keep(world, ago(last))
+        part = world.status()["today"]["finished"]
+        return [text.split(":")[0] for text in texts(part)], part["notKnown"]
+    build(80, 0)
+    build(60, 1)
+    request(55)
+    build(50, 0)  # opened again, and built again with the very words that the request holds
+    build(45, 1)
+    request(43)
+    build(40, 2)
+    build(10, 3)
+    request(5)
+    for last, names in ((24, ["T-3"]), (42, ["T-2", "T-3"]), (48, ["T-1", "T-2", "T-3"]), (52, ["T-2", "T-3"]),
+                        (58, ["T-2", "T-3"]), (70, ["T-1", "T-2", "T-3"])):
+        assert finished(last) == (names, []), last
+    assert finished(85) == ([], ["what was finished before " + st._when(ago(80))])
+    build(1, 4)  # and the work goes on behind the request
+    assert finished(24) == (["T-3", "T-4"], [])
+
+
 def test_a_ticket_that_could_not_be_read_then_is_named_and_not_called_finished(world):
     world.put("board/tasks/TE-1/T-1.md", "no header\n")
     world.commit(30)
@@ -376,10 +421,18 @@ def test_an_epic_that_cannot_be_read_is_named_and_the_one_behind_it_is_not_shown
 
 def test_tickets_that_git_leaves_out_of_an_archive_are_not_known(steps):
     steps.put(".gitattributes", "board/ export-ignore\nboard/tasks/ export-ignore\n")
+    steps.put("board/tasks/BACKLOG.md", "# The order\n")  # the tickets of then are read where they last changed
     steps.commit(26)
     assert steps.status()["today"]["finished"]["items"] == []
     assert steps.status()["today"]["finished"]["notKnown"] == [
         "what was finished: git does not hand out the tickets of that time"]
+
+
+def test_what_was_finished_is_named_though_the_tickets_were_left_out_of_an_archive_later(steps):
+    steps.put(".gitattributes", "board/ export-ignore\nboard/tasks/ export-ignore\n")
+    steps.commit(26)  # the tickets last changed 27 hours ago, and there git still hands them out
+    today = steps.status()["today"]["finished"]
+    assert [text.split(":")[0] for text in texts(today)] == ["T-3"] and today["notKnown"] == []
 
 
 def test_without_git_the_page_is_made_and_names_what_only_git_knows(full, monkeypatch):
