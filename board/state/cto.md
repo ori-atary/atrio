@@ -3,16 +3,16 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 07:58. T-42: both readers pass 0b7eff6e; the comparison with the plain version runs.
+Last event covered: 2027-01-01, 08:25. The second Team Lead is open. T-42: both readers pass 0b7eff6e; the comparison with the plain version runs.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
 ## In work
 1. **Everything in parallel that can be** (the CEO, 1 January: "Run in parallel what ever possible").
-   - *Waits for the CEO:* a second Team Lead, `/atrio-tl second`. Typing the line is the yes. **When it opens** (`.claude/atrio/seats/tl-second.json`): one line to it with its order, T-67, T-57, T-58, T-62, T-38, T-64 (T-58 only after the plain session has been tried on T-42); its designs are in `docs/consults/`. One line to the first Team Lead. A third one only when two have worked well together for a day.
+   - **The second Team Lead is open** since 08:20 on 1 January (`/atrio-tl team lead for ATRIO` in the list of agents). Its order: T-67, T-50's merge, T-57, T-58 (with its plain session), T-62, T-38 (after T-42), T-64. The first stays with T-42, then T-66, T-65, T-59, T-51. A third one only when two have worked well together for a day: look on 2 January.
    - *What must hold:* one whole test run on this PC, one merge, one live test at a time, each after a line to the other. One seat has one task in work: the program holds that, and it isn't to be got around.
 2. **T-42** at the first Team Lead's seat: **the second failed round,** at 87f57771 (the first reader passes it, the second doesn't). **I decided at 06:40** (in the ticket, above "Proof"): another way in the one place that repairs a merge that broke off, git's one command, and nothing is lost that git could not write again. A new must-fix in that part: no third mend, the part goes, I change key result 2 and tell the CEO. **Both readers pass 0b7eff6e, our version;** the limit was not touched. Running: the comparison with the plain version; then one round of mends, both readers on it. The Architect read both `SKILL.md`: **no go is asked on 0b7eff6e;** six changes of words go into that round (`docs/consults/T-42.md`, "The two finished pages", 1c34d2b5), then the Architect reads the difference. For acceptance: the submodule setting has no test of its own. Then I ask the CEO for the go (the last commits that changed them). After it T-66, T-65, T-59, T-51, T-60, T-52, T-63, T-53, T-61, T-54 to T-56. The order: `board/tasks/TE-1/TE-1.md`. No release before T-42.
-3. **T-67** (new, public): a merge runs its tests side by side on this PC. Designed and agreed, needs nothing, not begun. If T-42 truly waits for somebody else, the first Team Lead may take it.
+3. **T-67** (new, public): a merge runs its tests side by side on this PC. Designed and agreed, needs nothing, with the second Team Lead.
 4. **T-50** (private repair): built, both readers passed cb876658, whole run green; its merge can't end within 90 minutes in one process. `planned`, off the seat, needs T-67; its merge is T-67's first real try. Branch and worktree stay.
 5. **T-66** (new): `/atrio` goes by the CEO's own decision tree, right after T-42 (`2027-01-01-answer-shall-atrio-be-built-around-your-decision-tree-right-after-t.md`). Design agreed. T-63 goes into it if T-38 is on `main` by then.
 6. **T-41** is `built`, not achieved: `/atrio` with its new first step is not seen live; that comes with T-42's live try. The CEO on it: not sure it is what they meant (hence T-66), and could not explain it. My report was too technical: say what it does for them, not how it works.
@@ -25,7 +25,7 @@ Last event covered: 2027-01-01, 07:58. T-42: both readers pass 0b7eff6e; the com
 13. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone; ask whether CEO-74 to CEO-76 came from it), T-22 (false alarms, more days).
 
 ## Waiting for
-- **The CEO:** the second Team Lead; CEO-77 and CEO-78 (private: how their two other projects move; texts in the private `asks/atrio/`; both recommended A; T-42 does not wait); whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private; never open the file). The third question of the private sheet, on which day each project stands still, comes when T-42 is in.
+- **The CEO:** CEO-77 and CEO-78 (private: how their two other projects move; texts in the private `asks/atrio/`; both recommended A; T-42 does not wait); whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private; never open the file). The third question of the private sheet, on which day each project stands still, comes when T-42 is in.
 - **The Team Lead:** the probe's result; anything that holds it up for more than 15 minutes.
 - **The Architect:** the next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
