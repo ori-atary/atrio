@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 08:25. The second Team Lead is open. T-42: both readers pass 0b7eff6e; the comparison with the plain version runs.
+Last event covered: 2027-01-01, 09:10. CEO-77 and CEO-78 are answered, both A. The CEO brings their first project over by themselves. T-42: both readers pass 0b7eff6e; the comparison with the plain version runs.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -25,7 +25,7 @@ Last event covered: 2027-01-01, 08:25. The second Team Lead is open. T-42: both 
 13. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone; ask whether CEO-74 to CEO-76 came from it), T-22 (false alarms, more days).
 
 ## Waiting for
-- **The CEO:** CEO-77 and CEO-78 (private: how their two other projects move; texts in the private `asks/atrio/`; both recommended A; T-42 does not wait); whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private; never open the file). The third question of the private sheet, on which day each project stands still, comes when T-42 is in.
+- **The CEO:** whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private; never open the file). **Nothing is prepared in their two projects** (T-53, their words of 1 January): they go the way a stranger goes, on a day of their own, after T-66 and the words of T-51 and T-52 are in (T-53). The private sheet's third question falls away.
 - **The Team Lead:** the probe's result; anything that holds it up for more than 15 minutes.
 - **The Architect:** the next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
