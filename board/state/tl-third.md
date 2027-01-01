@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 23:42, after the restart. T-70's three trials meet the condition; it is ready to merge and waits for T-65's private merge on this PC (until about 00:30). No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-01, 23:45, after the restart. T-70's three trials meet the condition; its branch is pushed and has a run of its own at GitHub (53203581430, small by the new rule). It is ready to merge and waits for T-65's private merge on this PC (until about 00:30). No agent of this seat runs. Seat generation 1.
 
 ## In work
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my only task; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`, **head 1616cb2efc5b3bb80be9a380894498b7dfd8bdba, pushed**.
