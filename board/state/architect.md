@@ -1,18 +1,22 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01, at about 22:35.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-02, at about 00:50.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
 
-**1. T-68 is in (`525b0f0c`), and its docs are out (`736d08cc`),** with my lines on T-71 and T-38. No docs are owed now. Before any push: no merge running (an empty `.git/atrio-merge.lock`).
+**1. Five pages lie changed and NOT committed in the main checkout:** `docs/architect-findings.md` (A25), `docs/trust.md`, `docs/merge-tool.md`, `docs/INDEX.md`, `docs/consults/T-38.md`. All checked with `doccheck.py`. Commit and push them as soon as T-70's merge has ended and no other runs (an empty `.git/atrio-merge.lock`): the CTO keeps that gap free. A background command of mine waits for it and ends by itself. Then T-70's docs (4, below).
+
+**1a. T-84 (private) is next: its design,** one page or less, no hurry, needed before T-53. Ticket `tickets/T-84.md`, my notes beside it, `T-84-notes.md`. Nothing of its subject into a public file, this one too.
+
+**1b. T-38 is answered** (an install that breaks off is finished, not put back; the links are the sign). The CTO passes it on. T-59 was read: nothing against it; it merges before T-38. Their block (A25, point 1) is undone. A25's points are T-83 and items 263, 271, 272.
 
 **2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): the lean words for the test run are written, private `swe-marathon/lean-1/` beside `team-engine/`, with its `README.md`. The CTO has accepted them as final for run 1, on `a0ea0873`; nothing more is needed for it. **I did not open the last run's result, on purpose:** whoever writes the words must not know which faults the job had. No hint at a known fault goes into them. A trial project: `after` the export of `main` with the files on top, run `fresh_project.py` with its `R` set to that export. Are the results good, the finished words for the CEO's second yes are mine too.
 
-**3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`, once it is on `main`). **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
+**3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 and the `.steps` file (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`, once it is on `main`). **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
 **4. Merges to come, and what I owe after each:**
-- **T-70, the public check ends sooner** (third seat; the CEO's go is there; three trials first): a dated line in `docs/consults/T-70.md` on git's background upkeep, mended for all tests by `GIT_TEMPLATE_DIR` (it came in with T-72); its row in `INDEX`; `docs/adopting.md` (row "The public check"); `docs/architecture.md` (section 1, rule 12); `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand).
+- **T-70, the public check ends sooner** (third seat; the CEO's go is there; three trials first): a dated line in `docs/consults/T-70.md` on git's background upkeep, mended for all tests by `GIT_TEMPLATE_DIR` (it came in with T-72); its row in `INDEX`; `docs/adopting.md` (row "The public check"; and lines 11 and 243, "no live session", are untrue: made-up projects, T-18, T-41, T-66; its list of files lacks `atrio_plain.py`, `git_template/`, `task-data.md`; only when T-59 and T-38 are in); `docs/architecture.md` (section 1, rule 12); `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand).
 - **T-78** (the merge tool's own fetches leave no trace): `docs/adopting.md` names the lowest version of git, if the task has not done it.
 - **T-79** (item 259, my way is its design): the row on a moved base in `docs/architecture.md`, section 5, says "the tests that read the board run again"; then it is once only.
 - **T-71, the smallest tasks with one reader:** the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
@@ -21,7 +25,7 @@ No agent and no command of mine runs.
 
 **6. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. My fifth proposal waits in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-63 stays a task of its own while T-38 is not on `main`.
 
-**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62, T-66, T-64, T-72, T-75, T-77, T-68: nine. Due after the next one, and before the release. The last one: A24.
+**The next look at the whole** counts from `b0c51075` (T-65); T-70 is the first after it. Due after ten, and before the release. The last one: A25; the flow followed there was one task from `take` to `built`. At the next one look at T-71's first merges one by one.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file).
