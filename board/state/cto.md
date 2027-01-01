@@ -21,7 +21,7 @@ Last event covered: 2027-01-01, 23:42. **The PC was restarted at about 23:30 and
 11. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone), T-22 (false alarms). Next number on the list of finds: 269.
 
 ## Waiting for
-- **The CEO:** CEO-53 (private; never open the file); one setting of their account (private notes); by hand, when they like, on the work drive: `atrio-live`, `atrio-pairs`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1`, `reader-2` (the last three not told yet); `T-42` and `T-58` stay.
+- **The CEO:** CEO-53 is answered, A (private): two steps by their own hand are left, in that order; never open the file; on their word that the first is done I may offer to do the second; one setting of their account (private notes); by hand, when they like, on the work drive: `atrio-live`, `atrio-pairs`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1`, `reader-2` (the last three not told yet); `T-42` and `T-58` stay.
 - **Before T-53:** item 248. Nothing is prepared in their two projects: they type `/atrio` there themselves, on a day of their own.
 - **The Architect:** the next look at the whole after ten more merges (last one at e824477c; nine since; the docs for T-68 are in, 736d08cc).
 - **The larger other project's CTO** answered: nothing is broken there, ATRIO not tonight. They write when their next fix is merged; then a moment between two jobs. Their CEO ruling of 24 December waits for a release and for my written word; the directive of 31 December says before the release: the CEO confirms it to them on the day. I prepare nothing there, and told them the same.
