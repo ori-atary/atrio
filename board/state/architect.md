@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**HOLD, 2027-01-01, by "Atrio TL 1st": nothing outside `board/` goes to `main`, nor is it committed here, until T-64 is in.** T-66 is in (`4fc7d23c`). Then run private `architect-scripts/after_T-66_docs.py` with this checkout's root: it writes the lines owed for T-66 (`T-41.md`, `T-66.md`, `INDEX`) and T-77's row 3 (`T-72.md`), tried in a copy. Add T-64's two lines (point 7).
+**HOLD, 2027-01-01, by "Atrio TL 1st": nothing outside `board/` goes to `main`, nor is it committed here, until T-72 and then T-64 are in** (the order of the merges: T-72, T-64, T-75). **Not even the board from 18:28 until "Atrio TL 2nd" writes that T-72 is in.** T-66 is in (`4fc7d23c`). Then run private `architect-scripts/after_T-66_docs.py` with this checkout's root: it writes the lines owed for T-66 (`T-41.md`, `T-66.md`, `INDEX`) and T-77's row 3 (`T-72.md`), tried in a copy. Add T-64's two lines (point 7).
 
 **TE-4, the task window in VS Code.** T-72 is built by "Atrio TL 2nd" and being read; rows 4 to 9 of my step table are mended there, with my yes. **T-77** (1 x 1, after it) changes the first rows (on `main`, `1a7c4b24`, last part of `docs/consults/T-72.md`); the CTO and the VS Code Team Lead know. Row 3 has one more condition, my yes to "Atrio TL 2nd" on must-fix 1 of `board/reviews/issue-T-77-618015e3-a215e6db.md`; its text is in the script above. When T-72 is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
 
