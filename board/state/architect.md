@@ -5,9 +5,9 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**HOLD, 2027-01-01, 20:05: T-75 merges, T-77 follows: no push until "Atrio TL 3rd" writes that T-75 is in, and no docs committed here while a merge runs.** All docs owed for T-66, T-64, T-72 and T-77's rule are out (`46d329f1`). **No test on this computer, not even a picked one, until the CTO writes that T-61 has ended** (22:46 at the latest); so the page tests have not run on that commit here, the public check has it.
+**HOLD, 2027-01-01, 20:50: T-77 merges next, then T-68.** Board only, and not even that once "Atrio TL 2nd" writes that the end is near; no docs, and none committed here, until T-68 is in. The docs owed for T-66, T-64, T-72 and T-77's rule are out (`46d329f1`). **No test on this computer, not even a picked one, until the CTO writes that T-61 has ended** (22:46 at the latest); so the page tests have not run on that commit here, the public check has it.
 
-**TE-4, the task window in VS Code.** T-72 is in (`a0ea0873`); T-77, passed, follows and brings the new order of the first rows onto `docs/task-data.md` (why: the end of `docs/consults/T-72.md`, and my yes in its ticket). Owed after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
+**TE-4, the task window in VS Code.** T-72 is in (`a0ea0873`); T-77, passed, follows and brings the new order of the first rows onto `docs/task-data.md` (why: the end of `docs/consults/T-72.md`, and my yes in its ticket).
 
 **0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now.
 
@@ -17,7 +17,7 @@ No agent and no command of mine runs.
 
 **3. T-70, the public check ends sooner:** my design `docs/consults/T-70.md`, built by the third seat. **Point 4 stays:** a red trial came from git's own background upkeep while a fixture copied its repository. The mend is one for all tests, `GIT_TEMPLATE_DIR` in the root `conftest.py` (tried, it holds); I told the third seat that the template needs `hooks/` and `info/exclude` (`test_merge.py`, `test_merge_config.py` write there). Then three trials, none red beside its neighbour. When it is in: a dated line on this in `docs/consults/T-70.md`, its row in `INDEX`, `docs/adopting.md` (row "The public check"), `docs/architecture.md` (section 1, rule 12) and `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand). `check.yml` needs the CEO's go.
 
-**4. T-68, a merge with a project's own test command:** design accepted, `docs/consults/T-68.md`, after T-62, before T-53. When it is in, A24's point 1 in `docs/architect-findings.md` and `INDEX` get a line. Item 259 (pushes of the board kept T-66 out), my answer to the CTO: in `remerge` the board's tests run again once only, later tries just check and push, up to ten; 1 x 1, risky, after T-68 and before T-71. No quiet board. I called the tests before each push the CTO's condition; it is the CEO's (2026-12-12, point 3; CEO-82), so their yes comes first and the CTO asks for it.
+**4. T-68, a merge with a project's own test command,** is passed and merges after T-77; "Atrio TL 2nd" writes me when it is in. Then private `architect-scripts/after_T-68_docs.py` with this checkout's root and the first 8 of its merge commit: `architecture.md`, finding A24, `INDEX`, `T-68.md`, `T-71.md` (my answer on a FAIL that the branch no longer holds, sent to the CTO for the ticket), and in `merge-tool.md` the lines `began:` and `ended:` of T-72. Tried in a copy of the joined tree; push it in a gap between two merges, asked for beforehand. Item 259 (pushes of the board kept T-66 out), my answer to the CTO: in `remerge` the board's tests run again once only, later tries just check and push, up to ten; 1 x 1, risky, after T-68 and before T-71. No quiet board. I called the tests before each push the CTO's condition; it is the CEO's (2026-12-12, point 3; CEO-82), so their yes comes first and the CTO asks for it.
 
 **5. T-71, the smallest tasks with one reader and no design:** my design `docs/consults/T-71.md` (`a827a68f`), sent to the CTO. After T-62 and T-68, not beside T-72. When it is in: the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
@@ -25,7 +25,7 @@ No agent and no command of mine runs.
 
 **7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-64 is in (`0510e666`). Private: `plain/`.
 
-**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62, T-66, T-64, T-72. Due after ten, and before the release. The last one: A24.
+**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62, T-66, T-64, T-72, T-75. Due after ten, and before the release. The last one: A24.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
