@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 17:30. **CEO-82 is asked** (T-68: a project's own tests do not run again when only the board moved; the condition stands in the decision of 12 December, point 3, so only the CEO changes it; on A: a record, one sentence on the page, one line to "Atrio TL 2nd"). T-66's public check was red on one word of a test; mended (2b13443d, the CEO's page unchanged, the go holds), being read, merges again until about 17:50 (the CEO knows). Another project's paid run plays until about 18:15: no restart before its CTO and T-61 are through.
+Last event covered: 2027-01-01, 17:35. **CEO-82 (T-68) and CEO-83 (T-70) are asked and told.** On 82 A: a record, one sentence on the page, one line to "Atrio TL 2nd". On 83 A: a go record with head 523ee28d, one line to "Atrio TL 3rd". **T-66 was green at 17:30, but pushes to the board kept it out; it runs again since 17:34. From 18:05 until the line of "Atrio TL 1st" nobody pushes to `main`.** T-64: its first failed round; the mend is finished once (my answer in the ticket). Another project's paid run plays until about 18:15: no restart before its CTO and T-61 are through.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
