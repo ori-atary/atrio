@@ -23,7 +23,7 @@ in VS Code you see who works on what, as the records say it, and one click on a 
 both tasks are finished, read, and tested in a real VS Code; you said yes to the pictures before the window was built; the new version is on your PC. It is published only after your yes.
 
 ## The order
-The directive speaks of two tasks; the CTO cut the second, because the tree is useful by itself. T-73, the tree, begins at once. Beside it the Architect writes the form of the data, and the VS Code Team Lead makes the pictures of T-74. T-72, the command, is built after T-68. T-74, the window, is built after T-72 and only after the CEO's yes to the pictures.
+The directive speaks of two tasks; the CTO cut the second, because the tree is useful by itself. T-73, the tree, begins at once. Beside it the Architect writes the form of the data, and the VS Code Team Lead makes the pictures of T-74. T-72, the command, is built after T-68. *Changed on 2027-01-01, 14:01 (the CTO, on the Architect's design):* it does not touch the merge tool, so it waits only until T-60 is in, and the next Team Lead who is free beside T-68 takes it by its number. T-74, the window, is built after T-72 and only after the CEO's yes to the pictures.
 
 ## The final word
 # Executive summary: The task window
