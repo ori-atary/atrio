@@ -185,7 +185,8 @@ def as_installed(cfg):
 
 def linked(cfg):
     """(the release this machine runs, {skill: its release}) as the links in the config folder say it. /atrio's is moved
-    first, so it names the release that was being installed last. Links that lead elsewhere are not ours."""
+    first, so it names the release that was being installed last. Counted is what the installer counts (`made_for` in
+    install.py), and no other link: a second name for a skill is the person's own."""
     found = {}
     try:
         names = sorted(os.listdir(os.path.join(cfg, "skills")))
@@ -194,10 +195,12 @@ def linked(cfg):
     for name in names:
         try:
             to = os.readlink(os.path.join(cfg, "skills", name)).removeprefix("\\\\?\\")
-            if os.path.basename(up(to, 3)) == RELEASES and os.path.samefile(up(to, 4), cfg):
-                found[name] = os.path.basename(up(to, 2))
         except OSError:
-            continue  # no link, or one that leads nowhere
+            continue  # no link
+        tag = os.path.basename(up(to, 2))
+        ours = [os.path.join(c, RELEASES, tag, "skills", name) for c in (cfg, os.path.realpath(cfg))]
+        if number(tag) and os.path.normcase(to) in [os.path.normcase(own) for own in ours]:
+            found[os.path.normcase(name)] = tag
     return found.get("atrio") or next(iter(found.values()), None), found
 
 
@@ -277,9 +280,9 @@ def look(url, cfg, here, program):
         text = git(["show", "%s:%s" % (found[tag], NOTE)], url, LIST_TIMEOUT, to)
         files = git(["cat-file", "--batch-all-objects", "--batch-check=%(objecttype)"], url, LIST_TIMEOUT, to).split()
         if files.count("blob") != 1:
-            raise Stop(STOPPED, "%s sent files of the release %s before your yes, and not its note alone. They were thrown "
-                                "away unused. To take the release all the same, bring it by a clone (%s)" % (
-                                    url, tag, BY_HAND))
+            raise Stop(STOPPED, "files of the release %s came from %s before your yes, and not its note alone. They were "
+                                "thrown away unused. To take the release all the same, bring it by a clone (%s)" % (
+                                    tag, url, BY_HAND))
         fresh = news(plain(text), tag, here)
     left = standing(cfg, program)
     if left:
@@ -323,8 +326,9 @@ def get(url, cfg, here, program, tag, commit):
             said, code = "It was broken off by hand.", None
     if code != 0 or not leads_there(cfg, tag):
         print(said)
-        raise Stop(STOPPED, "the installer of %s did not finish; its own words stand above. Clear what they name first%s" % (
-            tag, "" if standing(cfg, program) else "; then the same command goes on from there. This machine has ATRIO "
+        half = os.path.join(cfg, RELEASES, tag + ".partial")
+        raise Stop(STOPPED, "the installer of %s did not finish; its own words stand above. Clear what they name first%s%s" % (
+            tag, ", and remove the half-copied folder %s" % half if os.path.lexists(half) else "", "" if standing(cfg, program) else "; then the same command goes on from there. This machine has ATRIO "
                                                    "%s, and it is whole" % (linked(cfg)[0] or here)[1:]))
     print("ATRIO %s is installed%s. Close this window, open a new one and type /atrio there.\n%s" % (
         tag[1:], "; %s stays beside it" % back[1:] if back else "", OTHERS))

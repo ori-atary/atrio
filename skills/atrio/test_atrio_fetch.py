@@ -3,6 +3,7 @@
 Each test has a made-up ATRIO repository with release tags and a config folder of its own, into which the real
 install.py has put v2.8. Nothing here reaches the network or the real config folder.
 """
+import importlib.util
 import os
 import shlex
 import shutil
@@ -538,7 +539,7 @@ def test_a_command_that_the_person_took_away_is_no_break(world, capsys):
 
 
 def test_only_the_links_into_this_folders_releases_say_which_one_runs(world, capsys, tmp_path):
-    """A link into another config folder is not ours, and of two releases /atrio's is the one that runs."""
+    """A link of the person's own says nothing, and of two releases /atrio's is the one that runs."""
     world.install("v2.10")
     other = tmp_path / "another config"
     world.install("v2.8", other)
@@ -547,7 +548,97 @@ def test_only_the_links_into_this_folders_releases_say_which_one_runs(world, cap
     assert code == af.NOTHING and "the newest release" in out and "between" not in out
     link(world.cfg / "skills" / "a-skill", world.cfg / "atrio-releases" / "v2.8" / "skills" / "compaction-roleopt")
     code, out = world.run(capsys, "look")
+    assert code == af.NOTHING and "the newest release" in out and "between" not in out
+    first = world.cfg / "atrio-releases" / "v2.8" / "skills" / "a-first"  # a skill of that release, by its own name
+    first.mkdir()
+    link(world.cfg / "skills" / "a-first", first)
+    code, out = world.run(capsys, "look")
     assert code == af.STOPPED and "To finish the change to 2.10" in out and "To go back to 2.8" in out
+
+
+@pytest.fixture(scope="module")
+def installer():
+    spec = importlib.util.spec_from_file_location("install_for_fetch", INSTALLER)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+WINDOWS = os.name == "nt"
+
+
+@pytest.mark.parametrize("kind, name, counts", [
+    ("own name", "atrio", True), ("second name", "my-atrio", False), ("relative target", "atrio", False),
+    ("a link in between", "atrio", False), ("another config folder", "atrio", False), ("a checkout", "atrio", False),
+    ("the name in capitals", "ATRIO", WINDOWS), ("the target in capitals", "atrio", WINDOWS),
+    ("the real path", "atrio", True), ("no release", "atrio", False)])
+def test_the_links_counted_are_the_ones_the_installer_counts(tmp_path, installer, kind, name, counts):
+    """The rule stands in install.py alone ("A link is ours only if ..."); here both are asked about each kind."""
+    real = tmp_path / "real"
+    cfg, skills = real / "config", real / "config" / "skills"
+    into = Path("atrio-releases", "v2.8", "skills", "atrio")
+    for made in (cfg / into, tmp_path / "other" / into, tmp_path / "clone" / "skills" / "atrio", skills,
+                 cfg / "atrio-releases" / "mine" / "skills" / "atrio"):
+        made.mkdir(parents=True)
+    link(tmp_path / "between", cfg)
+    link(tmp_path / "named", real)
+    to = {"a link in between": tmp_path / "between" / into, "another config folder": tmp_path / "other" / into,
+          "a checkout": tmp_path / "clone" / "skills" / "atrio", "the target in capitals": str(cfg / into).upper().replace("V2.8", "v2.8"),
+          "relative target": os.path.join("..", into),
+          "no release": cfg / "atrio-releases" / "mine" / "skills" / "atrio"}.get(kind, cfg / into)
+    try:
+        os.symlink(to, skills / name, target_is_directory=True)
+    except OSError:  # Windows gives that right to few; a junction has no relative target
+        if kind == "relative target":
+            pytest.skip("no right to make a symbolic link here")
+        link(skills / name, to)
+    given = str(tmp_path / "named" / "config" if kind == "the real path" else cfg)
+    theirs = installer.made_for(str(skills / name), name, given, [])
+    assert theirs is counts
+    assert af.linked(given) == (("v2.8", {"atrio": "v2.8"}) if counts else (None, {}))
+
+
+@pytest.mark.parametrize("real_break", [False, True])
+def test_a_second_name_for_a_skill_is_no_break_and_hides_none(world, capsys, monkeypatch, real_break):
+    """docs/adopting.md: such a link is the person's, and the installer leaves it at the old release."""
+    twelve = world.commit(note("2.12", "## Release 2.12\n\nTwelve.\n"), "v2.12")
+    world.install("v2.10")
+    link(world.cfg / "skills" / "my-gauge", world.cfg / "atrio-releases" / "v2.10" / "skills" / "compaction-roleopt")
+    program = world.cfg / "atrio-releases" / "v2.10" / "skills" / "atrio"
+    if real_break:
+        real = breaks(world, monkeypatch, 3)
+        assert world.run(capsys, "get", "v2.12", twelve, skill=program)[0] == af.STOPPED
+        monkeypatch.setattr(af.subprocess, "run", real)
+        code, out = world.run(capsys, "look", skill=program)
+        assert code == af.STOPPED and "between two releases" in out and "my-gauge" not in out
+        finish, back = lines_to_type(out).values()
+        assert typed(world, capsys, back)[0] == 0 and world.leads_to("v2.10")
+        assert "between" not in world.run(capsys, "look", skill=program)[1]
+        assert typed(world, capsys, finish)[0] == 0
+    else:
+        assert world.run(capsys, "get", "v2.12", twelve, skill=program)[0] == 0
+    assert world.leads_to("v2.12")
+    code, out = world.run(capsys, "look", skill=program)
+    assert code == af.NOTHING and "the newest release" in out and "broke off" not in out and len(out.splitlines()) == 1
+    assert os.path.samefile(world.cfg / "skills" / "my-gauge", world.cfg / "atrio-releases/v2.10/skills/compaction-roleopt")
+
+
+def test_a_half_copied_release_is_named_at_once(world, capsys, monkeypatch):
+    """Broken off by hand while the installer copies: it says nothing itself, and the same command would stop at it."""
+    half, real = world.cfg / "atrio-releases" / "v2.10.partial", subprocess.run
+
+    def run(command, *args, **keys):
+        if str(command[2:3]).endswith("install.py']"):
+            half.mkdir()
+            raise KeyboardInterrupt
+        return real(command, *args, **keys)
+
+    monkeypatch.setattr(af.subprocess, "run", run)
+    code, out = world.run(capsys, "get", "v2.10", world.new)
+    monkeypatch.setattr(af.subprocess, "run", real)
+    assert code == af.STOPPED and "remove the half-copied folder %s" % half in out
+    half.rmdir()
+    assert world.run(capsys, "get", "v2.10", world.new)[0] == 0 and world.leads_to("v2.10")
 
 
 def test_no_line_leads_to_a_release_whose_marker_is_damaged(world, capsys):
@@ -613,7 +704,7 @@ def test_a_redirect_to_another_repository_is_not_followed(world, capsys, tmp_pat
 def test_a_server_that_sends_the_programs_before_the_yes_is_stopped(world, capsys):
     world.git("config", "uploadpack.allowFilter", "false")
     code, out = stopped(world, capsys, "look")
-    assert code == af.STOPPED and "before your yes" in out and "thrown away" in out and "Ten is new." not in out
+    assert code == af.STOPPED and out.startswith("Files of the release v2.10 came from ") and "thrown away" in out and "Ten is new." not in out
     assert len(out.splitlines()) == 1
 
 
