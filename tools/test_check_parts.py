@@ -259,20 +259,64 @@ def test_a_part_that_cannot_start_ends_those_that_did(tree, monkeypatch):
 
 
 def test_what_cannot_be_ended_keeps_no_other_back_and_is_refused(tree, monkeypatch, capsys):
-    class Tree(check_parts.sign_turns().Tree):
-        ends = 0
+    ended = []
 
+    class Tree(check_parts.sign_turns().Tree):
         def end(self):
             super().end()
-            Tree.ends += 1
-            if Tree.ends == 1:
+            ended.append(self)
+            if "1/3" in self.proc.args:
                 raise OSError("no answer")
-            return 2 if Tree.ends == 2 else 0
+            return 2 if "2/3" in self.proc.args else 0
     monkeypatch.setattr(check_parts.sign_turns(), "Tree", Tree)
     said = _refused(tree)
-    assert Tree.ends == 4  # three parts and the list
+    assert len(ended) == 4  # three parts and the list
     for text in (said, capsys.readouterr().err):
-        assert "part 1 of 3, part 2 of 3" in text and "may still run" in text
+        assert "part 1 of 3" in text and "part 2 of 3" in text and "part 3 of 3" not in text
+        assert "may still run: end them by hand" in text
+
+
+@pytest.fixture
+def slow(tree, monkeypatch):
+    """Part 3 takes two seconds longer than the others. For each tree when it is ended: (its part, whether part 3 still
+    runs, how often it was looked at since its start)."""
+    _conftest(tree, "import time\n\ndef pytest_sessionfinish(session):\n"
+                    "    if session.config.getoption('--part') == (3, 3):\n        time.sleep(2)\n")
+    st = check_parts.sign_turns()
+    monkeypatch.setattr(st, "SCAN_S", 0.1)
+    trees, ends = {}, {}
+
+    class Tree(st.Tree):
+        looks = None
+
+        def __init__(self, argv, **popen):
+            super().__init__(argv, **popen)
+            self.looks, self.part = 0, next((a for a in argv if a.endswith("/3")), "list")
+            trees[self.part] = self
+
+        def look(self):
+            if self.looks is not None:  # not the looks that its own start and end take
+                self.looks += 1
+            return super().look()
+
+        def end(self):
+            assert self.part not in ends, "ended twice"
+            ends[self.part] = (trees["3/3"].proc.poll() is None, self.looks)
+            self.looks = None
+            return super().end()
+    monkeypatch.setattr(st, "Tree", Tree)
+    return ends
+
+
+def test_a_part_that_is_through_is_ended_at_once_and_once(tree, slow):
+    """Later its number may be another program's, which would then be ended in its place."""
+    mt.run_required_check(str(tree))
+    assert {part: others for part, (others, _) in slow.items()} == {"1/3": True, "2/3": True, "list": True, "3/3": False}
+
+
+def test_what_a_part_starts_is_looked_up_while_it_runs(tree, slow):
+    mt.run_required_check(str(tree))
+    assert slow["3/3"][1] >= 3
 
 
 # ---- only on a runner or in a container: a part that hangs, or is ended from outside

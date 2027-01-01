@@ -136,36 +136,41 @@ def run_here(command, folder, env, reports, parts, limit):
     listing = "the list of the tests"
     jobs[listing] = (["-q", "--collect-only", "--all-names", str(first / "all.txt")], first / "all-out.txt", None)
 
-    trees, stays, late = {}, [], []
+    running, codes, stays, late = {}, {}, [], []
+
+    def end(name):
+        try:
+            left = running.pop(name).end()
+        except OSError:  # one that cannot be looked at keeps no other back
+            left = True
+        if left:
+            stays.append(name)
+
     with st.stops_noted() as came:
         try:
             for name, (options, out, _) in jobs.items():
                 with out.open("wb") as output:  # a file, never a pipe: a full pipe would hold the part up
-                    trees[name] = st.Tree(command + ["-p", "tools.check_parts"] + options, cwd=folder, env=env,
-                                          stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT)
-            until = time.monotonic() + limit
+                    running[name] = st.Tree(command + ["-p", "tools.check_parts"] + options, cwd=folder, env=env,
+                                            stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT)
             looked = time.monotonic()
-            while not came and not late:
-                running = [name for name, tree in trees.items() if tree.proc.poll() is None]
-                if not running:
-                    break
+            until = looked + limit
+            while running and not came:
+                for name, tree in list(running.items()):
+                    if tree.proc.poll() is not None:
+                        codes[name] = tree.proc.returncode
+                        end(name)  # at once: once it is collected, the system may give its number to another program
                 if time.monotonic() >= until:
-                    late = running
+                    late = list(running)
                     break
-                time.sleep(_TICK_S)
                 if time.monotonic() - looked >= st.SCAN_S:
-                    for tree in trees.values():
+                    for tree in running.values():
                         with contextlib.suppress(OSError, subprocess.SubprocessError):  # a missed look ends no run
                             tree.look()
                     looked = time.monotonic()
+                time.sleep(_TICK_S)
         finally:
-            for name, tree in trees.items():
-                try:
-                    left = tree.end()
-                except OSError:  # one that cannot be looked at keeps no other back
-                    left = True
-                if left:
-                    stays.append(name)
+            for name in list(running):
+                end(name)
             if stays:
                 stays = ["programs of %s may still run: end them by hand" % ", ".join(stays)]
                 print("warning: " + stays[0], file=sys.stderr)
@@ -178,7 +183,7 @@ def run_here(command, folder, env, reports, parts, limit):
     ends = []
     for name, (_, out, _) in jobs.items():
         lines = [line.strip() for line in out.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip()]
-        ends.append((name, trees[name].proc.returncode, lines))
+        ends.append((name, codes[name], lines))
     _, code, lines = ends.pop()
     found = ["%s (exit %d): %s" % (listing, code, " | ".join(lines[-3:]))] if code else []
     return ends, found + problems(reports, {_HERE: parts}) + stays, len(_names(first / "all.txt") or [])

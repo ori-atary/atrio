@@ -906,8 +906,8 @@ lists tracked files or opens a path under `board/` marks it.
 ## The merge commit
 
 It names the brief, the branch, the head, the verdict file (or "none (docs-only branch)"), each waiver and go file it
-relied on, and the suite's literal result line (with `--on-github`, in its place GitHub's check and the passing branch,
-with no test count). A run with `--local-branch` adds `Branch taken from: this repository,
+relied on, and the suite's result line: the literal one of one run, or the sum that the tool makes of a run in parts
+(with `--on-github`, in its place GitHub's check and the passing branch, with no test count). A run with `--local-branch` adds `Branch taken from: this repository,
 not origin`.
 
 Where more than one verdict counted, `Verdict:` names the one at the last head (the first by file name, when several
