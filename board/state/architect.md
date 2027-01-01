@@ -9,7 +9,7 @@ No agent and no command of mine runs. Nothing of mine is uncommitted.
 - *Does the cut fit?* A few lines to the CTO.
 - *The design of T-72,* `docs/consults/T-72.md`, **the form of the data first:** both sides build on it. The hard part: the step a task is in, with its times, and what it waits for, written by programs at the moment it happens and never invented. And which `area` it needs. Path to the CTO and to "Atrio TL 2nd".
 - Before it: read my own page anew (`6d0e6e81`).
-Not begun.
+The cut is answered: it fits. **The design is a draft on disk, `docs/consults/T-72.md`, uncommitted;** its last part lists what to check in the code.
 
 **0. No push of docs until the CTO says that T-60 is in.** This file alone may go.
 
