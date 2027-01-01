@@ -170,6 +170,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`T-68`](consults/T-68.md) | a merge in a project with its own test command goes on when only the board moved | a design for the CTO, 2027-01-01, accepted; nothing built |
 | [`T-69`](consults/T-69.md) | the tests of the joined code run beside the readers: how, and why not now | a design for the CTO, 2027-01-01, with the advice not to build it; dropped by the CTO the same day, T-70 takes its place |
 | [`T-70`](consults/T-70.md) | the public check ends sooner: all three systems only for what goes onto `main`, Linux alone for every other push | a design for the CTO, 2027-01-01; nothing built |
+| [`T-71`](consults/T-71.md) | the smallest tasks, 1 x 1, go with one reader and no design, also at a place on the list `risky`: the merge tool reads the ticket, and the reader checks the size | a design for the CTO, 2027-01-01; nothing built |
 | [`T-72`](consults/T-72.md) | one command hands out all that is recorded about a task, and the step it is in: the form of the data, number 1, for the task window in VS Code | a design for the CTO, 2027-01-01, accepted; nothing built |
 
 ## What is not here
