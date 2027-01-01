@@ -238,6 +238,22 @@ def test_code_branch_merges_with_a_pass_verdict(fx):
     assert (fx.main / "tools" / "thing.py").exists()
 
 
+def test_a_merge_runs_the_suite_in_parts_where_the_merge_result_has_check_parts(tmp_path):
+    fx = Fixture(tmp_path, seed={
+        "tools/check_parts.py": (TOOLS / "check_parts.py").read_text(encoding="utf-8"),
+        "tools/test_many.py": "import pytest\n\n@pytest.mark.parametrize('n', range(14))\ndef test_n(n):\n    pass\n"})
+    head = fx.branch("issue/code", {"tools/thing.py": "X = 1\n"})
+    fx.records({"board/reviews/v.md": verdict_text("issue/code", head)})
+    proc = fx.run("issue/code", head)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "Required check: 16 passed, in %d parts, each of 16 tests once" % mt.parts_here() in git(
+        fx.remote, "log", "-1", "--format=%B", fx.origin_main())
+    bad = fx.branch("issue/bad", {"tools/test_bad.py": "def test_x():\n    assert 0\n"})
+    fx.records({"board/reviews/v2.md": verdict_text("issue/bad", bad)})
+    refused(fx.run("issue/bad", bad), fx, fx.origin_main(), "required check failed",
+            "FAILED tools/test_bad.py::test_x")
+
+
 def test_docs_commit_after_the_verdict_is_fine_and_code_after_it_is_not(fx):
     c1 = fx.branch("issue/code", {"tools/thing.py": "X = 1\n"})
     fx.records({"board/reviews/issue-code-%s.md" % c1[:8]: verdict_text("issue/code", c1)})

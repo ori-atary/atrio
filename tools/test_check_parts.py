@@ -5,8 +5,11 @@ a part did not run. The runs of pytest are on a tiny suite in a temp folder.
 """
 import os
 import re
+import signal
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 import pytest
@@ -14,6 +17,7 @@ import pytest
 TOOLS = Path(__file__).resolve().parent
 sys.path.insert(0, str(TOOLS))
 import check_parts  # noqa: E402
+import merge as mt  # noqa: E402
 
 WORKFLOW = TOOLS.parent / ".github" / "workflows" / "check.yml"
 TINY = ("import pytest\n\n@pytest.mark.parametrize('n', range(7))\ndef test_n(n):\n    pass\n\n"
@@ -114,3 +118,218 @@ def test_the_last_job_waits_for_the_parts_and_is_red_when_one_is_not_green():
     assert "\n    needs: suite\n    if: ${{ !cancelled() }}\n" in job
     assert ("      - name: Every part is green\n        if: needs.suite.result != 'success'\n        shell: bash\n"
             "        run: |\n          echo \"::error::a part of the suite is not green\"\n          exit 1\n") in job
+
+
+# ------------------------------------------------------------ the parts on this computer, for a merge (merge.py)
+
+# Set by GitHub's runners alone. ATRIO_PUBLIC_CHECK is not enough: the suite is run with it on a desk too, and no test
+# that hangs, or ends a program from outside, may run there. In a container it is set by hand.
+ON_A_RUNNER = os.environ.get("GITHUB_ACTIONS") == "true"
+# What the parts import: the tree's own programs, never those beside the running tool.
+WHERE = ("import sys\nimport tools.check_parts\n\ndef test_the_tree_tries_its_own_programs():\n"
+         "    assert tools.check_parts.__file__.startswith(%r)\n    assert %r not in sys.path\n")
+
+
+@pytest.fixture
+def tree(tmp_path, monkeypatch):
+    """A merge result with 10 green tests and a skipped one, and the merge tool on a computer that runs 3 parts."""
+    monkeypatch.setattr(mt.os, "cpu_count", lambda: 5)
+    root = tmp_path / "scratch" / "wt"
+    for path, text in {"skills/test_tiny.py": TINY, "tools/test_where.py": WHERE % (str(root), str(TOOLS)),
+                       "tools/test_more.py": "def test_x():\n    pass\n\ndef test_y():\n    pass\n",
+                       "tools/check_parts.py": (TOOLS / "check_parts.py").read_text(encoding="utf-8")}.items():
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(text, encoding="utf-8")
+    return root
+
+
+def _refused(root):
+    with pytest.raises(mt.Refusal) as refusal:
+        mt.run_required_check(str(root))
+    return str(refusal.value)
+
+
+def _files(root):
+    return sorted(p for p in root.rglob("*") if "__pycache__" not in p.parts)
+
+
+def test_a_merge_runs_the_suite_in_parts_and_says_so(tree):
+    before = _files(tree)
+    assert mt.run_required_check(str(tree)) == "10 passed, 1 skipped, in 3 parts, each of 11 tests once"
+    assert _files(tree) == before  # the reports lie beside the merge result, not in it
+
+
+@pytest.mark.parametrize("cores, parts", [(None, 1), (1, 1), (3, 1), (4, 2), (8, 4), (20, 12), (64, 12)])
+def test_three_fifths_of_the_processors_and_at_most_twelve(monkeypatch, cores, parts):
+    monkeypatch.setattr(mt.os, "cpu_count", lambda: cores)
+    assert mt.parts_here() == parts
+
+
+def test_every_part_runs_to_its_end_and_one_run_names_all_that_is_red(tree):
+    (tree / "tools" / "test_red.py").write_text(
+        "import pytest\n\n@pytest.mark.parametrize('n', range(3))\ndef test_red(n):\n    assert n == 7\n",
+        encoding="utf-8")
+    said = _refused(tree)
+    assert "failed on the merge result" in said and "rebase it onto origin/main" in said
+    for n in range(3):  # three names in a row: one in each part
+        assert "FAILED tools/test_red.py::test_red[%d]" % n in said
+    for k in (1, 2, 3):
+        assert "part %d of 3 (exit 1): 1 failed" % k in said
+    assert "did not run" not in said
+
+
+def _conftest(tree, text):
+    (tree / "conftest.py").write_text(text, encoding="utf-8")
+
+
+def test_a_part_with_a_good_last_line_and_a_bad_exit_is_refused(tree):
+    _conftest(tree, "def pytest_sessionfinish(session):\n    if session.config.getoption('--part') == (2, 3):\n"
+                    "        session.exitstatus = 3\n")
+    said = _refused(tree)
+    assert "part 2 of 3 (exit 3): " in said and " passed" in said and "part 1 of 3" not in said
+
+
+def test_a_part_with_exit_0_and_no_passed_line_is_refused(tree):
+    _conftest(tree, "def pytest_unconfigure(config):\n    if config.getoption('--part') == (2, 3):\n"
+                    "        print('bye')\n")
+    said = _refused(tree)
+    assert "part 2 of 3 (exit 0): bye" in said and "part 1 of 3" not in said and "did not run" not in said
+
+
+def test_a_part_that_ends_green_before_its_last_test_is_refused(tree):
+    (tree / "tools" / "test_zz.py").write_text(
+        "import pytest\n\n@pytest.mark.parametrize('n', range(6))\ndef test_z(n):\n    if n == 0:\n"
+        "        pytest.exit('stop', returncode=0)\n", encoding="utf-8")
+    said = _refused(tree)
+    for n in (0, 3):  # every third name: the test that ended its part, and the one behind it there
+        assert "here: did not run: tools/test_zz.py::test_z[%d]" % n in said
+
+
+@pytest.mark.parametrize("cut, line", [("[k:][::n]", "here: did not run: "),
+                                       ("[max(k - 2, 0)::n]", "here: ran more than once: ")])
+def test_the_judge_is_the_tools_own_and_not_the_merge_results(tree, cut, line):
+    own = tree / "tools" / "check_parts.py"
+    text = own.read_text(encoding="utf-8")
+    assert text.count("[k - 1::n]") == 1
+    own.write_text(text.replace("[k - 1::n]", cut) + "\n\ndef problems(*_args):\n    return []\n", encoding="utf-8")
+    said = _refused(tree)
+    assert line in said and "(exit" not in said
+
+
+def test_a_part_that_no_test_falls_into_is_refused(tree, monkeypatch):
+    monkeypatch.setattr(mt.os, "cpu_count", lambda: 20)
+    said = _refused(tree)
+    assert "part 12 of 12 (exit 5): " in said and "part 11 of 12" not in said
+
+
+def test_a_list_of_the_tests_that_cannot_be_made_is_refused(tree):
+    _conftest(tree, "def pytest_sessionfinish(session):\n    if session.config.getoption('--collect-only'):\n"
+                    "        session.exitstatus = 4\n")
+    said = _refused(tree)
+    assert "the list of the tests (exit 4)" in said and "part 1 of 3" not in said
+
+
+@pytest.mark.parametrize("without", ["neighbour", "merge result"])
+def test_without_check_parts_on_either_side_the_suite_is_one_run_as_before(tree, tmp_path, monkeypatch, without):
+    if without == "neighbour":
+        monkeypatch.setattr(mt, "__file__", str(tmp_path / "merge.py"))
+    else:
+        (tree / "tools" / "check_parts.py").unlink()
+    calls = []
+    monkeypatch.setattr(mt, "_pytest", lambda path, extra: calls.append((path, extra)) or (0, ["5 passed in 0.1s"]))
+    assert mt.run_required_check(str(tree)) == "5 passed in 0.1s"
+    assert calls == [(str(tree), [])]
+
+
+def test_a_part_that_cannot_start_ends_those_that_did(tree, monkeypatch):
+    ended = []
+
+    class Tree:
+        def __init__(self, argv, **_popen):
+            if "2/3" in argv:
+                raise OSError("no more processes")
+
+        def end(self):
+            ended.append(self)
+            return 0
+    monkeypatch.setattr(check_parts.sign_turns(), "Tree", Tree)
+    with pytest.raises(OSError, match="no more processes"):
+        mt.run_required_check(str(tree))
+    assert len(ended) == 1
+
+
+def test_what_cannot_be_ended_keeps_no_other_back_and_is_refused(tree, monkeypatch, capsys):
+    class Tree(check_parts.sign_turns().Tree):
+        ends = 0
+
+        def end(self):
+            super().end()
+            Tree.ends += 1
+            if Tree.ends == 1:
+                raise OSError("no answer")
+            return 2 if Tree.ends == 2 else 0
+    monkeypatch.setattr(check_parts.sign_turns(), "Tree", Tree)
+    said = _refused(tree)
+    assert Tree.ends == 4  # three parts and the list
+    for text in (said, capsys.readouterr().err):
+        assert "part 1 of 3, part 2 of 3" in text and "may still run" in text
+
+
+# ---- only on a runner or in a container: a part that hangs, or is ended from outside
+
+HANGS = ("import os, subprocess, sys, time\nfrom pathlib import Path\n\ndef test_zz_hangs():\n"
+         "    child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(600)'])\n"
+         "    Path(%r).write_text('%%d %%d' %% (os.getpid(), child.pid))\n    %s\n")
+
+
+def _runs(pid):
+    if sys.platform == "win32":
+        out = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/NH", "/FO", "CSV"], capture_output=True, text=True)
+        return '"%d"' % pid in out.stdout
+    out = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True)
+    return bool(out.stdout.strip()) and not out.stdout.strip().startswith("Z")
+
+
+def _hanging(tree, tmp_path, then="time.sleep(600)"):
+    pids = tmp_path / "pids"
+    (tree / "tools" / "test_zz.py").write_text(HANGS % (str(pids), then), encoding="utf-8")
+    return pids
+
+
+def _gone(pids):
+    numbers = [int(n) for n in pids.read_text().split()]
+    assert len(numbers) == 2
+    return [n for n in numbers if _runs(n)] == []
+
+
+@pytest.mark.skipif(not ON_A_RUNNER, reason="it hangs on purpose: on a runner or in a container only")
+def test_a_part_that_hangs_is_ended_at_the_limit_with_its_child(tree, tmp_path, monkeypatch):
+    monkeypatch.setattr(mt, "SUITE_TIMEOUT", 30)
+    pids = _hanging(tree, tmp_path)
+    said = _refused(tree)
+    assert "timed out after 30 s" in said and "part 3 of 3 (last finished: " in said, said
+    assert "part 1 of 3" not in said and "part 2 of 3" not in said
+    assert _gone(pids)
+
+
+@pytest.mark.skipif(not ON_A_RUNNER, reason="it ends a program from outside: on a runner or in a container only")
+def test_a_part_ended_from_outside_is_refused_and_its_child_is_ended(tree, tmp_path):
+    pids = _hanging(tree, tmp_path, then="os.kill(os.getpid(), 9)")
+    said = _refused(tree)
+    assert "here: did not run: tools/test_zz.py::test_zz_hangs" in said and "part 3 of 3 (exit " in said, said
+    assert _gone(pids)
+
+
+@pytest.mark.skipif(not ON_A_RUNNER, reason="it stops a run in the middle: on a runner or in a container only")
+def test_a_stop_from_the_keyboard_ends_every_part(tree, tmp_path):
+    pids = _hanging(tree, tmp_path)
+
+    def stop():
+        until = time.monotonic() + 60
+        while not (pids.is_file() and len(pids.read_text().split()) == 2) and time.monotonic() < until:
+            time.sleep(0.1)
+        signal.raise_signal(signal.SIGINT)
+    threading.Thread(target=stop, daemon=True).start()
+    with pytest.raises(KeyboardInterrupt):
+        mt.run_required_check(str(tree))
+    assert _gone(pids)
