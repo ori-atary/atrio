@@ -32,7 +32,7 @@ here changes only together with the template, on a branch, and never in a docs-o
 | `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `premerge.py`, `atrio_check.py`; the path module is also the one way the tools run git), the CEO's asks as files (`atrio_asks.py`), the log of decisions (`atrio_log.py`), the meeting window (`atrio_meeting.py`), the spend report (`atrio_spend.py`), the command that records a reader's verdict (`record_review.py`), the task tickets and their queue (`atrio_tasks.py`; all of these travel into a project, rule 2), the program that records the CEO's final word from what the CEO typed (`final_word.py`, which does not travel; in force here from 2026-12-31 on), the CEO's status page (`atrio_status.py`, which does not travel; it draws with the roadmap page's scripts), the program that cuts the suite into parts and judges them (`check_parts.py`: for the public check, and since T-67 for a merge's suite on this computer; it does not travel), the program for the plain session that builds a risky task beside the team (`atrio_plain.py`, which does not travel; it reads the forbidden commands through the guard), the signing run's harness (`signing/`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md`, `tasks.md`, `meeting.md`, `status.md` |
 | `install.py`, `install.ps1` | the installer | `adopting.md`, `releases.md` |
 | `plugins/`, with `tools/build_plugin.py` and `tools/plugin_check.py` | the tracked sources of the plugins (a manifest, a README, the licence), the builder that adds the skills, the check | `adopting.md`, `releases.md` |
-| `.github/workflows/check.yml` | the public check: the suite, in parts that a last job holds against the whole (`tools/check_parts.py`), and the plugins, on Ubuntu, Windows and macOS runners | `adopting.md`, "Status" |
+| `.github/workflows/check.yml` | the public check: the suite, in parts that a last job holds against the whole (`tools/check_parts.py`), and the plugins. A full run is on Ubuntu, Windows and macOS runners, a small one on Ubuntu alone (rule 12) | `adopting.md`, "Status" |
 | `docs/`, `board/` | the architecture's record; the organisation's records | `INDEX.md`; STANDARD sections 2 and 8 |
 | `.claude/` | this repository's own trio: role skills, agent definitions, the guard's config, the profile | STANDARD section 3; `atrio-guard.md` |
 
@@ -108,8 +108,13 @@ The boundaries:
     and calls no model. A merge rests on the tool's own required check, or, with `--on-github`, on this check of exactly
     the merge commit (`merge-tool.md`, "The check on GitHub"). By v2.8's workflow file a push that changes
     only `board/` starts no run, and a newer push to an issue branch ends that branch's older run; a run on `main` is
-    never ended by a newer one (`board/decisions/2026-12-22-go-v2-8-public-check-triggers.md`). Decided: `merge-tool.md`; the CEO,
-    `board/decisions/2026-12-13-launch-2027-and-platforms.md`, for running it.
+    never ended by a newer one (`board/decisions/2026-12-22-go-v2-8-public-check-triggers.md`).
+    **Since T-70 (`f13572b9`) a run is full or small.** Full, on all three systems: the passing branch of a merge by
+    GitHub's road, `main` after a merge that ran its tests on this computer, a pull request, a start by hand, and a push
+    whose last message holds `[all systems]`. Every other run is small, Linux alone, and names its last job differently,
+    so the merge tool never takes it for a full one. Held by: `tools/test_public_check_triggers.py`. Decided:
+    `merge-tool.md`; the CEO, `board/decisions/2026-12-13-launch-2027-and-platforms.md`, for running it, and
+    `2027-01-01-go-t-70-the-public-check.md`, for the two kinds; `consults/T-70.md`.
 
 ## 2. Conventions
 

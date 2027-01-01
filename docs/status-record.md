@@ -72,6 +72,8 @@ Built and tested; merged on 2026-12-11. It refuses to run until the project's co
 
 **In parts since 2026-12-25.** Each system's suite runs side by side, in five parts on Windows and three each on Ubuntu and macOS. [`tools/check_parts.py`](../tools/check_parts.py) makes the parts by one rule, every N-th test of the sorted names, so a new test needs no list. A last job, `suite (every test, once)`, holds the names of the tests that ran against a separate collection of the tests that exist. It is red when a test did not run or ran twice, when a part did not run, and when a part is not green, so its result is the suite's result.
 
+**Full and small runs since 2027-01-02 (`f13572b9`, ticket T-70).** All three systems run for what goes onto `main` and for a push whose last message holds `[all systems]`; every other push runs on Linux alone ([`docs/architecture.md`](architecture.md), section 1, rule 12). The suite is cut into six parts on Ubuntu, ten on Windows and six on macOS, two side by side on each machine, so the machines are as many as before: three, five and three. How much sooner a merge ends is measured on the next three.
+
 ## A guide for a project with an older trio
 
 Written on 2026-12-14: [`docs/adopting-existing-roles.md`](adopting-existing-roles.md), each step read from the `/atrio` skill's text. No such project has been through the road yet, and the page says so.

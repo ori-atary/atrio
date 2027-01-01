@@ -11,7 +11,7 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 - **Git is never faked.** Tests build a real remote and real clones. *`Fixture` in `tools/test_merge.py`.*
 - **The fault is tried too:** git missing, a file that cannot be read. *`test_roleopt_gate1_shell.py`.*
 - **A made-up secret in a test looks like a real one:** it holds a slash, a plus and an equals sign. *T-41: a program took words apart at such signs, and showed the end of a secret.*
-- **Three systems.** Green on this machine is not enough: the public check runs all tests on Linux, Windows and macOS.
+- **Three systems.** Green on this machine is not enough. The public check runs all tests on Linux, Windows and macOS for each merge; a push of a work branch shows Linux alone. Who touches paths, or programs that start and end, writes `[all systems]` in its last message. *T-70.*
 - **A change to what the guard reads is run over the commands that really ran here,** before and after: nothing honest is newly refused, and nothing that was refused passes unseen. *Ticket T-39: about 64,000 commands, 6 newly refused.*
 - **What Claude Code does is not guessed:** a test or its docs stand in `docs/harness-facts.md`.
 
