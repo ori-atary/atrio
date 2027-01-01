@@ -1348,6 +1348,7 @@ def test_how_new_is_not_guessed_where_a_record_does_not_say_it(bare, version):
 
 def test_a_project_set_up_by_this_command_is_on_2_10(demo):
     roles(demo)
+    ad.board(str(demo), out=quiet)
     project_line, machine_line, told = first_lines(demo)
     assert project_line == "this project: on 2.10 (3 role pages)"
     assert machine_line.startswith("this machine: ATRIO's words 2.10 (")
@@ -1412,18 +1413,40 @@ def test_the_first_answer_says_which_of_the_two_is_newer(demo, tmp_path, version
 
 def test_the_same_number_with_other_files_is_said_to_be_older(demo, tmp_path):
     roles(demo)
+    ad.board(str(demo), out=quiet)
     told = first_lines(demo, machine_with(tmp_path, change="tools/atrio_log.py"))[2]
     assert "older than the one on this machine" in told and "with the same number" in told
 
 
 @pytest.mark.parametrize("gone, named", [
     (".claude/atrio/tools/atrio_log.py", "its programs"), (".claude/atrio/tools/upstream.json", "its programs"),
-    (".claude/atrio/STANDARD.md", "its rules"), (".claude/atrio/roles.json", "the answers from its setup")])
+    (".claude/atrio/STANDARD.md", "its rules"), (".claude/atrio/roles.json", "the answers from its setup"),
+    (TL_PAGE, "the pages of its roles"), (".claude/agents/demo-worker.md", "the pages of its roles"),
+    ("journal/PROJECT.md", "its board"), ("journal/state/tl.md", "its board")])
 def test_a_missing_piece_is_named_by_what_it_is_for(demo, gone, named):
     roles(demo)
+    ad.board(str(demo), out=quiet)
     (demo / gone).unlink()
     told = first_lines(demo)[2]
     assert told.startswith("ATRIO is set up here, but a piece of it is missing or damaged: %s." % named), told
+
+
+def test_a_page_that_an_older_project_lacks_comes_with_the_update_and_is_not_missing(demo, tmp_path):
+    roles(demo)
+    (demo / ".claude/agents/demo-worker.md").unlink()
+    assert "older than the one on this machine" in first_lines(demo, machine_with(tmp_path, "99.1"))[2]
+
+
+def test_the_projects_front_page_at_its_root_and_a_board_on_another_branch_are_no_missing_piece(demo):
+    roles(demo)
+    ad.board(str(demo), out=quiet)
+    os.replace(demo / "journal" / "BOARD.md", demo / "BOARD.md")
+    assert ad.missing_pieces(str(demo)) == []
+    shutil.rmtree(demo / "journal")
+    assert ad.missing_pieces(str(demo)) == ["board"]
+    config = json.loads(read(demo, ".claude/atrio.json"))
+    put(demo, ".claude/atrio.json", json.dumps(dict(config, records={"branch": "records", "path": "journal"})))
+    assert ad.missing_pieces(str(demo)) == []
 
 
 def test_ways_of_working_are_counted_and_named_and_no_line_of_them_is_shown(bare):

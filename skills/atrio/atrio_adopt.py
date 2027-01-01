@@ -541,7 +541,7 @@ FIRST = {
 }
 PIECES = {"programs": "its programs", "rules": "its rules", "values": "the answers from its setup",
           "roles": "the pages of its roles", "hand-over": "the setting that hands a full window over",
-          "merges": "the setting for merges and the guard"}
+          "merges": "the setting for merges and the guard", "board": "its board"}
 
 
 def _files(project, rel, pattern):
@@ -670,7 +670,21 @@ def _set_up_here(project):
         for rel in ("/".join(COPY_DIR[:-1] + (STANDARD,)), VALUES_FILE))
 
 
-def missing_pieces(project):
+def _pages_gone(project, values):
+    """(is a page of a role or an agent gone, is one of the board's) of those that `roles` and `board` write."""
+    gone = [not os.path.isfile(os.path.join(project, *rel.format(name=values["name"]).split("/")))
+            for _template, rel, _role_page in ROLE_PAGES]
+    try:
+        folder = board_folder(project)
+    except Stop:  # the board lies on another branch, or atrio.json is damaged, which has a name of its own
+        return any(gone), False
+    board_pages = [front_page(project, folder)] + [
+        "%s/%s" % (folder, path.format(role=role)) for name, where, path, _per_role in TEMPLATES
+        if where == "board" and name != ROOT_PAGE for role in ROLES]
+    return any(gone), any(not os.path.isfile(os.path.join(project, *rel.split("/"))) for rel in board_pages)
+
+
+def missing_pieces(project, skill=HERE):
     """The pieces of a project's ATRIO that are not there or cannot be used, as keys of PIECES. A standard that was
     changed is no damage: a CEO may do that."""
     found, folder = [], os.path.join(project, *COPY_DIR)
@@ -682,18 +696,24 @@ def missing_pieces(project):
         found.append("programs")
     if not os.path.isfile(os.path.join(project, *COPY_DIR[:-1], STANDARD)):
         found.append("rules")
+    page_gone = board_gone = False
     try:
-        role_values(project)
+        values = role_values(project)
+        # a page that an older project lacks may be new in this release: the update brings it, and it is not missing
+        if isinstance(rec, dict) and rec.get("version") == installed_version(skill):
+            page_gone, board_gone = _pages_gone(project, values)
     except Stop:
         found.append("values")
     texts = [_page_text(project, rel) for rel in role_page_files(project)]
-    if not texts or not all(text and _PART.search(text) for text in texts):
+    if page_gone or not texts or not all(text and _PART.search(text) for text in texts):
         found.append("roles")
     settings = _read_json(os.path.join(project, ".claude", "roleopt.json"))
     if not (isinstance(settings, dict) and settings.get("words") == "2.10"):
         found.append("hand-over")
     if not isinstance(_read_json(os.path.join(project, ".claude", "atrio.json")), dict):
         found.append("merges")
+    if board_gone:
+        found.append("board")
     return found
 
 
@@ -730,7 +750,7 @@ def _named_ways(ways):
 def first_answer(project, skill=HERE):
     """What whoever typed /atrio is told before anything else."""
     kind, what = project_kind(project)[0], ""
-    missing = missing_pieces(project) if kind == "on 2.10" or kind == "a mix" and _set_up_here(project) else []
+    missing = missing_pieces(project, skill) if kind == "on 2.10" or kind == "a mix" and _set_up_here(project) else []
     pages = {rel: _page_text(project, rel) for rel in role_page_files(project)}
     rec = _read_json(os.path.join(project, *COPY_DIR, RECORD))
     here, machine = rec.get("version") if isinstance(rec, dict) else None, installed_version(skill)
