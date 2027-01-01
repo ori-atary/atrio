@@ -13,7 +13,7 @@ No agent and no command of mine runs.
 
 **2. T-66, `/atrio` by the CEO's two questions** (first seat): page and sentences fit, the three new answers at `dcf6594a` too; the page must say that going back to an old release changes ATRIO for every project on the machine. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`.
 
-**3. T-70, the public check ends sooner:** my design `docs/consults/T-70.md`, built by the third seat. When it is in, I mend `docs/adopting.md` (row "The public check"), `docs/architecture.md` (section 1, rule 12) and `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand). `check.yml` needs the CEO's go.
+**3. T-70, the public check ends sooner:** my design `docs/consults/T-70.md`, built by the third seat. Point 4 stays (a red trial came from git's own background upkeep while a fixture copied its repository), but goes onto `main` only when all four fixtures switch it off; who mends three of them the CTO says. Then a line in `docs/consults/T-70.md`. When it is in, I mend `docs/adopting.md` (row "The public check"), `docs/architecture.md` (section 1, rule 12) and `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand). `check.yml` needs the CEO's go.
 
 **4. T-68, a merge with a project's own test command:** design accepted, `docs/consults/T-68.md`, after T-62, before T-53. When it is in, A24's point 1 in `docs/architect-findings.md` and `INDEX` get a line.
 
