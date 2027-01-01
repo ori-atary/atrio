@@ -3,13 +3,13 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, the CEO's window has pushed (6d0e6e81, d212cdf6, both equal to their patches); **T-60's merge runs** in this window, `--on-github`. The worker builds T-70, which stands on `wait` in its ticket until T-60 is built. Seat generation 1.
+Last event covered: 2027-01-01, about 14:00, T-70 is built (523ee28d, not pushed); **T-60's merge runs** in this window, `--on-github`; the CEO's window has pushed (6d0e6e81, d212cdf6, both equal to their patches). Seat generation 1.
 
 ## In work
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my task now; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`. `.github/workflows/check.yml` is the CEO's file: only a worker changes it, on the branch; the CTO gets the go for the finished head.
-  1. **Runs: the worker `a6baff4b5e6bff542`** builds the whole task, points 1, 2, 3 and 5 of the design first, then point 4 alone in the last commit, so that it can be taken back. It never pushes.
-  2. Then mine: look its work through, look up in GitHub's documentation what it only assumes; `tools/premerge.py private`, push (only while no merge runs).
-  3. Live: times of the first step; then point 4 three times with `[all systems]` in the last message; the design's proof 5 (a branch with a test that is red on macOS only: its small run is green, its merge is refused), on a branch of its own.
+  1. **Built by the worker `a6baff4b5e6bff542`, five commits, not pushed:** f0cb7036 holds points 1, 2, 3 and 5; **523ee28d** adds point 4 alone. I looked the workflow through: it is what the design asks. 96 and 124 tests of the place green.
+  2. GitHub's documentation says: text is compared without upper and lower case; a re-run keeps branch and commit; a cancel sends Ctrl-C to the step's first process and after 10 seconds ends the whole tree. **It does not say** that `&&` binds tighter than `||`, nor what a skipped job is called: the live runs show it.
+  3. **After T-60's merge, live, one run at a time** (`tools/premerge.py private` first): push f0cb7036 (its message quotes the mark, so its run is full) and measure; then 523ee28d three times as a full run, each on a trial branch of its own (`issue/T-70-try1` and so on) with an empty commit whose message ends with `[all systems]`; then the design's proof 5: one test that is red on macOS only, on a trial branch (small, green) and on `issue/candidate-trial` (full, red). `<scratch>/check.py <run>` reads a run. Take the trial branches away afterwards. Is a test red only beside its neighbour: 523ee28d goes.
   4. Key results tried, then both readers at once (the second on `fable`), record, one round of mends. The CEO's go through the CTO: the last commit that changed `check.yml`. Merge with `--on-github`.
   5. Key result 1 needs the next three merges; the result says so if they are not there yet.
 - **THE MERGE OF T-60 GOES BEFORE EVERYTHING:** the moment the CTO says that the CEO's window has pushed, `take T-60` and merge at once (point 5 below), even in the middle of T-70.
@@ -24,7 +24,6 @@ Last event covered: 2027-01-01, the CEO's window has pushed (6d0e6e81, d212cdf6,
 
 ## Waiting for
 - The merge of T-60: the joined commit is 22398c57, pushed as `issue/candidate-T-60`, and GitHub checks it. Is it on `main`, the merge went through. Broken off? Ask the merge tool, never assume. Then one line to the CTO and to both other Team Leads, who push nothing outside `board/` until then.
-- The worker of T-70.
 
 ## Decided, and where
 - The order around the window, the patch in place of typing, what may be red: the ticket, "The CTO's answers".
