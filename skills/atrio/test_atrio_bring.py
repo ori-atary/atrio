@@ -798,7 +798,8 @@ START_STOPS = [
     (lambda r: put(r, "src/app.py", "dirty\n"), "not clean"),
     (lambda r: put(r, "new.txt", "x\n"), "not clean"),
     (on_another_branch, "stands on other"),
-    (lambda r: (shutil.rmtree(str(r / ".claude/skills")), commit(r, "no roles")), "without a trio"),
+    (lambda r: (shutil.rmtree(str(r / ".claude/skills")), (r / ".claude/atrio.json").unlink(), commit(r, "no roles")),
+     "without a trio"),
     (lambda r: (r.parent / (r.name + "-atrio-move")).mkdir(), "atrio-move"),
     (lambda r: git(r, "branch", "atrio-move"), "atrio-move"),
 ]
