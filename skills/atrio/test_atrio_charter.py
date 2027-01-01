@@ -1,8 +1,8 @@
 """Ties between the intake, SKILL.md and the templates the answers fill (ticket T-18), and what SKILL.md and the
 compaction skill say of the settings.
 
-The file keeps its old name: the charter went with the old words, and the intake fills the project file and the trust
-page in its place.
+The file keeps its old name: the charter went with the old words, and the intake fills the project file, the trust
+page and the profile's hard rules in its place.
 """
 import importlib.util
 import json
@@ -15,8 +15,8 @@ TEMPLATES = HERE / "templates"
 sys.path.insert(0, str(HERE))
 import atrio_adopt as ad  # noqa: E402
 
-NAMES = ["Purpose and users", 'What "working" means', "What is off-limits", "What comes first", "Testable", "Mergeable",
-         "Trustworthy", "Risky"]
+NAMES = ["Purpose and users", 'What "working" means', "What is off-limits", "What the organisation demands",
+         "What comes first", "Testable", "Mergeable", "Trustworthy", "Risky"]
 
 
 def template(name):
@@ -35,22 +35,22 @@ def intake_questions():
     return re.findall(r"^### (\d+)\. (.+)$", block, re.M), block
 
 
-def test_the_intake_asks_the_projects_four_questions_then_the_trust_pages_four():
+def test_the_intake_asks_the_projects_five_questions_then_the_trust_pages_four():
     found, _ = intake_questions()
-    assert [n for n, _name in found] == [str(n) for n in range(1, 9)]
+    assert [n for n, _name in found] == [str(n) for n in range(1, 10)]
     assert [name for _n, name in found] == NAMES
 
 
 def test_every_question_has_its_words_a_recommended_answer_and_what_it_fills():
     text = template("intake.md")
     parts = re.split(r"^### ", text.split("## The questions\n", 1)[1], flags=re.M)[1:]
-    assert len(parts) >= 8
+    assert len(parts) >= 9
     for part in parts:
         for label in ("- Ask: ", "- Recommended answer: ", "- Fills: "):
             assert label in part, "%r lacks %r" % (part.splitlines()[0], label)
 
 
-def test_what_a_question_fills_is_a_part_of_the_project_file_or_of_the_trust_page():
+def test_what_a_question_fills_is_a_part_of_the_project_file_the_trust_page_or_the_profile():
     fills = re.findall(r"^- Fills: (.*?)(?=^- |^#|\n\n|\Z)", template("intake.md"), re.M | re.S)
     project, trust = headings(template("PROJECT.md")), headings(template("trust.md"))
     named = set()
@@ -61,10 +61,13 @@ def test_what_a_question_fills_is_a_part_of_the_project_file_or_of_the_trust_pag
             parts = [h.split(":")[0] for h in where if rest.startswith(h.split(":")[0])]
             assert len(parts) == 1, item
             named.add(parts[0])
+        elif page == "the profile":
+            assert rest.startswith("Hard rules.") and "**Hard rules:**" in template("profile.md"), item
+            named.add("Hard rules")
         else:
             assert item.startswith(("`risky` in the values", "an Unknown for")), item
     assert {"Background", "So what", "Assumptions and principles", "Now what", "1. Testable", "2. Mergeable",
-            "3. Trustworthy"} == named
+            "3. Trustworthy", "Hard rules"} == named
     assert "risky" in ad.VALUE_KEYS
 
 
@@ -161,7 +164,7 @@ def test_skill_md_cites_the_intake_and_does_not_restate_an_ask_line():
     text = skill()
     assert "templates/intake.md" in text
     asks = re.findall(r"^- Ask: (.+)$", template("intake.md"), re.M)
-    assert len(asks) >= 8
+    assert len(asks) >= 9
     for ask in asks:
         assert ask not in text
 

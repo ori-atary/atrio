@@ -64,7 +64,8 @@ a line that a change can be held against, with the place that shows it.
 - Answers to pick: "No organisation restrictions", and the matter is closed; the rules, each with the place where it
   is written; "I don't know", which is written as Unknown, never as no restrictions.
 - Recommended answer: what the study found, each rule with its place; with nothing found, "I don't know".
-- In a public project write only the place where a rule stands, never its text.
+- In a public project write only the place where a rule stands, never its text. Where you cannot tell whether it is
+  public, treat it as public.
 - Fills: the profile, Hard rules. Every role reads it there, so it is not written into the project file too.
 
 ### 5. What comes first

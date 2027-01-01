@@ -626,6 +626,7 @@ def test_five_questions_are_about_the_project_on_both_pages():
 
 def test_a_public_project_gets_the_place_of_a_rule_and_never_its_text():
     assert "In a public project write only the place where a rule stands, never its text" in demands()
+    assert "Where you cannot tell whether it is public, treat it as public." in demands()
     page = flat(between(skill_page(), "## 3. The one page", "```text"))
     assert "where the project is public, that no internal rule goes into its files, only the place where it stands" \
         in page
