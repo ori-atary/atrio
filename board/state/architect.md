@@ -21,7 +21,7 @@ No agent and no command of mine runs.
 
 **6. Private tasks:** T-62 is on `main` (`f3514f6c`), it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
-**7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-64 is being built (first seat); private: `plain/`.
+**7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-64 is being built (first seat, who says when it is in); then mine: a line for `tools/atrio_plain.py` in `docs/INDEX.md` and its name in the `tools/` row of `docs/architecture.md` (it doesn't travel yet). Private: `plain/`.
 
 **The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62. Due after ten, and before the release. The last one: A24.
 
@@ -31,7 +31,7 @@ No agent and no command of mine runs.
 - Conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` leave it once the CEO has gone through `docs/trust.md`, which has them too.
 - Item 185 (no old context is loaded again): consult `atrio-20261222-22-6`, section 16; when its pieces are on `main`, `docs/architecture.md` and the cache's rows in `docs/harness-facts.md`.
 - The records on a branch `board`: `docs/consults/atrio-20261222-22-4.md`, then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`. The log of decisions (item 183): `-22-5`.
-- When PR 11 merges: convention 11's "Held by". When PR 14 has: its line in `docs/INDEX.md`.
+- PR 11: convention 11's "Held by". PR 14: its line in `docs/INDEX.md`.
 - For the release: items 155 and 158 against `docs/gauge.md`; the gauge's lines on a seat's command (`docs/gauge-failures.md`).
 - Rows owed in `docs/harness-facts.md`: a headless session woken by a background command (`atrio-20261223-1/tl/17`); `boot_gate` (`-18-1`); v2.7's signing runs 2 and 3, on the CTO's word. A forward line on `-17-2` before the bench's gate 3. The old gauge keys go in v3.0 (item 130).
 - In no task yet: `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9; A24, points 4 and 5.
@@ -66,7 +66,7 @@ All in `board/decisions/` where no other place is named.
 - **Measure an idea before it becomes a task** (T-69).
 - **Asked for one mend in four places, look for the one place first,** and name a way closed only after trying the variables that git itself offers (T-70).
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. No new folder right under a drive's root: its removal is refused.
-- A form for a file is tried on the program that reads it, a rule on real records, before either is proposed (T-45). One try in a made-up project finds what no reading does (T-42).
+- A form for a file is tried on the program that reads it, a rule on real records, before either is proposed (T-45).
 - A check that finds nothing is tried on a known-bad input, and a hindrance on the good one: ours also stopped the allowed interpreter (T-51).
 - **The first sentence a CEO reads has no inner word in it,** and says no more than the program knows (T-66).
 - **Read this file with the Read tool before writing it anew,** and run `handed-off` only after the write has gone through.
