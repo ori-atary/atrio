@@ -210,6 +210,16 @@ def test_a_tag_that_moved_since_the_note_was_read_stops_it(world, capsys):
     assert code == af.STOPPED and world.new in out and moved in out
 
 
+@pytest.mark.parametrize("command", ["look", "get"])
+def test_a_tag_that_moves_while_it_is_fetched_stops_it(world, capsys, monkeypatch, command):
+    listed = af.releases(world.url)
+    moved = world.commit(note("2.10", "2.10", "2.9", "2.8"), program="x")
+    world.git("tag", "-f", "-a", "v2.10", "-m", "moved")
+    monkeypatch.setattr(af, "releases", lambda _url: listed)
+    code, out = stopped(world, capsys, *(["look"] if command == "look" else ["get", "v2.10", world.new]))
+    assert code == af.STOPPED and world.new in out and moved in out
+
+
 def test_a_tag_that_disagrees_with_its_version_file_stops_both(world, capsys):
     wrong = world.commit(note("2.11", "## Release 2.11\n\nEleven.\n"), "v2.12")
     code, out = stopped(world, capsys, "look")
