@@ -1565,6 +1565,10 @@ class Seen:
                     record["ended"] = self.review.ended_of(record["fields"], self.told[record["reader"]])
                     record["told"] = True
 
+    def answers(self, tid):
+        """The reviews that answer: a pass of stage 1 is a reading that was only begun."""
+        return [r for r in self.reviews[tid] if r["stage"] == 2 or r["verdict"] == "FAIL"]
+
     def at_work(self, tid):
         """[(reader, since when, last sign, the branches it was told)] of each reader who was asked something that no
         record answers yet."""
@@ -1572,7 +1576,10 @@ class Seen:
         for agent, branches in self.readers.get(tid, ()):  # an epic has none
             told = self.told[agent]
             began = self.review.began_after(told, [r["ended"] for r in self.reviews[tid] if r["reader"] == agent])
-            if began:
+            # of a head a reader gives one answer: a word after it, such as thanks, begins no reading
+            held = self.held(tid, branches).keys()
+            if began and not any(r["reader"] == agent and held <= self.behind([r["head"]]).keys()
+                                 for r in self.answers(tid)):
                 out.append((agent, began, told.last, branches))
         return sorted(out, key=lambda reader: reader[1])
 
@@ -1598,7 +1605,7 @@ def _step(ticket, seen):
         _, since, at = _since_when(ticket)
         down = _moment(since)
         waiting = step("waiting", down, "%s:%d" % ((beside, at) if at else (source, _line_of(ticket, "waits"))))
-        if re.match(r"stopped\b", waits, re.I):  # a reader who was sent home would seem to read for ever
+        if _STOPPED.match(waits):  # a reader who was sent home would seem to read for ever
             return waiting
     ends = [end for end in (merged and merged["at"], down) if end]
     readers = [(agent, began, sign) for agent, began, sign, branches in seen.at_work(tid)
@@ -1610,13 +1617,11 @@ def _step(ticket, seen):
         return waiting
     if merged and all(commit["at"] <= merged["at"] for commit in seen.held(tid).values()):
         return step("in", merged["at"], "commit " + merged["sha"])
-    # a pass of stage 1 is a reading that was only begun
-    records = [r for r in seen.reviews[tid] if r["stage"] == 2 or r["verdict"] == "FAIL"]
-
     def when(record):  # without a time, which an old record lacks where its transcript is not, by what was read
         at = record["ended"] or seen.commits.get(record["head"], {}).get("at")
         return at.timestamp() if at else 0
 
+    records = seen.answers(tid)
     if records:
         # what was read last says which branch counts: a task may have others, for a trial or from before
         branch = max(records, key=when)["branch"]

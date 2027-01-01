@@ -91,7 +91,7 @@ It is worked out at the moment of asking and written nowhere. **The first row th
 | # | `step` | True when | Since |
 |---|---|---|---|
 | 1 | `going in` | the merge lock is held and names its branch | the lock's `start` |
-| 2 | `waiting` | `waits:` in the header begins with the word `stopped` | its `waits` line |
+| 2 | `waiting` | `waits:` in the header begins with the word `stopped`, as `take` reads it | its `waits` line |
 | 3 | `being read` | a reader of its branch has had a message that no record of its answers yet, and its last sign is newer than the last commit that needs a reading on the branch it was told, than the task's last merge and, where that has a time, than its `waits` line | as `began` above |
 | 4 | `waiting` | `waits:` in the header | its `waits` line |
 | 5 | `in` | the main line holds a commit `Merge issue/<TID>...` and no branch of the task has a newer commit | that commit |
@@ -120,7 +120,9 @@ and its records. Is that branch gone, they look at the commits of all that are t
 `ended`, and for a record without it by the time of the commit that was read.
 
 **A reader at work** is found by its transcript on this computer. It belongs to the task when its first message names
-exactly one task's branch. The note that wakes a reader when a command of its own has ended is no message.
+exactly one task's branch. The note that wakes a reader when a command of its own has ended is no message. Who has a
+record at a head that holds every commit of the branch it was told is not at work, whatever is written to it afterwards:
+of a head a reader gives one answer. A pass of stage 1 is no such record.
 
 ## Where the times come from
 
@@ -152,8 +154,10 @@ exactly one task's branch. The note that wakes a reader when a command of its ow
 - Claude Code's transcripts are not in its docs. When they change, no reader at work is seen, and the step falls back to
   what is recorded.
 - A must-fix that was waived on record is not seen: the task is `being fixed` until its merge.
-- For a few seconds after `wait` a task that is being read can be `waiting`, until its reader's next sign.
-- A reader who is thanked after its record counts as reading again until the next commit, merge or record; `last_sign`
-  shows it.
+- After `wait` a task that is being read is `waiting` until its reader's next sign, which can take minutes while one of
+  the reader's commands runs.
+- After a pass, a commit of docs alone and a message to its reader still show `being read`. So does a message after the
+  record while a remote holds an old head of a branch that was made anew here: until the push both count, for a FAIL too.
+- Where a reader got a message after its record and reads again after a mend, `since` is the time of that first message.
 - To look at a lock whose run died, it is held for a moment. A merge that starts in that moment is told that one runs.
 - A branch taken back after its merge still counts as `in` until it has a newer commit.
