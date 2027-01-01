@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, about 20:55. T-75 is in (8e7e5ecf), built and cleared away. T-77 of the second seat merges next; then T-70's first trial. No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-01, about 21:00. T-75 is in (8e7e5ecf), built and cleared away. T-77 stands on `main` as 4e972fb2; run 53183198247 decides (the CTO). Red: this seat takes it back at once with `git revert -m 1 4e972fb2`, without asking again, and writes to the CTO and "Atrio TL 2nd". Green: the second seat ends it. Until then no code, no docs and no trial to GitHub. No agent of this seat runs. Seat generation 1.
 
 ## In work
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my task now; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`. `.github/workflows/check.yml` is the CEO's file: only a worker changes it, on the branch; the CTO gets the go for the finished head.
@@ -24,6 +24,7 @@ Last event covered: 2027-01-01, about 20:55. T-75 is in (8e7e5ecf), built and cl
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
+- Run 53183198247, through "Atrio TL 2nd".
 - "Atrio TL 2nd": T-77 has ended. Then `issue/T-70-mend1` goes to GitHub, with one line to the other two before it.
 - The CTO: the end of T-61.
 
@@ -37,6 +38,7 @@ Last event covered: 2027-01-01, about 20:55. T-75 is in (8e7e5ecf), built and cl
 - A gap in the merge tool, the guard or the public check that is still open stands in no public record in detail.
 
 ## Lessons
+- **Never `git pull` in the main checkout** (the CTO, for everybody). `git fetch origin main`, `git merge origin/main`, a look at `git log -1`, and only then the push, as a command of its own.
 - A file of the CEO's needs a passing reader at the merge tool, docs or not: start the short reading at once, not at the merge.
 - Each push to the board costs a merge that is about to land a round: several small ones go out as one, and none near the end of another seat's run.
 - Each test copy gets a folder of its own; never rebuild one that a run still uses.
