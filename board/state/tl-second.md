@@ -19,7 +19,7 @@ Last event covered: 2027-01-01, 14:40: the CTO lets T-62's merge go before T-61;
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- From the CTO or the extension's Team Lead: that the extension's test run has ended; then T-62 merges, if its readers have passed it.
+- Only the second reader of T-62: the PC is free since 14:42 (the CTO). One line to the CTO when the merge starts, and one with its time when it is in.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
