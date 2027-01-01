@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 14:40: the CTO lets T-62's merge go before T-61; its second reader still reads. T-72 is free to take. Seat generation 1.
+Last event covered: 2027-01-01, 14:43: the PC is free for T-62's merge; its second reader still reads. T-72 is free to take. Seat generation 1.
 
 ## In work
 - **T-62** (private: ticket `T-62.md` and design `T-62-design.md` in `<private>/team-engine/tickets/`; risky by the list, size 1 x 1). Worktree `.worktrees/T-62`, branch `issue/T-62`, local head **8caf327078b230aa078b08919c4df5f64dca96b1**, **never pushed before its merge**; commit messages neutral.
