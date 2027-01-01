@@ -3,16 +3,20 @@
     atrio_fetch.py look                  names the newest release and what is new in it; changes nothing
     atrio_fetch.py get <tag> <commit>    installs exactly that release; `look` prints both values. An older tag goes back
 
-`look` loads the list of the release tags and the text of the newest note, and no program of that release. `get` clones
+`look` loads the list of the release tags and the text of the newest note, and no program of that release. `get` fetches
 that one tag into a temporary folder, and the release's own install.py does the rest. The old release stays beside it.
 
-How it is known to be ours: the address stands in the program and nothing may turn it into another; what is installed
-is the commit whose note was read; the installer holds the tag against the release's own version.
+How it is known to be ours: the address stands in the program, and neither git's settings nor a redirect may turn it
+into another; what is installed is the commit whose note was read; the installer holds the tag against the release's
+own version.
+
+A change that breaks off is finished, not put back. The links say it: the installer moves the one of /atrio first. So
+`look` reads them before all else, `get` at each of its ends, and both print the line that ends it.
 
 Limits:
 - Whoever can push a tag to that address reaches each machine whose CEO says yes, as at a first install by hand.
-- Ended while the installer remakes the links, a skill can be missing. `get` again finishes it; is /atrio itself gone,
-  the lines for a first install in docs/adopting.md do.
+- To finish what broke off needs the network. Is the link of /atrio itself gone, only a printed line starts the program,
+  since it names the release folder; else the lines for a first install in docs/adopting.md do.
 - Ended while the installer copies the release, a folder `<tag>.partial` stays in `atrio-releases`. The installer names it
   and stops until it is removed by hand.
 
@@ -36,9 +40,13 @@ DONE, STOPPED, NOTHING, NOT_REACHED = 0, 1, 3, 4
 TAG = re.compile(r"v([0-9]{1,6})\.([0-9]{1,6})(?:\.([0-9]{1,6}))?")
 COMMIT = re.compile(r"[0-9a-f]{40}(?:[0-9a-f]{24})?")
 NOTE = "skills/atrio/RELEASE.md"
+SECTION = re.compile(r"## Release ([0-9.]+)[ \t]*")  # of a finished release; any other heading is none
 RELEASES = "atrio-releases"  # the installer's folder in the config folder
 BY_HAND = "docs/adopting.md in ATRIO's repository"
-LIST_TIMEOUT, CLONE_TIMEOUT, INSTALL_TIMEOUT = 30, 300, 300
+LIST_TIMEOUT, FETCH_TIMEOUT, INSTALL_TIMEOUT = 30, 300, 300
+OTHERS = ("Your other projects keep their own rules and programs until you run /atrio in them. New in all of them are the "
+          "commands of ATRIO, such as /atrio, from the next window on, and the gauge at once, in open windows too.\n"
+          "A project set up before 2.10 reads its rules from this machine: see the release note.")
 
 
 class Stop(Exception):
@@ -61,8 +69,8 @@ def git(args, url, limit, cwd=None):
     a file, because a helper of git's that outlives the limit would hold a pipe open."""
     env = {k: v for k, v in os.environ.items() if k.upper() != "GIT_SSL_NO_VERIFY"}
     env.update(GIT_TERMINAL_PROMPT="0", GIT_ASKPASS="", GCM_INTERACTIVE="never")
-    quiet = ["-c", "credential.helper=", "-c", "http.%s.sslVerify=true" % url, "-c", "http.lowSpeedLimit=1",
-             "-c", "http.lowSpeedTime=%d" % limit]
+    quiet = ["-c", "credential.helper=", "-c", "http.%s.sslVerify=true" % url, "-c", "http.%s.followRedirects=false" % url,
+             "-c", "core.hooksPath=/dev/null", "-c", "http.lowSpeedLimit=1", "-c", "http.lowSpeedTime=%d" % limit]
     with tempfile.TemporaryFile() as out, tempfile.TemporaryFile() as err:
         try:
             done = ad._paths().run_git(quiet + args, cwd=cwd, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
@@ -73,6 +81,10 @@ def git(args, url, limit, cwd=None):
             raise Stop(NOT_REACHED, "git could not be run (%s)" % fault) from None
         err.seek(0)
         said = [line for line in err.read().decode("utf-8", "replace").splitlines() if line.strip()]
+        if done.returncode != 0 and re.search(r"returned error: 30\d\b", "\n".join(said)):
+            raise Stop(STOPPED, "the address of ATRIO, %s, sends on to another one, so what comes from there is not known to be "
+                                "ATRIO, and nothing was taken. See in a browser where ATRIO lives now, and bring the "
+                                "release by a clone from there (%s)" % (url, BY_HAND))
         if done.returncode != 0:
             raise Stop(NOT_REACHED, "git says: %s" % plain(said[-1] if said else "exit %d" % done.returncode))
         out.seek(0)
@@ -119,29 +131,34 @@ def moved(tag, was, now):
                          "again before you take it" % (tag, was, now))
 
 
-def clone(url, tag, commit, to, *how):
-    """The one tag at `url` in the folder `to`, which must hold exactly `commit`."""
-    git(["clone", "-q", "--template=", "--depth", "1", "--single-branch", "--branch", tag, *how, url, to], url,
-        CLONE_TIMEOUT)
-    came = git(["rev-parse", "refs/tags/%s^{commit}" % tag], url, LIST_TIMEOUT, to).strip()
+def fetch(url, tag, commit, to, *how):
+    """A new repository in the folder `to` with the one tag at `url`, which must be exactly `commit`. Not by `git clone
+    --branch`: that takes a branch of the same name first."""
+    ref = "refs/tags/" + tag
+    git(["init", "-q", "--template=", to], url, LIST_TIMEOUT)
+    git(["remote", "add", "origin", url], url, LIST_TIMEOUT, to)
+    git(["fetch", "-q", "--depth", "1", "--no-tags", *how, "origin", "%s:%s" % (ref, ref)], url, FETCH_TIMEOUT, to)
+    came = git(["rev-parse", ref + "^{commit}"], url, LIST_TIMEOUT, to).strip()
     if came != commit:
         raise moved(tag, commit, came)
 
 
 def news(text, tag, here):
-    """The sections of the note of `tag` for what is newer than the release `here`."""
+    """The sections of the note of `tag` for what is newer than the release `here`, and finished."""
     said = re.search(r"^version:[ \t]*(\S+)", text, re.M)
     if not said or said.group(1) != tag[1:]:
         raise Stop(STOPPED, "the release %s and its own note disagree: the note says version %s" % (
             tag, said.group(1) if said else "nothing"))
-    kept = []
+    sections = {}
     for part in re.split(r"^(?=## )", text, flags=re.M)[1:]:
-        named = re.search(r"(?<![\d.])\d+\.\d+(?:\.\d+)?(?![\d.]*\d)", part.partition("\n")[0])
-        of = number("v" + named.group()) if named else None
-        if of and of <= number(here):
-            break
-        kept.append(part.strip())
-    return "\n\n".join(kept) or "Its note has no section for it."
+        named = SECTION.fullmatch(part.partition("\n")[0])
+        of = number("v" + named.group(1)) if named else None
+        if of and number(here) < of <= number(tag):
+            sections[of] = part.strip()
+    if number(tag) not in sections:
+        raise Stop(STOPPED, "the release %s is not finished: its note has no section `## Release %s`. Your release stays; "
+                            "look again when it is out" % (tag, tag[1:]))
+    return "\n\n".join(sections.values())
 
 
 def up(path, steps):
@@ -166,25 +183,73 @@ def as_installed(cfg):
     return cfg
 
 
+def linked(cfg):
+    """(the release this machine runs, {skill: its release}) as the links in the config folder say it. /atrio's is moved
+    first, so it names the release that was being installed last. Links that lead elsewhere are not ours."""
+    found = {}
+    try:
+        names = sorted(os.listdir(os.path.join(cfg, "skills")))
+    except OSError:
+        names = []
+    for name in names:
+        try:
+            to = os.readlink(os.path.join(cfg, "skills", name)).removeprefix("\\\\?\\")
+            if os.path.basename(up(to, 3)) == RELEASES and os.path.samefile(up(to, 4), cfg):
+                found[name] = os.path.basename(up(to, 2))
+        except OSError:
+            continue  # no link, or one that leads nowhere
+    return found.get("atrio") or next(iter(found.values()), None), found
+
+
+def skills_of(cfg, tag):
+    folder = os.path.join(cfg, RELEASES, tag, "skills")
+    try:
+        return [name for name in sorted(os.listdir(folder)) if os.path.isfile(os.path.join(folder, name, "SKILL.md"))]
+    except OSError:
+        return []
+
+
+def commit_of(cfg, tag):
+    """The commit of a release in the config folder, from its own marker; None where that is damaged."""
+    how, commit = ad.origin(os.path.join(cfg, RELEASES, tag, "skills", "atrio"))
+    return commit if how == "release " + tag and number(tag) and COMMIT.fullmatch(str(commit)) else None
+
+
+def standing(cfg, program):
+    """What a change that broke off has left, with the lines that end it; nothing where the release is whole."""
+    runs, links = linked(cfg)
+    if not runs:
+        return ""
+    others = sorted(set(links.values()) - {runs})
+    missing = ["/" + name for name in skills_of(cfg, runs) if not os.path.lexists(os.path.join(cfg, "skills", name))]
+    if others:
+        said = "A change of release broke off here, and this machine stands between two releases: %s." % ", ".join(
+            "/%s is of %s" % (name, tag[1:]) for name, tag in links.items())
+        ways = [("To finish the change to %s" % runs[1:], runs), ("To go back to %s instead" % others[0][1:], others[0])]
+    elif missing:
+        said = "ATRIO %s is not whole on this machine: %s is missing." % (runs[1:], ", ".join(missing))
+        ways = [("To bring that back", runs)]
+    else:
+        return ""
+    lines = [to_type(what, program, "get", tag, commit_of(cfg, tag)) for what, tag in ways if commit_of(cfg, tag)]
+    return "\n".join([said] + lines)
+
+
 def installed(skill):
-    """(the config folder, the tag and the commit that this machine runs, the program in its own release folder)."""
-    how, commit = ad.origin(skill)
+    """(the config folder, the tag that this machine runs, the program in its own release folder)."""
+    how, _commit = ad.origin(skill)
     if how.startswith("plugin"):
         raise Stop(NOTHING, "ATRIO runs here as a plugin, and the plugin's own update renews it")
     if how.startswith("checkout"):
         raise Stop(NOTHING, "ATRIO runs here from a checkout of its repository, %s: a git pull there renews it" %
                    os.path.dirname(os.path.dirname(skill)))
-    cfg = as_installed(up(skill, 4))
-    program = os.path.join(cfg, RELEASES, os.path.basename(up(skill, 2)), "skills", "atrio", "atrio_fetch.py")
-    runs = os.path.realpath(os.path.join(cfg, "skills", "atrio"))  # another release, after a `get` back or broken off
-    if up(runs, 3) == up(skill, 3):
-        how, commit = ad.origin(runs)
-    tag = how.removeprefix("release ")
+    cfg, own = as_installed(up(skill, 4)), os.path.basename(up(skill, 2))
+    tag = linked(cfg)[0] or own  # another release than the program's own, after a `get` back or broken off
     # Held here, where both are final: from a marker that is damaged nothing is taken over.
-    if not number(tag) or not COMMIT.fullmatch(str(commit)) or os.path.basename(up(skill, 3)) != RELEASES:
+    if os.path.basename(up(skill, 3)) != RELEASES or not commit_of(cfg, tag):
         raise Stop(NOTHING, "it is not known how ATRIO came onto this machine, so nothing is fetched. Install it from a "
                             "clone, as at a first install (%s)" % BY_HAND)
-    return cfg, tag, commit, program
+    return cfg, tag, os.path.join(cfg, RELEASES, own, "skills", "atrio", "atrio_fetch.py")
 
 
 def to_type(what, program, *words):
@@ -196,7 +261,9 @@ def to_type(what, program, *words):
                             line)
 
 
-def look(url, here, program):
+def look(url, cfg, here, program):
+    if len(set(linked(cfg)[1].values())) > 1:
+        raise Stop(STOPPED, "no newer release was looked for, because this comes first")  # main() says what
     found = releases(url)
     if not found:
         raise Stop(STOPPED, "there is no numbered release at %s" % url)
@@ -206,34 +273,45 @@ def look(url, here, program):
                                                               "and the newest release is %s" % tag[1:]))
     with Folder() as folder:
         to = os.path.join(folder, "note")
-        clone(url, tag, found[tag], to, "--bare", "--filter=blob:none")
+        fetch(url, tag, found[tag], to, "--filter=blob:none")
         text = git(["show", "%s:%s" % (found[tag], NOTE)], url, LIST_TIMEOUT, to)
+        files = git(["cat-file", "--batch-all-objects", "--batch-check=%(objecttype)"], url, LIST_TIMEOUT, to).split()
+        if files.count("blob") != 1:
+            raise Stop(STOPPED, "%s sent files of the release %s before your yes, and not its note alone. They were thrown "
+                                "away unused. To take the release all the same, bring it by a clone (%s)" % (
+                                    url, tag, BY_HAND))
         fresh = news(plain(text), tag, here)
+    left = standing(cfg, program)
+    if left:
+        print(left + "\n")
     print("ATRIO %s is out; this machine has %s. Nothing has changed here.\n\n%s\n" % (tag[1:], here[1:], fresh))
+    print("What a yes does beyond this project:\n%s\n" % OTHERS)
     print(to_type("To install exactly this release", program, "get", tag, found[tag]))
 
 
 def leads_there(cfg, tag):
     """Does each skill of the release stand in the config folder, as a link into that release?"""
-    skills = os.path.join(cfg, RELEASES, tag, "skills")
+    names = skills_of(cfg, tag)
     try:
-        names = [n for n in os.listdir(skills) if os.path.isfile(os.path.join(skills, n, "SKILL.md"))]
-        return bool(names) and all(os.path.samefile(os.path.join(cfg, "skills", n), os.path.join(skills, n))
-                                   for n in names)
+        return bool(names) and all(os.path.samefile(os.path.join(cfg, "skills", name),
+                                                    os.path.join(cfg, RELEASES, tag, "skills", name)) for name in names)
     except OSError:
         return False
 
 
-def get(url, cfg, here, old, program, tag, commit):
+def get(url, cfg, here, program, tag, commit):
     if not number(tag) or not COMMIT.fullmatch(commit):
         raise Stop(STOPPED, "`get` takes a release such as v2.10 and its full commit, as `look` prints them")
     now = releases(url).get(tag)
     if now != commit:
         raise moved(tag, commit, now) if now else Stop(STOPPED, "there is no release %s at %s; `look` names the newest" % (
             tag, url))
+    # after a change that broke off, `here` can be the release that is now finished: then the other one is the way back
+    back = next((old for old in [here, *sorted(set(linked(cfg)[1].values()))] if old != tag), None)
     with Folder() as folder:
         to = os.path.join(folder, "atrio")
-        clone(url, tag, commit, to)
+        fetch(url, tag, commit, to)
+        git(["checkout", "-q", "--detach", commit], url, LIST_TIMEOUT, to)
         try:
             done = subprocess.run([sys.executable, "-I", os.path.join(to, "install.py"), "--release", tag,
                                    "--config-dir", cfg], stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -241,16 +319,17 @@ def get(url, cfg, here, old, program, tag, commit):
             said, code = plain(done.stdout.decode("utf-8", "replace")).rstrip(), done.returncode
         except subprocess.TimeoutExpired:
             said, code = "It did not end within %d seconds." % INSTALL_TIMEOUT, None
+        except KeyboardInterrupt:
+            said, code = "It was broken off by hand.", None
     if code != 0 or not leads_there(cfg, tag):
         print(said)
-        raise Stop(STOPPED, "the installer of %s did not finish; its own words stand above. Clear what they name first; "
-                            "then the same command goes on from there" % tag)
-    print("ATRIO %s is installed%s. Close this window, open a new one and type /atrio there.\n"
-          "Your projects keep their own rules and programs until you run /atrio in them. Only the gauge is new in all of "
-          "them at once.\nA project set up before 2.10 reads its rules from this machine: see the release note." % (
-              tag[1:], "; %s stays beside it" % here[1:] if tag != here else ""))
-    if tag != here:
-        print(to_type("To go back", program, "get", here, old))
+        raise Stop(STOPPED, "the installer of %s did not finish; its own words stand above. Clear what they name first%s" % (
+            tag, "" if standing(cfg, program) else "; then the same command goes on from there. This machine has ATRIO "
+                                                   "%s, and it is whole" % (linked(cfg)[0] or here)[1:]))
+    print("ATRIO %s is installed%s. Close this window, open a new one and type /atrio there.\n%s" % (
+        tag[1:], "; %s stays beside it" % back[1:] if back else "", OTHERS))
+    if back and commit_of(cfg, back):
+        print(to_type("To go back", program, "get", back, commit_of(cfg, back)))
 
 
 def main(argv=None, *, url=ad.UPSTREAM, skill=ad.HERE):
@@ -261,18 +340,22 @@ def main(argv=None, *, url=ad.UPSTREAM, skill=ad.HERE):
     step.add_argument("tag")
     step.add_argument("commit")
     a = parser.parse_args(argv)
-    here = None
+    cfg = None
     try:
-        cfg, here, old, program = installed(os.path.realpath(skill))
+        cfg, here, program = installed(os.path.realpath(skill))
         if a.step == "look":
-            look(url, here, program)
+            look(url, cfg, here, program)
         else:
-            get(url, cfg, here, old, program, a.tag, a.commit)
+            get(url, cfg, here, program, a.tag, a.commit)
     except Stop as stop:
         code, why = stop.args
+        left = standing(cfg, program) if cfg else ""
         if code == NOT_REACHED:
-            why = "The releases of ATRIO could not be reached, so %s stays as it is: %s" % (here[1:], why)
+            why = "The releases of ATRIO could not be reached%s: %s" % (
+                "" if left else ", so %s stays as it is" % here[1:], why)
         print("%s%s." % (why[0].upper(), why[1:].rstrip(".")))
+        if left:
+            print(left)
         return code
     return DONE
 

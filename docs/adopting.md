@@ -166,16 +166,18 @@ for a link the installer made while the clone or the config folder was reached u
   <python> -I "$HOME/.claude/skills/atrio/atrio_fetch.py" get <tag> <commit>
   ```
 
-  1. `look` names the newest release and shows what is new in it since yours. It fetches only the list of releases and
-     the text of that note, and changes nothing on the machine.
+  1. `look` names the newest release, shows what is new in it since yours and says what a yes does to your other
+     projects. It fetches only the list of releases and the text of that note, and changes nothing on the machine.
   2. You read it and choose. To stay, do nothing.
   3. To take it, run the second line as `look` printed it. It fetches exactly the release whose note you read, runs that
      release's own installer and says how to go back. If the release was changed in between, it stops.
   4. Close your windows, open a new one and type `/atrio` there.
 
   It works with git and never asks for a sign-in. Without a network it says so, and your release stays. If it was broken
-  off while it installed, run the second line again. Is a folder `<tag>.partial` left in `atrio-releases`, the installer
-  names it and stops: remove that folder first. If `/atrio` itself is missing, do the steps of
+  off while it installed, both commands say that the machine stands between two releases, and print two lines: one
+  finishes the change, the other goes back. If a single command of ATRIO is missing, they print the line that brings it
+  back. All these lines need the network. Is a folder `<tag>.partial` left in `atrio-releases`, the installer names it and
+  stops: remove that folder first. If `/atrio` itself is missing, use the line that was printed, or do the steps of
   [Install](#install) once more. Where ATRIO runs from a checkout or as a plugin it changes nothing, and says what renews
   it there. It trusts what a first install trusts: whoever can push a release to this repository on GitHub.
   No release carries it yet. Its tests use a made-up repository. On Windows it was also tried with GitHub and a scratch

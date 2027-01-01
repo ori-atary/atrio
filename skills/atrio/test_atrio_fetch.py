@@ -9,7 +9,9 @@ import shutil
 import socket
 import subprocess
 import sys
+import threading
 import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -213,7 +215,8 @@ def test_a_repository_without_a_release_is_said(world, capsys):
     assert code == af.STOPPED and "no numbered release" in out and len(out.splitlines()) == 1
 
 
-@pytest.mark.parametrize("marker", [None, "no json", "{}", '{"tag": "v2.8"}', '{"tag": "v2.8", "commit": "abc"}'])
+@pytest.mark.parametrize("marker", [None, "no json", "{}", '{"tag": "v2.8"}', '{"tag": "v2.8", "commit": "abc"}',
+                                    '{"tag": "v2.9", "commit": "%s"}' % ("a" * 40)])
 def test_a_damaged_marker_of_the_release_that_runs_is_refused(world, capsys, marker):
     """Also where the program lies in another release, whose own marker is whole: each printed line starts it there."""
     world.install("v2.10")
@@ -396,6 +399,251 @@ def test_an_address_that_gits_settings_turn_into_another_stops_it(world, capsys,
     assert world.run(capsys, "look")[0] == 0
 
 
+# ------------------------------------------------------------------------ a change of release that broke off
+
+BREAKER = """import importlib.util, os, sys
+at, path = int(sys.argv[1]), sys.argv[2]
+spec = importlib.util.spec_from_file_location("install", path)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+steps = []
+def counted(real):
+    def step(*args):
+        steps.append(args)
+        if len(steps) == at:
+            print("the power went", flush=True)
+            os._exit(1)
+        return real(*args)
+    return step
+module.make_link, module.remove_link = counted(module.make_link), counted(module.remove_link)
+sys.argv[:] = sys.argv[2:]
+sys.exit(module.main())
+"""
+
+
+def breaks(world, monkeypatch, at, then=None):
+    """The real installer ends before its step `at` at the links: each of the two skills is taken away, then set anew."""
+    breaker, real = world.base / "breaker.py", subprocess.run
+    breaker.write_text(BREAKER, encoding="utf-8")
+
+    def run(command, *args, **keys):
+        if not str(command[2:3]).endswith("install.py']"):
+            return real(command, *args, **keys)
+        done = real([command[0], "-I", str(breaker), str(at), *command[2:]], *args, **keys)
+        assert done.returncode == 1 and b"the power went" in done.stdout, done.stdout
+        if then:
+            raise then
+        return done
+
+    monkeypatch.setattr(af.subprocess, "run", run)
+    return real
+
+
+def lines_to_type(out):
+    """{what it is for: the words} of each line that is printed to be typed."""
+    lines = out.splitlines()
+    start = "  " + Path(sys.executable).as_posix()
+    return {lines[n - 1]: shlex.split(line) for n, line in enumerate(lines) if line.startswith((start, '  "'))}
+
+
+def typed(world, capsys, words):
+    return world.run(capsys, *words[3:], skill=Path(words[2]).parent)
+
+
+@pytest.mark.parametrize("target", ["v2.12", "v2.8"])
+@pytest.mark.parametrize("at, way", [(1, None), (2, "bring"), (3, "finish"), (3, "go back"), (4, "bring")])
+def test_a_change_that_broke_off_is_said_and_one_printed_line_ends_it(world, capsys, monkeypatch, target, at, way):
+    """From v2.10 to a newer and to an older release, broken off before each step of the installer at the links."""
+    twelve = world.commit(note("2.12", "## Release 2.12\n\nTwelve.\n"), "v2.12")
+    world.install("v2.10")
+    program = world.cfg / "atrio-releases" / "v2.10" / "skills" / "atrio"
+    commits = {"v2.8": world.old, "v2.10": world.new, "v2.12": twelve}
+    real = breaks(world, monkeypatch, at)
+    code, after_get = world.run(capsys, "get", target, commits[target], skill=program)
+    assert code == af.STOPPED and "the power went" in after_get and "Traceback" not in after_get
+    monkeypatch.setattr(af.subprocess, "run", real)
+    if way is None:
+        assert "ATRIO 2.10, and it is whole" in after_get and not lines_to_type(after_get) and world.leads_to("v2.10")
+        return
+    _code, after_look = world.run(capsys, "look", skill=program)
+    for out in (after_get, after_look):
+        ways = lines_to_type(out)
+        if at == 3:
+            assert "stands between two releases" in out and "stays as it is" not in out
+            assert "/atrio is of %s, /compaction-roleopt is of 2.10" % target[1:] in out
+            assert [words[3:] for words in ways.values()] == [["get", target, commits[target]],
+                                                              ["get", "v2.10", world.new]], out
+        else:
+            assert "is not whole" in out and ("/atrio" if at == 2 else "/compaction-roleopt") + " is missing" in out
+            assert "broke off" not in out  # the person may have taken it away
+    if at == 3:
+        assert _code == af.STOPPED and "newest" not in after_look and "is out" not in after_look
+    whole = target if way == "finish" or at == 4 else "v2.10"
+    words, = [words for what, words in lines_to_type(after_look).items() if way in what]
+    assert Path(words[2]).is_file()
+    code, out = typed(world, capsys, words)
+    assert code == 0 and world.leads_to(whole), out
+    assert "not whole" not in out and "between" not in out
+    if at == 3:  # the way back is the other one, not the one just installed
+        other = "v2.10" if whole == target else target
+        assert "%s stays beside it" % other[1:] in out and printed(out)[3:] == ["get", other, commits[other]]
+    code, out = world.run(capsys, "look", skill=program)
+    assert code in (0, af.NOTHING) and "whole" not in out and "between" not in out
+
+
+def test_between_two_releases_nothing_says_that_one_stays(world, capsys, monkeypatch):
+    """Without a network, and when the tag has moved; the line that goes back is then the way out."""
+    twelve = world.commit(note("2.12", "## Release 2.12\n\nTwelve.\n"), "v2.12")
+    world.install("v2.10")
+    real = breaks(world, monkeypatch, 3)
+    world.run(capsys, "get", "v2.12", twelve)
+    monkeypatch.setattr(af.subprocess, "run", real)
+    before = world.state()
+    nowhere = (world.base / "nowhere").as_uri()
+    code, out = world.run(capsys, "look", url=nowhere)
+    assert code == af.STOPPED and "could not be reached" not in out and len(lines_to_type(out)) == 2  # no network needed
+    code, out = world.run(capsys, "get", "v2.12", twelve, url=nowhere)
+    assert code == af.NOT_REACHED and "between two releases" in out and "stays" not in out
+    world.commit(note("2.12", "## Release 2.12\n\nTwelve.\n"), program="x")
+    world.git("tag", "-f", "-a", "v2.12", "-m", "moved")
+    code, out = world.run(capsys, "get", "v2.12", twelve)
+    assert code == af.STOPPED and "moved" in out and "between two releases" in out and "stays" not in out
+    assert world.state() == before
+    back, = [words for what, words in lines_to_type(out).items() if "go back" in what]
+    assert typed(world, capsys, back)[0] == 0 and world.leads_to("v2.10")
+
+
+def test_ctrl_c_while_the_installer_runs_says_where_the_machine_stands(world, capsys, monkeypatch):
+    world.install("v2.10")
+    breaks(world, monkeypatch, 3, then=KeyboardInterrupt())
+    code, out = world.run(capsys, "get", "v2.8", world.old)
+    assert code == af.STOPPED and "broken off by hand" in out and "between two releases" in out
+    assert len(lines_to_type(out)) == 2 and not list(world.scratch.iterdir())
+
+
+def test_a_command_that_the_person_took_away_is_no_break(world, capsys):
+    world.install("v2.10")
+    gone = world.cfg / "skills" / "compaction-roleopt"
+    gone.rmdir() if os.name == "nt" else gone.unlink()
+    code, out = world.run(capsys, "look")
+    assert code == af.NOTHING and "broke off" not in out and "/compaction-roleopt is missing" in out
+    (words,) = lines_to_type(out).values()
+    assert typed(world, capsys, words)[0] == 0 and world.leads_to("v2.10")
+    gone.rmdir() if os.name == "nt" else gone.unlink()
+    world.commit(note("2.12", "## Release 2.12\n\nTwelve.\n"), "v2.12")
+    code, out = world.run(capsys, "look")  # a newer release is offered as usual
+    assert code == 0 and "/compaction-roleopt is missing" in out and "Twelve." in out and printed(out)[4] == "v2.12"
+    gone.mkdir()  # the person's own folder of that name is not missing
+    assert "missing" not in world.run(capsys, "look")[1]
+
+
+def test_only_the_links_into_this_folders_releases_say_which_one_runs(world, capsys, tmp_path):
+    """A link into another config folder is not ours, and of two releases /atrio's is the one that runs."""
+    world.install("v2.10")
+    other = tmp_path / "another config"
+    world.install("v2.8", other)
+    link(world.cfg / "skills" / "aside", other / "atrio-releases" / "v2.8" / "skills" / "atrio")
+    code, out = world.run(capsys, "look")
+    assert code == af.NOTHING and "the newest release" in out and "between" not in out
+    link(world.cfg / "skills" / "a-skill", world.cfg / "atrio-releases" / "v2.8" / "skills" / "compaction-roleopt")
+    code, out = world.run(capsys, "look")
+    assert code == af.STOPPED and "To finish the change to 2.10" in out and "To go back to 2.8" in out
+
+
+def test_no_line_leads_to_a_release_whose_marker_is_damaged(world, capsys):
+    twelve = world.commit(note("2.12", "## Release 2.12\n\nTwelve.\n"), "v2.12")
+    world.install("v2.10")
+    (world.cfg / "atrio-releases" / "v2.10" / af.ad.RELEASE_MARKER).write_text("{}", encoding="utf-8")
+    world.install("v2.12")
+    behind = world.cfg / "skills" / "compaction-roleopt"
+    behind.rmdir() if os.name == "nt" else behind.unlink()
+    link(behind, world.cfg / "atrio-releases" / "v2.10" / "skills" / "compaction-roleopt")
+    code, out = world.run(capsys, "look")
+    assert code == af.STOPPED and "between two releases" in out
+    (words,) = lines_to_type(out).values()
+    assert words[3:] == ["get", "v2.12", twelve]
+    code, out = typed(world, capsys, words)
+    assert code == 0 and world.leads_to("v2.12") and "2.10 stays beside it" in out and not lines_to_type(out)
+
+
+# ------------------------------------------------------------------------------ only ATRIO, finished, after a yes
+
+@pytest.mark.parametrize("parts", [
+    ("## Next release: 2.12, not released yet\n\nSoon.\n", "2.10"), ("## Release 2.12, not released yet\n\nSoon.\n", "2.10"),
+    ("2.10",)], ids=["next", "not yet", "no section"])
+def test_a_release_whose_note_does_not_call_it_finished_is_not_offered(world, capsys, parts):
+    world.commit(note("2.12", *parts), "v2.12")
+    code, out = stopped(world, capsys, "look")
+    assert code == af.STOPPED and "v2.12 is not finished" in out and "Soon." not in out and len(out.splitlines()) == 1
+
+
+def test_what_is_planned_after_the_release_is_not_shown_as_new(world, capsys):
+    world.commit(note("2.12", "## Next release: 2.13, not released yet\n\nSoon.\n", "## Release 2.13\n\nLater.\n",
+                      "## Release 2.12\n\nTwelve.\n", "2.10", "2.8"), "v2.12")
+    code, out = world.run(capsys, "look")
+    assert code == 0 and "Twelve." in out and "Ten is new." in out
+    assert "Soon." not in out and "Later." not in out and "Eight." not in out
+
+
+@pytest.mark.parametrize("command", ["look", "get"])
+def test_a_redirect_to_another_repository_is_not_followed(world, capsys, tmp_path, command):
+    asked = []
+
+    class Moved(BaseHTTPRequestHandler):
+        def do_GET(self):
+            asked.append(self.path)
+            self.send_response(404 if self.path.startswith("/other") else 301)
+            self.send_header("Location", "/other" + self.path)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *_args):
+            pass
+
+    (tmp_path / "home" / ".gitconfig").write_text("[http]\n\tfollowRedirects = true\n", encoding="utf-8")
+    with ThreadingHTTPServer(("127.0.0.1", 0), Moved) as server:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = "http://127.0.0.1:%d/atrio" % server.server_port
+        code, out = stopped(world, capsys, *(["look"] if command == "look" else ["get", "v2.10", world.new]), url=url)
+        server.shutdown()
+    assert asked and not [path for path in asked if path.startswith("/other")]
+    assert code == af.STOPPED and "sends on to another one" in out and "by a clone" in out and len(out.splitlines()) == 1
+
+
+def test_a_server_that_sends_the_programs_before_the_yes_is_stopped(world, capsys):
+    world.git("config", "uploadpack.allowFilter", "false")
+    code, out = stopped(world, capsys, "look")
+    assert code == af.STOPPED and "before your yes" in out and "thrown away" in out and "Ten is new." not in out
+    assert len(out.splitlines()) == 1
+
+
+def test_a_branch_named_like_the_release_is_not_taken_for_it(world, capsys):
+    world.git("branch", "v2.10", "main")
+    code, out = world.run(capsys, "look")
+    assert code == 0 and "Ten is new." in out, out
+    assert world.run(capsys, "get", "v2.10", world.new)[0] == 0 and world.leads_to("v2.10")
+
+
+def test_the_offer_says_before_the_yes_what_it_does_to_other_projects(world, capsys):
+    out = world.run(capsys, "look")[1]
+    assert out.index(af.OTHERS) < out.index("To install exactly this release")
+    assert af.OTHERS in world.run(capsys, "get", "v2.10", world.new)[1]
+
+
+def test_no_hook_of_the_person_runs_on_what_is_fetched(world, capsys, tmp_path):
+    hooks, ran = tmp_path / "hooks", tmp_path / "ran"
+    hooks.mkdir()
+    for name in ("reference-transaction", "post-checkout"):
+        (hooks / name).write_text('#!/bin/sh\necho %s >> "%s"\n' % (name, ran.as_posix()), encoding="utf-8", newline="\n")
+        (hooks / name).chmod(0o755)
+    (tmp_path / "home" / ".gitconfig").write_text("[core]\n\thooksPath = %s\n" % hooks.as_posix(), encoding="utf-8")
+    world.git("tag", "seen")
+    assert ran.exists()  # git does run them from there
+    ran.unlink()
+    assert world.run(capsys, "look")[0] == 0 and world.run(capsys, "get", "v2.10", world.new)[0] == 0
+    assert not ran.exists()
+
+
 # ------------------------------------------------------------------------------------------- without a network
 
 @pytest.mark.parametrize("command", ["look", "get"])
@@ -442,10 +690,11 @@ def test_git_is_never_let_ask_for_a_sign_in(world, capsys, monkeypatch):
     monkeypatch.setenv("GIT_ASKPASS", "a-window")
     monkeypatch.setenv("GIT_SSL_NO_VERIFY", "1")
     assert world.run(capsys, "look")[0] == 0 and world.run(capsys, "get", "v2.10", world.new)[0] == 0
-    asked = [(args, keys) for args, keys in calls if {"ls-remote", "clone", "show"} & set(args)]
+    asked = [(args, keys) for args, keys in calls if {"ls-remote", "fetch", "show"} & set(args)]
     assert len(asked) >= 4
     for args, keys in asked:
         assert "http.%s.sslVerify=true" % world.url in args  # also where git's settings switch the check off
+        assert "http.%s.followRedirects=false" % world.url in args
         assert "credential.helper=" in args and keys["timeout"] and keys["stdin"] == subprocess.DEVNULL
         assert keys["env"]["GIT_TERMINAL_PROMPT"] == "0" and keys["env"]["GIT_ASKPASS"] == ""
         assert "GIT_SSL_NO_VERIFY" not in keys["env"]

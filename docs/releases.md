@@ -97,7 +97,8 @@ before the tag.
    **The change of the gauge is tried under an open role window,** before each release and both ways: the last release's
    gauge begins a seat and the new one takes over, then back again. The seat must stay. It was tried once, on 2026-12-27,
    between v2.8 and the `main` of that day, and holds for those two only (`docs/consults/T-38.md`).
-2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top.
+2. **One change cuts it:** a branch that sets `version:` in `skills/atrio/RELEASE.md` and adds the new section on top,
+   headed exactly `## Release <number>`: `atrio_fetch.py` offers no release whose note lacks it.
    The same change sets `version` in both tracked plugin manifests, `plugins/claude-code/.claude-plugin/plugin.json`
    and `plugins/codex/plugin.json`: the plugin check and its test fail while they differ from `RELEASE.md`.
    It is code-class (it lives under `skills/`), so it merges like any code, on a fresh reviewer's verdict.
