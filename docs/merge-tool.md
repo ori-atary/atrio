@@ -240,7 +240,8 @@ reviewed, since a fold changes the head.
   in this repository").
 - **A required check** is the allowed-text scan and the guard probe (below), then the full suite (with `--on-github`,
   GitHub's check of the merge commit in its place, "The check on GitHub"),
-  `python -m pytest skills tools -q -p no:cacheprovider`, run by the tool
+  `python -m pytest skills tools -q -p no:cacheprovider`, in parts side by side where the merge result can ("The suite
+  in parts"), run by the tool
   with its own interpreter and `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`, in a scratch worktree, on the merge of that head
   into the current `origin/main`. It must exit 0 and end in a `N passed` line, and must leave no tracked file
   changed. The tool then pushes that exact merge commit with a plain push. A rejected push means that the base moved, or that
@@ -251,6 +252,30 @@ reviewed, since a fold changes the head.
   one thing carried over a board move is the suite's result, on the CEO's decision
   (`board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 3), which relaxes "all tests green on the
   joined code" for main-only paths and for nothing else.
+
+## The suite in parts
+
+Run one after the other, the tests of a merge took over an hour on 1 January 2027. So, wherever the tool runs the whole
+suite on this computer, `tools/check_parts.py` beside it runs it in parts side by side, as the public check does, and
+holds the parts against the whole. There is nothing to set. Each of these keeps the suite one run, as before: no
+`check_parts.py` beside the tool (a project's own copy has none), none in the merge result's `tools/`, or a
+`required_check` of the project's own. The marked tests are always one run.
+
+- **How many:** three fifths of the processors, at most 12 (`MOST_PARTS` in `tools/merge.py`).
+- **It passes** when each part ends with exit 0 and a last line `N passed`, and when each test that a collection of its
+  own found has finished in exactly one part. That collection is pytest's alone, without the merge result's
+  `check_parts.py`, so a fault there cannot hide a test from both sides. The merge commit then says, for example, `9990 passed, 41 skipped, in 12
+  parts, each of 10031 tests once`.
+- **Every part runs to its end,** also when another is red, so one run names all that is red. A red test is never run
+  again until it is green: one that is right alone and red beside others is a fault to mend.
+- **At the time limit,** which is one for all parts together, the refusal names the parts that were not through and the
+  last test each had finished. At every end, at Ctrl-C too, each part is ended with all that it started.
+- **Who judges:** the copy beside the running tool, so never the branch's. The cut is made by the merge result's own
+  copy, since the tests of a part must import the merge result's programs only. So a branch that changes the options of
+  `check_parts.py` can be refused here; `--on-github` takes it.
+- **The way back:** without `check_parts.py` beside the tool the suite is one run again.
+
+Two whole runs at once on one computer are nobody's to hold back: the run lock knows merges only.
 
 ## What the tool trusts
 
@@ -787,7 +812,8 @@ ends` and exits 5. It does not wait.
   be opened fails the same way with the system's own words.
 - A run refused in the instant before the holder has written its line is told "seat unknown".
 
-**When a run is killed,** end its suite too. The suite is a child process that the kill may leave running: it
+**When a run is killed,** look whether its suite still runs, and end it. In parts on Windows it ends with the tool. On
+Linux and macOS, and wherever the suite is one run, the kill may leave it running: it
 then runs beside the next run and keeps the dead run's scratch folder in use, and the next run can only warn that
 it could not remove it.
 
@@ -881,8 +907,8 @@ lists tracked files or opens a path under `board/` marks it.
 ## The merge commit
 
 It names the brief, the branch, the head, the verdict file (or "none (docs-only branch)"), each waiver and go file it
-relied on, and the suite's literal result line (with `--on-github`, in its place GitHub's check and the passing branch,
-with no test count). A run with `--local-branch` adds `Branch taken from: this repository,
+relied on, and the suite's result line: the literal one of one run, or the sum that the tool makes of a run in parts
+(with `--on-github`, in its place GitHub's check and the passing branch, with no test count). A run with `--local-branch` adds `Branch taken from: this repository,
 not origin`.
 
 Where more than one verdict counted, `Verdict:` names the one at the last head (the first by file name, when several

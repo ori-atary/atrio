@@ -1,4 +1,5 @@
-"""The public check's suite in parts (.github/workflows/check.yml), and the proof that the parts are the whole suite.
+"""The suite in parts, and the proof that the parts are the whole suite: on the public check (.github/workflows/check.yml)
+and, for a merge, on this computer (run_here, which tools/merge.py calls).
 
 As a pytest plugin (`-p tools.check_parts`) it keeps one part of the collected tests and writes down names:
 
@@ -12,13 +13,18 @@ first. `all.txt` comes from a collection of its own, so a fault in the cut canno
 """
 import argparse
 import collections
+import contextlib
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 # The systems and the number of parts of each; the workflow's matrix says the same (test_check_parts.py).
 PARTS = {"ubuntu-latest": 3, "windows-latest": 5, "macos-latest": 3}
 
 _SHOWN = 20
+_HERE = "here"  # this computer's name in the reports' folders
+_TICK_S = 0.2
 
 
 def _part(text):
@@ -98,6 +104,96 @@ def problems(folder, parts=PARTS):
             if len(names) > _SHOWN:
                 found.append("%s: %s: %d more" % (system, what, len(names) - _SHOWN))
     return found
+
+
+def sign_turns():
+    """tools/signing/sign_turns.py, whose Tree ends a program with all that it started. Loaded only for run_here: as a
+    plugin this file runs in a tree that may lack it."""
+    folder = str(Path(__file__).resolve().parent / "signing")
+    if folder not in sys.path:
+        sys.path.append(folder)
+    import sign_turns
+    return sign_turns
+
+
+def run_here(command, folder, env, reports, parts, limit):
+    """Run `command`, a call of pytest, in `folder` in `parts` parts side by side, with a collection of its own beside
+    them, each with its output in a file under `reports`. The cut is made by the folder's own copy of this file, the
+    judging by this one. The collection is pytest's alone, so a fault in the folder's copy hides no test from the
+    judge. Every part runs to its end, also when another is red.
+
+    Returns ([(part, exit code, its non-blank lines)], what is wrong with the whole, the number of tests). TimeoutError
+    when `limit` seconds pass first, KeyboardInterrupt on a stop from outside. At every end each part is ended with all
+    that it started; what could not be seen gone is said."""
+    st = sign_turns()
+    first = Path(reports) / ("report-%s-1" % _HERE)
+    jobs = {}  # name: (its options, the file for its output, the names it has finished)
+    for k in range(1, parts + 1):
+        report = first.with_name("report-%s-%d" % (_HERE, k))
+        report.mkdir(parents=True)
+        jobs["part %d of %d" % (k, parts)] = (
+            ["-p", "tools.check_parts", "--part", "%d/%d" % (k, parts), "--ran-names", str(report / "ran.txt")],
+            report / "out.txt", report / "ran.txt")
+    listing = "the list of the tests"
+    jobs[listing] = (["--collect-only"], first / "all-out.txt", None)
+
+    running, codes, stays, late = {}, {}, [], []
+
+    def end(name):
+        try:
+            left = running.pop(name).end()
+        except OSError:  # one that cannot be looked at keeps no other back
+            left = True
+        if left:
+            stays.append(name)
+
+    with st.stops_noted() as came:
+        try:
+            for name, (options, out, _) in jobs.items():
+                # the list is read from what it prints, so in one encoding; the tests keep the environment as it is
+                its = dict(env, PYTHONIOENCODING="utf-8") if name == listing else env
+                with out.open("wb") as output:  # a file, never a pipe: a full pipe would hold the part up
+                    running[name] = st.Tree(command + options, cwd=folder, env=its,
+                                            stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT)
+            looked = time.monotonic()
+            until = looked + limit
+            while running and not came:
+                for name, tree in list(running.items()):
+                    if tree.proc.poll() is not None:
+                        codes[name] = tree.proc.returncode
+                        end(name)  # at once: once it is collected, the system may give its number to another program
+                if time.monotonic() >= until:
+                    late = list(running)
+                    break
+                if time.monotonic() - looked >= st.SCAN_S:
+                    for tree in running.values():
+                        with contextlib.suppress(OSError, subprocess.SubprocessError):  # a missed look ends no run
+                            tree.look()
+                    looked = time.monotonic()
+                time.sleep(_TICK_S)
+        finally:
+            for name in list(running):
+                end(name)
+            if stays:
+                stays = ["programs of %s may still run: end them by hand" % ", ".join(stays)]
+                print("warning: " + stays[0], file=sys.stderr)
+    if came:
+        raise KeyboardInterrupt(came[0])
+    if late:
+        raise TimeoutError("; ".join(
+            ["%s (last finished: %s)" % (name, ((_names(jobs[name][2]) if jobs[name][2] else None) or ["none"])[-1])
+             for name in late] + stays))
+    ends = []
+    for name, (_, out, _) in jobs.items():
+        lines = [line.strip() for line in out.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip()]
+        ends.append((name, codes[name], lines))
+    _, code, lines = ends.pop()
+    # with -q, which `command` has, a collection prints one name on each line, then an empty line
+    listed = jobs[listing][1].read_text(encoding="utf-8", errors="replace").partition("\n\n")[0]
+    names = [name for name in listed.split("\n") if name]
+    (first / "all.txt").write_text("".join(name + "\n" for name in names), encoding="utf-8")
+    found = ["%s (exit %d): %s" % (listing, code, " | ".join(lines[-3:]))] if code else []
+    return ends, found + problems(reports, {_HERE: parts}) + stays, len(names)
 
 
 def main(argv=None):

@@ -63,6 +63,8 @@ PYTHON_ARG = "{python}"
 DEFAULT_CHECK = [PYTHON_ARG, "-m", "pytest"] + SUITE + ["-q", "-p", "no:cacheprovider"]
 # Seconds for one run of the required check. It ends a hung run; it does not judge a slow machine.
 SUITE_TIMEOUT = 5400
+# The most parts of the suite side by side on this computer, seen to work in 14 to 32 minutes on 20 processors (T-67).
+MOST_PARTS = 12
 EXIT_OK, EXIT_ERROR, EXIT_REFUSED, EXIT_PUSH_REJECTED, EXIT_NOT_ADVANCED, EXIT_BUSY = 0, 1, 2, 3, 4, 5
 # The run lock: a file in the main checkout's git folder, never deleted (deleting a lock file is what makes a
 # stale-file rule necessary), and one byte of it locked by the operating system, far past the holder's line so that
@@ -1536,13 +1538,17 @@ def finish_merged(repo, sha, base=BASE):
     return EXIT_OK if advance_main_checkout(repo, sha, base) else EXIT_NOT_ADVANCED
 
 
+def _suite_call():
+    """The suite's command and its environment."""
+    return ([sys.executable] + DEFAULT_CHECK[1:], _env({"PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"}))
+
+
 def _pytest(scratch_path, extra):
     """Run the suite (with `extra` arguments) in the scratch worktree: (exit code, its non-blank lines)."""
-    env = _env({"PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"})
-    cmd = [sys.executable, "-m", "pytest"] + SUITE + ["-q", "-p", "no:cacheprovider"] + list(extra)
+    cmd, env = _suite_call()
     try:
-        proc = subprocess.run(cmd, cwd=scratch_path, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                              timeout=SUITE_TIMEOUT)
+        proc = subprocess.run(cmd + list(extra), cwd=scratch_path, env=env, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, timeout=SUITE_TIMEOUT)
     except subprocess.TimeoutExpired:
         raise Refusal("the required check (%s) timed out after %d s" % (
             "the full suite" if not extra else "the tests marked %s" % extra[-1], SUITE_TIMEOUT)) from None
@@ -1554,12 +1560,57 @@ def _passed(code, result):
     return code == 0 and _RESULT_LINE.match(result) and not _BAD_RESULT.search(result)
 
 
+def _check_parts(scratch_path):
+    """`check_parts.py` beside this tool, which runs the suite in parts and judges them, where the merge result has one
+    too, which makes the cut. None without either: a project's copy of this tool has no such neighbour."""
+    beside = os.path.join(os.path.dirname(os.path.abspath(__file__)), "check_parts.py")
+    if not (os.path.isfile(beside) and os.path.isfile(os.path.join(scratch_path, "tools", "check_parts.py"))):
+        return None
+    import check_parts
+    return check_parts
+
+
+def parts_here():
+    """How many parts run side by side: three fifths of the processors, so that the computer stays usable."""
+    return min(MOST_PARTS, (os.cpu_count() or 1) * 3 // 5) or 1
+
+
+def _suite_in_parts(check_parts, scratch_path, base):
+    """The full suite in parts side by side. It passes when each part passes as one run must, and each test of the whole
+    ran exactly once. Returns a result line in the form of one run's."""
+    parts = parts_here()
+    cmd, env = _suite_call()
+    reports = os.path.join(os.path.dirname(scratch_path), "reports")  # outside the merge result, gone with the scratch
+    try:
+        ends, wrong, tests = check_parts.run_here(cmd, scratch_path, env, reports, parts, SUITE_TIMEOUT)
+    except TimeoutError as exc:
+        raise Refusal("the required check (the full suite, in %d parts) timed out after %d s. Not through: %s" % (
+            parts, SUITE_TIMEOUT, exc)) from None
+    total = collections.Counter()
+    for name, code, lines in ends:
+        result = lines[-1] if lines else ""
+        if not _passed(code, result):
+            red = [line for line in lines if line.startswith(("FAILED ", "ERROR "))]
+            wrong.append("\n".join(["%s (exit %d): %s" % (name, code, result or "no output")] + (red or lines[-15:-1])))
+        for count, word in re.findall(r"(\d+) (passed|skipped|xfailed|xpassed)\b", result):
+            total[word] += int(count)
+    if wrong:
+        raise Refusal("the required check failed on the merge result, in %d parts; if the branch passes alone, rebase "
+                      "it onto %s/%s and have it reviewed again\n%s" % (parts, REMOTE, base, "\n".join(wrong)))
+    return "%s, in %d parts, each of %d tests once" % (
+        ", ".join("%d %s" % (total[word], word) for word in ("passed", "skipped", "xfailed", "xpassed") if total[word]),
+        parts, tests)
+
+
 def run_required_check(scratch_path, command=None, base=BASE):
     """The required check on the merge result: `command` (the config's `required_check`), or the full suite when it
-    is None or DEFAULT_CHECK. The suite passes on exit 0 with a last line `N passed` and no failure or error; a
-    project's own command passes on exit 0, its own judge of what passing means. Returns the literal result line,
-    the last non-blank line of the output."""
+    is None or DEFAULT_CHECK, in parts side by side where that can be (_check_parts). The suite passes on exit 0 with a
+    last line `N passed` and no failure or error; a project's own command passes on exit 0, its own judge of what
+    passing means. Returns the literal result line, the last non-blank line of the output, or the parts' sum."""
     if command is None or command == DEFAULT_CHECK:
+        check_parts = _check_parts(scratch_path)
+        if check_parts:
+            return _suite_in_parts(check_parts, scratch_path, base)
         code, lines = _pytest(scratch_path, [])
         result = lines[-1] if lines else ""
         ok = _passed(code, result)
