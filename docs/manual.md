@@ -216,9 +216,9 @@ More: STANDARD sections 1 (the final word), 2 (tasks) and 4 (who decides).
   use reaches its last tenth, so that you can say what goes first. Money beyond your plan needs your yes.
 - **What runs without you:** the queue. The CTO keeps the next ten tasks in it, and adds repairs of what was promised to
   you without asking. You may pause it with a word.
-- **Your page** is `<board>/BOARD.md`, about 60 lines, kept by the CTO: which epic you are in, what is in work, what is
-  stuck and why, what is next, what is done, the greatest risk, and the decisions that wait for you, each with a number,
-  its options and a recommendation.
+- **Your page** is `<board>/BOARD.md` (or `BOARD.md` at the project's root, where it was there first), about 60 lines,
+  kept by the CTO: which epic you are in, what is in work, what is stuck and why, what is next, what is done, the
+  greatest risk, and the decisions that wait for you, each with a number, its options and a recommendation.
 
 More: STANDARD sections 1, 2 and 4; [`docs/path-classes.md`](path-classes.md); [`docs/merge-tool.md`](merge-tool.md).
 

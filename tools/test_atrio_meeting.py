@@ -2026,6 +2026,14 @@ def test_the_ceos_page_is_found_where_the_other_programs_find_it(world, path, in
         assert "(%s/BOARD.md, or BOARD.md at the project's root)" % path in text and "cannot see what waits" in text
 
 
+def test_a_folder_with_the_pages_name_is_no_page(world):
+    page = world.project / "board" / "BOARD.md"
+    page.rename(world.project / "BOARD.md")
+    page.mkdir()
+    assert am._page(str(world.project), "board") == "BOARD.md" == atrio_asks._page_rel(str(world.project))
+    assert "CEO-7" in world.start()[1]
+
+
 def test_every_sentence_names_the_page_at_the_root(world):
     page = world.project / "BOARD.md"
     (world.project / "board" / "BOARD.md").rename(page)
