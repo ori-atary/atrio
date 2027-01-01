@@ -25,6 +25,7 @@ sys.path.insert(0, str(TOOLS))
 import merge as mt  # noqa: E402
 import merge_github as mg  # noqa: E402
 import test_merge as tm  # noqa: E402  (its helpers; importing the module collects none of its tests here)
+import test_public_check_triggers as triggers  # noqa: E402  (works out the workflow's rule)
 
 git, verdict_text, Fixture, BRIEF = tm.git, tm.verdict_text, tm.Fixture, tm.BRIEF
 REAL_ASKER = mg.Asker
@@ -229,6 +230,20 @@ def test_a_run_that_did_not_succeed_is_refused_with_its_failed_jobs_and_page(on_
 def test_a_green_run_with_jobs_that_are_not_all_green_is_refused(on_github, jobs, needle):
     on_github.github.jobs = lambda sha: listed("jobs", jobs(sha))
     not_merged(on_github, needle, PAGE)
+
+
+def test_a_run_that_was_made_on_linux_alone_is_refused(on_github):
+    name = triggers.last_job_name("push", "refs/heads/issue/a", "A change")
+    on_github.github.jobs = lambda sha: listed("jobs", [a_job(sha, name)])
+    not_merged(on_github, "is not among its jobs", PAGE)
+
+
+def test_the_merge_commit_as_pushed_is_checked_in_full_and_on_main_again_on_linux(on_github):
+    fx = on_github
+    assert fx.go() == mt.EXIT_OK
+    message = git(fx.remote, "log", "-1", "--format=%B", fx.origin_main())
+    assert triggers.last_job_name("push", "refs/heads/" + PASSING, message) == mg.LAST_JOB
+    assert triggers.last_job_name("push", "refs/heads/main", message) != mg.LAST_JOB
 
 
 def test_one_red_run_among_two_is_refused(on_github):
@@ -824,5 +839,5 @@ def test_every_url_of_origin_must_be_that_one_repository(tmp_path):
 
 def test_the_names_the_tool_looks_for_stand_in_the_workflow():
     text = (TOOLS.parent / mg.WORKFLOW).read_text(encoding="utf-8")
-    assert "    name: %s\n" % mg.LAST_JOB in text
+    assert "'%s'" % mg.LAST_JOB in text
     assert "      - 'issue/**'\n" in text and mt.PASSING_PREFIX.startswith("issue/")
