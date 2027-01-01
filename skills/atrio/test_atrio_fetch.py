@@ -8,6 +8,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -131,7 +132,8 @@ def test_look_fetches_no_program_of_the_release(world, capsys, monkeypatch):
 
     def watch(path, *args, **kwargs):
         git = ["cat-file", "--batch-all-objects", "--batch-check=%(objecttype) %(objectsize)"]
-        seen.append(atrio_paths.run_git(git, cwd=path, capture_output=True, text=True).stdout.split("\n"))
+        seen.append(atrio_paths.run_git(git, cwd=os.path.join(path, "note"), capture_output=True,
+                                        text=True).stdout.split("\n"))
         real(path, *args, **kwargs)
 
     monkeypatch.setattr(af.shutil, "rmtree", watch)
@@ -252,9 +254,14 @@ def test_a_repository_that_is_not_there_changes_nothing(world, capsys, command):
 
 def test_a_server_that_never_answers_ends_at_the_time_limit(world, capsys, monkeypatch):
     monkeypatch.setattr(af, "LIST_TIMEOUT", 2)
+    before = world.state()
     with socket.create_server(("127.0.0.1", 0)) as silent:
-        code, out = stopped(world, capsys, "look", url="http://127.0.0.1:%d/x" % silent.getsockname()[1])
-    assert code == af.NOT_REACHED and len(out.splitlines()) == 1
+        code, out = world.run(capsys, "look", url="http://127.0.0.1:%d/x" % silent.getsockname()[1])
+    assert code == af.NOT_REACHED and len(out.splitlines()) == 1 and world.state() == before
+    until = time.monotonic() + 30  # git's helper for the network ends by itself, and its output file goes with it
+    while list(world.scratch.iterdir()) and time.monotonic() < until:
+        time.sleep(0.1)
+    assert not list(world.scratch.iterdir())
 
 
 def test_without_git_it_says_so(world, capsys, monkeypatch):
