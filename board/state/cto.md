@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 10:19. T-67 is on `main` and accepted but for one proof; T-42's merge runs, its live try found no fault; both readers read T-60 since 10:07.
+Last event covered: 2027-01-01, 10:21. T-67 is on `main` and accepted but for one proof; T-42's merge runs, its live try found no fault; both readers read T-60 since 10:07.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -18,7 +18,7 @@ Last event covered: 2027-01-01, 10:19. T-67 is on `main` and accepted but for on
 3. **Then T-61, the same day,** then the large private test, which has the CEO's yes if T-61 reaches its goal. Private `swe-marathon/plan-notes.md`, last parts: nothing bought, nothing public. **The bench TL waits for my line with the commit that holds the new words,** and for a free PC.
 4. **T-42** with "ATRIO team lead task runner": the CEO's go is there, the live try is done without a fault (it shows T-41's key result 1 too), **the merge runs since 10:14.** When it is in: accept it, then T-41; the submodule setting has no test of its own; small ends are item 242; then the two questions to the CEO. After it T-66 (the CEO's decision tree, design agreed, takes T-63 in if T-38 is on `main`), T-65, T-59.
 5. **T-67 is on `main`** (f6986684), `built`: key result 2 is awaited from T-50's merge (private, passed at cb876658), which "Atrio TL 2nd" runs after T-42's and T-60's. Then T-57, T-58 (with a plain session), T-62, T-38, T-64. The two questions on T-67 are asked of the CEO.
-6. **Too many risky tasks?** 25 of 35 finished ones; the CEO: "still not accurate or too cautious". A helper of mine counts what second readers and designs really found (started 10:03). Then one proposal for the list `risky`, which changes in an `/atrio` window only.
+6. **Too many risky tasks?** Counted (24 of 35 finished ones): private `night-brief-2027-01-01/risky-count.md`, with my proposal. Asked of the CEO: in this window three entries off the list `risky` and two on; after it, as a small task, one reader and no design for 1 x 1. On the yes: the exact lines for the window, and a ticket.
 7. **T-51's words wait;** its trial on T-42 is done. **The CEO tries ATRIO by themselves, nothing prepared:** T-53 first, from GitHub before the release (T-56).
 8. **The week of real use runs:** after each finished task two questions, is it what you meant, and could you tell someone else what was built and why? Answers under `## Acceptance`. The CEO may end it early (CEO-74, B). The bar for speed stands in T-55.
 9. **The VS Code extension 0.9.0 (T-46):** the restart waits for my words "restart now", only when nothing runs; it ends every panel.
@@ -27,7 +27,7 @@ Last event covered: 2027-01-01, 10:19. T-67 is on `main` and accepted but for on
 
 ## Waiting for
 - **The CEO:** whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private; never open the file). **Nothing is prepared in their two projects** (T-53, their words of 1 January): they go the way a stranger goes, first by typing `/atrio` in the project, and from GitHub on just before the release (T-56), on a day of their own, after T-66 and the words of T-51 and T-52 are in (T-53). The private sheet's third question falls away.
-- **My three helpers** (running at the hand-over): what risky marks really caught; use and progress compared; whether the move is possible tonight.
+- **Two helpers of mine** (running at the hand-over): use and progress compared; whether the move is possible tonight.
 - **The Architect:** the next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
 
