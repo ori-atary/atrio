@@ -1380,8 +1380,8 @@ class Seen:
     def _ask_git(self, wanted):
         """The merges of all tasks on the main line, and what the branches of the wanted ones hold beyond it."""
         line = self.config.get("integration_branch", self.merge.BASE)
-        if not atrio_paths.branch_name_ok(line):
-            raise Stop("atrio.json integration_branch is not a plain branch name")
+        if not atrio_paths.branch_name_ok(line) or line.translate(self.merge._FOLD).startswith("issue/"):
+            raise Stop("atrio.json integration_branch is not a plain branch name outside issue/")
         refs = dict(row.split(" ", 1) for row in _git(
             self.place.project, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads",
             "refs/remotes").splitlines())
@@ -1565,6 +1565,10 @@ class Seen:
                     record["ended"] = self.review.ended_of(record["fields"], self.told[record["reader"]])
                     record["told"] = True
 
+    def answers(self, tid):
+        """The reviews that answer: a pass of stage 1 is a reading that was only begun."""
+        return [r for r in self.reviews[tid] if r["stage"] == 2 or r["verdict"] == "FAIL"]
+
     def at_work(self, tid):
         """[(reader, since when, last sign, the branches it was told)] of each reader who was asked something that no
         record answers yet."""
@@ -1572,7 +1576,10 @@ class Seen:
         for agent, branches in self.readers.get(tid, ()):  # an epic has none
             told = self.told[agent]
             began = self.review.began_after(told, [r["ended"] for r in self.reviews[tid] if r["reader"] == agent])
-            if began:
+            # of a head a reader gives one answer: a word after it, such as thanks, begins no reading
+            held = self.held(tid, branches).keys()
+            if began and not any(r["reader"] == agent and held <= self.behind([r["head"]]).keys()
+                                 for r in self.answers(tid)):
                 out.append((agent, began, told.last, branches))
         return sorted(out, key=lambda reader: reader[1])
 
@@ -1589,42 +1596,48 @@ def _step(ticket, seen):
     def step(name, since, source, **more):
         return _fact(dict({"step": name, "since": _utc(since)}, **more), source)
 
-    if _waiting(ticket) is not None:
-        _, since, at = _since_when(ticket)
-        return step("waiting", _moment(since), "%s:%d" % ((beside, at) if at else (source, _line_of(ticket, "waits"))))
-    own = seen.held(tid)
-    merged = seen.merges.get(tid, [None])[0]
-    if merged and all(commit["at"] <= merged["at"] for commit in own.values()):
-        return step("in", merged["at"], "commit " + merged["sha"])
+    # what a program sees happening now comes before what somebody wrote down
     merging, _, started = seen.merging() if seen.running else (None, None, None)
     if merging == tid:
         return step("going in", started, "merge lock")
+    waits, merged, down = _waiting(ticket), seen.merges.get(tid, [None])[0], None
+    if waits is not None:
+        _, since, at = _since_when(ticket)
+        down = _moment(since)
+        waiting = step("waiting", down, "%s:%d" % ((beside, at) if at else (source, _line_of(ticket, "waits"))))
+        if _STOPPED.match(waits):  # a reader who was sent home would seem to read for ever
+            return waiting
+    ends = [end for end in (merged and merged["at"], down) if end]
     readers = [(agent, began, sign) for agent, began, sign, branches in seen.at_work(tid)
-               if all(sign > commit["at"] for commit in seen.to_read(seen.held(tid, branches)))]
+               if all(sign > end for end in ends + [c["at"] for c in seen.to_read(seen.held(tid, branches))])]
     if readers:
         return step("being read", readers[0][1], "reader", readers=[
             {"reader": _short(agent), "began": _utc(began), "last_sign": _utc(sign)} for agent, began, sign in readers])
-    # a pass of stage 1 is a reading that was only begun
-    records = [r for r in seen.reviews[tid] if r["stage"] == 2 or r["verdict"] == "FAIL"]
-
+    if waits is not None:
+        return waiting
+    if merged and all(commit["at"] <= merged["at"] for commit in seen.held(tid).values()):
+        return step("in", merged["at"], "commit " + merged["sha"])
     def when(record):  # without a time, which an old record lacks where its transcript is not, by what was read
         at = record["ended"] or seen.commits.get(record["head"], {}).get("at")
         return at.timestamp() if at else 0
 
+    records = seen.answers(tid)
     if records:
         # what was read last says which branch counts: a task may have others, for a trial or from before
         branch = max(records, key=when)["branch"]
-        wants = seen.to_read(seen.held(tid, [branch]))
+        own = seen.held(tid, [branch])
+        wants = seen.to_read(own)
         newest = list({record["reader"] or record["file"]: record for record in sorted(records, key=when)
                        if record["branch"] == branch}.values())  # each reader's own
         passed = [record for record in newest if record["verdict"] != "FAIL"]
 
         def answered(fail):
-            """Whether as many as the task needs have passed a later change: its own reader may be gone."""
+            """Whether as many as the task needs have passed a later change: its own reader may be gone. Where the
+            branch was made anew without the commit that failed, every pass it still holds is a later one."""
             later = [commit["sha"] for commit in wants if commit["sha"] not in seen.behind([fail["head"]])]
-            heads = [seen.behind([record["head"]]) for record in passed]
-            return sum(fail["head"] in held and any(sha in held for sha in later) for held in heads) >= (
-                2 if ticket.head.get("risky") == "yes" else 1)
+            heads = [seen.behind([record["head"]]) for record in passed if record["head"] in own]
+            return sum(fail["head"] not in own or fail["head"] in held and any(sha in held for sha in later)
+                       for held in heads) >= (2 if ticket.head.get("risky") == "yes" else 1)
 
         late = max(newest, key=when)
         if not all(answered(record) for record in newest if record["verdict"] == "FAIL"):

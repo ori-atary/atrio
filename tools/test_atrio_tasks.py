@@ -1992,9 +1992,8 @@ def test_step_being_built(field, capsys):
     assert step_of(field, capsys, "T-3") == ("being built", None, "board/tasks/TE-1/T-3.md:5")
 
 
-def test_step_waiting_comes_before_all_others(field, capsys, merging):
+def test_step_waiting_comes_before_what_the_records_say(field, capsys):
     field.review(field.at(5, "src/a.py"), "PASS", 9)
-    merging("issue/T-1", 10)
     field.put("TE-1/T-1.md", working("T-1", waits='"a yes"'))
     field.steps((1, "begun", {}), (12, "waits", {"for": "a yes", "on": "ceo"}))
     assert step_of(field, capsys) == ("waiting", clock(12), "board/tasks/TE-1/T-1.steps:2")
@@ -2006,6 +2005,109 @@ def test_step_waiting_comes_before_all_others(field, capsys, merging):
     assert line["waiting"]["value"] == {"for": "another yes", "on": None, "since": None}
     assert line["waiting"]["source"] == "board/tasks/TE-1/T-1.md:%d" % (
         working("T-1", waits="x").split("\n").index("waits: x") + 1)
+
+
+def waits_for(field, what, minute, on="tl"):
+    field.put("TE-1/T-1.md", working("T-1", waits='"%s"' % what))
+    field.steps((1, "begun", {}), (minute, "waits", {"for": what, "on": on}))
+    return {"recorded": True, "source": "board/tasks/TE-1/T-1.steps:2",
+            "value": {"for": what, "on": on, "since": clock(minute)}}
+
+
+def test_a_waiting_task_is_being_read_while_its_reader_works(field, capsys):
+    head = field.at(5, "src/a.py")
+    waits = waits_for(field, "its reader", 7)
+    field.reader(6, last=8)
+    line = about(field, capsys)
+    assert (line["step"]["value"]["step"], line["step"]["value"]["since"]) == ("being read", clock(6))
+    assert line["waiting"] == waits  # what the ticket says stands beside it
+    field.review(head, "PASS", 9)
+    line = about(field, capsys)
+    assert line["step"]["value"] == {"step": "waiting", "since": clock(7)} and line["waiting"] == waits
+
+
+@pytest.mark.parametrize("timed", [True, False])
+def test_a_reader_who_is_written_to_after_its_record_reads_no_more(field, capsys, timed):
+    head = field.at(5, "src/a.py")
+    field.review(head, "PASS", 9)
+    field.reader(6, 11, last=12)
+    assert step_of(field, capsys)[0] == "read"
+    assert "reading began" not in [e["what"] for e in asked(field, capsys, "T-1")["timeline"]]
+    waits_for(field, "its turn", 10)
+    if not timed:
+        field.steps((1, "begun", {}))
+    assert step_of(field, capsys)[:2] == ("waiting", clock(10) if timed else None)
+    field.at(14, "src/a.py")
+    field.reader(6, 11, 15, last=16)
+    assert step_of(field, capsys)[0] == "being read"
+
+
+def test_a_reader_reads_a_mend_of_docs_alone_too(field, capsys):
+    field.review(field.at(5, "src/a.py"), "FAIL", 9)
+    field.reader(6, 11, last=12)
+    assert step_of(field, capsys)[0] == "being fixed"
+    field.at(13, "docs/a.md")  # the must-fix was an untrue sentence
+    field.reader(6, 14, last=15)
+    assert step_of(field, capsys)[:2] == ("being read", clock(14))
+
+
+def test_a_reading_that_was_only_begun_is_no_answer(field, capsys):
+    field.review(field.at(5, "src/a.py"), "PASS", 9, stage=1)
+    field.reader(6, 11, last=12)
+    assert step_of(field, capsys)[:2] == ("being read", clock(11))
+
+
+@pytest.mark.parametrize("what", ["stopped by the CEO: not now", "Stopped", "stoppedly", "a stopped clock"])
+def test_a_stopped_task_waits_also_with_a_reader_at_work(field, capsys, what):
+    field.at(5, "src/a.py")
+    waits = waits_for(field, what, 7)
+    field.reader(6, last=8)
+    line = about(field, capsys)
+    assert line["step"]["value"]["step"] == ("waiting" if what.lower().split()[0] == "stopped" else "being read")
+    assert line["waiting"] == waits
+
+
+@pytest.mark.parametrize("line", ["'Stopped: by hand'", '" stopped"', '"**stopped** by the CEO"', '"(stopped by the CEO) not now"',
+                                  "- stopped: a fault"])
+def test_what_take_calls_stopped_is_stopped_here_too(field, capsys, line):
+    field.at(5, "src/a.py")
+    field.reader(6, last=8)
+    field.put("TE-1/T-1.md", working("T-1", waits=line))
+    assert step_of(field, capsys)[0] == "waiting"
+
+
+def test_a_reader_silent_since_the_task_was_put_down_is_not_at_work(field, capsys):
+    field.at(5, "src/a.py")
+    waits_for(field, "the restart", 9, on="thing")
+    field.reader(6, last=8)
+    assert step_of(field, capsys)[:2] == ("waiting", clock(9))
+    field.reader(6, last=10)
+    assert step_of(field, capsys)[:2] == ("being read", clock(6))
+    field.reader(6, last=8)
+    field.put("TE-1/T-1.md", working("T-1", waits='"by hand"'))  # since when is not recorded
+    assert step_of(field, capsys)[:2] == ("being read", clock(6))
+
+
+@pytest.mark.parametrize("what", ["the merge of T-3", "stopped by the CTO: a fault"])
+def test_a_waiting_task_whose_merge_runs_is_going_in(field, capsys, merging, what):
+    field.review(field.at(5, "src/a.py"), "PASS", 9)
+    waits = waits_for(field, what, 10)
+    field.reader(6, 9, last=11)
+    merging("issue/T-1", 12)
+    line = about(field, capsys)
+    assert line["step"]["value"] == {"step": "going in", "since": clock(12)} and line["waiting"] == waits
+
+
+def test_a_reader_who_was_thanked_before_the_merge_reads_no_more(field, capsys):
+    field.review(field.at(5, "src/a.py"), "PASS", 9)
+    field.reader(6, 10, last=11)
+    assert step_of(field, capsys)[0] == "read"
+    field.reader(6, last=11, agent=SECOND)  # one without a record, whose answer nobody waited for
+    assert step_of(field, capsys)[0] == "being read"
+    field.join(20)
+    assert step_of(field, capsys)[:2] == ("in", clock(20))
+    waits_for(field, "the next step", 21)
+    assert step_of(field, capsys)[:2] == ("waiting", clock(21))
 
 
 def test_step_in(field, capsys):
@@ -2035,9 +2137,9 @@ def test_step_being_read(field, capsys):
     field.review(head, "PASS", 9)
     assert [r["reader"] for r in about(field, capsys)["step"]["value"]["readers"]] == [SECOND[:8]]
     field.review(head, "FAIL", 9, reader=SECOND)
-    field.reader(5, 12, agent=SECOND)  # asked again, before any mend
-    assert step_of(field, capsys) == ("being read", clock(12), "reader")
-    field.at(14, "src/a.py")  # a mend came after its last sign: that reading was broken off
+    field.reader(5, 12, agent=SECOND)  # written to before any mend: of this head it has said all
+    assert step_of(field, capsys)[0] == "being fixed"
+    field.at(14, "src/a.py")  # a mend came after its last sign: nobody reads it yet
     assert step_of(field, capsys)[0] == "being fixed"
     field.reader(5, 15, agent=SECOND)
     assert step_of(field, capsys) == ("being read", clock(15), "reader")
@@ -2092,6 +2194,46 @@ def test_each_pass_answers_a_fail_by_itself_and_only_as_its_readers_newest(field
     assert step_of(field, capsys)[0] == "being fixed"  # who failed it later has not passed it
 
 
+@pytest.mark.parametrize("risky", ["no", "yes"])
+def test_a_fail_that_a_rebase_took_off_the_branch_is_answered_by_later_passes(field, capsys, risky):
+    """The merge tool looks at no verdict whose commit the branch no longer holds."""
+    field.put("TE-1/T-1.md", working("T-1", risky=risky))
+    old = field.at(5, "src/a.py")
+    field.review(old, "FAIL", 8)
+    field.git("branch", "-f", "issue/T-1", "main")
+    new = field.at(9, "src/a.py", text="anew")
+    assert step_of(field, capsys)[0] == "being fixed"  # nobody has passed it
+    where = field.review(new, "PASS", 10, reader=SECOND)
+    if risky == "yes":
+        assert step_of(field, capsys)[0] == "being fixed"
+        where = field.review(new, "PASS", 11, reader=THIRD)
+    assert step_of(field, capsys) == ("read", clock(10 if risky == "no" else 11), where)
+
+
+def test_passes_that_a_rebase_took_off_the_branch_answer_no_fail(field, capsys):
+    old = field.at(5, "src/a.py")
+    field.review(old, "FAIL", 8)
+    field.review(field.at(6, "docs/a.md"), "PASS", 9, reader=SECOND)
+    field.git("branch", "-f", "issue/T-1", "main")
+    field.at(10, "src/a.py", text="anew")
+    assert step_of(field, capsys)[0] == "being fixed"
+
+
+def test_an_answered_fail_that_was_recorded_last_hides_no_pass(field, capsys):
+    old, new = field.at(5, "src/a.py"), field.at(7, "src/a.py")
+    where = field.review(new, "PASS", 9, reader=SECOND)
+    field.review(old, "FAIL", 12)  # the slower one of two read the older head
+    assert step_of(field, capsys) == ("read", clock(9), where)
+
+
+def test_a_full_stop_behind_the_branch_in_the_order_to_a_reader_is_no_part_of_it(field, capsys):
+    field.at(5, "src/a.py")
+    field.git("branch", "issue/T-1-trial", "main")
+    field.at(9, "src/b.py", branch="issue/T-1-trial")
+    field.reader(6, last=8, ask="Read issue/T-1. Its worktree is there.")
+    assert step_of(field, capsys)[0] == "being read"
+
+
 def test_another_branch_of_the_task_changes_no_reading(field, capsys):
     head = field.at(5, "src/a.py")
     field.git("branch", "issue/T-1-trial", "main")
@@ -2099,10 +2241,10 @@ def test_another_branch_of_the_task_changes_no_reading(field, capsys):
     where = field.review(head, "PASS", 8)
     field.at(9, "src/b.py", branch="issue/T-1-trial")
     assert step_of(field, capsys) == ("read", clock(8), where)
-    field.reader(6, 10, last=11)
+    field.reader(6, last=11, agent=SECOND)
     field.at(12, "src/b.py", branch="issue/T-1-trial")
-    assert step_of(field, capsys) == ("being read", clock(10), "reader")
-    field.reader(6, 10, last=11, ask="read issue/T-1-trial.")
+    assert step_of(field, capsys) == ("being read", clock(6), "reader")
+    field.reader(6, last=11, agent=SECOND, ask="read issue/T-1-trial.")
     assert step_of(field, capsys) == ("read", clock(8), where)  # that one was broken off
 
 
@@ -2410,12 +2552,19 @@ def test_what_cannot_be_looked_at_is_said(field, capsys):
     assert "T-1: 1 line of its steps cannot be read" in got["faults"]
 
 
-@pytest.mark.parametrize("line", [5, "ma in", ["main"], "", None])
+@pytest.mark.parametrize("line", [5, "ma in", ["main"], "", None, "issue/T-1", "Issue/x"])
 def test_a_broken_name_of_the_main_line_is_no_data(field, capsys, line):
     field.put(".claude/atrio.json", json.dumps(dict(LISTS, integration_branch=line)), top=True)
     for args in ((), ("T-1",)):
         code, out = run(field, capsys, "data", *args)
         assert code == 1 and "integration_branch" in out
+
+
+@pytest.mark.parametrize("line", ["issues", "issues/x", "x/issue/T-1", "tissue/x"])
+def test_a_name_that_only_looks_like_a_tasks_branch_is_a_main_line(field, capsys, line):
+    field.git("branch", line, "main")
+    field.put(".claude/atrio.json", json.dumps(dict(LISTS, integration_branch=line)), top=True)
+    assert asked(field, capsys)["faults"] == []
 
 
 def test_a_main_line_that_is_not_there_is_said(field, capsys):
