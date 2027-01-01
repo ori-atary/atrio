@@ -687,11 +687,10 @@ def _is_itself(project):
 
 
 def _set_up_here(project):
-    """A mark that only this command leaves: the project's standard, its values file, or the words in roleopt.json."""
-    settings = _read_json(os.path.join(project, ".claude", "roleopt.json"))
-    return (isinstance(settings, dict) and settings.get("words") == "2.10") or any(
-        os.path.lexists(os.path.join(project, *rel.split("/")))
-        for rel in ("/".join(COPY_DIR[:-1] + (STANDARD,)), VALUES_FILE))
+    """A mark that only this command leaves: the project's standard or its values file. The words in roleopt.json are
+    none: /compaction-roleopt writes them too, for a team that has nothing to do with ATRIO."""
+    return any(os.path.lexists(os.path.join(project, *rel.split("/")))
+               for rel in ("/".join(COPY_DIR[:-1] + (STANDARD,)), VALUES_FILE))
 
 
 def _pages_gone(project, values):
@@ -759,7 +758,9 @@ def instruction_files(project):
     """Each page of instructions in any folder, by the merge tool's names; at the root also one that git ignores."""
     names, fold = _unit("merge")._INSTRUCTION_FILES, _unit("merge")._FOLD
     rels = set(_git_list(project, "--cached", "--others", "--exclude-standard") or [])
-    rels |= {"CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "AGENTS.md"}
+    listed = {rel.translate(fold) for rel in rels}  # on Windows `claude.md` answers to `CLAUDE.md` too
+    rels |= {rel for rel in ("CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "AGENTS.md")
+             if rel.translate(fold) not in listed}
     return sorted(rel for rel in rels if rel.split("/")[-1].translate(fold) in names
                   and os.path.isfile(os.path.join(project, *rel.split("/"))))
 
@@ -790,9 +791,9 @@ def _joined(names):
 def _named_ways(ways):
     lines = []
     for what, rels in ways.items():
-        names = _called(rels)
-        counted = _counted(len(names), what) if " " not in what else "%d %s" % (
-            len(names), what if len(names) == 1 else what.replace(" ", "s ", 1))
+        names = _called(rels)  # two files of one name are shown once and counted twice
+        counted = _counted(len(rels), what) if " " not in what else "%d %s" % (
+            len(rels), what if len(rels) == 1 else what.replace(" ", "s ", 1))
         lines.append(counted + ("" if what == "page of instructions" else " (%s%s)" % (
             ", ".join(names[:3]), " and more" if len(names) > 3 else "")))
     return ", ".join(lines)

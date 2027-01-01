@@ -14,7 +14,7 @@ again.
 **A project on 2.8 stays on 2.8 for now.** The move of such a project is not built yet (ATRIO's task T-35).
 - **If it does not stay:** the role pages of 2.8 read the standard that is installed on the machine. On a machine with
   2.10 they would read rules that their board and their pages do not fit. `/atrio` of 2.10 says that an old
-  ATRIO is set up there, and offers nothing yet.
+  ATRIO is set up there, and offers to tell you how to go back.
 - **So:** while a project of yours is on 2.8, do not install 2.10 on that machine.
 - **How to go back:** in your ATRIO clone run `<python> install.py --release v2.8`. Then close each role window and
   open it again.

@@ -1520,10 +1520,21 @@ def test_a_team_of_its_own_with_one_thing_to_put_right_is_not_called_an_old_atri
     assert told.startswith("I can't say yet how this project stands: %s." % what), told
 
 
+@pytest.mark.parametrize("names, told", [
+    (("shop-lead", "shop-planner"), "There is no ATRIO here, and I found no team by the usual names"),
+    (("p-cto", "p-architect", "p-tl"), "I can't say yet how this project stands: some signs of ATRIO are here")])
+def test_the_gauges_own_setting_does_not_say_that_atrio_is_set_up(bare, names, told):
+    """/compaction-roleopt writes it in any project with roles."""
+    skill_pages(bare, {name: OWN_PAGE for name in names})
+    put(bare, ".claude/roleopt.json", json.dumps({"words": "2.10", "roles": {name: {} for name in names}}))
+    assert first_lines(bare)[2].startswith(told)
+
+
 def test_ways_of_working_are_found_in_every_folder_and_a_handover_page_is_none(bare):
-    for rel in ("src/CLAUDE.md", "src/AGENTS.md", ".claude/rules/style.md"):
+    for rel in ("claude.md", "src/CLAUDE.md", "lib/CLAUDE.md", "src/AGENTS.md", ".claude/rules/style.md",
+                ".claude/commands/a/ship.md", ".claude/commands/b/ship.md"):
         put(bare, rel, "Text.\n")
-    assert "1 rule (style), 2 pages of instructions" in first_lines(bare)[2]
+    assert "2 commands (ship), 1 rule (style), 4 pages of instructions" in first_lines(bare)[2]
     skill_pages(bare, {"p-tl": OWN_PAGE, "p-tl-oldtonew": OWN_PAGE})
     assert "skill" not in ad.ways_of_working(str(bare))
 
