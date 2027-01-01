@@ -630,11 +630,7 @@ def _checked(state):
         raise Stop("git ignores these today and would not be any more, and the new commit does not hold them: %s. In "
                    "the working copy keep an ignore line for each, or commit it, and amend" % ", ".join(uncovered))
     _no_links(project, _changed(head_tree, new_tree) + [LOCAL], head_tree)  # `in` writes the local settings itself
-    hidden = _hidden(state, head, [rel for rel in _changed(head_tree, new_tree) if rel in head_tree])
-    if hidden:
-        raise Stop("changed, and git was told not to look at it, so it calls the project clean and would refuse the "
-                   "merge: %s. Take the mark off (`git update-index --no-assume-unchanged -- <path>`, then the "
-                   "same with `--no-skip-worktree`), and commit or remove the change" % ", ".join(hidden))
+    _no_hidden(state, head, new)
     _check_setup(copy)
     return head, new
 
@@ -707,13 +703,19 @@ def _judge(state, commits, rels):
     return found, own
 
 
-def _hidden(state, head, rels):
-    """Those of `rels` that lie there changed and that git was told not to look at: `git status` is silent on them."""
-    marked = {entry[2:].decode("utf-8", "surrogateescape")
-              for entry in _git(state["project"], "ls-files", "-v", "-z").split(b"\0")
-              if entry and (entry[:1].islower() or entry[:1] == b"S")} & set(rels)
-    there = sorted(rel for rel in marked if os.path.lexists(_at(state["project"], rel)))
-    return sorted(_judge(state, [head], there)[0][0]) if there else []
+def _no_hidden(state, head, after):
+    """Stops at a file of the step that lies there and that git was told not to look at: `git status` is silent on a
+    change in it, git refuses the merge in the middle of the move as soon as it was touched, and the mark goes."""
+    project = state["project"]
+    step = set(_changed(_tree(project, head), _tree(project, after)))
+    hidden = sorted(rel for rel in (entry[2:].decode("utf-8", "surrogateescape")
+                                    for entry in _git(project, "ls-files", "-v", "-z").split(b"\0")
+                                    if entry and (entry[:1].islower() or entry[:1] == b"S"))
+                    if rel in step and os.path.lexists(_at(project, rel)))
+    if hidden:
+        raise Stop("git was told not to look at these, and the move changes them: %s. Take the mark off (`git "
+                   "update-index --no-assume-unchanged -- <path>`, then the same with `--no-skip-worktree`), and commit "
+                   "or remove what `git status` shows then" % ", ".join(hidden))
 
 
 def _keep_first(state, rels, out):
@@ -1089,6 +1091,7 @@ def back(project, out=print):
         _no_links(project, _changed(_tree(project, head), _tree(project, after)), _tree(project, head))
     out("No program can see whether another window of this project is open: close each one.")
     if after != before:
+        _no_hidden(state, before, after)
         saved = {s["path"]: s["sha256"] for s in state["saved"]}
         # git writes over an ignored file without a word: it is kept, then it makes room. Before the
         # record says that the way back began: a run broken off here finds nothing that it does not know

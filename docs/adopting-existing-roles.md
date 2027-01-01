@@ -69,8 +69,10 @@ It is built and checked in a git working copy of its own, beside your project; y
    place on your word, or stays in the saved page and in git.
 4. **You type the last step** in a terminal, with every session of the project closed. What git holds comes in as one
    commit; what it does not hold follows in the same command. Broken off, the same command finishes, also where git
-   stopped in the middle of writing. Where a file holds neither what was there nor what the move writes, or git's lock
-   file is left, it stops and names it, and you clear it yourself. Nothing is pushed.
+   stopped in the middle of writing. If git held your `.claude/settings.local.json` until now, the move takes it out of
+   git: with their next pull your colleagues' copies of that file go too, so tell them to keep theirs aside first.
+   Where a file holds neither what was there nor what the move writes, or git's lock file is left, it stops and names
+   it, and you clear it yourself. Nothing is pushed.
 
 **The way back** is one command in a terminal, before first use and after. Under `.claude/` the old state wins. A new
 board that was used stays whole, and so does a new page of docs that was changed. A `BOARD.md` at your root that was

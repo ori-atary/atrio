@@ -1964,12 +1964,11 @@ def test_in_stops_at_a_change_that_git_was_told_not_to_see(tmp_path, mark):
     git(root, "update-index", mark, "docs/trust.md")
     put(root, "docs/trust.md", read(root, "docs/trust.md") + "ours alone\n")
     assert is_clean(root)
-    stops_unchanged(root, "told not to look at it.*docs/trust.md")
+    stops_unchanged(root, "told not to look at these.*docs/trust.md")
     assert bring.open_move(str(root))["state"] == "open"
     git(root, "update-index", "--no-assume-unchanged", "--", "docs/trust.md")
     git(root, "update-index", "--no-skip-worktree", "--", "docs/trust.md")
     git(root, "checkout", "--", "docs/trust.md")
-    git(root, "update-index", mark, "docs/trust.md")  # the mark alone is no change
     moved_in(root)
     assert gauges(root) == (0, 8)
 
@@ -2004,3 +2003,38 @@ def test_git_that_fails_in_the_repair_names_its_command_and_the_way_out(tmp_path
     monkeypatch.setattr(ad._paths(), "run_git", failing)
     with pytest.raises(ad.Stop, match="git checkout failed (.|\n)*Close what holds a file open, and run the same line"):
         moved_in(root)
+
+
+@pytest.mark.parametrize("mark", ["--assume-unchanged", "--skip-worktree"])
+def test_back_stops_at_a_change_that_git_was_told_not_to_see_before_it_begins(tmp_path, mark):
+    root = prepared(tmp_path, "board-branch")
+    before = tree(root)
+    moved_in(root)
+    git(root, "update-index", mark, "docs/trust.md")
+    held = read(root, "docs/trust.md")
+    put(root, "docs/trust.md", held + "ours alone\n")
+    frozen = tree(root)
+    with pytest.raises(ad.Stop, match="told not to look at these.*docs/trust.md"):
+        taken_back(root)
+    assert tree(root) == frozen and bring.open_move(str(root))["state"] == "in"
+    put(root, "docs/trust.md", held)  # the same text again, and git would still refuse for its time
+    with pytest.raises(ad.Stop, match="told not to look at"):
+        taken_back(root)
+    git(root, "update-index", "--no-assume-unchanged", "--", "docs/trust.md")
+    git(root, "update-index", "--no-skip-worktree", "--", "docs/trust.md")
+    taken_back(root)
+    assert tree(root) == before
+
+
+def test_back_makes_room_before_it_says_that_it_began(tmp_path, monkeypatch):
+    """The local settings of a later day, where git held that file before: a second run would not know them."""
+    def taken_out(copy):
+        put(copy, ".gitignore", LOCAL + "\n")
+        git(copy, "rm", "-q", "--cached", LOCAL)
+    root = with_held_local_settings(tmp_path, taken_out)
+    before = tree(root)
+    moved_in(root)
+    edit_local(root, lambda d: d.update(later=True))
+    broken_off(monkeypatch, taken_back, root, "restore_local")
+    assert "aside      %s: " % LOCAL in taken_back(root)
+    assert tree(root) == before
