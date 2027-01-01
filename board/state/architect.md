@@ -5,11 +5,9 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**HOLD: T-68 merges since 22:01. Push nothing at all, and commit no docs here, until "Atrio TL 2nd" writes how it ended.** This file is committed here and not pushed: push it then.
+**1. T-68 is in (`525b0f0c`), and its docs are out (`736d08cc`),** with my lines on T-71 and T-38. No docs are owed now. Before any push: no merge running (an empty `.git/atrio-merge.lock`).
 
-**1. First when that line comes: the docs of T-68.** With this checkout's root and the first 8 of its merge commit, run private `architect-scripts/after_T-68_docs.py`. It writes `architecture.md`, finding A24, `INDEX`, `merge-tool.md` (the lines `began:` and `ended:` of T-72), `T-68.md` and `T-71.md` (a FAIL that the branch no longer holds). Tried twice on the joined tree. Then `doccheck.py` on each, commit by path without `[skip ci]`, look at the lock, push, one line to the CTO.
-
-**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): the lean words for the test run are written, private `swe-marathon/lean-1/` beside `team-engine/`, with its `README.md`. The CTO reads them by about 00:45, the run can start at about 01:45. Mends the CTO asks for come first. **I did not open the last run's result, on purpose:** whoever writes the words must not know which faults the job had. No hint at a known fault goes into them. A trial project: `after` the export of `main` with the files on top, run `fresh_project.py` with its `R` set to that export. Are the results good, the finished words for the CEO's second yes are mine too.
+**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): the lean words for the test run are written, private `swe-marathon/lean-1/` beside `team-engine/`, with its `README.md`. The CTO has accepted them as final for run 1, on `a0ea0873`; nothing more is needed for it. **I did not open the last run's result, on purpose:** whoever writes the words must not know which faults the job had. No hint at a known fault goes into them. A trial project: `after` the export of `main` with the files on top, run `fresh_project.py` with its `R` set to that export. Are the results good, the finished words for the CEO's second yes are mine too.
 
 **3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`, once it is on `main`). **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
@@ -23,7 +21,7 @@ No agent and no command of mine runs.
 
 **6. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. My fifth proposal waits in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-63 stays a task of its own while T-38 is not on `main`.
 
-**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62, T-66, T-64, T-72, T-75, T-77. With T-68 nine, so it is due one merge later, and before the release. The last one: A24.
+**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62, T-66, T-64, T-72, T-75, T-77, T-68: nine. Due after the next one, and before the release. The last one: A24.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file).
@@ -37,8 +35,7 @@ No agent and no command of mine runs.
 - In no task yet: `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9; A24, points 4 and 5.
 
 ## Waiting for
-- **"Atrio TL 2nd":** how T-68's merge ended.
-- **The CTO:** mends of the lean words; whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`).
+- **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`).
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`).
 - **The CEO,** through the CTO: the trust page, part 3; before strangers use ATRIO, whether releases are signed (item 214).
 - **A person:** delete the folder `helper-use-20261223` and my probe folder `atrio-plain-probe` at the root of the second drive.
