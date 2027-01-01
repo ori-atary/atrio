@@ -40,16 +40,17 @@ In this order. Up to step 5 nothing is written, but for a piece that is put back
 
 **1. Where does the project stand? What did the CEO come for?** First run `"<PY>" -I "<skill>/atrio_adopt.py" drift
 --project <the project>`, then the same command with `own` in the place of `drift`. Both only read. `own` gives names,
-places and numbers of lines, never a value and never a line of a page: open the file at those lines and show the CEO
-what matters, but of a value that may be a secret, name only the place. Where the project has no copy of the tools, the
-`FAIL` line of `drift` is no fault here. In a folder without git both only say `no git project found`: look for a team
-and for ways of working yourself, and say where it stands in the same plain words.
+places and numbers of lines, never a value and never a line of a page: after the first answer, open the file at those
+lines and show the CEO what matters, but of a value that may be a secret, name only the place. Where the project has no
+copy of the tools, the `FAIL` line of `drift` is no fault here. In a folder without git both only say
+`no git project found`: look for a team and for ways of working yourself, and say where it stands in the same plain
+words.
 
 **Say the first answer:** the lines of `drift` before its blank line (those after it are for you), in the CEO's
 language, with nothing before them and no inner word added: no kind, no name of a program or a file, no task number.
 Never "up to date": nothing here looks at the internet. Then wait. Three additions only:
 - **It is older here:** right before the question, what is new, in at most three points, from the sections of
-  `<skill>/RELEASE.md` newer than the version in `.claude/atrio/tools/upstream.json`.
+  `<skill>/RELEASE.md` newer than the version in `.claude/atrio/tools/upstream.json`, none that says "not released yet".
 - **Ways of working only, or nothing:** first read the names and descriptions of the skills, commands and agents that
   `own` lists. A role can have another name: one that acts as a CTO, orchestrator, architect or team lead; or
   `.claude/roleopt.json`; or a context gauge of its own in a settings file. With one of these and no
@@ -85,8 +86,10 @@ stands for the page, shown with the push for the CEO's yes; else report each `FA
 **Putting a piece back.** The list of section 3 says where each lies. A damaged file that is still there is put aside
 first, on the CEO's yes.
 - **Git first:** find the last commit that held the piece whole (`git log -- <path>`). Did a commit take it out or
-  change it on purpose, show the CEO that. Then, on the yes, `git restore --source=<commit> -- <path>`. While git holds
-  the old board, never write one from the templates: it would be empty.
+  change it, `git log` names that commit first: restore from its parent, `<commit>^`, and where that was on purpose,
+  show the CEO. Before the yes, show which files come back, from which commit, and the push with every commit that goes
+  along. Then `git restore --source=<commit> -- <path>`. While git holds the old board, never write one from the
+  templates: it would be empty.
 - **Git never held it, and the guard is not armed:** `copy`, `roles` and `board` of `atrio_adopt.py`, in that order,
   write what is gone and keep what is there; what is damaged they do not replace. The answers of the setup
   (`.claude/atrio/roles.json`) no program writes anew: section 4, step 2, with the CEO.
