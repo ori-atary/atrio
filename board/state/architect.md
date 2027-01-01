@@ -7,11 +7,11 @@ No agent and no command of mine runs.
 
 **TE-4, the task window in VS Code.** T-72's design is accepted and on `main` (`00f585c1`), the form of the data settled with the VS Code Team Lead; "Atrio TL 2nd" builds it. After it and T-68 are in: my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record, and the row in `docs/INDEX.md`.
 
-**0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line.
+**0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. **Owed in the next one** (T-62 merged from 13:16 UTC on): a dated line in `docs/consults/T-51.md`, point 3 of "What it can't do": the settings rule for a bare interpreter name also refuses the full path, so both plain sessions ran no test (T-64's ticket). Instead shell functions and stand-ins from the start-up file. In `docs/harness-facts.md`: the shell snapshot sets PATH anew, a function survives it (tried with a real snapshot; the order in a live session is T-64's probe).
 
 **1. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 (`--with-t72`) and T-71's seven (`--with-t71`), the last two only once their program is on `main`. Tried in a copy, 95 tests green. Accepted by the CTO but for T-71's, which are new. One public page for all before the window, as `docs/consults/T-51-T-52-words.md` was.
 
-**2. T-66, `/atrio` by the CEO's two questions.** I read the finished page at `1a07a7f6`: it fits, with three sentences to change ("other files" can't say which is newer; no "nothing to update"; "probably" from another computer). "Atrio TL 1st" has that and need not ask me again. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`. At `dcf6594a` three answers of `FIRST` are new; they fit, and the page must say that going back to an old release changes ATRIO for every project on the machine.
+**2. T-66, `/atrio` by the CEO's two questions** (first seat): page and sentences fit, the three new answers at `dcf6594a` too; the page must say that going back to an old release changes ATRIO for every project on the machine. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`.
 
 **3. T-70, the public check ends sooner:** my design `docs/consults/T-70.md`, built by the third seat. When it is in, I mend `docs/adopting.md` (row "The public check"), `docs/architecture.md` (section 1, rule 12) and `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand). `check.yml` needs the CEO's go.
 
@@ -21,7 +21,7 @@ No agent and no command of mine runs.
 
 **6. Private tasks:** T-62 is built (`a0f9cc89`), held by me against its design and against T-50 as it went in: it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
-**7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`: `check`, `page`, `apply`) for the CEO's next window, now with those of T-71. T-64 waits for a plain session that has really run. Private `plain/`: start sheets, tasks, `compare.md`, and `plain_trial.py`.
+**7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`: `check`, `page`, `apply`) for the CEO's next window, now with those of T-71. T-64 is being built (first seat). Private: `plain/`.
 
 **The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60. Due after ten, and before the release. The last one: A24.
 
@@ -46,11 +46,11 @@ No agent and no command of mine runs.
 All in `board/decisions/` where no other place is named.
 - **The CEO's window of 2027-01-01** put the words of T-60 in force and made the list `risky` exact (`d212cdf6`); `sign_turns.py` and the gauge stayed on it, and no page names the old entries.
 - **The CEO's orders of 2026-12-30:** no usage credits, two warnings a week, the second reader stays.
-- **2.10:** `2026-12-25-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`, `-directive-use-2-10-first-complete-it-later.md`; the final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`.
+- **2.10:** the three directives `2026-12-25-directive-*`; the final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`.
 - **The order:** the list `tasks:` in `board/tasks/TE-1/TE-1.md`. The design for other projects: `docs/consults/T-18.md`.
 - **Three lasting sessions; the engine is parked, not deleted:** `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`. Heads, all local: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`. In public only: "it is still being tested".
-- **Models:** `2026-12-22-go-models-5-6.md`: this seat Opus 5.6, effort high, set again in each new window; helpers Sonnet 5.6, medium.
 - **Live tests:** ask the CTO first while the benchmark may run.
+- **Models:** `2026-12-22-go-models-5-6.md`: this seat Opus 5.6, effort high, set again in each new window; helpers Sonnet 5.6, medium.
 - **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, page, consult or this file. This seat sees no further task or result of the long test, and no task or specification of SWE-Chain; its transcripts stay unread too. What it was told of the verdict stays with the three roles.
 - **Consult `atrio-20261222-20` stays on disk and is NEVER committed as it is.** The way back from 2.10: private `window-210/page.md`, part 7.
 - **The two other projects:** no name or detail of them in this repository, nothing is changed there. No helper gets a shell command to run on them or on the user's settings.
@@ -64,9 +64,8 @@ All in `board/decisions/` where no other place is named.
 ## Lessons
 - **Before a push of docs, ask whether a merge runs:** an empty `.git/atrio-merge.lock` means none. Between two merges a background command that waits for the empty lock, looks whether the merge is really in, and then pushes, hits the gap.
 - **Measure an idea before it becomes a task** (T-69).
-- **Look on the disk before asking a role to type something:** a running reader was there all along (T-72).
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. No new folder right under a drive's root: its removal is refused.
 - A form for a file is tried on the program that reads it, a rule on real records, before either is proposed (T-45). One try in a made-up project finds what no reading does (T-42).
-- A check that finds nothing is tried on a known-bad input first.
+- A check that finds nothing is tried on a known-bad input, and a hindrance on the good one: ours also stopped the allowed interpreter (T-51).
 - **The first sentence a CEO reads has no inner word in it,** and says no more than the program knows (T-66).
 - **Read this file with the Read tool before writing it anew,** and run `handed-off` only after the write has gone through.
