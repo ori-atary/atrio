@@ -517,8 +517,8 @@ _NAMES_STANDARD = re.compile(r"atrio/STANDARD\.md|\bSTANDARD(?:\.md)?`?[ \t]*\u0
 OWN_REPOSITORY = "skills/atrio/STANDARD.md"  # only ATRIO's own repository holds the standard there
 # What the CEO is told first, before anything else: one text for each branch, without a word from inside the program.
 FIRST = {
-    "same": "ATRIO is set up here, and it is as new as the one on this machine: release {here}. What would you "
-            "like to change?",
+    "same": "ATRIO is set up here, and it is as new as the one on this machine: release {here}. What would you like "
+            "to change?",
     "older": "ATRIO is set up here, but it is older than the one on this machine: release {here} here, the newer "
              "release {machine} on this machine. Shall I show you what an update would change? Nothing changes before "
              "you have seen it and said yes.",
@@ -526,13 +526,17 @@ FIRST = {
                    "own files are not the same. I can't tell which of the two is newer. Shall I show you what an "
                    "update from this machine would change? Nothing changes before you have seen it and said yes.",
     "newer": "ATRIO is set up here, and it is newer than the one on this machine: release {here} here, the older "
-             "release {machine} on this machine. It probably came from another computer. Nothing has to change in "
-             "the project; the ATRIO on this machine has to be renewed first. Shall I tell you how?",
+             "release {machine} on this machine. It probably came from another computer. Nothing has to change in the "
+             "project; the ATRIO on this machine has to be renewed first. Shall I tell you how?",
+    "machine": "ATRIO is set up here, but I can't tell whether it is as new as the one on this machine: that one does "
+               "not say which release it is. Nothing has to change in the project; the ATRIO on this machine has to "
+               "be installed again first. Shall I tell you how?",
     "in part": "ATRIO is set up here, but a piece of it is missing or damaged: {what}. Shall I look at how it can be "
                "put back? Nothing changes before you have seen it and said yes.",
-    "on old ATRIO words": "An old ATRIO, from before release 2.10, is set up here, and it goes on working. The step "
-                          "from it to today's ATRIO is not built yet, so there is nothing that I can offer, and "
-                          "nothing that you have to do.",
+    "on old ATRIO words": "An old ATRIO, from before release 2.10, is set up here. Its roles read ATRIO's rules from "
+                          "this machine, and today's rules do not fit them. The step from it to today's ATRIO is not "
+                          "built yet, so this machine needs the release that the project was set up with. Shall I "
+                          "tell you how to go back to it?",
     "with roles of its own": "This project has a team of its own: {what}. ATRIO can take its place, if you want that. "
                              "Your work stays as it is, and your old board stays too, beside a new one. The pages of "
                              "these roles would be replaced, you decide on each other page and setting, and there is "
@@ -540,9 +544,11 @@ FIRST = {
                              "and said yes.",
     "a mix": "Something of an old ATRIO is here, and something of the project's own: {what}. The step from that to "
              "today's ATRIO is not built yet, so there is nothing that I can offer, and I change nothing.",
+    "unclear": "I can't say yet how this project stands: {what}. That has to be put right first. Shall I show you the "
+               "place? Nothing changes before you have seen it and said yes.",
     "ways": "There is no ATRIO here, and I found no team by the usual names, but there are ways of working: {what}. "
-            "All of these stay as they are. Shall I set ATRIO up beside them? I ask a few questions and show you "
-            "every file first. Nothing changes before you have seen them and said yes.",
+            "None of these is taken away or replaced. Shall I set ATRIO up beside them? I ask a few questions and "
+            "show you every file first. Nothing changes before you have seen them and said yes.",
     "nothing": "There is no ATRIO here, and I found no team and no way of working. Shall I set ATRIO up? I ask a few "
                "questions and show you every file first. Nothing changes before you have seen them and said yes.",
     "itself": "This is the repository that ATRIO itself is made in, so there is nothing to set up or to update. Which "
@@ -550,7 +556,8 @@ FIRST = {
 }
 PIECES = {"programs": "its programs", "rules": "its rules", "values": "the answers from its setup",
           "roles": "the pages of its roles", "hand-over": "the setting that hands a full window over",
-          "merges": "the setting for merges and the guard", "board": "its board"}
+          "merges": "the setting for merges and the guard", "guard": "the lines that start its guard",
+          "profile": "the page on how this project is built and tested", "board": "its board"}
 
 
 def _files(project, rel, pattern):
@@ -587,7 +594,7 @@ def _counted(number, word):
 def project_kind(project):
     """(the kind, what says so). It goes by four marks: "words": "2.10" in roleopt.json, the project's own standard,
     its values file, and in each role page the part "This project"."""
-    if os.path.isfile(os.path.join(project, *OWN_REPOSITORY.split("/"))):
+    if _is_itself(project):
         return "a mix", "this is ATRIO's own repository: its standard lies at %s" % OWN_REPOSITORY
     damaged, settings = [], {}
     for rel in (".claude/atrio.json", ".claude/roleopt.json"):
@@ -642,18 +649,26 @@ def machine_words(skill=HERE):
     return reader.version_in(reader.first_line(os.path.join(skill, STANDARD))) or "unknown"
 
 
+def _number(version):
+    """A release's number as three whole numbers, or None."""
+    found = re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?", str(version))
+    return tuple(int(part or 0) for part in found.groups()) if found else None
+
+
 def how_new(project, skill=HERE):
-    """The project's ATRIO beside this machine's: "same", "older" or "newer", or None where the record does not say it.
+    """The project's ATRIO beside this machine's: "same", "older", "newer", "other files" (the same number, and nobody
+    can tell which is newer), "machine" (this machine's has no number), or None where the project's record does not say.
     The number alone is not enough: a machine that runs from a checkout keeps it while the files change."""
     rec = _read_json(os.path.join(project, *COPY_DIR, RECORD))
-    numbers = [re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?", str(version)) for version in (
-        rec.get("version") if isinstance(rec, dict) else None, installed_version(skill))]
-    if not all(numbers):
+    theirs, ours = _number(rec.get("version") if isinstance(rec, dict) else None), _number(installed_version(skill))
+    try:
+        entry = own_standard(rec)
+    except Stop:  # `drift` says below what is wrong with it
         return None
-    theirs, ours = (tuple(int(part or 0) for part in number.groups()) for number in numbers)
+    if theirs is None or ours is None:
+        return "machine" if theirs else None
     if theirs != ours:
         return "older" if theirs < ours else "newer"
-    entry = own_standard(rec)
     for key, _name, source, rel in parts(skill):
         if not os.path.isfile(source):  # the machine's own is not whole: that says nothing of the project
             continue
@@ -663,7 +678,7 @@ def how_new(project, skill=HERE):
         else:
             mine = folded_sha256(path) if os.path.isfile(path) else None
         if mine != folded_sha256(source):
-            return "older"
+            return "other files"
     return "same"
 
 
@@ -694,9 +709,17 @@ def _pages_gone(project, values):
     return any(gone), any(not os.path.isfile(os.path.join(project, *rel.split("/"))) for rel in board_pages)
 
 
+def _guard_half_started(project, texts):
+    """Do only some of the places start the guard? `arm` writes its lines into the settings and into each role page."""
+    starts = [any(hook["whose"] == "guard" and hook["file"] == ".claude/settings.json"
+                  for hook in settings_hooks(project))]
+    starts += ["atrio_guard.py" in text.split("\n---", 1)[0] for text in texts if text]
+    return any(starts) and not all(starts)
+
+
 def missing_pieces(project, skill=HERE):
-    """The pieces of a project's ATRIO that are not there or cannot be used, as keys of PIECES. A standard that was
-    changed is no damage: a CEO may do that."""
+    """The pieces of a project's ATRIO that are not there or cannot be used, as keys of PIECES. It judges ATRIO's own
+    pages only, by the name in the values. A standard that was changed is no damage: a CEO may do that."""
     found, folder = [], os.path.join(project, *COPY_DIR)
     rec = _read_json(os.path.join(folder, RECORD))
     files = rec.get("files") if isinstance(rec, dict) else None
@@ -709,41 +732,55 @@ def missing_pieces(project, skill=HERE):
     page_gone = board_gone = False
     try:
         values = role_values(project)
+        texts = [_page_text(project, rel.format(name=values["name"])) for _t, rel, role_page in ROLE_PAGES if role_page]
         # a page that an older project lacks may be new in this release: the update brings it, and it is not missing
         if isinstance(rec, dict) and rec.get("version") == installed_version(skill):
             page_gone, board_gone = _pages_gone(project, values)
-    except Stop:
+    except Stop:  # without the values nobody knows the pages' names
         found.append("values")
-    texts = [_page_text(project, rel) for rel in role_page_files(project)]
-    if page_gone or not texts or not all(text and _PART.search(text) for text in texts):
+        texts = [""] if not role_page_files(project) else []
+    if page_gone or not all(text and _PART.search(text) for text in texts):
         found.append("roles")
     settings = _read_json(os.path.join(project, ".claude", "roleopt.json"))
     if not (isinstance(settings, dict) and settings.get("words") == "2.10"):
         found.append("hand-over")
     if not isinstance(_read_json(os.path.join(project, ".claude", "atrio.json")), dict):
         found.append("merges")
+    if _guard_half_started(project, texts):
+        found.append("guard")
+    if not os.path.isfile(os.path.join(project, *PROFILE_FILE.split("/"))):
+        found.append("profile")
     if board_gone:
         found.append("board")
     return found
 
 
+def instruction_files(project):
+    """Each page of instructions in any folder, by the merge tool's names; at the root also one that git ignores."""
+    names, fold = _unit("merge")._INSTRUCTION_FILES, _unit("merge")._FOLD
+    rels = set(_git_list(project, "--cached", "--others", "--exclude-standard") or [])
+    rels |= {"CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "AGENTS.md"}
+    return sorted(rel for rel in rels if rel.split("/")[-1].translate(fold) in names
+                  and os.path.isfile(os.path.join(project, *rel.split("/"))))
+
+
 def ways_of_working(project):
     """{what: the files} of what a project works with and that is no team."""
-    roles = set(role_page_files(project))
+    roles = set(role_page_files(project) + handover_pages(project))
     found = {
         "skill": [r for r in _files(project, ".claude/skills", "*/SKILL.md") if r not in roles],
         "command": [r for r in _files(project, ".claude/commands", "**/*.md") if r not in roles],
         "agent": _files(project, ".claude/agents", "**/*.md"),
-        "page of instructions": [r for r in ("CLAUDE.md", ".claude/CLAUDE.md", "CLAUDE.local.md", "AGENTS.md")
-                                 if os.path.isfile(os.path.join(project, *r.split("/")))],
+        "rule": _files(project, ".claude/rules", "**/*.md"),
+        "page of instructions": instruction_files(project),
         "check at GitHub": _files(project, ".github/workflows", "*.y*ml")}
     return {what: rels for what, rels in found.items() if rels}
 
 
 def _called(rels):
     """What the CEO calls them: a skill by its folder, each other file without its ending."""
-    return sorted(rel.split("/")[-2] if rel.endswith("/SKILL.md") else rel.split("/")[-1].rpartition(".")[0]
-                  for rel in rels)
+    return sorted({rel.split("/")[-2] if rel.endswith("/SKILL.md") else rel.split("/")[-1].rpartition(".")[0]
+                   for rel in rels})
 
 
 def _joined(names):
@@ -761,41 +798,38 @@ def _named_ways(ways):
     return ", ".join(lines)
 
 
+def _two_halves(pages):
+    """Who of a team works by an old ATRIO's rules, and who does not."""
+    old = _called(rel for rel, text in pages.items() if _NAMES_STANDARD.search(text))
+    rest = _called(rel for rel, text in pages.items() if not _NAMES_STANDARD.search(text))
+    return ("%s %s by ATRIO's rules, read from this machine, and today's rules do not fit an old team; %s %s by other "
+            "rules" % (_joined(old), "works" if len(old) == 1 else "work", _joined(rest),
+                       "works" if len(rest) == 1 else "work"))
+
+
 def first_answer(project, skill=HERE):
-    """What whoever typed /atrio is told before anything else."""
-    kind, what = project_kind(project)[0], ""
-    missing = missing_pieces(project, skill) if kind == "on 2.10" or kind == "a mix" and _set_up_here(project) else []
-    pages = {rel: _page_text(project, rel) for rel in role_page_files(project)}
+    """What whoever typed /atrio is told before anything else. It goes by `project_kind` and by the reason that gives."""
+    (kind, why), what = project_kind(project), ""
     rec = _read_json(os.path.join(project, *COPY_DIR, RECORD))
     here, machine = rec.get("version") if isinstance(rec, dict) else None, installed_version(skill)
+    pages = {rel: _page_text(project, rel) for rel in role_page_files(project)}
     if _is_itself(project):
         branch = "itself"
-    elif missing:
-        branch, what = "in part", ", ".join(PIECES[piece] for piece in missing)
-    elif kind == "on 2.10":
-        branch = how_new(project, skill)
-        if branch is None:  # the record is there, and its number says nothing
-            branch, what = "in part", PIECES["programs"]
-        elif branch == "older" and here == machine:
-            branch = "other files"
+    elif _set_up_here(project):  # whatever else is in it: a page of its own with a role's name is no damage
+        missing = missing_pieces(project, skill)
+        branch = "in part" if missing else how_new(project, skill)
+        if branch is None:  # the record is there, and does not say what it must
+            branch, missing = "in part", ["programs"]
+        what = ", ".join(PIECES[piece] for piece in missing)
     elif kind == "without a trio":
         ways = ways_of_working(project)
         branch, what = ("ways", _named_ways(ways)) if ways else ("nothing", "")
+    elif why.startswith("damaged: "):
+        branch, what = "unclear", "a page or a setting in it can't be read"
+    elif why.startswith("missing: "):
+        branch, what = "unclear", "some signs of ATRIO are here, and others are missing"
     else:
-        branch = kind
-        if kind == "with roles of its own":
-            what = _joined(_called(pages))
-        elif kind == "a mix":
-            old = [rel for rel, text in pages.items() if text and _NAMES_STANDARD.search(text)]
-            rest = [rel for rel in pages if rel not in old]
-            if None in pages.values() or not pages:
-                what = "a page or a setting cannot be read" if pages else "it has settings of ATRIO, and no team"
-            elif old and rest:
-                what = "%s %s by ATRIO's rules; %s %s by other rules" % (
-                    _joined(_called(old)), "works" if len(old) == 1 else "work", _joined(_called(rest)),
-                    "works" if len(rest) == 1 else "work")
-            else:
-                what = "a setting cannot be read"
+        branch, what = kind, _two_halves(pages) if kind == "a mix" else _joined(_called(pages))
     return FIRST[branch].format(here=here, machine=machine, what=what)
 
 
@@ -1323,7 +1357,7 @@ def _own_ways(project, out):
     """Whether one of them leads a team under another name, the window judges: no list of names can say it."""
     out("== ways of working")
     ways = ways_of_working(project)
-    for what in ("skill", "page of instructions", "check at GitHub"):  # commands and agents stand under the pages
+    for what in ("skill", "rule", "page of instructions", "check at GitHub"):  # the others stand under the pages
         for rel in ways.get(what, []):
             out("%s: %s" % (what, rel))
     if not set(ways) - {"command", "agent"}:
