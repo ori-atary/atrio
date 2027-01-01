@@ -20,8 +20,8 @@ window.
 mods that could approve a refused call. It changes nothing. docs/meeting.md says what the window holds and what it cannot hold.
 
 It stands alone, since a meeting must run where a project has no guard. `_plain` follows `from_git_bash` and
-`_absolute` of tools/atrio_paths.py, `_board` its `records_place`, and `_inside` is a copy of the one in
-tools/atrio_guard.py. Standard library only.
+`_absolute` of tools/atrio_paths.py, `_board` its `records_place`, `_page` follows `_page_rel` of tools/atrio_asks.py, and
+`_inside` is a copy of the one in tools/atrio_guard.py. Standard library only.
 """
 import argparse
 import fnmatch
@@ -84,7 +84,7 @@ The last three may have groups of their own, such as decided, open, actions, not
 
 **"Stop" counts at once, but this window can send nothing.** Ask the CEO to type it in one of the three role windows, and say which work it would stop.
 
-**The decisions that wait** on the CEO's page (`board/BOARD.md`) you name at the start. You may talk about each. An answer here closes none: at the end say which still wait there.
+**The decisions that wait** on the CEO's page (`board/BOARD.md`, or `BOARD.md` at the project's root where that one is not there) you name at the start. You may talk about each. An answer here closes none: at the end say which still wait there.
 
 **No final word?** Then nothing has changed. Say so in one sentence, and leave it.
 '''
@@ -726,6 +726,13 @@ def _board(project):
     return name
 
 
+def _page(project, board):
+    """The CEO's page: `BOARD.md` in the board folder, else at the project's root; None when there is neither. It is
+    `_page_rel` of tools/atrio_asks.py; a test holds the two equal. One that is there and cannot be read does not give
+    way to the other, which could name old decisions."""
+    return next((rel for rel in (board + "/BOARD.md", "BOARD.md") if os.path.isfile(os.path.join(project, rel))), None)
+
+
 def _files(folder, project):
     """What `open` writes, and what `start` compares: path below the folder -> text."""
     board = _board(project)
@@ -1013,11 +1020,11 @@ def what_is_missing(folder, project):
     return missing
 
 
-def waiting(project, board):
+def waiting(project, page):
     """What waits on the CEO's page: (each bullet of its part, whether the part holds other text), or None when the page
-    or its part is not there. A line set in below a bullet belongs to it."""
+    cannot be read or its part is not there. A line set in below a bullet belongs to it."""
     try:
-        text = _read_text(os.path.join(project, board, "BOARD.md"))
+        text = _read_text(os.path.join(project, page))
     except (OSError, ValueError):
         return None
     parts = re.findall(r"^##[ \t]+Decisions waiting[^\n]*\n(.*?)(?=^#{1,2}[ \t]|\Z)", text, re.M | re.S | re.I)
@@ -1047,21 +1054,23 @@ def start_text(folder, project):
                 "Say that line first, word for word, and hold no meeting here. The CEO can move away what does "
                 "not belong there and write the folder again with `atrio_meeting.py open`.")
     board = _board(project)
-    on_page = waiting(project, board)
+    found = _page(project, board)
+    on_page = waiting(project, found) if found else None
+    where = found or "%s/BOARD.md, or BOARD.md at the project's root" % board
     asks, other = on_page or ([], False)
     if on_page is None:
-        page = "The CEO's page (%s/BOARD.md) or its part \"Decisions waiting\" is not there: say that you cannot " \
-               "see what waits." % board
+        page = "The CEO's page (%s) or its part \"Decisions waiting\" is not there: say that you cannot " \
+               "see what waits." % where
     elif asks:
-        page = "These decisions wait on the CEO's page (%s/BOARD.md). Name them now; none can be closed here:\n" \
-               % board + "\n".join("- " + a for a in asks[:20])
+        page = "These decisions wait on the CEO's page (%s). Name them now; none can be closed here:\n" \
+               % where + "\n".join("- " + a for a in asks[:20])
         if len(asks) > 20:
             page += "\n- and %d more" % (len(asks) - 20)
     else:
-        page = "" if other else "No decision waits on the CEO's page (%s/BOARD.md)." % board
+        page = "" if other else "No decision waits on the CEO's page (%s)." % where
     if other:
-        page += "\nThe part \"Decisions waiting\" of %s/BOARD.md holds text that is no bullet, and this check does " \
-                "not understand it: read that part, and say what waits there." % board
+        page += "\nThe part \"Decisions waiting\" of %s holds text that is no bullet, and this check does " \
+                "not understand it: read that part, and say what waits there." % where
     return TIED, "\n".join((
         "Say that line first, word for word.",
         "The project: %s. The papers: %s." % (project, os.path.join(folder, PAPERS)),

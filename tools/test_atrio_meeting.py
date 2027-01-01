@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atrio_asks  # noqa: E402
 import atrio_paths  # noqa: E402
 
 SCRIPT = Path(__file__).resolve().parent / "atrio_meeting.py"
@@ -1999,6 +2000,47 @@ def test_the_board_is_the_projects_own(world):
         pages.append(world.start()[1])
         assert "journal/BOARD.md" in pages[-1]
     assert not any("board/" in page for page in [text, *pages])
+
+
+@pytest.mark.parametrize("path", ["board", "docs/journal"])
+@pytest.mark.parametrize("in_board, at_root", [(True, False), (False, True), (True, True), (False, False)])
+def test_the_ceos_page_is_found_where_the_other_programs_find_it(world, path, in_board, at_root):
+    (world.project / "board").rename(world.project / "kept")
+    (world.project / path).mkdir(parents=True)
+    keep_records(world, {"path": path})
+    for there, place, n in ((in_board, world.project / path, 1), (at_root, world.project, 2)):
+        if there:
+            (place / "BOARD.md").write_text("## Decisions waiting\n\n- CEO-%d: a door?\n" % n, encoding="utf-8")
+    page = path + "/BOARD.md" if in_board else "BOARD.md" if at_root else None
+    assert am._page(str(world.project), path) == page == atrio_asks._page_rel(str(world.project))
+    am.open_folder(str(world.project), str(world.folder))
+    first, text = world.start()
+    assert first == am.TIED
+    if page:
+        assert "CEO's page (%s)" % page in text
+        assert ("CEO-1:" in text, "CEO-2:" in text) == (in_board, at_root and not in_board)
+        assert world.call("Read", file_path=str(world.project / page)) is None
+    else:
+        assert "(%s/BOARD.md, or BOARD.md at the project's root)" % path in text and "cannot see what waits" in text
+
+
+def test_every_sentence_names_the_page_at_the_root(world):
+    page = world.project / "BOARD.md"
+    (world.project / "board" / "BOARD.md").rename(page)
+    assert world.start()[0] == am.TIED  # a page that moves unties no hands: the folder's own page names both places
+    for text, word in ((BOARD, "These decisions wait on the CEO's page (BOARD.md)"), ("# Board\n", "(BOARD.md) or its part"),
+                       ("## Decisions waiting\n", "No decision waits on the CEO's page (BOARD.md)"),
+                       ("## Decisions waiting\n\nwords\n", 'The part "Decisions waiting" of BOARD.md holds text')):
+        page.write_text(text, encoding="utf-8")
+        said = world.start()[1]
+        assert word in said and "board/BOARD.md" not in said
+
+
+def test_a_page_in_the_board_that_cannot_be_read_does_not_give_way_to_the_one_at_the_root(world):
+    (world.project / "BOARD.md").write_text("## Decisions waiting\n\n- CEO-2: an old one\n", encoding="utf-8")
+    (world.project / "board" / "BOARD.md").write_bytes(b"\xff\xfe")
+    text = world.start()[1]
+    assert "(board/BOARD.md)" in text and "cannot see what waits" in text and "CEO-2" not in text
 
 
 @pytest.mark.parametrize("records, word", [
