@@ -3,10 +3,15 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, T-60 put down with `wait`, T-70 taken on the CEO's yes (13:28). Seat generation 1.
+Last event covered: 2027-01-01, about 13:40, the worker builds T-70; T-60 waits for the CEO's window. Seat generation 1.
 
 ## In work
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my task now; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`. `.github/workflows/check.yml` is the CEO's file: only a worker changes it, on the branch; the CTO gets the go for the finished head.
+  1. **Runs: the worker `a6baff4b5e6bff542`** builds the whole task, points 1, 2, 3 and 5 of the design first, then point 4 alone in the last commit, so that it can be taken back. It never pushes.
+  2. Then mine: look its work through, look up in GitHub's documentation what it only assumes; `tools/premerge.py private`, push (only while no merge runs).
+  3. Live: times of the first step; then point 4 three times with `[all systems]` in the last message; the design's proof 5 (a branch with a test that is red on macOS only: its small run is green, its merge is refused), on a branch of its own.
+  4. Key results tried, then both readers at once (the second on `fable`), record, one round of mends. The CEO's go through the CTO: the last commit that changed `check.yml`. Merge with `--on-github`.
+  5. Key result 1 needs the next three merges; the result says so if they are not there yet.
 - **THE MERGE OF T-60 GOES BEFORE EVERYTHING:** the moment the CTO says that the CEO's window has pushed, `take T-60` and merge at once (point 5 below), even in the middle of T-70.
 - **T-60** (`board/tasks/TE-1/T-60.md`, with the questions, all answers and the result so far; design `docs/consults/T-60.md`). Worktree `.worktrees/T-60`, branch `issue/T-60`, head **0a10e483aaa1052331de998a511a9474ae0481c8**, **pushed**. No agent runs.
   1. **Passed:** the first reader `ad74424ff05b747e3` and the second `a80de1048e279d718`, both PASS-WITH-MINORS on this head, recorded on `main`. **Nothing is changed any more.** Their six small points stand in the result, for the CTO's list.
