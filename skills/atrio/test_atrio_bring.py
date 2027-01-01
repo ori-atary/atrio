@@ -6,6 +6,7 @@ Git is real, the setup's check and the gauge's `hooks` command run as they do fo
 """
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -29,6 +30,11 @@ KEPT_HOOK = "backup --token " + SECRET
 LOCAL = ".claude/settings.local.json"
 CTO = ".claude/skills/harbor-cto/SKILL.md"
 AGENT = ".claude/agents/helper.md"
+
+
+def named(why):
+    """A test's name from the reason it waits for: one word, so that `-k` can pick it."""
+    return re.sub(r"\W+", "_", why)
 
 
 def put(root, rel, text):
@@ -109,7 +115,7 @@ def written_hooks(project, *option, out=print, env=None):
 @pytest.fixture(autouse=True)
 def machine(request, tmp_path, monkeypatch):
     # the real check runs where the whole move is shown and where its failure is the reason to stop
-    if request.function.__name__ not in REAL_CHECK and "setup check" not in request.node.name:
+    if request.function.__name__ not in REAL_CHECK and "setup_check" not in request.node.name:
         monkeypatch.setattr(ad, "_check", written_hooks)
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
     monkeypatch.setenv("ATRIO_PY", sys.executable)
@@ -129,13 +135,17 @@ def make(tmp_path, variant):
     git(root, "config", "core.autocrlf", "false")  # the trees are held byte for byte; Windows' ends have a test
     ignore = LOCAL + "\n"
     if variant == "ignored":
-        ignore += ".claude/skills/harbor-*/\n.claude/hooks/\n"
+        ignore += ".claude/skills/harbor-*/\n.claude/hooks/\n.claude/roleopt.json\n"
     put(root, ".gitignore", ignore)
     put(root, "src/app.py", "print('harbor')\n")
     put(root, "docs/trust.md", TRUST)
     put(root, ".claude/skills/harbor-cto/SKILL.md", "---\nname: harbor-cto\n---\n# Our own lead\n")
     put(root, ".claude/skills/harbor-tl/SKILL.md", "---\nname: harbor-tl\n---\n# Our own team lead\n")
     put(root, AGENT, "# Helper\nOurs.\n")
+    # settings of the same names as ATRIO's: the second project's say that the board lies on another branch
+    put(root, ".claude/roleopt.json", json.dumps({"roles": {"harbor-cto": {}}}))
+    if variant == "board-branch":
+        put(root, ".claude/atrio.json", json.dumps({"records": {"path": "board", "branch": "board-branch"}}))
     put(root, ".claude/commands/ship.md", "Ship it.\n")
     put(root, ".claude/hooks/old_gauge.py", "print('gauge')\n")
     put(root, ".claude/settings.json", json.dumps({"permissions": {"allow": ["Bash(make test)"]}}, indent=2) + "\n")
@@ -182,8 +192,11 @@ def work(root, variant, gauge=True, extra=None):
     copy = Path(state["copy"])
     for name in ("harbor-cto", "harbor-tl"):
         shutil.rmtree(str(copy / ".claude" / "skills" / name), ignore_errors=True)
+    for name in ("atrio.json", "roleopt.json"):  # ATRIO's are written anew
+        if (copy / ".claude" / name).exists():
+            (copy / ".claude" / name).unlink()
     put(copy, ".gitignore", "".join(line for line in read(copy, ".gitignore").splitlines(True)
-                                    if "harbor" not in line))
+                                    if "harbor" not in line and "roleopt" not in line))
     put(copy, "docs/trust.md", read(copy, "docs/trust.md").replace("two", "two, and the project's rule"))
     put(copy, ".claude/atrio/roles.json", json.dumps({
         "name": "harbor", "title": "harbor", "board": "journal", "integration_branch": branch_of(variant),
@@ -458,6 +471,48 @@ def test_back_stops_where_git_cannot_join_a_later_change_and_changes_nothing(tmp
     assert tree(root) == before and head(root) == old and gauges(root) == (0, 8)
 
 
+def test_what_git_would_write_over_without_a_word_is_saved_first(tmp_path):
+    root = make(tmp_path, "board-branch")
+    rules = read(root, ".gitignore")
+    put(root, ".gitignore", rules + "docs/gauge.md\n")
+    commit(root, "a page that git does not hold")
+    put(root, "docs/gauge.md", "Our own gauge page.\n")  # outside .claude/, and a page that `board` writes
+    before = tree(root)
+    start(root, "board-branch")
+
+    def window(copy):
+        put(copy, ".gitignore", "".join(line for line in read(copy, ".gitignore").splitlines(True)
+                                        if "gauge" not in line))
+        (copy / ".claude/commands/ship.md").unlink()
+    work(root, "board-branch", extra=window)
+    answer(root, **{".claude/commands/ship.md": "goes"})
+    moved_in(root)
+    assert "Our own" not in read(root, "docs/gauge.md")
+    put(root, ".git/info/exclude", ".claude/commands/ship.md\n")
+    put(root, ".claude/commands/ship.md", "Written after the move.\n")
+    taken_back(root)
+    assert tree(root)[0] == before[0]
+    moves = Path(os.environ["CLAUDE_CONFIG_DIR"]) / "atrio" / "moves"
+    assert next(moves.glob("*/later/*/.claude/commands/ship.md")).read_bytes() == b"Written after the move.\n"
+
+
+def test_a_record_that_cannot_be_read_stops_every_step(tmp_path):
+    root = prepared(tmp_path, "board-branch")
+    state = bring.open_move(str(root))
+    put(state["folder"], "move.json", "{")
+    with pytest.raises(ad.Stop, match="cannot be read"):
+        moved_in(root)
+
+
+def test_back_wants_the_branch_of_the_move(tmp_path):
+    root = prepared(tmp_path, "board-branch")
+    moved_in(root)
+    git(root, "checkout", "-q", "-b", "other")
+    with pytest.raises(ad.Stop, match="does not stand on main"):
+        taken_back(root)
+    assert gauges(root) == (0, 8)
+
+
 def test_back_wants_a_clean_checkout(tmp_path):
     root = prepared(tmp_path, "board-branch")
     moved_in(root)
@@ -544,12 +599,15 @@ HARMS = [
      "journal is there already"),
     (in_copy(lambda c: edit(c, ".claude/atrio/roles.json", '"integration_branch": "work"',
                             '"integration_branch": "trunk"')), "another branch"),
+    (in_copy(lambda c: edit(c, ".claude/settings.json", '"hooks": {',
+                            '"hooks": {"Stop": [{"hooks": [{"type": "command", "command": "%s"}]}],' % OLD_GAUGE)),
+     "an old gauge is still there"),
     (no_interpreter, "ATRIO_PY"),
     (lambda r, c: os.environ.__setitem__("CLAUDECODE", "1"), "inside a session"),
 ]
 
 
-@pytest.mark.parametrize("harm, why", HARMS, ids=[why + "-%d" % n for n, (_h, why) in enumerate(HARMS)])
+@pytest.mark.parametrize("harm, why", HARMS, ids=[named(why) + "-%d" % n for n, (_h, why) in enumerate(HARMS)])
 def test_in_stops_with_nothing_changed(tmp_path, monkeypatch, harm, why):
     root = make(tmp_path, "ignored")
     start(root, "ignored")
@@ -562,6 +620,78 @@ def test_in_stops_with_nothing_changed(tmp_path, monkeypatch, harm, why):
     assert tree(root) == before and head(root) == old
     for piece in PIECES:
         assert piece not in str(stopped.value)
+
+
+def rebased(root, copy):
+    """The project moved on and the window brought the copy onto it again: only `start`'s entries are old."""
+    git(copy, "rebase", "-q", "main")
+
+
+def forgets_a_hook(root, _copy):
+    state = bring.open_move(str(root))
+    state["entries"] = [e for e in state["entries"] if e != [x for x in state["entries"] if x["kind"] == "hook"][-1]]
+    bring.save(state)
+
+
+LATER = [
+    (lambda r, c: (put(r, AGENT, "# Helper, later\n"), commit(r), rebased(r, c)), "changed since `start`"),
+    (lambda r, c: (put(r, ".claude/commands/new.md", "New.\n"), commit(r), rebased(r, c)), "has no entry"),
+    (forgets_a_hook, "not those that `start` saw"),
+    (lambda r, c: git(r, "checkout", "-q", "-b", "other"), "does not stand on main"),
+    (lambda r, c: git(r, "worktree", "remove", "--force", str(c)), "is not there on the branch"),
+]
+
+
+@pytest.mark.parametrize("harm, why", LATER, ids=[named(why) for _h, why in LATER])
+def test_in_stops_at_what_came_after_start(tmp_path, harm, why):
+    root = make(tmp_path, "board-branch")
+    start(root, "board-branch")
+    copy = work(root, "board-branch")
+    answer(root)
+    harm(root, copy)
+    old = head(root)
+    with pytest.raises(ad.Stop, match=why):
+        moved_in(root)
+    assert head(root) == old and gauges(root) == (2, 0)
+
+
+def test_in_the_middle_of_a_move_what_was_changed_is_not_written_over(tmp_path, monkeypatch):
+    root = prepared(tmp_path, "board-branch")
+    before = tree(root)
+    with pytest.raises(ad.Stop, match="no move is open"):
+        moved_in(tmp_path / "elsewhere")
+    with monkeypatch.context() as patch:
+        breaks_at(patch, "drop_old_pages", True)
+        with pytest.raises(KeyboardInterrupt):
+            moved_in(root)
+    ours = read(root, LOCAL)
+    edit_local(root, lambda d: d.update(later=True))
+    with pytest.raises(ad.Stop, match="settings.local.json changed since it was saved"):
+        moved_in(root)
+    assert "later" in read(root, LOCAL)
+    put(root, LOCAL, ours)
+    put(root, "src/app.py", "print('on')\n")
+    commit(root, "the project moved on")
+    with pytest.raises(ad.Stop, match="moved on in the middle"):
+        moved_in(root)
+    with monkeypatch.context() as patch:
+        breaks_at(patch, "restore_local", True)
+        with pytest.raises(KeyboardInterrupt):
+            taken_back(root)
+    with pytest.raises(ad.Stop, match="way back is under way"):
+        moved_in(root)
+    taken_back(root)
+    assert read(root, "src/app.py") == "print('on')\n"
+    assert {k: v for k, v in tree(root)[0].items() if k != "src/app.py"} == {
+        k: v for k, v in before[0].items() if k != "src/app.py"}
+
+
+def test_start_stops_where_the_hooks_cannot_be_read(tmp_path):
+    root = make(tmp_path, "board-branch")
+    put(root, LOCAL, "{" + SECRET)
+    with pytest.raises(ad.Stop, match="cannot be read") as stopped:
+        start(root, "board-branch")
+    assert SECRET not in str(stopped.value)
 
 
 def test_a_page_with_hooks_that_stays_needs_its_own_answer(tmp_path):
@@ -619,6 +749,20 @@ def test_an_old_page_behind_a_link_is_not_removed(tmp_path):
     assert head(root) == old and (shared / "SKILL.md").is_file()
 
 
+def test_a_project_folder_that_is_a_link_moves_and_comes_back(tmp_path):
+    root = make(tmp_path, "ignored")
+    before = tree(root)
+    link = tmp_path / "linked harbor"
+    link_folder(root, link)
+    start(link, "ignored")
+    work(link, "ignored")
+    answer(root)
+    moved_in(link)
+    assert gauges(root) == (0, 8)
+    taken_back(root)
+    assert tree(root) == before
+
+
 def test_of_two_equal_hooks_one_may_go_and_one_stay(tmp_path):
     root = make(tmp_path, "board-branch")
     edit_local(root, lambda d: d["hooks"]["UserPromptSubmit"].append(d["hooks"]["UserPromptSubmit"][1]))
@@ -635,7 +779,7 @@ def test_start_saves_what_git_does_not_hold_and_shows_no_value(tmp_path):
     text = start(root, "ignored")
     state = bring.open_move(str(root))
     assert {s["path"] for s in state["saved"]} == {
-        CTO, ".claude/skills/harbor-tl/SKILL.md", ".claude/hooks/old_gauge.py", LOCAL}
+        CTO, ".claude/skills/harbor-tl/SKILL.md", ".claude/hooks/old_gauge.py", ".claude/roleopt.json", LOCAL}
     folder = Path(state["folder"])
     assert folder.parent == Path(os.environ["CLAUDE_CONFIG_DIR"]) / "atrio" / "moves"
     assert all((folder / "files" / s["path"]).read_bytes() == (root / s["path"]).read_bytes() for s in state["saved"])
@@ -660,7 +804,7 @@ START_STOPS = [
 ]
 
 
-@pytest.mark.parametrize("harm, why", START_STOPS, ids=["%s-%d" % (w, n) for n, (_h, w) in enumerate(START_STOPS)])
+@pytest.mark.parametrize("harm, why", START_STOPS, ids=["%s-%d" % (named(w), n) for n, (_h, w) in enumerate(START_STOPS)])
 def test_start_stops_and_saves_nothing(tmp_path, harm, why):
     root = make(tmp_path, "board-branch")
     harm(root)
