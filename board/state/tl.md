@@ -3,19 +3,20 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 15:16 by the clock. T-66 waits for the CEO's go (the CTO laid it before the CEO at 15:05, with a yes). T-64 is taken, nothing of it is begun. No agent of mine runs. Seat generation 6.
+Last event covered: 2027-01-01, 15:53 by the clock, before the restart of the PC at 16:20. T-64 is built and pushed, its two readers are not started. T-66 waits for the CEO's go. No agent of mine runs. Seat generation 6.
 
 ## In work
-- **T-64 is taken** (the CTO named it; `next` gave T-38, which stands in the second Team Lead's order): the program for the plain session, `tools/atrio_plain.py`, risky, two readers. Design: `docs/consults/T-51.md`, "How it goes" and "After the trial", point 1. Next: read the ticket, its epic, the design, the trial's private script and what is kept of T-58's plain session (`<private>/team-engine/plain/T-58/`), then **ask everything at once** in one line to the CTO, then `git worktree add .worktrees/T-64 -b issue/T-64 origin/main` and the tests first. No test starts a session. **No reader of mine runs at 16:45** (the restart).
+- **T-64 is built, before its reading:** branch `issue/T-64`, head **e936ce80986ac68ad98354069af45b4c5d28e4e0**, pushed, worktree clean: `tools/atrio_plain.py`, its tests (103, whole in 83 seconds), `docs/notes/plain-session.md`. Both my questions and the CTO's answers stand in the ticket, and "Found before building": both plain sessions of the trial could not run a test. **Next, after the restart:** look at GitHub's check of the head, then the two readers together (size 2 x 1, risky; the second on the model of `LOCAL.md`), with ticket, branch, head, the machine's rules. Then `record_review.py`, mends in one round, merge with `--on-github`.
+  - *Seen live at 15:49* (log and prompt: `<private>/team-engine/plain/T-64/`): stand-ins hold typed, in a script and by `env`; full path free; 273 tests of `test_atrio_paths.py` green in the session; the closed folder stayed closed; `check` PLAIN; `keep` and `pair` tried in the same copy. 71 checks taken out one by one, each red.
+  - *For the result:* the line for `docs/INDEX.md` is the Architect's (T-72 has the file); the list `risky` does not name the program (item 255); the CTO lets T-42's and T-58's plain sessions run again with this program when it is in, and T-38's waits for it. The private start sheets still name the old script.
 - **T-66, before its merge:** branch `issue/T-66`, head **aff4fe3fdeee7471844d1be581e3dbabc52aa1b4**, pushed, worktree clean. **Both readers passed it, recorded** (the first at bd771173, the second at aff4fe3f); nothing is changed in it any more. `test_atrio_adopt.py` whole at that head: 457 passed. No text in it is private.
   - The result stands in the ticket, written before the merge. Open in it: the public check and the merge.
   - **Waits for the CEO's go** for `skills/atrio/SKILL.md` (last changed by 7efea799), asked of the CTO at 15:04. When it is recorded in `board/decisions/`: the ticket read once more, one line to the third Team Lead (it holds back its live runs at GitHub), then `<PY> tools/merge.py issue/T-66 <head> --brief T-66 --on-github`, half an hour: **after the restart** (the CTO), also while T-61 runs. First `take T-66`.
   - **After it:** the result's last lines, `built T-66 --went 2x3`, one line to the CTO (the list stands in the result) and one to the Architect (the line in `docs/consults/T-41.md`), worktree and branches away.
-- **The times (the CTO):** a restart of the PC about 16:45, half an hour's notice; no reader of mine in the middle of its work then, nothing uncommitted. T-62's private merge before it, T-61 from 17:45. **No whole test run of mine on this PC:** single test files are fine, the whole suite runs at GitHub.
+- **The times (the CTO):** the PC restarts at 16:20; the CEO opens this window again. T-62 is merged (15:47). No live test between 17:40 and the end of T-61. **No whole test run of mine on this PC:** single test files are fine, the whole suite runs at GitHub.
 - **T-42 is built** and accepted. The folder `atrio-live` at the root of the work drive is for the CEO to delete (a safety check refused me).
 - **The order: T-66,** then T-65, T-59, T-51, by name and never by `next` (`board/tasks/TE-1/TE-1.md`, its last lines: read them first, the order moves).
 - **One at a time on this machine:** merges, live tests, whole runs; **one line before each to both other Team Leads.** The third (`tl-third`) has T-70.
-- **The VS Code extension 0.9.0:** the restart ends this window's panel. The CTO gives the moment, only when nothing of mine runs.
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-38 is kept as the readers passed it, its head in the ticket. Each result begins with what was built and why, for the CEO to retell.
 - **No usage credits:** at the plan's limit stop at a commit and tell the CTO (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
 - **Small things beside a PASS** go to the CTO for the list. They are not mended after a PASS.
@@ -25,7 +26,7 @@ Last event covered: 2027-01-01, 15:16 by the clock. T-66 waits for the CEO's go 
 - Old work, each needs a ticket and the CTO's word first: `<private>/team-engine/larger-a-answer-2.md`; short piece 73; PR 11, 13, 14, 16; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
 
 ## Waiting for
-- From the CTO: the moment of the restart. From the CEO, through the CTO: the go for Retro.
+- From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
 - What 2.10 is and what left it: `board/decisions/2026-12-25-directive-use-2-10-first-complete-it-later.md`, `2026-12-25-directive-atrio-2-10.md` beside it, `board/tasks/TE-1/TE-1.md`.
@@ -54,3 +55,4 @@ Last event covered: 2027-01-01, 15:16 by the clock. T-66 waits for the CEO's go 
 - A page that goes into a project is tried with other values than ours (T-40). What a program shows of a project is names, never values (T-41).
 - A new skip in a test needs its line in `tools/test_known_skips.py`. A test that commits gives git a name of its own (T-41).
 - Ask the program for the reason it has; never work the same state out a second time beside it (T-66).
+- What Claude Code writes into its log is seen only live: the made-up logs knew one form of a refusal, and the real one had two (T-64). A new check on a log gets one short live run before its readers.
