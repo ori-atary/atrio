@@ -3,12 +3,14 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 22:42: T-68 is in (22:37, 525b0f0c), built and accepted; its worktree and branch are gone. T-38's first reader said FAIL, the second still reads. One agent runs, and two background commands: the tests of `skills/atrio`, and the trials of T-38's mends. Seat generation 2.
+Last event covered: 2027-01-01, 22:47: both readers of T-38 said FAIL at 011d7fd0, both recorded; the mends of both are tried in a copy. No agent runs; two background commands do: the tests of `skills/atrio` in the worktree, and the mended test file in the copy. Seat generation 2.
 
 ## In work
 - **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **011d7fd0646b993312ad858eb934f244f71349be**, not pushed yet (the public check of T-68's merge goes first; `premerge.py private` once more before the push).
-  1. **The readers** of 011d7fd0, started at 22:21: first `a4cf91f4092adb6fb`, FAIL with five must-fixes, recorded (36a0a7cb); second `a5fe0c79ff055f981` (fable) still reads. Their orders: `<scratch>/order38_1.md`, `order38_2.md`.
-     - **The mends of the first one's findings are written and not yet in the branch:** `<scratch>/e9.py <folder>` applies them all; tried in the copy `<scratch>/m38`, each broken once by `<scratch>/mut39.py` (findings in `mut39.txt`). When the second has answered and is recorded: its findings into the same round, `e9.py` on the worktree, the whole test file, commit, `premerge.py private`, then each reader gets the new head and its own findings only.
+  1. **The readers** of 011d7fd0: first `a4cf91f4092adb6fb`, FAIL with five must-fixes (36a0a7cb); second `a5fe0c79ff055f981` (fable), FAIL with seven (c6de332f). Their orders: `<scratch>/order38_1.md`, `order38_2.md`.
+     - **All mends are written and not yet in the branch:** `<scratch>/e9.py <folder>`, then `e10.py <folder>`; tried in the copy `<scratch>/m38`, nine of them broken once by `<scratch>/mut39.py`, all red. *Next:* when the whole run in the worktree has ended, both scripts on the worktree, the whole test file, commit, `premerge.py private`, push, then each reader gets the new head and its own findings only.
+     - *Both found:* the config folder behind a link, the go-back line, the secret in git's settings, the certificate check without a test, a space in the path. *The first alone:* the half-copied release folder, two more protections without a test. *The second alone:* `~` in the page's commands, three refusals without a way out, the plugin's sentence as a must-fix, the words on plugin updates, which release the machine runs.
+     - *Left for the result:* the program's temporary folder and its removal are a third copy of what `tools/merge.py` has.
      - The first one's sixth point, one sentence in `plugins/claude-code/README.md`, goes along (in `area` since 22:40). The seventh is the Architect's: the program in the module map of `docs/architecture.md`.
      - *A departure from the design,* agreed by the Architect with a dated line there: where git's settings turn our address into another, the program no longer shows the other one.
      - `take T-38` is refused while T-59 has `docs/adopting.md` in work, so the ticket keeps its old `waits:` line until then; the CTO's word of 22:13 lets the work go on. Only "Upgrade, go back, remove" and the list of files are written there; who merges second takes the other's state in first.
@@ -27,7 +29,7 @@ Last event covered: 2027-01-01, 22:42: T-68 is in (22:37, 525b0f0c), built and a
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- T-38's second reader; the two runs above.
+- The two runs above, then both readers on the mends.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
