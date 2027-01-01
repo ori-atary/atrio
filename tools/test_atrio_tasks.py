@@ -1858,7 +1858,7 @@ def test_built_for_an_epic_writes_a_step_too(desk, capsys, monkeypatch):
 
 # ----------------------------------------------------------------------------------------- data: what is recorded (T-72)
 
-READER, SECOND = "a1b2c3d4e5f60708", "b1b2c3d4e5f60708"
+READER, SECOND, THIRD = "a1b2c3d4e5f60708", "b1b2c3d4e5f60708", "c1b2c3d4e5f60708"
 LISTS = {"integration_branch": "main", "sub_agents": {"x-reviewer": {}}, "risky": ["src/door.py", "docs/key.md"],
          "write_allowlist": {"shelf-cto": []},
          "paths": {"code": ["src/**"], "docs": ["docs/**", "board/**"], "ceo_gated": ["CLAUDE.md"],
@@ -2063,6 +2063,55 @@ def test_step_being_fixed(field, capsys):
     assert step_of(field, capsys)[0] == "being fixed"  # until its reader has read again
 
 
+@pytest.mark.parametrize("risky", ["no", "yes"])
+def test_a_fail_ends_when_as_many_as_the_task_needs_have_passed_a_later_change(field, capsys, risky):
+    """Its reader is gone and others took over, as the merge tool allows it."""
+    field.put("TE-1/T-1.md", working("T-1", risky=risky))
+    field.review(field.at(5, "src/a.py"), "FAIL", 8)
+    field.review(field.at(9, "docs/a.md"), "PASS", 10, reader=SECOND)
+    assert step_of(field, capsys)[0] == "being fixed"  # nothing was mended that needs a reading
+    new = field.at(11, "src/a.py")
+    where = field.review(new, "PASS", 12, reader=SECOND)
+    if risky == "yes":
+        assert step_of(field, capsys)[0] == "being fixed"
+        where = field.review(new, "PASS", 13, reader=THIRD)
+    assert step_of(field, capsys) == ("read", clock(12 if risky == "no" else 13), where)
+    field.review(new, "FAIL", 14)
+    assert step_of(field, capsys)[0] == "being fixed"
+
+
+def test_each_pass_answers_a_fail_by_itself_and_only_as_its_readers_newest(field, capsys):
+    field.put("TE-1/T-1.md", working("T-1", risky="yes"))
+    field.review(field.at(5, "src/a.py"), "FAIL", 8)
+    one = field.at(9, "src/a.py")
+    field.review(one, "PASS", 10, reader=SECOND)
+    two = field.at(11, "src/a.py")
+    where = field.review(two, "PASS", 12, reader=THIRD)
+    assert step_of(field, capsys) == ("read", clock(12), where)  # the passes lie at different heads
+    field.review(two, "FAIL", 13, reader=SECOND)
+    assert step_of(field, capsys)[0] == "being fixed"  # who failed it later has not passed it
+
+
+def test_another_branch_of_the_task_changes_no_reading(field, capsys):
+    head = field.at(5, "src/a.py")
+    field.git("branch", "issue/T-1-trial", "main")
+    field.review(field.at(3, "src/b.py", branch="issue/T-1-trial"), "FAIL", 4, reader=SECOND, branch="issue/T-1-trial")
+    where = field.review(head, "PASS", 8)
+    field.at(9, "src/b.py", branch="issue/T-1-trial")
+    assert step_of(field, capsys) == ("read", clock(8), where)
+    field.reader(6, 10, last=11)
+    field.at(12, "src/b.py", branch="issue/T-1-trial")
+    assert step_of(field, capsys) == ("being read", clock(10), "reader")
+    field.reader(6, 10, last=11, ask="read issue/T-1-trial.")
+    assert step_of(field, capsys) == ("read", clock(8), where)  # that one was broken off
+
+
+def test_a_reading_on_a_branch_that_is_gone_is_held_against_what_is_there(field, capsys):
+    field.review(field.at(5, "src/a.py"), "PASS", 8, branch="issue/T-1-old")
+    first = field.at(9, "src/a.py")
+    assert step_of(field, capsys) == ("changed after reading", clock(9), "commit " + first)
+
+
 def test_step_changed_after_reading(field, capsys):
     where = field.review(field.at(5, "src/a.py"), "PASS-WITH-MINORS", 8)
     field.at(9, "docs/a.md")
@@ -2111,6 +2160,58 @@ def test_an_old_record_takes_its_time_from_the_transcript(field, capsys):
     path.write_text(path.read_text(encoding="utf-8") + json.dumps({"type": "assistant", "timestamp": clock(9), "message": {
         "id": "n", "content": [{"type": "text", "text": answer}]}}) + "\n", encoding="utf-8")
     assert step_of(field, capsys) == ("read", clock(9), where)
+    ended = [e for e in asked(field, capsys, "T-1")["timeline"] if e["what"] == "reading ended"]
+    assert [(e["at"], e["exact"], e["source"]) for e in ended] == [(clock(9), True, "reader")]  # the record holds no time
+
+
+def test_when_a_reading_ended_is_known_without_any_transcript(field, capsys):
+    where = field.review(field.at(5, "src/a.py"), "FAIL", 8, began=clock(6))
+    shutil.rmtree(field.config)
+    assert step_of(field, capsys) == ("being fixed", clock(8), where)
+    got = asked(field, capsys, "T-1")
+    assert [(r["began"], r["ended"]) for r in got["readings"]] == [(clock(6), clock(8))]
+    assert [(e["at"], e["exact"]) for e in got["timeline"] if e["what"] == "reading ended"] == [(clock(8), True)]
+
+
+def test_a_review_that_does_not_count_is_named(field, capsys):
+    where = field.review(field.at(5, "src/a.py"), "PASS", 8, stage=2)
+    path = field.root / where
+    path.write_text(path.read_text(encoding="utf-8").replace("stage: 2", "stage: two"), encoding="utf-8")
+    for args in ((), ("T-1",)):
+        assert any(where in line for line in asked(field, capsys, *args)["faults"])
+
+
+def test_a_design_that_is_no_text_is_named_and_the_rest_comes(field, capsys):
+    (field.root / "docs").mkdir(exist_ok=True)
+    (field.root / "docs" / "bad.md").write_bytes(b"\xff\xfe\x00")
+    field.put("docs/plan.md", "The plan.\n", top=True)
+    field.put("TE-1/T-1.md", working("T-1") + "\n## Design\ndocs/bad.md and docs/plan.md\n")
+    got = asked(field, capsys, "T-1")
+    assert [d["file"] for d in got["designs"]] == ["docs/plan.md"]
+    assert any("docs/bad.md" in line for line in got["faults"])
+
+
+def test_a_reader_with_a_record_is_not_counted_as_nobodys(field, capsys):
+    head = field.at(5, "src/a.py")
+    field.reader(6, ask="try the whole")
+    assert asked(field, capsys)["readers_not_placed"] == 0  # since when T-3 is in work is not recorded
+    field.steps((1, "begun", {}), tid="T-3")
+    assert asked(field, capsys)["readers_not_placed"] == 1
+    field.review(head, "PASS", 8)
+    assert asked(field, capsys)["readers_not_placed"] == 0
+
+
+def test_a_step_answers_no_commit_from_before_it(field, capsys):
+    """Begun before the steps existed, and begun again with them: both are told."""
+    field.put("TE-1/T-1.md", full("T-1"))
+    for minute, text in ((2, working("T-1")), (3, full("T-1")), (20, working("T-1"))):
+        field.put("TE-1/T-1.md", text)
+        field.patch.setenv("GIT_COMMITTER_DATE", clock(minute))
+        field.git("add", "-f", "board/tasks/TE-1/T-1.md")
+        field.git("commit", "-q", "--allow-empty", "-m", "state")
+    field.steps((19, "begun", {}))
+    begun = [(e["at"], e["exact"]) for e in asked(field, capsys, "T-1")["timeline"] if e["what"] == "begun"]
+    assert begun == [(clock(2), False), (clock(19), True)]
 
 
 def test_both_programs_ask_for_a_reading_of_the_same_commits(field):
@@ -2248,27 +2349,31 @@ def test_an_epic_names_its_tasks_in_order(field, capsys):
 
 # -- what is private, the lock, and what cannot be looked at
 
-@pytest.mark.parametrize("how", ["yes", "a word nobody reads", "capital"])
+@pytest.mark.parametrize("how", ["yes", "a word nobody reads", "capital", "no colon"])
 def test_a_private_ticket_hands_out_its_header_and_title_only(field, capsys, merging, how):
     head = field.at(5, "src/a.py", message="zebra commit")
     field.review(head, "PASS", 8, zebra="zebra")
     field.reader(6, 9, ask="read issue/T-1, the zebra")
     field.put("docs/zebra.md", "zebra\n", top=True)
-    text = working("T-1", "tl", risky="yes", private="yes", objective="A zebra.", results="1. A zebra.", done="A zebra.",
+    text = working("T-1", "tl", risky="yes", private="yes", objective="A zebra.", results="- A zebra.\n1. A zebra.", done="A zebra.",
                    today="zebra", proof="zebra", scope="zebra")
     text += "\n## Design\ndocs/zebra.md\n\n## Result\nzebra\n\n## Acceptance\nThe CEO: zebra\n"
-    text = text.replace("private: yes", {"yes": "private: yes", "capital": "Private: yes"}.get(how, "private: until May"))
+    text = text.replace("private: yes", {"yes": "private: yes", "capital": "Private: yes",
+                                          "no colon": "private = yes"}.get(how, "private: until May"))
     field.put("TE-1/T-1.md", text)
     field.put("TE-1/T-1.steps", '{"at": "%s", "what": "begun", "zebra": "zebra"}\n' % clock(1))
     field.git("add", "-f", "board/tasks/TE-1/T-1.md")
     field.git("commit", "-q", "-m", "zebra")
     merging("issue/T-1", 10)
     withheld = {"recorded": False, "private": True}
-    for args in ((), ("T-1",)):
+    for args in ((), ("T-1",), ("T-2",)):
         code, out = run(field, capsys, "data", *args)
         assert code == 0 and "zebra" not in out.lower() and "issue/T-1" not in out and READER[:8] not in out, out
         assert head not in out
         got = json.loads(out)
+        assert how == "yes" or any(line.startswith("T-1: ") for line in got["faults"])  # its header's fault is told
+        if args == ("T-2",):
+            continue
         line = got if args else next(t for t in got["tasks"] if t["tid"] == "T-1")
         assert line["title"] == "Label the shelves" and line["private"] is True
         assert line["seat"] == line["step"] == line["waiting"] == withheld
@@ -2303,6 +2408,32 @@ def test_what_cannot_be_looked_at_is_said(field, capsys):
     got = asked(field, capsys)
     assert any("whether a reader is at work is not known" in line for line in got["faults"])
     assert "T-1: 1 line of its steps cannot be read" in got["faults"]
+
+
+@pytest.mark.parametrize("line", [5, "ma in", ["main"], "", None])
+def test_a_broken_name_of_the_main_line_is_no_data(field, capsys, line):
+    field.put(".claude/atrio.json", json.dumps(dict(LISTS, integration_branch=line)), top=True)
+    for args in ((), ("T-1",)):
+        code, out = run(field, capsys, "data", *args)
+        assert code == 1 and "integration_branch" in out
+
+
+def test_a_main_line_that_is_not_there_is_said(field, capsys):
+    field.review(field.at(5, "src/a.py"), "PASS", 9)
+    field.join(20)
+    assert asked(field, capsys)["faults"] == []
+    field.put(".claude/atrio.json", json.dumps(dict(LISTS, integration_branch="trunk")), top=True)
+    assert any("trunk" in line for line in asked(field, capsys)["faults"])
+
+
+def test_a_steps_line_by_hand_is_told_in_utc_or_passed_over(field, capsys):
+    field.put("TE-1/T-1.md", working("T-1", waits='"a yes"'))
+    field.put("TE-1/T-1.steps", '{"at": "2026-01-02T12:04:00+02:00", "what": "waits", "for": "a yes", "on": "ceo"}\n')
+    assert about(field, capsys)["waiting"]["value"] == {"for": "a yes", "on": "ceo", "since": clock(4)}
+    field.put("TE-1/T-1.steps", '{"at": "%s", "what": "waits", "for": "a yes", "on": ["ceo"]}\n' % clock(4))
+    got = asked(field, capsys)
+    assert "T-1: 1 line of its steps cannot be read" in got["faults"]
+    assert about(field, capsys)["waiting"]["value"] == {"for": "a yes", "on": None, "since": None}
 
 
 def test_data_asks_git_four_times_however_many_tasks_there_are(field, capsys, monkeypatch):

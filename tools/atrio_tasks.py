@@ -1272,6 +1272,13 @@ def hidden(ticket):
         key.lower() in ("private", "header") for key, _ in ticket.faults)
 
 
+def _of_the_header(board, lines):
+    """The faults without those that name the words of a hidden ticket: of such a one only its header is judged."""
+    secret = {ticket.tid for ticket in board.tickets if hidden(ticket)}
+    return [line for line in lines if line.split(": ", 1)[0] not in secret
+            or not line.split(": ", 2)[1].startswith(MUST_PARTS + ("key result ",))]
+
+
 def steps(ticket):
     """([(line number, event)], how many lines cannot be read) of what `take`, `wait` and `built` wrote."""
     try:
@@ -1287,8 +1294,11 @@ def steps(ticket):
             continue
         try:
             event = json.loads(line.decode("utf-8"))
-            if event["what"] not in EVENTS or _moment(event["at"]) is None:
+            moment = _moment(event["at"])
+            if event["what"] not in EVENTS or moment is None or not all(
+                    isinstance(event.get(key, ""), str) for key in ("seat", "for", "on", "went")):
                 raise ValueError
+            event["at"] = _utc(moment)
         except (ValueError, KeyError, TypeError, RecursionError):
             unread += 1
         else:
@@ -1370,19 +1380,23 @@ class Seen:
     def _ask_git(self, wanted):
         """The merges of all tasks on the main line, and what the branches of the wanted ones hold beyond it."""
         line = self.config.get("integration_branch", self.merge.BASE)
+        if not atrio_paths.branch_name_ok(line):
+            raise Stop("atrio.json integration_branch is not a plain branch name")
         refs = dict(row.split(" ", 1) for row in _git(
             self.place.project, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads",
             "refs/remotes").splitlines())
         self.main = [ref for ref in ("refs/heads/%s" % line, "refs/remotes/%s/%s" % (self.merge.REMOTE, line))
                      if ref in refs]
+        if not self.main:
+            self._dark("what is merged", "the main line %s is no branch here or on %s" % (line, self.merge.REMOTE))
         self.merges, self.tips, self.commits = {}, {}, {}
         for commit in self.log("--basic-regexp", "--grep=^Merge issue/T-", *self.main) if self.main else ():
             tid = commit["subject"].startswith("Merge ") and task_of(commit["subject"][len("Merge "):])
             if tid:
                 self.merges.setdefault(tid, []).append(commit)  # the newest first
         for ref, sha in refs.items():
-            if task_of(ref) in wanted:
-                self.tips.setdefault(task_of(ref), []).append(sha)
+            if task_of(ref) in wanted:  # {the branch's name: its heads here and on a remote}
+                self.tips.setdefault(task_of(ref), {}).setdefault(ref[ref.index("issue/"):], []).append(sha)
         if self.tips:
             # the names come as the merge tool asks for them: a merge counts by what it brings to its first parent
             found = self.log("--name-only", "--no-renames", "--diff-merges=first-parent",
@@ -1415,6 +1429,14 @@ class Seen:
                 found[sha] = self.commits[sha]
                 todo += found[sha]["parents"]
         return found
+
+    def held(self, tid, branches=()):
+        """The commits of these branches of a task beyond the main line; of all it has where none of them is there."""
+        tips = self.tips.get(tid, {})
+        return self.behind(sha for name in ([b for b in branches if b in tips] or tips) for sha in tips[name])
+
+    def to_read(self, commits):
+        return [commit for commit in commits.values() if self.asks_for_a_reading(commit)]
 
     def asks_for_a_reading(self, commit):
         """By the merge tool's rule: it touches a path that is not docs, or one on the list `risky`."""
@@ -1488,12 +1510,14 @@ class Seen:
                 continue
             fields = self.merge.parse_front_matter(text)
             verdict = self.merge.read_verdict(fields)
-            if verdict and task_of(verdict["branch"]) in wanted:
+            if not verdict:
+                self.faults.append("%s/%s does not count: its header is not one of a review" % (where, name))
+            elif task_of(verdict["branch"]) in wanted:
                 reader = self.merge.read_reader(fields) or None
                 self.reviewed.add(reader)
                 self.reviews[task_of(verdict["branch"])].append(dict(
                     verdict, file="%s/%s" % (where, name), text=text.replace("\r\n", "\n"), reader=reader,
-                    fields=fields, began=_moment(fields.get("began")), ended=None))
+                    fields=fields, began=_moment(fields.get("began")), ended=_moment(fields.get("ended"))))
 
     # the readers
     def _find_readers(self, wanted):
@@ -1525,29 +1549,31 @@ class Seen:
             except (OSError, ValueError, AttributeError):
                 continue  # not known to be a reader
             first = next((rec for _, rec in atrio_spend.read_records(paths[0])), {})
-            named = {number for number in map(task_of, re.findall(r"issue/T-[0-9]+", json.dumps(first.get("message"))))
-                     if number}
+            words = json.dumps(first.get("message"))
+            branches = {name.rstrip("./") for name in re.findall(r"issue/T-[0-9]+[\w./-]*", words)}
+            named = {number for number in map(task_of, branches) if number}
             if len(named) != 1:
                 self.not_placed += since > 0 and agent not in self.reviewed
             elif named <= wanted:
-                self.readers[named.pop()].append(agent)
+                self.readers[named.pop()].append((agent, branches))
         self.told = {agent: self.review.told(self.transcripts[agent][0])
-                     for agent in {a for some in self.readers.values() for a in some} | self.reviewed
+                     for agent in {a for some in self.readers.values() for a, _ in some} | self.reviewed
                      if len(self.transcripts.get(agent, ())) == 1}
         for records in self.reviews.values():
             for record in records:
-                record["ended"] = _moment(record["fields"].get("ended")) or (
-                    self.review.ended_of(record["fields"], self.told[record["reader"]])
-                    if record["reader"] in self.told else None)
+                if record["ended"] is None and record["reader"] in self.told:  # from before the line `ended`
+                    record["ended"] = self.review.ended_of(record["fields"], self.told[record["reader"]])
+                    record["told"] = True
 
     def at_work(self, tid):
-        """[(reader, since when, last sign)] of each reader who was asked something that no record answers yet."""
+        """[(reader, since when, last sign, the branches it was told)] of each reader who was asked something that no
+        record answers yet."""
         out = []
-        for agent in self.readers.get(tid, ()):  # an epic has none
+        for agent, branches in self.readers.get(tid, ()):  # an epic has none
             told = self.told[agent]
             began = self.review.began_after(told, [r["ended"] for r in self.reviews[tid] if r["reader"] == agent])
             if began:
-                out.append((agent, began, told.last))
+                out.append((agent, began, told.last, branches))
         return sorted(out, key=lambda reader: reader[1])
 
 
@@ -1566,16 +1592,15 @@ def _step(ticket, seen):
     if _waiting(ticket) is not None:
         _, since, at = _since_when(ticket)
         return step("waiting", _moment(since), "%s:%d" % ((beside, at) if at else (source, _line_of(ticket, "waits"))))
-    own = seen.behind(seen.tips.get(tid, ()))
+    own = seen.held(tid)
     merged = seen.merges.get(tid, [None])[0]
     if merged and all(commit["at"] <= merged["at"] for commit in own.values()):
         return step("in", merged["at"], "commit " + merged["sha"])
     merging, _, started = seen.merging() if seen.running else (None, None, None)
     if merging == tid:
         return step("going in", started, "merge lock")
-    wants = [commit for commit in own.values() if seen.asks_for_a_reading(commit)]
-    last = max((commit["at"] for commit in wants), default=None)
-    readers = [reader for reader in seen.at_work(tid) if last is None or reader[2] > last]
+    readers = [(agent, began, sign) for agent, began, sign, branches in seen.at_work(tid)
+               if all(sign > commit["at"] for commit in seen.to_read(seen.held(tid, branches)))]
     if readers:
         return step("being read", readers[0][1], "reader", readers=[
             {"reader": _short(agent), "began": _utc(began), "last_sign": _utc(sign)} for agent, began, sign in readers])
@@ -1586,17 +1611,31 @@ def _step(ticket, seen):
         at = record["ended"] or seen.commits.get(record["head"], {}).get("at")
         return at.timestamp() if at else 0
 
-    newest = {record["reader"] or record["file"]: record for record in sorted(records, key=when)}  # each reader's own
-    if newest:
-        late = max(newest.values(), key=when)
-        if any(record["verdict"] == "FAIL" for record in newest.values()):
+    if records:
+        # what was read last says which branch counts: a task may have others, for a trial or from before
+        branch = max(records, key=when)["branch"]
+        wants = seen.to_read(seen.held(tid, [branch]))
+        newest = list({record["reader"] or record["file"]: record for record in sorted(records, key=when)
+                       if record["branch"] == branch}.values())  # each reader's own
+        passed = [record for record in newest if record["verdict"] != "FAIL"]
+
+        def answered(fail):
+            """Whether as many as the task needs have passed a later change: its own reader may be gone."""
+            later = [commit["sha"] for commit in wants if commit["sha"] not in seen.behind([fail["head"]])]
+            heads = [seen.behind([record["head"]]) for record in passed]
+            return sum(fail["head"] in held and any(sha in held for sha in later) for held in heads) >= (
+                2 if ticket.head.get("risky") == "yes" else 1)
+
+        late = max(newest, key=when)
+        if not all(answered(record) for record in newest if record["verdict"] == "FAIL"):
             return step("being fixed", late["ended"], late["file"])
+        late = max(passed, key=when)
         read = seen.behind([late["head"]])
         after = [commit for commit in wants if commit["sha"] not in read]
         if after:
             first = min(after, key=lambda commit: commit["at"])
             return step("changed after reading", first["at"], "commit " + first["sha"])
-        if ticket.head.get("risky") == "yes" and len(newest) == 1:
+        if ticket.head.get("risky") == "yes" and len(passed) == 1:
             return step("read once", late["ended"], late["file"])
         if seen.running:
             return step("waiting for its turn", max(filter(None, (late["ended"], started)), default=None), "merge lock")
@@ -1686,8 +1725,9 @@ def data(place, tid=None):
     except Stop:
         project = os.path.basename(place.top)
     out = {"form": FORM, "at": _now(), "project": project}
+    told = _of_the_header(board, found)
     if one:
-        return dict(out, **_one_task(one, board, seen, found), faults=found + seen.faults)
+        return dict(out, **_one_task(one, board, seen, found), faults=told + seen.faults)
     paused, running = _paused(place.folder), None
     if seen.running:
         task, seat, since = seen.merging()
@@ -1702,7 +1742,7 @@ def data(place, tid=None):
     return dict(out, queue={
         "paused": UNKNOWN if paused is None else _fact(paused, "%s/%s" % (seen.base, PAUSED)),
         "next": [t.tid for t in _planned(board)]}, merge=running, seats=_seats(board, seen),
-        tasks=[_about(t, seen) for t in order], readers_not_placed=seen.not_placed, faults=found + seen.faults)
+        tasks=[_about(t, seen) for t in order], readers_not_placed=seen.not_placed, faults=told + seen.faults)
 
 
 def _named_tickets(board, tids):
@@ -1720,7 +1760,7 @@ def _one_task(ticket, board, seen, found):
     parts, source = sections(ticket), "%s/%s" % (seen.base, ticket.where)
     planned = [t.tid for t in _planned(board)]
     merges = seen.merges.get(ticket.tid, [])
-    commits = dict(seen.behind(seen.tips.get(ticket.tid, ())))
+    commits = seen.held(ticket.tid)
     for merged in merges:
         commits[merged["sha"]] = merged
         if len(merged["parents"]) > 1:
@@ -1745,7 +1785,7 @@ def _one_task(ticket, board, seen, found):
                  for c in sorted(commits.values(), key=lambda c: c["at"])],
         merge=_fact({"commit": merges[0]["sha"], "at": _utc(merges[0]["at"])}, "commit " + merges[0]["sha"])
         if merges else UNKNOWN,
-        designs=_designs(seen.place.project, [p["text"] for p in parts if p["heading"] == "Design"]),
+        designs=_designs(seen, [p["text"] for p in parts if p["heading"] == "Design"]),
         result=part("Result"), acceptance=accepted,
         ceo_answer=_fact(answers, accepted["source"]) if answers else UNKNOWN)
 
@@ -1763,13 +1803,17 @@ def _ceo_lines(text):
     return "\n".join(out)
 
 
-def _designs(project, texts):
+def _designs(seen, texts):
     """Each page under docs/ that the part `Design` names and that is there."""
+    project = seen.place.project
     out, docs = [], os.path.realpath(os.path.join(project, "docs"))
     for name in dict.fromkeys(re.findall(r"(?<![\w./-])docs/[\w./-]+\.md(?!\w)", "\n".join(texts))):
         path = os.path.realpath(os.path.join(project, *name.split("/")))
         if os.path.normcase(path).startswith(os.path.normcase(docs) + os.sep) and os.path.isfile(path):
-            out.append({"file": name, "text": atrio_asks._plain(atrio_asks._read(path))})
+            try:
+                out.append({"file": name, "text": atrio_asks._plain(atrio_asks._read(path))})
+            except Stop:  # its words name the whole path
+                seen._dark("what %s says" % name, "it cannot be read as UTF-8 text")
     return out
 
 
@@ -1822,10 +1866,12 @@ def _timeline(ticket, seen):
         more = {"reader": _short(record["reader"]), "head": record["head"]}
         add(record["began"], "reading began", None, True, record["file"], **more)
         commit = added.get(record["file"])
-        add(record["ended"] or (commit and commit["at"]), "reading ended", None, record["ended"] is not None,
-            record["file"] if record["ended"] else "commit " + (commit["sha"] if commit else ""),
+        origin = "commit " + commit["sha"] if commit else ""
+        if record["ended"]:
+            origin = "reader" if record.get("told") else record["file"]
+        add(record["ended"] or (commit and commit["at"]), "reading ended", None, record["ended"] is not None, origin,
             verdict=record["verdict"], **more)
-    for agent, began, _ in seen.at_work(ticket.tid) if ticket.state == "in work" else ():
+    for agent, began, _, _ in seen.at_work(ticket.tid) if ticket.state == "in work" else ():
         add(began, "reading began", None, True, "reader", reader=_short(agent))
     for merged in seen.merges.get(ticket.tid, ()):
         add(merged["at"], "in", None, True, "commit " + merged["sha"])

@@ -675,6 +675,23 @@ def test_a_second_reading_began_with_the_message_that_asked_for_it(world, queued
     assert times(world, new) == ("2026-01-02T10:08:07Z", "2026-01-02T10:10:07Z")
 
 
+def test_when_a_reading_began_is_not_known_after_one_whose_end_is_not(world):
+    """The record before it has no line `ended`, and no answer in the transcript names its head."""
+    records = first_reading(world.answer())
+    world.reader(records=records)
+    assert world.run().returncode == 0
+    path = world.reviews / world.name()
+    path.write_text("".join(row for row in path.read_text(encoding="utf-8").splitlines(keepends=True)
+                            if not row.startswith(("began:", "ended:"))), encoding="utf-8")
+    new = world.fx.commit({"tools/thing.py": "X = 2\n"})
+    tm.git(world.fx.main, "fetch", "-q", "origin")
+    world.reader(records=records[:-1] + [line("user", "read it again", **at(8)),
+                                        line("assistant", [text_block(world.answer(head=new))], "m4", "end_turn", **at(10))])
+    proc = world.run()
+    assert proc.returncode == 0, proc.stderr
+    assert times(world, new) == (None, "2026-01-02T10:10:07Z")
+
+
 def test_a_time_that_is_not_known_is_left_out_and_refuses_nothing(world):
     world.reader()
     assert world.run().returncode == 0
