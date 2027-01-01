@@ -47,7 +47,9 @@ and for ways of working yourself, and say where it stands in the same plain word
 
 **Say the first answer:** the lines of `drift` before its blank line (those after it are for you), in the CEO's
 language, with nothing before them and no inner word added: no kind, no name of a program or a file, no task number.
-Never "up to date": nothing here looks at the internet. Then wait. Two additions only:
+Never "up to date": nothing here looks at the internet. Then wait. Three additions only:
+- **It is older here:** right before the question, what is new, in at most three points, from the sections of
+  `<skill>/RELEASE.md` newer than the version in `.claude/atrio/tools/upstream.json`.
 - **Ways of working only, or nothing:** first read the names and descriptions of the skills, commands and agents that
   `own` lists. A role can have another name: one that acts as a CTO, orchestrator, architect or team lead; or
   `.claude/roleopt.json`; or a context gauge of its own in a settings file. With one of these and no
@@ -60,8 +62,7 @@ Never "up to date": nothing here looks at the internet. Then wait. Two additions
 **Then go on.** What the CEO typed behind the command, or asks for now, goes first. A change that they name to a rule's
 own file, or a page to follow: section 8 alone, in any project that has roles, with `roles.json` or without, and
 nothing else of this page. A further Team Lead: section 7. Else go by the answer:
-- **older:** what is new, in at most three points, from the sections of `<skill>/RELEASE.md` newer than the version
-  in `.claude/atrio/tools/upstream.json`; then section 6.
+- **older:** section 6.
 - **the same number, other files:** which files differ (`drift` names them); then section 6.
 - **a team of its own:** section 9. It alone says what happens with it.
 - **ways of working only, or nothing:** sections 2 to 5. Show what `own` lists under "what stands in the way of a
@@ -71,6 +72,7 @@ nothing else of this page. A further Team Lead: section 7. Else go by the answer
 - **newer here:** say how the machine is renewed: `git pull --tags` in the ATRIO clone and its installer again, or the
   plugin's own update where it is a plugin; then `/atrio` in a new window.
 - **a piece missing or damaged:** below.
+- **ATRIO's own repository:** section 8, for the rule that the CEO names.
 
 **A setup that broke off** (`"words": "2.10"` in `.claude/roleopt.json` is one mark of this command's setup) may be
 told that a piece is missing, or, before `roles`, that there is no ATRIO. Did it break off before arming, run section 4
