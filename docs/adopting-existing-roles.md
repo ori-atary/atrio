@@ -22,11 +22,13 @@ ATRIO here, and is it as new as the one on this machine? Then it offers the one 
 | yes | older than this machine's | it says what is new; the update, on your yes |
 | yes | the same number as this machine's, and some of ATRIO's files differ: nobody can tell which is newer | to show what an update from this machine would change |
 | yes | newer than this machine's: probably another machine brought it | to renew this machine first |
-| yes | an old ATRIO, from before 2.10 | nothing yet: that step is not built, and it goes on working |
+| yes | and the one on this machine does not say its release | to install this machine's again first |
+| yes | an old ATRIO, from before 2.10: its roles read the rules from this machine, and today's do not fit them | the step is not built; how this machine goes back to the release that fits (`skills/atrio/RELEASE.md`) |
 | in part | this command set it up, and a piece is missing or damaged | to look at how that piece can be put back |
 | no | a team of its own | to bring ATRIO in, on your word |
 | no | something of an old ATRIO beside what is the project's own | nothing yet: that step is not built |
-| no | ways of working only: skills, commands, agents, pages of instructions, checks at GitHub | to set ATRIO up; they stay as they are |
+| can't be said yet | a page or a setting can't be read, or some signs of ATRIO are there and others are missing | to show the place; it is put right first |
+| no | ways of working only: skills, commands, agents, rules, pages of instructions, checks at GitHub | to set ATRIO up; none of them is taken away or replaced |
 | no | nothing | to set ATRIO up |
 
 It says nothing of a newer release on the internet: it knows only the one on this machine.
@@ -44,8 +46,9 @@ Four lists, from `atrio_adopt.py own`. It judges nothing.
   and how many of ATRIO's lines are missing. It shows no line of a page, since a secret may stand there: the window
   opens the page at those lines and shows them to you. No program can say which sentence of an old page is yours, so
   read those with the window.
-- **Ways of working:** each skill that is no role page, each page of instructions such as `CLAUDE.md`, and each check
-  under `.github/workflows/`, by its place. They stay as they are. Rules set on GitHub's own pages are not seen.
+- **Ways of working:** each skill that is no role page, each rule under `.claude/rules/`, each page of instructions such
+  as `CLAUDE.md` in any folder, and each check under `.github/workflows/`, by its place. None is taken away or replaced; a
+  sign in one that would stop every merge is mended on your yes. Rules set on GitHub's own pages are not seen.
 - **Settings:** what `.claude/atrio.json` and `.claude/roleopt.json` hold beyond ATRIO's, all your other settings, and
   each hook with a number. It shows names and places only, never a value and no word of a hook's command, since a
   secret may stand there. A hook in a settings file has its place in it, and whether it is the guard's, the gauge's or
