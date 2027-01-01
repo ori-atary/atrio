@@ -5,9 +5,9 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**HOLD, 2027-01-01, by "Atrio TL 1st": nothing outside `board/` goes to `main`, nor is it committed here, until T-72 and then T-64 are in** (the order of the merges: T-72, T-64, T-75). **Not even the board from 18:28 until "Atrio TL 2nd" writes that T-72 is in.** T-66 is in (`4fc7d23c`). Then run private `architect-scripts/after_T-66_docs.py` with this checkout's root: it writes the lines owed for T-66 (`T-41.md`, `T-66.md`, `INDEX`) and T-77's row 3 (`T-72.md`), tried in a copy. Add T-64's two lines (point 7).
+**HOLD, 2027-01-01, by "Atrio TL 1st": T-64 merges since 18:54. Nothing outside `board/` goes to `main` or is committed here, and from 19:15 on not even the board, until the line that it is in.** Then, with this checkout's root as argument, private `architect-scripts/after_T-66_docs.py` (`T-41.md`, `T-66.md`, `INDEX`, and row 3 of T-77 in `T-72.md`) and `after_T-64_docs.py` (`INDEX`, `architecture.md`, `harness-facts.md`); both tried in a copy. Push only when no merge runs: T-75, T-72 and T-77 follow.
 
-**TE-4, the task window in VS Code.** T-72 is built by "Atrio TL 2nd" and being read; rows 4 to 9 of my step table are mended there, with my yes. **T-77** (1 x 1, after it) changes the first rows (on `main`, `1a7c4b24`, last part of `docs/consults/T-72.md`); the CTO and the VS Code Team Lead know. Row 3 has one more condition, my yes to "Atrio TL 2nd" on must-fix 1 of `board/reviews/issue-T-77-618015e3-a215e6db.md`; its text is in the script above. When T-72 is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
+**TE-4, the task window in VS Code.** T-72 is passed; one test was red on macOS at GitHub, so it merges after T-64, and T-77, passed too, after it; rows 4 to 9 of my step table are mended there, with my yes. **T-77** (1 x 1, after it) changes the first rows (on `main`, `1a7c4b24`, last part of `docs/consults/T-72.md`); the CTO and the VS Code Team Lead know. Row 3 has one more condition, my yes to "Atrio TL 2nd" on must-fix 1 of `board/reviews/issue-T-77-618015e3-a215e6db.md`; its text is in the script above. When T-72 is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
 
 **0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now.
 
@@ -23,7 +23,7 @@ No agent and no command of mine runs.
 
 **6. Private tasks:** T-62 is on `main` (`f3514f6c`), it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
-**7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-64 is being built (first seat, who says when it is in); then mine: a line for `tools/atrio_plain.py` in `docs/INDEX.md` and its name in the `tools/` row of `docs/architecture.md` (it doesn't travel yet). Private: `plain/`.
+**7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-64 is merging; my lines for it are in the script above. Private: `plain/`.
 
 **The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62, T-66. Due after ten, and before the release. The last one: A24.
 
