@@ -174,16 +174,16 @@ def installed(skill):
     if how.startswith("checkout"):
         raise Stop(NOTHING, "ATRIO runs here from a checkout of its repository, %s: a git pull there renews it" %
                    os.path.dirname(os.path.dirname(skill)))
-    tag = how.removeprefix("release ")
-    if not number(tag) or os.path.basename(up(skill, 3)) != RELEASES:
-        raise Stop(NOTHING, "it is not known how ATRIO came onto this machine, so nothing is fetched. Install it from a "
-                            "clone, as at a first install (%s)" % BY_HAND)
     cfg = as_installed(up(skill, 4))
-    program = os.path.join(cfg, RELEASES, tag, "skills", "atrio", "atrio_fetch.py")
+    program = os.path.join(cfg, RELEASES, os.path.basename(up(skill, 2)), "skills", "atrio", "atrio_fetch.py")
     runs = os.path.realpath(os.path.join(cfg, "skills", "atrio"))  # another release, after a `get` back or broken off
     if up(runs, 3) == up(skill, 3):
         how, commit = ad.origin(runs)
-        tag = how.removeprefix("release ")
+    tag = how.removeprefix("release ")
+    # Held here, where both are final: from a marker that is damaged nothing is taken over.
+    if not number(tag) or not COMMIT.fullmatch(str(commit)) or os.path.basename(up(skill, 3)) != RELEASES:
+        raise Stop(NOTHING, "it is not known how ATRIO came onto this machine, so nothing is fetched. Install it from a "
+                            "clone, as at a first install (%s)" % BY_HAND)
     return cfg, tag, commit, program
 
 
@@ -249,7 +249,7 @@ def get(url, cfg, here, old, program, tag, commit):
           "Your projects keep their own rules and programs until you run /atrio in them. Only the gauge is new in all of "
           "them at once.\nA project set up before 2.10 reads its rules from this machine: see the release note." % (
               tag[1:], "; %s stays beside it" % here[1:] if tag != here else ""))
-    if old and tag != here:
+    if tag != here:
         print(to_type("To go back", program, "get", here, old))
 
 

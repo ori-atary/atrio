@@ -179,7 +179,8 @@ for a link the installer made while the clone or the config folder was reached u
   [Install](#install) once more. Where ATRIO runs from a checkout or as a plugin it changes nothing, and says what renews
   it there. It trusts what a first install trusts: whoever can push a release to this repository on GitHub.
   No release carries it yet. Its tests use a made-up repository. On Windows it was also tried with GitHub and a scratch
-  config folder: it fetched `v2.8` over `v2.7.2` and went back, each time by the line it had printed.
+  config folder, where the program had been put into `v2.7.2` by hand: it fetched `v2.8` over it and went back, each time
+  by the line it had printed.
 - **Go back:** `<python> install.py --release <older tag>` in the clone, or the line that `get` printed at its end. A
   release up to `v2.8` has no `atrio_fetch.py`. Forward again from there goes by the line that `get` printed then, which
   starts the program in the newer release's own folder, or by the clone.

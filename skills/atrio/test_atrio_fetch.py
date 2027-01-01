@@ -213,6 +213,19 @@ def test_a_repository_without_a_release_is_said(world, capsys):
     assert code == af.STOPPED and "no numbered release" in out and len(out.splitlines()) == 1
 
 
+@pytest.mark.parametrize("marker", [None, "no json", "{}", '{"tag": "v2.8"}', '{"tag": "v2.8", "commit": "abc"}'])
+def test_a_damaged_marker_of_the_release_that_runs_is_refused(world, capsys, marker):
+    """Also where the program lies in another release, whose own marker is whole: each printed line starts it there."""
+    world.install("v2.10")
+    world.install("v2.8")
+    path = world.cfg / "atrio-releases" / "v2.8" / af.ad.RELEASE_MARKER
+    path.unlink() if marker is None else path.write_text(marker, encoding="utf-8")
+    for skill in (world.skill, world.cfg / "atrio-releases" / "v2.10" / "skills" / "atrio"):
+        for args in (["look"], ["get", "v2.10", world.new]):
+            code, out = stopped(world, capsys, *args, skill=skill)
+            assert code == af.NOTHING and "not known how" in out and len(out.splitlines()) == 1
+
+
 def test_the_newest_and_a_newer_one_than_the_newest_are_said(world, capsys):
     assert world.run(capsys, "get", "v2.10", world.new)[0] == 0
     code, out = world.run(capsys, "look")
