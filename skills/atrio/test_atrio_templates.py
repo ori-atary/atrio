@@ -539,3 +539,95 @@ def test_a_new_project_gets_this_repositorys_lines_as_its_starting_point_and_the
     assert "During a boot, gates 1 and 4 hold with `boot_gate` alone (gate 6)." in skill
     assert "**Each entry** has `\"shell\": \"bash\"` and `\"timeout\": 15`. **Each but `PreCompact`** has this" in skill
     assert "and each role has `state_file` and `boot_gate`;" in skill
+
+# -- every setup asks what the organisation demands (ticket T-59)
+
+DEMANDS = "What the organisation demands"
+
+
+def skill_page():
+    return (HERE / "SKILL.md").read_text(encoding="utf-8").replace("\r\n", "\n")
+
+
+def between(text, start, end):
+    assert start in text, start
+    rest = text.split(start, 1)[1]
+    assert end in rest, end
+    return rest.split(end, 1)[0]
+
+
+def intake_questions_by_name():
+    """The questions that every case is asked: name -> text, in the page's order."""
+    block = between(template("intake.md"), "\n## The questions\n", "\n## ")
+    parts = re.split(r"^### \d+\. (.+)$", block, flags=re.M)[1:]
+    return {name: flat(text) for name, text in zip(parts[::2], parts[1::2])}
+
+
+def demands():
+    questions = intake_questions_by_name()
+    assert DEMANDS in questions, "the intake has no question %r" % DEMANDS
+    return questions[DEMANDS]
+
+
+def skill_order():
+    found = between(skill_page(), "- **Order:**", "- **Rhythm:**")
+    return [part.strip().rstrip(".") for part in flat(found).split(";")]
+
+
+def test_every_case_is_asked_what_the_organisation_demands_right_behind_what_is_off_limits():
+    names = list(intake_questions_by_name())
+    assert DEMANDS in names and names.index(DEMANDS) == names.index("What is off-limits") + 1
+    assert skill_order() == names
+
+
+def test_the_question_asks_what_is_forbidden_reused_approved_and_where_it_is_written():
+    text = demands()
+    assert "- Ask: What does the organisation around this project demand?" in text
+    for words in ("What is forbidden", "what must be reused", "who must approve", "where is it written down"):
+        assert words in text, words
+
+
+def test_a_team_is_asked_who_commits_and_nothing_of_the_organisation_a_second_time():
+    part = between(template("intake.md"), "\n## Added by the case\n", "### The empty folder")
+    assert re.findall(r"^- Ask: (.+)$", part, re.M) == ["Who else commits here?"]
+    assert "organisation" not in part
+
+
+def test_the_three_answers_to_pick_and_not_knowing_is_never_no_restrictions():
+    text = demands()
+    assert '"No organisation restrictions", and the matter is closed' in text
+    assert "each with the place where it is written" in text
+    assert '"I don\'t know", which is written as Unknown, never as no restrictions' in text
+    assert 'with nothing found, "I don\'t know"' in text
+
+
+def test_the_answer_fills_the_hard_rules_of_the_profile_which_the_reader_and_the_worker_are_sent_to():
+    assert "- Fills: the profile, Hard rules." in demands()
+    assert re.search(r"^\*\*Hard rules:\*\* ", template("profile.md"), re.M)
+    for page in ("roles/reviewer.md", "roles/worker.md"):
+        text = template(page)
+        assert "PROFILE.md" in text and '"Hard rules"' in text, page
+    step = flat(between(skill_page(), "6. **Fill in**", "7. **The gauge"))
+    assert 'under "Hard rules" also what the CEO answered on the organisation\'s demands' in step
+
+
+def test_the_question_is_always_asked_on_both_pages():
+    rules = flat(between(template("intake.md"), "\n## The rules of asking\n", "\n## "))
+    assert "One question is always asked, stated or not: what the organisation demands" in rules
+    asked = flat(between(skill_page(), "- **What is asked:**", "- **Budgets,**"))
+    assert "One question is always asked, also where `stated`: %s." % DEMANDS in asked
+
+
+def test_five_questions_are_about_the_project_on_both_pages():
+    assert "The first five are about the project. The last four" in flat(template("intake.md"))
+    assert "for the five about the project" in flat(skill_page())
+    assert list(intake_questions_by_name()).index("Testable") == 5
+
+
+def test_a_public_project_gets_the_place_of_a_rule_and_never_its_text():
+    assert "In a public project write only the place where a rule stands, never its text" in demands()
+    page = flat(between(skill_page(), "## 3. The one page", "```text"))
+    assert "where the project is public, that no internal rule goes into its files, only the place where it stands" \
+        in page
+    record = flat(between(skill_page(), "**The record:**", "**Then**"))  # committed, and holds each answer
+    assert "In a public project it holds of an organisation's rule only the place where it stands" in record
