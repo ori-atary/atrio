@@ -36,7 +36,7 @@ line: "Use no connector (MCP) tool and send no message. Your final answer is you
   ends when the window closes. Sub-agents read and draft; this window writes every file.
 
 ## 1. Before anything is written
-In this order. Up to step 5 nothing is written, but for a piece that is put back (step 1).
+In this order. Up to step 5 nothing is written, but for what is put right or put back (step 1).
 
 **1. Where does the project stand? What did the CEO come for?** First run `"<PY>" -I "<skill>/atrio_adopt.py" drift
 --project <the project>`, then the same command with `own` in the place of `drift`. Both only read. `own` gives names,
@@ -57,8 +57,8 @@ Never "up to date": nothing here looks at the internet. Then wait. Three additio
   `.claude/atrio/roles.json`, the project has roles already, and this command does not move them. Say that instead:
   it has a team of its own, who is in it, and that bringing such a team over is not built yet. Nothing is offered.
   Nothing is written.
-- **A team of its own,** and `own` lists something under "what stands in the way of a move": one sentence, how many
-  things must be put right first. What they are comes after the CEO's yes.
+- **A team of its own, or ways of working,** and `own` lists something under "what stands in the way of a move": one
+  sentence, how many things must be put right first. What they are comes after the CEO's yes.
 
 **Then go on.** What the CEO typed behind the command, or asks for now, goes first. A change that they name to a rule's
 own file, or a page to follow: section 8 alone, in any project that has roles, with `roles.json` or without, and
@@ -70,33 +70,44 @@ nothing else of this page. A further Team Lead: section 7. Else go by the answer
 - **ways of working only, or nothing:** sections 2 to 5. Show what `own` lists under "what stands in the way of a
   move". What stands under its point 2 would stop every merge: put its mend on the page of section 3, so that it is
   made on the CEO's yes and committed with the setup.
-- **an old ATRIO, alone or beside roles of its own:** nothing is offered and nothing written. End there.
-- **newer here:** say how the machine is renewed: `git pull --tags` in the ATRIO clone and its installer again, or the
-  plugin's own update where it is a plugin; then `/atrio` in a new window.
+- **an old ATRIO:** on the yes, first say that going back changes ATRIO for every project on this machine, and that
+  a project on 2.10 would then call an old context gauge, which answers nothing. Ask whether there is one; if so, name
+  the conflict and leave the choice to the CEO. The way back is in `<skill>/RELEASE.md`, "How to go back". Change
+  nothing in the project. End there.
+- **an old ATRIO beside roles of its own:** nothing is offered and nothing written. End there.
+- **newer here,** or the ATRIO on this machine **does not say which release it is:** say how the machine is renewed:
+  `git pull --tags` in the ATRIO clone and its installer again, or the plugin's own update where it is a plugin; then
+  `/atrio` in a new window. Nothing in the project changes.
+- **I can't say yet how this project stands:** on the yes, name the place, from the line `this project: ...` after the
+  blank line. The CEO says how it is put right; show each line before you write it. Then `drift` again, and go on from
+  there as from the start.
 - **a piece missing or damaged:** below.
 - **ATRIO's own repository:** section 8, for the rule that the CEO names.
 
-**A setup that broke off** (`"words": "2.10"` in `.claude/roleopt.json` is one mark of this command's setup) may be
-told that a piece is missing, or, before `roles`, that there is no ATRIO. Did it break off before arming, run section 4
-again: a step that has run says `unchanged` or `kept`. Did it break off after arming (the guard's hook is in
-`.claude/settings.json`, and the setup is not committed or not pushed), run
-`"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`: on exit 0 go on at section 4, step 9, where the list of section 3
-stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
+**A setup that broke off** (its marks: `.claude/atrio/roles.json`, or `"words": "2.10"` in `.claude/roleopt.json`)
+has files that are not committed or not pushed. It may be told that pieces are missing; before its values are written,
+that there is no ATRIO; after the board and before arming, that it is set up here and as new. So look for the guard's
+hook in `.claude/settings.json`. Not there: run section 4 again; a step that has run says `unchanged` or `kept`. There:
+run `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`; on exit 0 go on at section 4, step 9, where the list of
+section 3 stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
 
 **Putting a piece back.** The list of section 3 says where each lies. A damaged file that is still there is put aside
 first, on the CEO's yes.
-- **Git first:** find the last commit that held the piece whole (`git log -- <path>`). Did a commit take it out or
-  change it, `git log` names that commit first: restore from its parent, `<commit>^`, and where that was on purpose,
-  show the CEO. Before the yes, show which files come back, from which commit, and the push with every commit that goes
-  along. Then `git restore --source=<commit> -- <path>`. While git holds the old board, never write one from the
-  templates: it would be empty.
+- **Git first:** restore from the newest commit that holds the piece whole (`git log -- <path>`). Only where a commit
+  itself took it out or damaged it, that is its parent, `<commit>^`; where that was on purpose, show the CEO. Before
+  the yes, show which files come back, from which commit, and the push with every commit that goes along. Then
+  `git restore --source=<commit> -- <path>`. While git holds the old board, never write one from the templates: it
+  would be empty.
 - **Git never held it, and the guard is not armed:** `copy`, `roles` and `board` of `atrio_adopt.py`, in that order,
-  write what is gone and keep what is there; what is damaged they do not replace. The answers of the setup
-  (`.claude/atrio/roles.json`) no program writes anew: section 4, step 2, with the CEO.
+  write what is gone and keep what is there; what is damaged they do not replace. The page on how this project is built
+  and tested comes back unfilled: section 4, step 6. The answers of the setup (`.claude/atrio/roles.json`) no program
+  writes anew: section 4, step 2, with the CEO.
 - **Git never held it, and the guard is armed:** only `copy`, for the programs and the rules. `roles` stops there, so
   say of the rest that putting it back is not built.
 - **Git does not hold it, and the project's recorded release is older than the machine's:** this is the update of
   section 6 instead.
+- **The lines that start its guard,** where git never held them: no command writes only the missing ones, and `arm`
+  stops where some are there. Say that putting them back is not built.
 - **Afterwards** `drift` names no piece any more, and where the guard is armed `atrio_check.py` exits 0. Commit and
   push as section 4, step 9.
 
