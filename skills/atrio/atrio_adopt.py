@@ -517,27 +517,35 @@ _NAMES_STANDARD = re.compile(r"atrio/STANDARD\.md|\bSTANDARD(?:\.md)?`?[ \t]*\u0
 OWN_REPOSITORY = "skills/atrio/STANDARD.md"  # only ATRIO's own repository holds the standard there
 # What the CEO is told first, before anything else: one text for each branch, without a word from inside the program.
 FIRST = {
-    "same": "ATRIO is set up here, and it is as new as the one on this machine: release {here}. What would you like to "
-            "change?",
-    "older": "ATRIO is set up here, but it is older than the one on this machine: {here} here, {machine} on this "
-             "machine. Shall I show you what is new and bring it up to date?",
-    "other files": "ATRIO is set up here, but it is older than the one on this machine, with the same number, {here}: "
-                   "some of its files have changed since. Shall I show you what is new and bring it up to date?",
-    "newer": "ATRIO is set up here, and it is newer than the one on this machine: {here} here, {machine} on this "
-             "machine. Another machine brought it. Renew this machine first; nothing has to change in the project.",
+    "same": "ATRIO is set up here, and it is as new as the one on this machine: release {here}. There is nothing to "
+            "update. What would you like to change?",
+    "older": "ATRIO is set up here, but it is older than the one on this machine: release {here} here, the newer "
+             "release {machine} on this machine. Shall I bring it up to date? I show you every file first; nothing "
+             "changes before you say yes to it.",
+    "other files": "ATRIO is set up here with the same number as on this machine, release {here}, but some of ATRIO's "
+                   "own files are not the same. Shall I show you what an update from this machine would change? "
+                   "Nothing changes before you say yes to it.",
+    "newer": "ATRIO is set up here, and it is newer than the one on this machine: release {here} here, the older "
+             "release {machine} on this machine. It came from another computer. Nothing has to change in the project; "
+             "the ATRIO on this machine has to be renewed first. Shall I tell you how?",
     "in part": "ATRIO is set up here, but a piece of it is missing or damaged: {what}. Shall I look at how it can be "
-               "put back?",
-    "on old ATRIO words": "An old ATRIO is set up here. It goes on working. The step from it to the new one is not "
-                          "built yet, so there is nothing that I can offer.",
-    "with roles of its own": "This project has a team of its own: {what}. ATRIO can be brought in on your word, and "
-                             "there is a way back. Your work and your old board stay, and for each old page and "
-                             "setting I show you what becomes of it. Shall I show you what would change?",
-    "a mix": "Some of an old ATRIO is here, beside what is the project's own: {what}. The step from that to the new "
-             "one is not built yet, so there is nothing that I can offer.",
-    "ways": "There is no ATRIO here and no team that I know by its name, but there are ways of working: {what}. ATRIO "
-            "can be set up. All of these stay as they are. Shall I?",
-    "nothing": "There is no ATRIO here, and I found no team and no way of working. ATRIO can be set up. Shall I?",
-    "itself": "This is the repository that ATRIO itself is made in. This command neither sets it up nor changes it.",
+               "put back? Nothing changes before you say yes to it.",
+    "on old ATRIO words": "An old ATRIO, from before release 2.10, is set up here, and it goes on working. The step "
+                          "from it to today's ATRIO is not built yet, so there is nothing that I can offer, and "
+                          "nothing that you have to do.",
+    "with roles of its own": "This project has a team of its own: {what}. ATRIO can take its place, if you want that. "
+                             "Your work and your old board stay as they are. The pages of these roles would be "
+                             "replaced, you decide on each other page and setting, and there is a way back. Shall I "
+                             "show you what would change? Nothing changes before you say yes to it.",
+    "a mix": "Something of an old ATRIO is here, and something of the project's own: {what}. The step from that to "
+             "today's ATRIO is not built yet, so there is nothing that I can offer.",
+    "ways": "There is no ATRIO here, and I found no team by the usual names, but there are ways of working: {what}. "
+            "All of these stay as they are. Shall I set ATRIO up beside them? I ask a few questions and show you "
+            "every file first; nothing is written before you say yes to it.",
+    "nothing": "There is no ATRIO here, and I found no team and no way of working. Shall I set ATRIO up? I ask a few "
+               "questions and show you every file first; nothing is written before you say yes to it.",
+    "itself": "This is the repository that ATRIO itself is made in, so there is nothing to set up or to update. Which "
+              "of its own rules would you like to change?",
 }
 PIECES = {"programs": "its programs", "rules": "its rules", "values": "the answers from its setup",
           "roles": "the pages of its roles", "hand-over": "the setting that hands a full window over",
@@ -737,6 +745,10 @@ def _called(rels):
                   for rel in rels)
 
 
+def _joined(names):
+    return " and ".join(filter(None, [", ".join(names[:-1]), names[-1]]))
+
+
 def _named_ways(ways):
     lines = []
     for what, rels in ways.items():
@@ -771,16 +783,16 @@ def first_answer(project, skill=HERE):
     else:
         branch = kind
         if kind == "with roles of its own":
-            what = ", ".join(_called(pages))
+            what = _joined(_called(pages))
         elif kind == "a mix":
             old = [rel for rel, text in pages.items() if text and _NAMES_STANDARD.search(text)]
             rest = [rel for rel in pages if rel not in old]
             if None in pages.values() or not pages:
                 what = "a page or a setting cannot be read" if pages else "it has settings of ATRIO, and no team"
             elif old and rest:
-                what = "%s %s by ATRIO's rules, %s %s not" % (
-                    ", ".join(_called(old)), "works" if len(old) == 1 else "work", ", ".join(_called(rest)),
-                    "does" if len(rest) == 1 else "do")
+                what = "%s %s by ATRIO's rules; %s %s by other rules" % (
+                    _joined(_called(old)), "works" if len(old) == 1 else "work", _joined(_called(rest)),
+                    "works" if len(rest) == 1 else "work")
             else:
                 what = "a setting cannot be read"
     return FIRST[branch].format(here=here, machine=machine, what=what)

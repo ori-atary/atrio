@@ -19,7 +19,8 @@ ATRIO here, and is it as new as the one on this machine? Then it offers the one 
 | Is ATRIO here? | What is so | What is offered |
 |---|---|---|
 | yes | as new as this machine's | no update; what would you like to change? |
-| yes | older than this machine's, by its number or by its files | what is new, and the update on your yes |
+| yes | older than this machine's | it says what is new; the update, on your yes |
+| yes | the same number as this machine's, and some of ATRIO's files differ | to show what an update from this machine would change |
 | yes | newer than this machine's: another machine brought it | to renew this machine first |
 | yes | an old ATRIO, from before 2.10 | nothing yet: that step is not built, and it goes on working |
 | in part | this command set it up, and a piece is missing or damaged | to look at how that piece can be put back |

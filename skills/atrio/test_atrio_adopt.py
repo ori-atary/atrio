@@ -1378,12 +1378,12 @@ def test_a_mark_missing_or_damaged_makes_a_mix_and_is_named(demo, harm, named):
 
 @pytest.mark.parametrize("pages, kind, told", [
     ({"p-cto": OLD_PAGE, "p-architect": OLD_PAGE, "p-tl": OLD_PAGE},
-     "on old ATRIO words (3 role pages; each names ATRIO's standard)", "An old ATRIO is set up here. It goes on working"),
+     "on old ATRIO words (3 role pages; each names ATRIO's standard)", "An old ATRIO, from before release 2.10, is set up here, and it goes on working."),
     ({"p-cto": OWN_PAGE, "p-architect": OWN_PAGE, "p-team-lead": OWN_PAGE},
-     "with roles of its own (3 role pages; none names ATRIO's standard)", "This project has a team of its own: p-architect, p-cto, p-team-lead."),
+     "with roles of its own (3 role pages; none names ATRIO's standard)", "This project has a team of its own: p-architect, p-cto and p-team-lead."),
     ({"orchestrator": OWN_PAGE, "p-architect": OLD_PAGE, "p-tl": OWN_PAGE},
-     "a mix (3 role pages; 1 of them names ATRIO's standard)", "Some of an old ATRIO is here, beside what is the project's own: p-architect works by ATRIO's rules, orchestrator, p-tl do not."),
-    ({"reviewer": OWN_PAGE}, "without a trio (no role page and no .claude/atrio.json)", "There is no ATRIO here and no team that I know by its name, but there are ways of working: 1 skill (reviewer)."),
+     "a mix (3 role pages; 1 of them names ATRIO's standard)", "Something of an old ATRIO is here, and something of the project's own: p-architect works by ATRIO's rules; orchestrator and p-tl work by other rules."),
+    ({"reviewer": OWN_PAGE}, "without a trio (no role page and no .claude/atrio.json)", "There is no ATRIO here, and I found no team by the usual names, but there are ways of working: 1 skill (reviewer)."),
 ])
 def test_the_role_pages_that_name_the_standard_decide_the_kind(bare, pages, kind, told):
     skill_pages(bare, pages)
@@ -1403,19 +1403,19 @@ def test_no_first_answer_holds_an_inner_word():
 
 
 @pytest.mark.parametrize("version, said", [
-    ("99.1", "older than the one on this machine: %s here, 99.1 on this machine. Shall I show you what is new"),
-    ("0.9", "newer than the one on this machine: %s here, 0.9 on this machine. Another machine brought it")])
+    ("99.1", "older than the one on this machine: release %s here, the newer release 99.1 on this machine. Shall I bring it up to date?"),
+    ("0.9", "newer than the one on this machine: release %s here, the older release 0.9 on this machine. It came from another")])
 def test_the_first_answer_says_which_of_the_two_is_newer(demo, tmp_path, version, said):
     roles(demo)
     told = first_lines(demo, machine_with(tmp_path, version))[2]
     assert said % ad.installed_version() in told, told
 
 
-def test_the_same_number_with_other_files_is_said_to_be_older(demo, tmp_path):
+def test_the_same_number_with_other_files_is_not_said_to_be_as_new(demo, tmp_path):
     roles(demo)
     ad.board(str(demo), out=quiet)
     told = first_lines(demo, machine_with(tmp_path, change="tools/atrio_log.py"))[2]
-    assert "older than the one on this machine" in told and "with the same number" in told
+    assert "with the same number" in told and "some of ATRIO's own files are not the same" in told and "as new as" not in told
 
 
 @pytest.mark.parametrize("gone, named", [
@@ -1488,8 +1488,7 @@ def test_a_config_with_no_role_page_is_a_mix(bare):
 
 def test_a_set_up_that_broke_off_before_the_roles_is_of_the_kind_that_is_set_up(demo):
     assert first_lines(demo)[0] == "this project: without a trio (no role page and no .claude/atrio.json)"
-    assert first_lines(demo)[2] == ("There is no ATRIO here, and I found no team and no way of working. "
-                                     "ATRIO can be set up. Shall I?")
+    assert first_lines(demo)[2] == ad.FIRST["nothing"]
 
 
 def test_atrios_own_repository_is_a_mix_and_is_told_why(bare):
@@ -2326,8 +2325,7 @@ def test_all_marks_and_no_role_page_is_a_mix_and_a_folder_for_the_standard_is_da
 
 def test_atrios_own_repository_is_not_told_to_put_anything_right(bare):
     put(bare, "skills/atrio/STANDARD.md", "rules\n")
-    assert first_lines(bare)[2] == ("This is the repository that ATRIO itself is made in. "
-                                     "This command neither sets it up nor changes it.")
+    assert first_lines(bare)[2] == ad.FIRST["itself"]
 
 
 def test_a_skill_with_no_standard_still_says_where_an_own_one_stands(ruled, tmp_path):
