@@ -3,14 +3,17 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 22:55: T-38's first reader passed the mends at 5e9dbeca, the second still checks them. T-38 is pushed since 22:51 and its public check runs, with a watcher beside it. One agent runs, and one background command. Seat generation 2.
+Last event covered: 2027-01-01, 23:00: **this computer restarts at about 23:30** (the CTO). T-38 stands at 6511985f, pushed; its second reader checks the last mend and should answer by 23:15. No merge of mine runs, and none begins before the restart. One agent runs, no background command. Seat generation 2.
 
 ## In work
-- **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **5e9dbecafd6da74a9539a5cc83c470300369712e**, pushed at 22:51, `premerge.py private` clean. Its public check: `<scratch>/checks.py <head>`.
-  1. **The readers** of 011d7fd0: first `a4cf91f4092adb6fb`, FAIL with five must-fixes (36a0a7cb); second `a5fe0c79ff055f981` (fable), FAIL with seven (c6de332f). Their orders: `<scratch>/order38_1.md`, `order38_2.md`.
-     - **All mends are in,** one round (5e9dbeca); 136 tests of the place passed at it. Nine mends were broken once in a copy, all red. The first passed them (PASS-WITH-MINORS, recorded); the second still checks. *Next:* record that answer, then the merge with `--on-github` when its turn comes (T-59 and T-65 go first), and `origin/main` in first if T-59's line in `docs/adopting.md` does not join by itself.
+- **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **6511985fb45c578be2fc9c630d2278e66847c7f1**, pushed at 22:58, `premerge.py private` clean. Its public check runs at GitHub: `<private>/T-38/checks.py <head>` prints one line for each job.
+  1. **The readers:** first `a4cf91f4092adb6fb`, second `a5fe0c79ff055f981` (fable). Their orders: `<private>/T-38/order38_1.md`, `order38_2.md`.
+     - At 011d7fd0 both FAIL (five and seven must-fixes), all mended in one round (5e9dbeca). There the first passed (PASS-WITH-MINORS) and is not asked again; the second said FAIL: all seven gone, and one new fault that a mend had made (finding 13, a damaged marker). All four answers are recorded.
+     - **That was the first failed round.** The rule behind it: a value was replaced after its check. Mended at 6511985f: the one check stands where release and commit are final; five forms of a damaged marker are tested, seen red; 118 tests of the place passed.
+     - *Now:* the second alone checks 6511985f since 23:00. Is there no answer by the restart, ask the same id again; is it refused, a fresh `atrio-reviewer` (fable) gets `order38_2.md` with the new head.
+     - *Then:* record it, and the merge with `--on-github` when its turn comes (T-59 and T-65 go first), with `origin/main` in first if T-59's line in `docs/adopting.md` does not join by itself. After it: `atrio_plain.py pair --team <that head>`, as in point 2. `take T-38` is refused while T-59 has `docs/adopting.md`, so the old `waits:` line stays until then; the CTO's word of 22:13 lets the work go on.
      - *Both found:* the config folder behind a link, the go-back line, the secret in git's settings, the certificate check without a test, a space in the path. *The first alone:* the half-copied release folder, two more protections without a test. *The second alone:* `~` in the page's commands, three refusals without a way out, the plugin's sentence as a must-fix, the words on plugin updates, which release the machine runs.
-     - *Left for the result:* the page says that GitHub's `v2.8` was fetched over `v2.7.2` by the printed line, and not that the program had been put into that older release by hand (the first reader's eighth point). Also: the program's temporary folder and its removal are a third copy of what `tools/merge.py` has.
+     - *Left for the result:* the program's temporary folder and its removal are a third copy of what `tools/merge.py` has.
      - The first one's sixth point, one sentence in `plugins/claude-code/README.md`, goes along (in `area` since 22:40). The seventh is the Architect's: the program in the module map of `docs/architecture.md`.
      - *A departure from the design,* agreed by the Architect with a dated line there: where git's settings turn our address into another, the program no longer shows the other one.
      - `take T-38` is refused while T-59 has `docs/adopting.md` in work, so the ticket keeps its old `waits:` line until then; the CTO's word of 22:13 lets the work go on. Only "Upgrade, go back, remove" and the list of files are written there; who merges second takes the other's state in first.
@@ -28,7 +31,7 @@ Last event covered: 2027-01-01, 22:55: T-38's first reader passed the mends at 5
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- T-38's second reader on the mends, and its public check.
+- T-38's second reader on the last mend, and its public check; the restart.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
@@ -36,8 +39,9 @@ Last event covered: 2027-01-01, 22:55: T-38's first reader passed the mends at 5
 - T-62, T-57, T-58, T-60, T-68 are in and built. What T-62 left out is T-76, after T-71. T-58's plain session keeps its folder until T-55 has its numbers; what is kept lies in `<private>/team-engine/plain/T-58/`.
 
 ## Known and written nowhere
+- `<scratch>` may be empty after the restart; what is needed of it lies in `<private>/T-38/`.
 - What holds for every Team Lead's seat on this machine stands in `board/state/tl.md`, "Known and written nowhere" and "Lessons".
-- The public check of a head is read with `<scratch>/checks.py <full head>`: one line for each job. From the merge tool's start to `main` with `--on-github` it was 23 to 37 minutes.
+- The public check of a head is read with `<private>/T-38/checks.py <full head>`: one line for each job. From the merge tool's start to `main` with `--on-github` it was 23 to 37 minutes.
 - The plain session and the blind comparison: `<private>/team-engine/plain/T-42/start.md` with `T-58/start.md`. For T-58 5 minutes of building and 20 of comparing.
 - `atrio_plain.py check` says "ended" at the first `result` line, also while a command of the session still runs in the background. It has ended when its process has.
 - Docker is installed here, and its engine was not running on 1 January.
