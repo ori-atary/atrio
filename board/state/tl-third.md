@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, about 13:40, the worker builds T-70; T-60 waits for the CEO's window. Seat generation 1.
+Last event covered: 2027-01-01, the CEO's window has pushed (6d0e6e81, d212cdf6, both equal to their patches); **T-60's merge runs** in this window, `--on-github`. The worker builds T-70, which stands on `wait` in its ticket until T-60 is built. Seat generation 1.
 
 ## In work
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my task now; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`. `.github/workflows/check.yml` is the CEO's file: only a worker changes it, on the branch; the CTO gets the go for the finished head.
@@ -23,8 +23,8 @@ Last event covered: 2027-01-01, about 13:40, the worker builds T-70; T-60 waits 
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
-- The CTO: the word that the CEO's window has pushed.
-- The second Team Lead ("Atrio TL 2nd"): the end of T-58's merge; no push outside `board/` before. Tell both other Team Leads when T-60 is in.
+- The merge of T-60. Broken off? Ask the merge tool, never assume. Then one line to the CTO and to both other Team Leads, who push nothing outside `board/` until then.
+- The worker of T-70.
 
 ## Decided, and where
 - The order around the window, the patch in place of typing, what may be red: the ticket, "The CTO's answers".
