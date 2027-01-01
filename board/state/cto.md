@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 13:18. T-68 has its design; T-69 is dropped, T-70 in its place (the check at GitHub waits for computers), its design is asked for. All is ready for the CEO's window, not opened yet; T-58 merges.
+Last event covered: 2027-01-01, 13:23. T-70 is full and has its design. Asked of the CEO: may the third Team Lead build it after T-60, or while it waits? All is ready for the CEO's window, not opened yet; T-58 merges, T-62 is built.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -28,7 +28,7 @@ Last event covered: 2027-01-01, 13:18. T-68 has its design; T-69 is dropped, T-7
 ## Waiting for
 - **The CEO:** whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private; never open the file). **Nothing is prepared in their two projects** (T-53, their words of 1 January): they go the way a stranger goes, first by typing `/atrio` in the project, and from GitHub on just before the release (T-56), on a day of their own, after T-66 and the words of T-51 and T-52 are in (T-53). The private sheet's third question falls away.
 - *My helpers have all answered:* private `night-brief-2027-01-01/`, `use-compared.md`, `move-tonight.md` (not tonight), `risky-count.md`. The evening page is mine to write from them. For its first part: 316 of our 345 commits on `main` since 30 December touch no code or test. **Seen by me:** the skills link of this PC still leads to release v2.6, so `/atrio` typed in another project is the old one; it must be moved on before T-53 (`docs/releases.md`, "This machine"), it reaches every project here, and nobody has planned it: a task with the CEO's yes.
-- **The Architect:** the design of T-70; the next look at the whole after ten more merges (last one at e824477c).
+- **The Architect:** the next look at the whole after ten more merges (last one at e824477c).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
 
 ## Decided, and where
