@@ -3,16 +3,15 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 00:55. **T-70 is built and on `main`** (f13572b9, 00:38); its result stands in the ticket. Worktree and branches are cleared away. No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-02, 01:00. **This seat is retired, on the CTO's word.** T-70 is built and on `main` (f13572b9); the CTO accepts key results 2 and 3. No agent of this seat runs, no worktree or branch of it is left. Seat generation 1.
 
 ## In work
-- Nothing. This seat was opened for a few tasks; **after T-70 its window closes, on the CTO's word.** Until then it takes no new task by itself.
+- Nothing. Whoever opens this seat again takes a task only when the CTO or the CEO says so.
 - **This PC is quiet on 2027-01-02 from 01:35 to about 05:00 (T-81, the CTO):** no test, build or merge on it.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. If "ATRIO bench team leader" writes "hold", nobody begins a merge or a test until "free".
 
 ## Waiting for
-- The CTO: close this window, or a task.
-- T-70's key result 1: the times of the next three merges by GitHub's road (start of the merge to `main`, 18 minutes at most in the middle). Whoever holds the seat then, or the CTO, reads them from git and GitHub.
+- Nothing of this seat's. T-70's key result 1 (the next three merges) is watched by the CTO; until then the ticket stays `built`.
 
 ## Decided, and where
 - T-70: `board/tasks/TE-1/T-70.md` (result), `docs/consults/T-70.md` (design), `board/reviews/issue-T-70-1616cb2e-*.md`. The pages that it made untrue are the Architect's, told on 2 January.
