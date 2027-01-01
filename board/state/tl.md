@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 00:58 by the clock. Seat generation 6. Two agents of mine run, both readers of T-59; no new one is started before the hand-over.
+Last event covered: 2027-01-02, 01:01 by the clock. Seat generation 6. One agent of mine runs, T-59's second reader; no new one is started before the hand-over.
 
 ## In work
 - **T-65 is done** (`main` b0c51075, green on all three systems).
-- **T-59 is in work, risky since 00:55** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 2e3cd767c7e68dc243d95b07a374518408bf0a72, pushed. In a public project a later answer of the CEO could go into public files: found twice by the first reader (4b7d82d8, 9e8b1288, both recorded), now mended by another way. **Now, since 00:58:** the first reader a56cd1817a12a5fc4 checks that mend (round 1); the second, a80103061efece9f6 (the other model, round 2), reads the whole; GitHub's full run 53212807113; the Architect looks at the new lines. No test on this PC between 01:30 and 05:00. **Next, in this order:**
-  1. Record each verdict (`tools/record_review.py <id>`) before a word to the reader, commit, push. A fault of the same kind once more: mend NOTHING, it goes to the CTO. Anything else: one round of mends, then each checks until it has passed once.
+- **T-59 is in work, risky since 00:55** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head a0c87d4704ac83104d20496da0ab29bbba863c49, pushed. In a public project a later answer of the CEO could go into public files: found twice, now mended by another way, and the first reader a56cd1817a12a5fc4 **passed 2e3cd767**. a0c87d47 is one sentence more, the CTO's correction after the Architect's remark (no list of places). **Now, since 00:58:** the second reader a80103061efece9f6 (the other model, round 2) reads the whole at 2e3cd767. If they name the list of places, that is known and mended. No test on this PC between 01:30 and 05:00. **Next, in this order:**
+  1. Record the second's verdict (`tools/record_review.py <id>`), commit, push. Any other fault of the same kind: mend NOTHING, it goes to the CTO. Else mend all in one round; then both check what came after 2e3cd767, a0c87d47 too (the CTO), and GitHub runs the last head in full.
   2. The passed head to the CTO. After 05:00 the live try at the last head: `<scratch>/t59-live2/RUN.md` holds the calls, prompts and what to look for (five cases).
   3. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO). Of T-59 and T-38, the one that is ready first goes in first.
   4. Into the result: the accepted limit (a spoken answer written into a public file by hand), what each reader alone found, two heads read before the refinement, and that SKILL.md's section 4, step 6 is in T-63.
