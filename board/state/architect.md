@@ -3,7 +3,7 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** What stood here before: this file at `2cbbc0cb`. "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**0. T-67 goes first, T-50 waits for it:** the merge tool runs the suite in parts here (`docs/consults/T-67.md`, agreed; T-50's merge, which no longer fits into 90 minutes, is its first real one). The designs of T-66 and T-67, two lines of the trust page and the row on `--safe-mode` are on `main` (`bf5fd987`). **T-42 is built** (`af61500b`, local); its plain session ran and is kept. I answered three questions from the build (`docs/consults/T-42.md`, the lines of 2027-01-01); the Team Lead makes two small changes, then the readers start.
+**0. T-67 goes first, T-50 waits for it:** the merge tool runs the suite in parts here (`docs/consults/T-67.md`, agreed; T-50's merge, which no longer fits into 90 minutes, is its first real one). The designs of T-66 and T-67, two lines of the trust page and the row on `--safe-mode` are on `main` (`bf5fd987`). **T-42 is built** (`af61500b`, local); its plain session ran and is kept. My answers from the build: `docs/consults/T-42.md`, 2027-01-01; both readers failed it once, mends under way; to them I added that settings which git ignored may not reach the commit unseen. **After its merge, `docs/architecture.md`, section 3:** rows for `atrio_bring.py`'s commands and `move.json`.
 
 **1. The page of new words,** `docs/consults/T-51-T-52-words.md`, is on `main` with CEO-76, the CEO's addition (no third try at the same kind of fault) and the CTO's exception, each with its label (`741fc530`). The words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; its introduction is written by hand, the script writes from "### The standard, its opening" on. All of it goes in on T-60's branch, in the CEO's one window.
 
@@ -58,9 +58,9 @@ All in `board/decisions/` where no other place is named.
 - **Before a push of docs, ask whether a merge runs.** Mine once came into T-49's, and the Team Lead had to start it again. An empty `.git/atrio-merge.lock` means that none runs; one that was ended leaves its text there, so ask then.
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. A line in a brief holds no helper either; its tools do. No new folder right under a drive's root: its removal is refused.
 - **Name a file as faulty only after running it** (T-49).
-- A script that edits text here looks at the line endings first: the checkout has CRLF, git gives LF.
+- A script that edits text here looks at the line endings first.
 - A form for a file is tried on the program that reads it, a rule on what a program refuses on real records, before either is proposed (T-45).
-- What makes a ticket full is worth one try on a made-up project: it finds what no reading does (T-42).
+- One try in a made-up project finds what no reading does (T-42, three times).
 - A check that finds nothing is tried on a known-bad input first. After a change of words, all tests of the pages run once.
 - **The first sentence a CEO reads has no inner word in it.** T-41 did all it promised, and the CEO could not say what it was (T-66).
 - **Read this file with the Read tool before writing it anew,** and run `handed-off` only after the write has gone through.
