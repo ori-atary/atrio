@@ -5,7 +5,13 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs. Nothing of mine is uncommitted.
 
-**0. No push of docs until T-60 is merged** (the CTO): it runs since about 14:00, and a push of docs makes a merge begin anew. This file alone may go.
+**FIRST, the CTO's order of 2027-01-01, in the afternoon: TE-4, the task window in VS Code** (`board/tasks/TE-4/`, `board/decisions/2027-01-01-directive-the-task-window.md`, the CEO's "ship it"). Cut: T-73 the tree (now), T-72 ATRIO's command that hands out all about a task as data (after T-68, the second seat), T-74 the window (after T-72 and the CEO's yes to pictures). Wanted of me:
+- *Does the cut fit?* A few lines to the CTO.
+- *The design of T-72,* `docs/consults/T-72.md`, **the form of the data first:** both sides build on it. The hard part: the step a task is in, with its times, and what it waits for, written by programs at the moment it happens and never invented. And which `area` it needs. Path to the CTO and to "Atrio TL 2nd".
+- Before it: read my own page anew (`6d0e6e81`).
+Not begun.
+
+**0. No push of docs until the CTO says that T-60 is in.** This file alone may go.
 
 **1. Then, in one commit of docs:** in `docs/INDEX.md` the rows of T-58 and T-60 still say "nothing built" (T-58: `10a908a0`), and the row of `T-51-T-52-words` calls the words of T-60 a draft: they are in force since `6d0e6e81`.
 
