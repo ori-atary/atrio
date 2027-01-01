@@ -10,14 +10,14 @@ Last event covered: 2027-01-01, T-42 is on `main` (501e6701); T-60's branch is p
   1. **Passed:** the first reader `ad74424ff05b747e3` and the second `a80de1048e279d718`, both PASS-WITH-MINORS on this head, recorded on `main`. **Nothing is changed any more.** Their six small points stand in the result, for the CTO's list.
   2. **Done:** the patch fits unchanged on `main` with T-42 in it, 210 tests of the pages are green in that clone.
   3. **Runs:** the public check of the head, run 53116153984 on GitHub. Only the six tests named in the result may be red, on each system; its page names each red test.
-  4. One line to the CTO: the window can open. The CTO holds the other merges meanwhile. The window applies `window.patch` in the main checkout and commits six files without `[skip ci]`.
-  5. **At once after that commit:** read the ticket once more (a stop?), hold the window's commit against the patch, one line to the other two Team Leads, then `tools/merge.py issue/T-60 0a10e483aaa1052331de998a511a9474ae0481c8 --brief T-60 --on-github`. If the merge fails, the CEO's window takes its commit back with one `git revert`; it stays open until T-60 is in.
+  4. Then one line to the CTO: only the six are red. **The CTO's way (1 January):** the CEO answers in the window already now; the window writes only on the CTO's "go", which comes after my line and after the end of T-50's merge, which runs in this gap. It makes two commits: the six files of `window.patch`, and, on the CEO's yes, `.claude/atrio.json` alone (`<private>/team-engine/window-t60/risky.patch`; `skills/atrio/tools/atrio_tasks.py` leaves the list `risky`, both readings count all the same).
+  5. **When the CTO says that the window has pushed, merge at once:** read the ticket once more (a stop?), hold both commits against the two patches, one line to the other two Team Leads, then `tools/merge.py issue/T-60 0a10e483aaa1052331de998a511a9474ae0481c8 --brief T-60 --on-github`. If the merge fails, the CEO's window takes its words commit back with one `git revert`; it stays open until T-60 is in.
   6. Then: the result finished in the ticket, `built T-60 --went <c>x<e>`, one line to the CTO, this file, the worktree and the branch cleared away, the clones in the scratch folder too. **I take no further task.**
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
 - GitHub: the end of that check.
-- The CTO: the window, after my line. T-50's merge (the second Team Lead, "Atrio TL 2nd") comes after T-60; asked of both.
+- The CTO: the word that the window has pushed. T-50's merge (the second Team Lead) runs before that, by the CTO's word.
 
 ## Decided, and where
 - The order around the window, the patch in place of typing, what may be red: the ticket, "The CTO's answers".
