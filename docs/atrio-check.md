@@ -43,8 +43,10 @@ project and `tools/` here, where it equals the hooks armed today:
 - each role skill (a key of `write_allowlist`) at `.claude/skills/<role>/SKILL.md`: its whole frontmatter is
   `name: <role>`, a folded `description: >`, and the canonical `hooks` block naming `role <role>` with the nine-name
   matcher. Compared as text after line endings, so any other key or line fails.
-- no other skill under `.claude/skills/` and no agent under `.claude/agents/` has `hooks:` in its frontmatter: a
-  role window runs those too.
+- no other skill under `.claude/skills/`, and no `.md` at any depth below `.claude/agents/` or `.claude/commands/`,
+  has `hooks:` in its frontmatter: a role window runs those too.
+- each agent that `sub_agents` in `.claude/atrio.json` names has exactly one page below `.claude/agents/` with that
+  `name:`. Of two pages with one name only one is loaded, and nothing says which; the line names both.
 - `disableAllHooks` is not true in `.claude/settings.json` or `.claude/settings.local.json`.
 
 A hook that differs is reported as "a hook this check did not write: read it yourself", never as broken. The merge
@@ -212,6 +214,9 @@ the cut takes warnings before faults. The closing line is `ok    board records: 
 stale. A fault inside the check is one `FAIL` line and exit 1, never a traceback.
 
 It reads no brief and no lane file: since 2.10 a task has a ticket (`docs/tasks.md`).
+
+**A limit of the two lines on pages:** a `.claude/` folder deeper in the project is not looked at, and neither are the
+user's own agents and skills.
 
 **Named limits.**
 - A page's time means something only in the zone of the machine that wrote it. A check run on a machine in another
