@@ -7,9 +7,9 @@ No agent and no command of mine runs.
 
 **1. T-70's docs are done** but for `docs/adopting.md` (under 4): that page waits until T-59 and T-38 are in.
 
-**1a. T-84 (private) is next: its design,** one page or less, no hurry, needed before T-53. Ticket `tickets/T-84.md`, my notes beside it, `T-84-notes.md`. Nothing of its subject into a public file, this one too.
+**1a. T-84 (private) has its design,** `tickets/T-84-design.md`; the CTO has it since 2027-01-02, 00:55, and decides on its size and area. After its merge I owe two lines: the last part of the design names them. Nothing of its subject into a public file, this one too.
 
-**1b. T-38 is answered** (an install that breaks off is finished, not put back; the links are the sign). The CTO passes it on. T-59 was read: nothing against it; it merges before T-38. Their block (A25, point 1) is undone. A25's points are T-83 and items 263, 271, 272.
+**1b. T-38 is answered** (an install that breaks off is finished, not put back; the links are the sign). The CTO passes it on. T-59 was read again at `4b7d82d8`: nothing against it; it merges before T-38. Two gaps beside it, in section 6 of `/atrio`, are with the CTO for T-63. Their block (A25, point 1) is undone. A25's points are T-83 and items 263, 271, 272.
 
 **2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): the lean words for the test run are written, private `swe-marathon/lean-1/` beside `team-engine/`, with its `README.md`. The CTO has accepted them as final for run 1, on `a0ea0873`; nothing more is needed for it. **I did not open the last run's result, on purpose:** whoever writes the words must not know which faults the job had. No hint at a known fault goes into them. A trial project: `after` the export of `main` with the files on top, run `fresh_project.py` with its `R` set to that export. Are the results good, the finished words for the CEO's second yes are mine too.
 
