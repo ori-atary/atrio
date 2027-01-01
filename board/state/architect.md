@@ -5,9 +5,9 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**TE-4, the task window in VS Code.** T-72's design is accepted and on `main` (`00f585c1`), the form of the data settled with the VS Code Team Lead; "Atrio TL 2nd" builds it. After it and T-68 are in: my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record, and the row in `docs/INDEX.md`.
+**TE-4, the task window in VS Code.** T-72's design is accepted and on `main` (`00f585c1`), the form of the data settled with the VS Code Team Lead; built on its branch by "Atrio TL 2nd", its readers come next. After it and T-68 are in: my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record, and the row in `docs/INDEX.md`.
 
-**0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. **Owed in the next one** (T-62 merged from 13:16 UTC on): a dated line in `docs/consults/T-51.md`, point 3 of "What it can't do": the settings rule for a bare interpreter name also refuses the full path, so both plain sessions ran no test (T-64's ticket). Instead shell functions and stand-ins from the start-up file. In `docs/harness-facts.md`: the shell snapshot sets PATH anew, a function survives it (tried with a real snapshot; the order in a live session is T-64's probe).
+**0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now. The PC restarts on 2027-01-01 at 16:20, on the CEO's yes.
 
 **1. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 (`--with-t72`) and T-71's seven (`--with-t71`), the last two only once their program is on `main`. Tried in a copy, 95 tests green. Accepted by the CTO but for T-71's, which are new. One public page for all before the window, as `docs/consults/T-51-T-52-words.md` was.
 
@@ -19,11 +19,11 @@ No agent and no command of mine runs.
 
 **5. T-71, the smallest tasks with one reader and no design:** my design `docs/consults/T-71.md` (`a827a68f`), sent to the CTO. After T-62 and T-68, not beside T-72. When it is in: the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
-**6. Private tasks:** T-62 is built (`a0f9cc89`), held by me against its design and against T-50 as it went in: it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
+**6. Private tasks:** T-62 is on `main` (`f3514f6c`), held by me at `a0f9cc89` against its design and against T-50 as it went in: it fits. T-65 has its design (`tickets/find-229-design.md`). Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
 **7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`: `check`, `page`, `apply`) for the CEO's next window, now with those of T-71. T-64 is being built (first seat). Private: `plain/`.
 
-**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60. Due after ten, and before the release. The last one: A24.
+**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62. Due after ten, and before the release. The last one: A24.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header). Only the second one's merges count.
