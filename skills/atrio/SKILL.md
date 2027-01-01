@@ -295,8 +295,8 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
    each file that changes; what of the old pages gets a place; the launch lines. A role page always goes. Each hook
    line goes only on the CEO's word. A page with `hooks:`, or a hook that may be a gauge, is opened with the CEO: name
    the file and the place, and read the entry yourself only when the CEO says so, since what you read stays in your
-   transcript. It goes, or the CEO finds it no gauge. Write each answer into `move.json`: `goes`, `stays`, or `stays,
-   no gauge`.
+   transcript. A gauge reads how full a window is, tells a role to hand over, or holds a compaction up. It goes, or the
+   CEO finds it no gauge. Write each answer into `move.json`: `goes`, `stays`, or `stays, no gauge`.
 4. **In the copy, on the yes:**
    - Take out the old role pages and each hook line that goes, and a `.claude/atrio.json` or `.claude/roleopt.json`
      from before: `roles` never changes one that is there, and `board` stops on the old words. What was the project's
@@ -306,6 +306,9 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
    - Where git ignores role pages, narrow the ignore rule: from now on git holds them.
    - `board` in the values names a folder that is **not there yet**. The old board stays as it is, as history: add it
      to the values' `paths.docs`. Open work that the CEO names becomes tickets.
+   - A `BOARD.md` at the project's root stays the CEO's page, and its missing headings are added on the CEO's word, as
+     section 4 says. If the CEO says that it is really the old list of work, move it into the docs in the copy before
+     `roles`: the board then writes its own page.
    - Run section 4, steps 2 to 6. An agent of their own that stays is written by hand into the lists of the copy's
      `.claude/atrio.json`. A sign that the merge tool refuses (`own`, point 2) is taken out with the CEO, or added to
      `allowed_text`; an invisible one is always taken out.
@@ -321,8 +324,8 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
    "<PY>" -I "<skill>/atrio_bring.py" in --project "<the project>"
    ```
 
-   Say what they will see: what goes, a line with the way out should the machine stop, then `in`. A `STOP` line
-   changed nothing, or says so: open a window again and mend what it names. Broken off, the same line finishes. The
-   way back is the same line with `back` in the place of `in`, before first use and after. Nothing is pushed: say that
-   the commit is pushed with `git push` afterwards, and that the merge tool refuses every merge until then. Then each
-   role starts with its launch line. Other working copies keep the old pages: no role window runs in one.
+   Say what they will see: what goes, what stays as no gauge, a line with the way out should the machine stop, then
+   `in`. A `STOP` line changed nothing, or says so: open a window again and mend what it names. Broken off, the same
+   line finishes. The way back is the same line with `back` in the place of `in`, before first use and after. Nothing is
+   pushed: say that the commit is pushed with `git push` afterwards, and that the merge tool refuses every merge until
+   then. Then each role starts with its launch line. Other working copies keep the old pages: no role window runs in one.
