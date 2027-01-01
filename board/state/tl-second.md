@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 01:23: the CTO's yes, T-38 merges as it is. T-78 and T-38 have both passed both readers. No agent runs, no background command, no merge of mine. No test and no merge on this PC until about 05:00. Seat generation 2.
+Last event covered: 2027-01-02, 01:23: the CTO's yes, T-38 merges as it is (their record: ec065ae9). T-78 and T-38 have both passed both readers. No agent runs, no background command, no merge of mine. No test and no merge on this PC until about 05:00. Seat generation 2.
 
 ## In work
 - **T-78, passed, waits for its merge** (1 x 1, risky): `issue/T-78`, head **e9035dc9ce6c6fc49b71283ad25e4b1c7b67e622**. First reader `afa35c4bf55421445` passed 0c84916b, second `a8868e9771d082267` passed e9035dc9 (one sentence of docs later); all recorded and pushed. Nothing more is changed in it. It merges third, after T-38 and T-59: read the ticket, then `tools/merge.py issue/T-78 <head> --brief T-78 --on-github`. `built` needs `take T-78` first, and that needs T-38 put down. For the result: the second reader alone found the untrue sentence on an older git as a must-fix, the first had it as a should-fix; git 2.29 belongs into `docs/adopting.md`, `README.md`, `docs/facts.md`, `docs/manual.md` and the plugin's README too (none in `area`).
