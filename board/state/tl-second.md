@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 15:48: all is committed for the restart of the PC at 16:20; T-72 and T-68 wait. Seat generation 1.
+Last event covered: 2027-01-01, 15:49: all is committed and pushed for the restart of the PC at 16:20, T-72's branch too, and the CTO knows; T-72 and T-68 wait. Seat generation 1.
 
 ## In work
 - **After the restart, first (the CTO): `take T-72` and start its two readers.** Worktree `.worktrees/T-72`, branch `issue/T-72`, head **86763300**, pushed; no agent ran for it at the restart. Design `docs/consults/T-72.md`; nothing in the code contradicts it. It is followed live by its own program: run `take`, `wait` and `built` for it and for T-68 from the worktree, `<PY> -I .worktrees/T-72/tools/atrio_tasks.py <command> --project <the main checkout>`, and commit the `.steps` file with the ticket (the old `check` calls it a note, no fault, until the merge).
