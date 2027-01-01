@@ -8,6 +8,7 @@ One line for each epic and for each task without one, in the order in which they
 - T-31 the name map's test holds the end of a record's name (the small task that T-9 waits for)
 - T-21 old working copies and branches are cleared away (the regular cleanup)
 - TE-1 ATRIO 2.10
+- TE-4 the task window in VS Code (beside TE-1, by the extension's own Team Lead; its T-72 is taken after T-68, by the CEO's "ship it" of 1 January)
 
 After 2.10:
 
