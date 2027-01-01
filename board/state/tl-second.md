@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 23:38: the computer has restarted, this window is booted. T-38's public check was red by one test; mended at 681aaa4b, which its second reader now reads. T-65's private merge has this computer until about 00:30: no test here. One agent runs, no background command. Seat generation 2.
+Last event covered: 2027-01-01, 23:40: the computer has restarted, this window is booted. T-38's public check was red by one test; mended at 681aaa4b, which its second reader has passed (recorded); the public check of that head runs. T-65's private merge has this computer until about 00:30: no test here. No agent runs, no background command. Seat generation 2.
 
 ## In work
 - **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38`, head **681aaa4bc2c5676a5f0849889e792bd689d67699**, pushed at 23:37, `premerge.py private` clean. Its public check runs at GitHub: `<private>/T-38/checks.py <head>` prints one line for each job.
@@ -11,7 +11,7 @@ Last event covered: 2027-01-01, 23:38: the computer has restarted, this window i
      - At 011d7fd0 both FAIL (five and seven must-fixes), all mended in one round (5e9dbeca). There the first passed (PASS-WITH-MINORS) and is not asked again; the second said FAIL: all seven gone, and one new fault that a mend had made (finding 13, a damaged marker). All four answers are recorded.
      - **That was the first failed round.** The rule behind it: a value was replaced after its check. Mended at 6511985f: the one check stands where release and commit are final; five forms of a damaged marker are tested, seen red; 118 tests of the place passed.
      - **Passed at 6511985f** by the second (PASS-WITH-MINORS, 23:01, recorded), who had read 5e9dbeca as well. Nothing more is changed in it.
-     - **The public check was red at 6511985f** on all systems by one test, `test_repository_name_check` in `tools/rename`: a message began with "ATRIO's". One line reworded (681aaa4b). The second reader alone reads that line since 23:38; record the answer. No test ran here at this head, only the check's own pattern over the six files.
+     - **The public check was red at 6511985f** on all systems by one test, `test_repository_name_check` in `tools/rename`: a message began with "ATRIO's". One line reworded (681aaa4b). The second reader passed it (recorded). No test ran here at this head, only the check's own pattern over the six files.
      - **Next, in this order:** (1) the comparison with the plain session, point 2, which the ticket wants before the merge: it only reads, so it may run in the quiet hours too, but starts after the restart and in a fresh window; (2) `<private>/T-38/checks.py <head>`: is the public check green on all systems; (3) the merge with `--on-github` after the restart, when T-59 and T-65 are in, or the CTO says otherwise. Its marked tests run on this computer for about a minute, so not from 01:35 to about 05:00. Does T-59's line in `docs/adopting.md` not join by itself, `origin/main` goes in first and the readers look at that place again.
      - *Both found:* the config folder behind a link, the go-back line, the secret in git's settings, the certificate check without a test, a space in the path. *The first alone:* the half-copied release folder, two more protections without a test. *The second alone:* `~` in the page's commands, three refusals without a way out, the plugin's sentence as a must-fix, the words on plugin updates, which release the machine runs.
      - *Left for the result:* the program's temporary folder and its removal are a third copy of what `tools/merge.py` has.
@@ -32,7 +32,7 @@ Last event covered: 2027-01-01, 23:38: the computer has restarted, this window i
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- T-38's second reader and its public check at 681aaa4b; T-59 and T-65, which merge before T-38.
+- T-38's public check at 681aaa4b; T-59 and T-65, which merge before T-38.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
