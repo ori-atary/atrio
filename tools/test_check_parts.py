@@ -183,14 +183,14 @@ def _conftest(tree, text):
 
 
 def test_a_part_with_a_good_last_line_and_a_bad_exit_is_refused(tree):
-    _conftest(tree, "def pytest_sessionfinish(session):\n    if session.config.getoption('--part') == (2, 3):\n"
+    _conftest(tree, "def pytest_sessionfinish(session):\n    if session.config.getoption('--part', None) == (2, 3):\n"
                     "        session.exitstatus = 3\n")
     said = _refused(tree)
     assert "part 2 of 3 (exit 3): " in said and " passed" in said and "part 1 of 3" not in said
 
 
 def test_a_part_with_exit_0_and_no_passed_line_is_refused(tree):
-    _conftest(tree, "def pytest_unconfigure(config):\n    if config.getoption('--part') == (2, 3):\n"
+    _conftest(tree, "def pytest_unconfigure(config):\n    if config.getoption('--part', None) == (2, 3):\n"
                     "        print('bye')\n")
     said = _refused(tree)
     assert "part 2 of 3 (exit 0): bye" in said and "part 1 of 3" not in said and "did not run" not in said
@@ -205,15 +205,28 @@ def test_a_part_that_ends_green_before_its_last_test_is_refused(tree):
         assert "here: did not run: tools/test_zz.py::test_z[%d]" % n in said
 
 
-@pytest.mark.parametrize("cut, line", [("[k:][::n]", "here: did not run: "),
-                                       ("[max(k - 2, 0)::n]", "here: ran more than once: ")])
-def test_the_judge_is_the_tools_own_and_not_the_merge_results(tree, cut, line):
+@pytest.mark.parametrize("right, wrong, line", [
+    ("[k - 1::n]", "[k:][::n]", "here: did not run: "),
+    ("[k - 1::n]", "[max(k - 2, 0)::n]", "here: ran more than once: "),
+    # in every collection that the file takes part in, so a list made with it would lack the test too
+    ('    part = config.getoption("--part")\n',
+     '    items[:] = [i for i in items if i.name != "test_y"]\n    part = config.getoption("--part")\n',
+     "here: did not run: tools/test_more.py::test_y"),
+], ids=["dropped in the cut", "in two parts", "dropped before the cut"])
+def test_the_judge_is_the_tools_own_and_not_the_merge_results(tree, right, wrong, line):
     own = tree / "tools" / "check_parts.py"
     text = own.read_text(encoding="utf-8")
-    assert text.count("[k - 1::n]") == 1
-    own.write_text(text.replace("[k - 1::n]", cut) + "\n\ndef problems(*_args):\n    return []\n", encoding="utf-8")
+    assert text.count(right) == 1
+    own.write_text(text.replace(right, wrong) + "\n\ndef problems(*_args):\n    return []\n", encoding="utf-8")
     said = _refused(tree)
     assert line in said and "(exit" not in said
+
+
+def test_names_outside_ascii_are_read_rightly_from_the_list(tree):
+    (tree / "tools" / "test_gr\u00fc\u00df.py").write_text(
+        "import pytest\n\n@pytest.mark.parametrize('s', ['a b ', '\u00e4', 'x\\ny', ''])\ndef test_s(s):\n    pass\n",
+        encoding="utf-8")
+    assert mt.run_required_check(str(tree)) == "14 passed, 1 skipped, in 3 parts, each of 15 tests once"
 
 
 def test_a_part_that_no_test_falls_into_is_refused(tree, monkeypatch):
@@ -281,7 +294,7 @@ def slow(tree, monkeypatch):
     """Part 3 takes two seconds longer than the others. For each tree when it is ended: (its part, whether part 3 still
     runs, how often it was looked at since its start)."""
     _conftest(tree, "import time\n\ndef pytest_sessionfinish(session):\n"
-                    "    if session.config.getoption('--part') == (3, 3):\n        time.sleep(2)\n")
+                    "    if session.config.getoption('--part', None) == (3, 3):\n        time.sleep(2)\n")
     st = check_parts.sign_turns()
     monkeypatch.setattr(st, "SCAN_S", 0.1)
     trees, ends = {}, {}

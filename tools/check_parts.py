@@ -119,7 +119,8 @@ def sign_turns():
 def run_here(command, folder, env, reports, parts, limit):
     """Run `command`, a call of pytest, in `folder` in `parts` parts side by side, with a collection of its own beside
     them, each with its output in a file under `reports`. The cut is made by the folder's own copy of this file, the
-    judging by this one. Every part runs to its end, also when another is red.
+    judging by this one. The collection is pytest's alone, so a fault in the folder's copy hides no test from the
+    judge. Every part runs to its end, also when another is red.
 
     Returns ([(part, exit code, its non-blank lines)], what is wrong with the whole, the number of tests). TimeoutError
     when `limit` seconds pass first, KeyboardInterrupt on a stop from outside. At every end each part is ended with all
@@ -131,10 +132,10 @@ def run_here(command, folder, env, reports, parts, limit):
         report = first.with_name("report-%s-%d" % (_HERE, k))
         report.mkdir(parents=True)
         jobs["part %d of %d" % (k, parts)] = (
-            ["--part", "%d/%d" % (k, parts), "--ran-names", str(report / "ran.txt")], report / "out.txt",
-            report / "ran.txt")
+            ["-p", "tools.check_parts", "--part", "%d/%d" % (k, parts), "--ran-names", str(report / "ran.txt")],
+            report / "out.txt", report / "ran.txt")
     listing = "the list of the tests"
-    jobs[listing] = (["-q", "--collect-only", "--all-names", str(first / "all.txt")], first / "all-out.txt", None)
+    jobs[listing] = (["--collect-only"], first / "all-out.txt", None)
 
     running, codes, stays, late = {}, {}, [], []
 
@@ -149,8 +150,10 @@ def run_here(command, folder, env, reports, parts, limit):
     with st.stops_noted() as came:
         try:
             for name, (options, out, _) in jobs.items():
+                # the list is read from what it prints, so in one encoding; the tests keep the environment as it is
+                its = dict(env, PYTHONIOENCODING="utf-8") if name == listing else env
                 with out.open("wb") as output:  # a file, never a pipe: a full pipe would hold the part up
-                    running[name] = st.Tree(command + ["-p", "tools.check_parts"] + options, cwd=folder, env=env,
+                    running[name] = st.Tree(command + options, cwd=folder, env=its,
                                             stdin=subprocess.DEVNULL, stdout=output, stderr=subprocess.STDOUT)
             looked = time.monotonic()
             until = looked + limit
@@ -185,8 +188,12 @@ def run_here(command, folder, env, reports, parts, limit):
         lines = [line.strip() for line in out.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip()]
         ends.append((name, codes[name], lines))
     _, code, lines = ends.pop()
+    # with -q, which `command` has, a collection prints one name on each line, then an empty line
+    listed = jobs[listing][1].read_text(encoding="utf-8", errors="replace").partition("\n\n")[0]
+    names = [name for name in listed.split("\n") if name]
+    (first / "all.txt").write_text("".join(name + "\n" for name in names), encoding="utf-8")
     found = ["%s (exit %d): %s" % (listing, code, " | ".join(lines[-3:]))] if code else []
-    return ends, found + problems(reports, {_HERE: parts}) + stays, len(_names(first / "all.txt") or [])
+    return ends, found + problems(reports, {_HERE: parts}) + stays, len(names)
 
 
 def main(argv=None):

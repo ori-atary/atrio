@@ -263,7 +263,8 @@ holds the parts against the whole. There is nothing to set. Each of these keeps 
 
 - **How many:** three fifths of the processors, at most 12 (`MOST_PARTS` in `tools/merge.py`).
 - **It passes** when each part ends with exit 0 and a last line `N passed`, and when each test that a collection of its
-  own found has finished in exactly one part. The merge commit then says, for example, `9990 passed, 41 skipped, in 12
+  own found has finished in exactly one part. That collection is pytest's alone, without the merge result's
+  `check_parts.py`, so a fault there cannot hide a test from both sides. The merge commit then says, for example, `9990 passed, 41 skipped, in 12
   parts, each of 10031 tests once`.
 - **Every part runs to its end,** also when another is red, so one run names all that is red. A red test is never run
   again until it is green: one that is right alone and red beside others is a fault to mend.
