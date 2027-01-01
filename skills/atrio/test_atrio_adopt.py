@@ -1304,6 +1304,46 @@ def edit(root, rel, old, new):
     put(root, rel, text.replace(old, new, 1))
 
 
+def machine_with(tmp_path, version=None, change=None):
+    """This machine with another release: a copy of the skill, its number or one of its files changed."""
+    skill = tmp_path / "machine" / "skills" / "atrio"
+    shutil.copytree(HERE, skill, ignore=shutil.ignore_patterns("test_*", "__pycache__"))
+    if version:
+        put(skill, "RELEASE.md", re.sub(r"(?m)^version:.*$", "version: " + version, read(skill, "RELEASE.md")))
+    if change:
+        put(skill, change, read(skill, change) + "\n# a later line\n")
+    return str(skill)
+
+
+@pytest.mark.parametrize("version, change, said", [
+    (None, None, "same"), ("99.1", None, "older"), ("0.9", None, "newer"),
+    (None, "tools/atrio_log.py", "older"), (None, "STANDARD.md", "older"),  # the number alone does not say it
+    ("0.9", "tools/atrio_log.py", "newer")])
+def test_how_new_a_projects_atrio_is_beside_this_machines(bare, tmp_path, version, change, said):
+    ad.copy(str(bare), out=quiet)
+    before = read(bare, ".claude/atrio/tools/upstream.json")
+    assert ad.how_new(str(bare), machine_with(tmp_path, version, change)) == said
+    assert read(bare, ".claude/atrio/tools/upstream.json") == before
+
+
+def test_a_standard_of_the_projects_own_is_as_new_as_the_release_it_was_made_from(bare, tmp_path):
+    ad.copy(str(bare), out=quiet)
+    put(bare, ".claude/atrio/STANDARD.md", read(bare, ".claude/atrio/STANDARD.md") + "\nA rule of ours.\n")
+    ad.keep(str(bare), out=quiet)
+    assert ad.how_new(str(bare)) == "same"
+    assert ad.how_new(str(bare), machine_with(tmp_path, change="STANDARD.md")) == "older"
+
+
+@pytest.mark.parametrize("version", ["soon", None])
+def test_how_new_is_not_guessed_where_a_record_does_not_say_it(bare, version):
+    ad.copy(str(bare), out=quiet)
+    record = json.loads(read(bare, ".claude/atrio/tools/upstream.json"))
+    put(bare, ".claude/atrio/tools/upstream.json", json.dumps(dict(record, version=version)))
+    assert ad.how_new(str(bare)) is None
+    (bare / ".claude/atrio/tools/upstream.json").unlink()
+    assert ad.how_new(str(bare)) is None
+
+
 def test_a_project_set_up_by_this_command_is_on_2_10(demo):
     roles(demo)
     project_line, machine_line, told = first_lines(demo)

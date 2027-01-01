@@ -611,6 +611,29 @@ def machine_words(skill=HERE):
     return reader.version_in(reader.first_line(os.path.join(skill, STANDARD))) or "unknown"
 
 
+def how_new(project, skill=HERE):
+    """The project's ATRIO beside this machine's: "same", "older" or "newer", or None where the record does not say it.
+    The number alone is not enough: a machine that runs from a checkout keeps it while the files change."""
+    rec = _read_json(os.path.join(project, *COPY_DIR, RECORD))
+    numbers = [re.fullmatch(r"(\d+)\.(\d+)(?:\.(\d+))?", str(version)) for version in (
+        rec.get("version") if isinstance(rec, dict) else None, installed_version(skill))]
+    if not all(numbers):
+        return None
+    theirs, ours = (tuple(int(part or 0) for part in number.groups()) for number in numbers)
+    if theirs != ours:
+        return "older" if theirs < ours else "newer"
+    entry = own_standard(rec)
+    for key, _name, source, rel in parts(skill):
+        path = os.path.join(project, *rel.split("/"))
+        if key == "rules" and entry:
+            mine = entry["release"]
+        else:
+            mine = folded_sha256(path) if os.path.isfile(path) else None
+        if mine != folded_sha256(source):
+            return "older"
+    return "same"
+
+
 def where_it_stands(project, skill=HERE, out=print):
     kind, why = project_kind(project)
     out("this project: %s (%s)" % (kind, why))
