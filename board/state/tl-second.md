@@ -3,13 +3,13 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, T-57's reader passed it in round 1, its one should-fix is mended, the mend is being read. T-50 is accepted. Seat generation 1.
+Last event covered: 2027-01-01, 12:25: T-57 is read to the end and passed, ready to merge behind T-60. No agent runs. T-50 is accepted. Seat generation 1.
 
 ## In work
 - **T-57** (`board/tasks/TE-1/T-57.md`, with the CTO's yes of 11:03). Worktree `.worktrees/T-57`, branch `issue/T-57`, head **9805bbbceb5abe38f37fb0ed9c8477fc60e691cb**, pushed. The state "then" on the status page is read from the last commit that changed a ticket, without `--first-parent` and with `--full-history`. All 61 tests of the file green at this head; the case of the mend was red without it.
-  1. Round 1 is recorded (`board/reviews/issue-T-57-9440eeb5-aac4ba9b.md`, PASS-WITH-MINORS). **Running: the same reader `aac4ba9b428da51cc`** (`round: 2`) on the mend. Record the answer with `tools/record_review.py` and push it before anything more is said to it.
+  1. **Read to the end, both answers recorded:** round 1 PASS-WITH-MINORS at 9440eeb5, the mend PASS at 9805bbbc (`board/reviews/issue-T-57-9805bbbc-aac4ba9b.md`). Its header says `round: 2` because I asked for it; it is the SAME reader on the mend, no second one, and its text says so. The result says it too.
   2. Then, behind T-60: one line to both other Team Leads, the ticket read once more, `tools/merge.py issue/T-57 <head> --brief T-57 --on-github`.
-  3. For the result: one old test got one line more in its set-up (`test_tickets_that_git_leaves_out_of_an_archive_are_not_known`), and a new case beside it shows the new answer. The reader's finding 2, one sentence: where `.gitattributes` left the tickets out when one last changed and that was lifted later, the page now says "git does not hand out the tickets of that time", until a ticket changes again. `docs/notes/status.md` was changed too, outside `area`, because its old line became untrue. Not tried: a real project with a protected branch.
+  3. For the result: one old test got one line more in its set-up (`test_tickets_that_git_leaves_out_of_an_archive_are_not_known`), and a new case beside it shows the new answer. The reader's finding 2, one sentence: where `.gitattributes` left the tickets out when one last changed and that was lifted later, the page now says "git does not hand out the tickets of that time", until a ticket changes again. `docs/notes/status.md` was changed too, outside `area`, because its old line became untrue. Not tried: a real project with a protected branch. The git question takes about 0.1 seconds here, with the option and without.
   - **A restart of the PC is proposed to the CEO,** right after T-60 is in. Nobody prepares for it before the CEO's yes (the CTO).
   - **From now until T-60 is in: no push outside `board/` and no whole test run here** (the CTO, 12:04). A reader with picked tests, and a push of `issue/T-57`, are neither. T-57's merge goes behind T-60's.
 - **Key result 2 of T-67 was missed in T-50's merge:** 61.5 minutes and not under 40. What is known of the cause stands at the end of T-67's ticket: the PC starts programs several times more slowly than in the morning. No whole run for the number alone; T-62's merge measures it, on a quiet PC, and right before it `tools/test_check_parts.py` alone (10 seconds in the morning, 41 at noon).
@@ -35,6 +35,7 @@ Last event covered: 2027-01-01, T-57's reader passed it in round 1, its one shou
 ## Lessons
 - **A gap in the merge tool, the guard or the public check that is still open** stands in no public record in detail. Every reader's order says so: the answer names the place only, the rest goes into the private folder under the task's number (the CTO, 1 January).
 - What the judge compares with must not come through the code that is judged: I missed it, the second reader found it (T-67).
+- In a reader's header `round: 2` means the second reader. The same reader on the mends keeps `round: 1`.
 - Tell readers to begin with the header itself, no code fence, no machine path. Record each answer before the next word to that reader.
 - After a commit, `git fetch` before `git status`: "ahead 1" was only a stale view.
 - One command, one purpose: a hook takes a lone `.` beside a `git add` for a wildcard, and `rm` with a pattern beside other words is refused. Stage by full path in a command of its own; a script goes into a file, never `-` to the interpreter.
