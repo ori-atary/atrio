@@ -15,7 +15,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 
 **5. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs, all agreed: `docs/consults/T-51.md`, `T-52.md`, `T-58.md`, `T-60.md`, `T-42.md`. **I keep to T-60's point 4:** a later thought on a design in work goes to the CTO, not into the design. Private `plain/`: for T-42, T-58 and T-38 a start sheet and the plain session's task; `compare.md` for the comparing reader; the script `architect-scripts/plain_trial.py` (copy, check, pair and the probe tried; the real start is the Team Lead's).
 
-**The next look at the whole** **is due now:** ten merges since `d12ab6f0` (T-40, T-34, T-36, T-18, T-49, T-41, T-67, T-42, T-50, T-57). Begun 2027-01-01; it ends as A24 in `docs/architect-findings.md`, and the next one counts from `e824477c`. Again before the release. The last one: `docs/architect-findings.md`, A23.
+**The look at the whole is done** (A24 in `docs/architect-findings.md`); the next counts from `e824477c`, and one before the release. From it: **T-68** (design accepted) and **T-70** (design with the CTO), `docs/consults/`; T-69 is dropped. When T-70 is in, I mend `docs/adopting.md`, `docs/architecture.md` (rule 12) and `docs/releases.md`. **Not committed yet,** because T-58's merge runs: A24, `INDEX`, `adopting`, `architecture`, `merge-tool`, `seat-files`, `trust`, and `consults/T-68`, `T-69`, `T-70`. Commit and push them when `.git/atrio-merge.lock` is empty.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header). Only the second one's merges count.
