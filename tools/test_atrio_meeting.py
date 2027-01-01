@@ -2014,6 +2014,8 @@ def test_the_ceos_page_is_found_where_the_other_programs_find_it(world, path, in
     page = path + "/BOARD.md" if in_board else "BOARD.md" if at_root else None
     assert am._page(str(world.project), path) == page == atrio_asks._page_rel(str(world.project))
     am.open_folder(str(world.project), str(world.folder))
+    assert "(`%s/BOARD.md`, or `BOARD.md` at the project's root" % path in (world.folder / "CLAUDE.md").read_text(
+        encoding="utf-8")
     first, text = world.start()
     assert first == am.TIED
     if page:
