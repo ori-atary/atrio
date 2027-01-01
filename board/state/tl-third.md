@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, T-60's public check has ended with only the six named tests red; the CTO has the line. Seat generation 1.
+Last event covered: 2027-01-01, T-50 is on `main` (f7cbf728), both patches still fit there; T-57 merges before T-60, the CEO's window is not open yet. Seat generation 1.
 
 ## In work
 - **T-60** (`board/tasks/TE-1/T-60.md`, with the questions, all answers and the result so far; design `docs/consults/T-60.md`). Worktree `.worktrees/T-60`, branch `issue/T-60`, head **0a10e483aaa1052331de998a511a9474ae0481c8**, **pushed**. No agent runs.
@@ -16,8 +16,8 @@ Last event covered: 2027-01-01, T-60's public check has ended with only the six 
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
-- The second Team Lead: the end of T-50's merge. Until then nothing heavy here and no push outside `board/`.
-- The CTO: the word that the window has pushed. T-50's merge (the second Team Lead) runs before that, by the CTO's word.
+- The CTO: the word that the CEO's window has pushed.
+- The second Team Lead ("Atrio TL 2nd"): the end of T-57's merge; no push outside `board/` before. Tell them when T-60 is in. T-58's plain session may run beside my merge.
 
 ## Decided, and where
 - The order around the window, the patch in place of typing, what may be red: the ticket, "The CTO's answers".
