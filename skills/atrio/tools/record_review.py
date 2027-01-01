@@ -5,8 +5,9 @@ Usage, in the main checkout or a worktree of it, by the window that started the 
     record_review.py <agent id>
 
 It writes `<records folder>/reviews/<branch with - for />-<head8>-<first 8 of the id>.md` in the main checkout from
-the reader's own last answer, unchanged but for one line added as the last of the header, `reader: <agent id>`
-(the reader does not know its own id). It commits nothing. There is no option to give the text or the verdict by
+the reader's own last answer, unchanged but for lines added at the end of the header: `reader: <agent id>` (the reader
+does not know its own id), and `began:` and `ended:`, when this reading began and when the answer was given, from the
+transcript, in UTC. A time that the transcript does not show is left out. It commits nothing. There is no option to give the text or the verdict by
 hand, and an answer that nearly fits is not mended: ask the reader again.
 
 The answer is read from the project's sub-agent transcripts, any session. It refuses when the agent was no reader
@@ -19,6 +20,7 @@ really look it refuses too.
 Exit codes: 0 written, 1 a git or file fault, 2 refused. Only a written record leaves anything on disk.
 """
 import argparse
+import collections
 import html
 import json
 import os
@@ -180,6 +182,68 @@ def last_answer(transcript, agent):
     return "\n".join(texts)
 
 
+Told = collections.namedtuple("Told", "start messages answers last")
+
+
+def is_message(rec):
+    """Whether somebody sent the reader this: no tool's result, and not the note that wakes it when a command of its
+    own has ended."""
+    queued = is_queued_message(rec)
+    if not queued and rec.get("type") != "user":
+        return False
+    origin = (rec["attachment"] if queued else rec).get("origin")
+    if isinstance(origin, dict) and origin.get("kind") == "task-notification":
+        return False
+    message = rec.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    return queued or isinstance(content, str) or (isinstance(content, list) and any(
+        isinstance(block, dict) and block.get("type") != "tool_result" for block in content))
+
+
+def told(transcript):
+    """What a reader's transcript says about time: its start, the time of each message to the reader, (time, head) of
+    each answer that is a verdict, and its last sign. What has no readable time is left out."""
+    times, messages, said = [], [], {}
+    for _, rec in atrio_spend.read_records(transcript):
+        at = atrio_spend.parse_time(rec.get("timestamp"))
+        if at is None:
+            continue
+        times.append(at)
+        if is_message(rec):
+            messages.append(at)
+        message = rec.get("message")
+        if rec.get("type") == "assistant" and isinstance(message, dict) and isinstance(message.get("content"), list):
+            texts = said.setdefault(str(message.get("id")), [at, []])
+            texts[0] = at
+            texts[1] += [b["text"] for b in message["content"] if isinstance(b, dict) and b.get("type") == "text"
+                         and isinstance(b.get("text"), str)]
+    answers = []
+    for at, texts in said.values():
+        verdict = merge.read_verdict(merge.parse_front_matter("\n".join(texts)))
+        if verdict:
+            answers.append((at, verdict["head"]))
+    return Told(min(times, default=None), messages, answers, max(times, default=None))
+
+
+def ended_of(fields, times):
+    """When the reading on record with this header ended: its line `ended`, and for one from before that line the answer
+    in the transcript that names its head. None when neither says it."""
+    return atrio_spend.parse_time(fields.get("ended")) or max(
+        (at for at, head in times.answers if head == fields.get("head")), default=None)
+
+
+def began_after(times, ends):
+    """When the reading began that follows those which ended at `ends`: with the first message after the last of them,
+    and the very first one with the transcript. None when it is not known, or when there is no such message."""
+    if None in ends:
+        return None
+    return min((at for at in times.messages if at > max(ends)), default=None) if ends else times.start
+
+
+def stamp(at):
+    return at.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 # ------------------------------------------------------------------------------------------ the verdict
 
 
@@ -201,9 +265,10 @@ def read_answer(text):
             check_must_fix(text)
         raise Refusal("the answer does not begin with a verdict header (a first line ---, lines `key: value`, a "
                       "closing ---): ask the reader to begin with the header, with nothing before it")
-    if "reader" in fields:
-        raise Refusal("the answer's header already holds a `reader` line, which this program writes: ask the reader "
-                      "for the same answer without it")
+    for key in ("reader", "began", "ended"):
+        if key in fields:
+            raise Refusal("the answer's header already holds a `%s` line, which this program writes: ask the reader "
+                          "for the same answer without it" % key)
     verdict = merge.read_verdict(fields)
     if verdict is None:
         check_must_fix(text)
@@ -284,11 +349,13 @@ def check_public(text):
                       "that folder" % ", ".join(map(str, lines)))
 
 
-def with_reader(text, agent, verdict):
-    """The answer with `reader: <agent>` as the last line of its header, as the bytes of the record."""
+def with_reader(text, agent, verdict, began=None, ended=None):
+    """The answer with `reader: <agent>` and the times that are known at the end of its header, as the bytes of the
+    record."""
     lines = text.splitlines(keepends=True)
     end = text.splitlines().index("---", 1)
-    lines.insert(end, "reader: %s%s" % (agent, "\r\n" if lines[end - 1].endswith("\r\n") else "\n"))
+    added = ["reader: %s" % agent] + ["%s: %s" % (key, stamp(at)) for key, at in (("began", began), ("ended", ended)) if at]
+    lines[end:end] = [line + ("\r\n" if lines[end - 1].endswith("\r\n") else "\n") for line in added]
     record = "".join(lines)
     if merge.read_verdict(merge.parse_front_matter(record)) != verdict:
         raise Refusal("the record would not read as the answer does")
@@ -301,12 +368,13 @@ def with_reader(text, agent, verdict):
 # ------------------------------------------------------------------------------------------ the record
 
 
-def check_new(folder, agent, head):
-    """Refuse when a record in `folder` already holds this reader and head, whatever its name."""
+def records_of(folder, agent):
+    """(name, header) of each record in `folder` that names this reader, whatever its name."""
     try:
         names = os.listdir(folder)
     except FileNotFoundError:
-        return
+        return []
+    found = []
     for name in names:
         if not name.endswith(".md"):
             continue
@@ -315,8 +383,9 @@ def check_new(folder, agent, head):
                 fields = merge.parse_front_matter(handle.read().decode("utf-8"))
         except UnicodeError:
             continue                  # the merge tool reads no such file either
-        if fields and fields.get("reader") == agent and fields.get("head") == head:
-            raise Refusal("a record for this reader and head is there already: %s" % name)
+        if fields and fields.get("reader") == agent:
+            found.append((name, fields))
+    return found
 
 
 def write_new(path, data):
@@ -372,9 +441,15 @@ def record(repo, agent):
     verdict = read_answer(text)
     check_branch(repo, verdict, integration)
     check_public(text)
-    data = with_reader(text, agent, verdict)
     folder = os.path.join(repo, *reviews.split("/"))
-    check_new(folder, agent, verdict["head"])
+    earlier = records_of(folder, agent)
+    for name, fields in earlier:
+        if fields.get("head") == verdict["head"]:
+            raise Refusal("a record for this reader and head is there already: %s" % name)
+    times = told(transcript)
+    ended = next((at for at, head in times.answers[-1:] if head == verdict["head"]), None)
+    began = began_after(times, [ended_of(fields, times) for _, fields in earlier])
+    data = with_reader(text, agent, verdict, began, ended)
     name = "%s-%s-%s.md" % (verdict["branch"].replace("/", "-"), verdict["head"][:8], agent[:8])
     write_in(folder, name, data)
     return os.path.join(folder, name), verdict

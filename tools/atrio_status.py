@@ -253,10 +253,9 @@ def _commits(project, *which):
 
 def _sign_of_life(project, folder, ticket):
     """The newest commit that a branch of the task holds and the main line does not, or that touched its ticket."""
-    ours = re.compile(r"refs/(?:heads|remotes/[^/]+)/issue/%s(?![0-9])" % ticket.tid)
     try:
         refs = [ref for ref in tasks._git(project, "for-each-ref", "--format=%(refname)", "refs/heads",
-                                          "refs/remotes").splitlines() if ours.match(ref)]
+                                          "refs/remotes").splitlines() if tasks.task_of(ref) == ticket.tid]
         found = _commits(project, "-1", "HEAD", "--", folder + "/" + ticket.where)
         if refs:
             found += _commits(project, "-1", *refs, "--not", "HEAD", "--")

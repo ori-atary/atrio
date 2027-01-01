@@ -7,10 +7,11 @@
     atrio_tasks.py queue                                  the next ten tasks, what blocks each, what is in work
     atrio_tasks.py next [TE-n]                            the next task that can be taken, and why not one before it
     atrio_tasks.py take T-n [--named] [--go "<words>"]    a Team Lead takes a task, or takes a waiting one up again
-    atrio_tasks.py wait T-n "<what for>"                  puts it down until somebody else has moved it on
+    atrio_tasks.py wait T-n "<what for>" --on WHOM        puts it down until somebody else has moved it on
     atrio_tasks.py built T-n --went 2x2 | built TE-n      it is built; an epic only by the CTO
     atrio_tasks.py pause "<reason>" [--ceo "<words>"]     the switch: PAUSED.md in the tickets' folder
     atrio_tasks.py go                                     the queue is open again (CTO only)
+    atrio_tasks.py data [T-n | TE-n]                      all that is recorded, as JSON (docs/task-data.md says the form)
 
 Where .claude/atrio.json holds `final_word_from`, a day, what is made from that day on wants the CEO's final word:
 an epic an `approved:` file that final_word.py wrote, a task without an epic the field `from:` (such a file, or
@@ -22,8 +23,9 @@ board/tasks). Where the records lie on another branch it refuses. The folder hol
 <epic>/<task>.md and single/<task>.md. docs/tasks.md says the form.
 
 The program commits nothing and sends nothing. `new` writes one new file, never over an existing one, and with --in
-the epic's `tasks:` line, both or neither. `take`, `wait` and `built` change header lines of one ticket. Every command
-but `check` and `show` works in the main checkout alone, and a writer looks at the seat first.
+the epic's `tasks:` line, both or neither. `take`, `wait` and `built` change header lines of one ticket, and add a line
+with the time to the file `.steps` beside it. Every command but `check` and `show` works in the main checkout alone, and
+a writer looks at the seat first.
 A number is one higher than every number of its kind in the folder's files and in the git history of every ticket and
 BACKLOG.md wherever it lay, so without that history `new` refuses. While `new`, `take`, `wait` or `built` runs it
 holds a lock file in the repository's git folder.
@@ -33,6 +35,7 @@ import collections
 import contextlib
 import datetime
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -55,6 +58,10 @@ TICKETS = "tasks"  # the tickets' folder, in the project's board folder
 BACKLOG = "BACKLOG.md"
 SINGLE = "single"
 PAUSED = "PAUSED.md"  # the switch: while it is there, the queue is paused
+STEPS = ".steps"  # beside a ticket, under its number: what was done with the task and when, one line of JSON each
+EVENTS = ("begun", "goes on", "waits", "built")
+WHOM = ("ceo", "cto", "architect", "thing")  # whom a task waits for, beside a Team Lead's seat and another task
+FORM = 1  # of what `data` prints: docs/task-data.md says what makes it 2
 QUEUE = 10
 MAX_WAITING = 2  # tasks of one seat that wait
 TYPES = ("epic", "feature", "bug", "cleanup", "docs", "research")
@@ -79,6 +86,7 @@ WORD_KEY = "final_word_from"  # in .claude/atrio.json: the day from which the CE
 RECORD_BY = "final_word.py"  # the header line `by:` of a record of the CEO's word
 REPAIR = "repair:"
 _DAY = re.compile(r"\d{4}-\d{2}-\d{2}\Z")
+_BRANCH = re.compile(r"(?:refs/(?:heads|remotes/[^/]+)/)?issue/(T-[1-9][0-9]{0,8})(?![0-9])")
 MUST_PARTS = ("Objective", "Key results", "Definition of done")
 FULL_PARTS = ("Today", "Proof", "Out of scope")
 HELD = "held privately"
@@ -134,6 +142,12 @@ def is_gap(line):
 
 def is_ticket_name(name):
     return name.endswith(".md") and bool(_TID.match(name[:-len(".md")]))
+
+
+def task_of(branch):
+    """The task a branch or a ref belongs to, by its name `issue/<number>`; None for any other."""
+    match = _BRANCH.match(branch)
+    return match and match.group(1)
 
 
 def visible(line):
@@ -275,7 +289,9 @@ class Board:
                         self.notes.append("note: %s: is a folder, not a ticket" % where)
                 elif is_ticket_name(name):
                     self.tickets.append(Ticket(path, where))
-                elif where not in (BACKLOG, PAUSED):
+                elif where not in (BACKLOG, PAUSED) and not (
+                        name.endswith(STEPS) and is_ticket_name(name[:-len(STEPS)] + ".md")
+                        and name[:-len(STEPS)] + ".md" in files):
                     self.notes.append("note: %s: not a ticket by its name, so it is not read" % where)
         self.tickets.sort(key=lambda t: (not t.epic, number(t.tid), t.where))
         self.by_id = {}
@@ -943,7 +959,7 @@ def queue(board, seat, found):
 
     out += rows("In work", [t for t in working if _waiting(t) is None], lambda t: _seat_of(t) or "no seat named")
     out += rows("Waits", [t for t in working if _waiting(t) is not None],
-                lambda t: "%s | waits for: %s" % (_seat_of(t) or "no seat named", _waiting(t)))
+                lambda t: "%s | waits for: %s | %s" % (_seat_of(t) or "no seat named", _waiting(t), _on_whom(t)))
     out += rows("Built, not yet accepted", [t for t in board.tickets if t.state == "built"],
                 lambda t: "went %s" % t.head["went"] if "went" in t.head else "no size written down")
     ahead = [(tid, t) for tid, t in _in_order(board) if t is None or t.state not in DONE + ("in work",)]
@@ -1076,6 +1092,37 @@ def _with_head(ticket, **change):
     return "\n".join(lines)
 
 
+def _now():
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _add_step(place, ticket, what, seat, **more):
+    """Add the event to the task's steps, after its ticket is written. Returns the lines to print: the files to commit,
+    and why there is no step where it could not be written, which undoes nothing."""
+    out, paths = [], [ticket.path]
+    if not hidden(ticket):
+        line = json.dumps(dict({"at": _now(), "what": what, "seat": seat}, **more), ensure_ascii=False)
+        path = ticket.path[:-len(".md")] + STEPS
+        try:
+            with open(path, "ab+") as handle:
+                cut = handle.seek(0, os.SEEK_END) and handle.seek(-1, os.SEEK_END) is not None and handle.read(1) != b"\n"
+                handle.write((("\n" if cut else "") + line + "\n").encode("utf-8"))
+        except OSError as exc:
+            out.append("the time of it is not recorded: %s%s cannot be written (%s)" % (
+                ticket.tid, STEPS, type(exc).__name__))
+        else:
+            paths.append(path)
+    return out + ["to commit: %s" % " ".join(_inside(place.project, path) for path in paths)]
+
+
+def _inside(project, path):
+    """The path as seen from the project; the bare name where it lies on another drive."""
+    try:
+        return os.path.relpath(path, project).replace(os.sep, "/")
+    except ValueError:
+        return os.path.basename(path)
+
+
 def take(place, tid, named=False, go=None):
     seat = _need_seat(place.top, "tl", "take")
     go = None if go is None else _words(go, "--go")
@@ -1110,31 +1157,45 @@ def take(place, tid, named=False, go=None):
         if stopped:
             change["go"] = '"%s"' % go
         _replace(ticket.path, _with_head(ticket, **change))
+        written = _add_step(place, ticket, "begun" if waits is None else "goes on", seat)
     out = ["%s is in work at %s: read %s" % (tid, seat, ticket.where)]
     if waits is not None:
         out.append("it waited for: %s" % waits)
     if paused:
         out.append("the queue is paused; --named says that the CEO named this task")
-    return out
+    return out + written
 
 
-def wait(place, tid, what):
+def _whom(board, tid, on, what):
+    """`on` as it is recorded: who moves the task on; or Stop, with the whole command."""
+    import atrio_guard
+    if on in WHOM or atrio_guard.seat_kind(on) == "tl" or (on and is_task_id(on) and on != tid and on in board.by_id):
+        return on
+    raise Stop('%s\n  wait %s "%s" --on <%s, a seat tl or tl-<name>, or another task T-<n>>\n'
+               '  (thing: the computer, a login, a service)' % (
+                   "--on says whose turn it is:" if on is None else "--on %s names nobody here:" % on, tid, what,
+                   ", ".join(WHOM)))
+
+
+def wait(place, tid, what, on=None):
     seat = _need_seat(place.top, "tl", "wait")
     what = _words(what, "what it waits for")
     with _one_run(place.common):
         board = Board(place.folder)
         ticket = _of_seat(board, tid, seat)
+        on = _whom(board, tid, on, what)
         waiting = _held(board, seat)[1]
         if len(waiting) >= MAX_WAITING:
             raise Stop("%s wait at this seat already, and %d is the most" % (
                 " and ".join(t.tid for t in waiting), MAX_WAITING))
         _replace(ticket.path, _with_head(ticket, waits='"%s"' % what))
-    return ["%s waits for: %s" % (tid, what), "its files stay its own; `take %s` takes it up again" % tid]
+        written = _add_step(place, ticket, "waits", seat, **{"for": what, "on": on})
+    return ["%s waits for: %s" % (tid, what), "its files stay its own; `take %s` takes it up again" % tid] + written
 
 
 def built(place, tid, went=None):
     if is_epic_id(tid):
-        _need_seat(place.top, "cto", "built for an epic")
+        seat = _need_seat(place.top, "cto", "built for an epic")
         if went is not None:
             raise Stop("--went is for a task: an epic's size is worked out from its tasks")
     else:
@@ -1160,7 +1221,8 @@ def built(place, tid, went=None):
             ticket = _of_seat(board, tid, seat)
             change = {"state": "built", "went": "%s x %s" % size.groups()}
         _replace(ticket.path, _with_head(ticket, **change))
-    return ["%s is built" % tid]
+        written = _add_step(place, ticket, "built", seat, **({"went": change["went"]} if "went" in change else {}))
+    return ["%s is built" % tid] + written
 
 
 def pause(place, why, ceo=None):
@@ -1190,6 +1252,584 @@ def go_on(place):
         raise Stop("the queue is not paused")
     os.remove(os.path.join(place.folder, PAUSED))
     return ["the queue is open again; it was paused: %s" % paused]
+
+
+# -------------------------------------------------------------------------------------------- data: what is recorded
+# docs/task-data.md is the form of what comes out here, and says for each step when it is true.
+
+UNKNOWN = {"recorded": False}
+HIDDEN = {"recorded": False, "private": True}
+
+
+def _fact(value, source):
+    return {"recorded": True, "value": value, "source": source}
+
+
+def hidden(ticket):
+    """Whether only the number, the title and the header of this ticket may be handed out: it is private, or its header
+    leaves open whether it is."""
+    return ticket.head.get("private", "no") != "no" or bool(ticket.broken) or any(
+        key.lower() in ("private", "header") for key, _ in ticket.faults)
+
+
+def steps(ticket):
+    """([(line number, event)], how many lines cannot be read) of what `take`, `wait` and `built` wrote."""
+    try:
+        with open(ticket.path[:-len(".md")] + STEPS, "rb") as handle:
+            lines = handle.read().split(b"\n")
+    except FileNotFoundError:
+        return [], 0
+    except OSError:
+        return [], 1
+    out, unread = [], 0
+    for at, line in enumerate(lines, 1):
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line.decode("utf-8"))
+            if event["what"] not in EVENTS or _moment(event["at"]) is None:
+                raise ValueError
+        except (ValueError, KeyError, TypeError, RecursionError):
+            unread += 1
+        else:
+            out.append((at, event))
+    return out, unread
+
+
+def _moment(text):
+    """A time of a record as a moment, or None."""
+    import atrio_spend
+    return atrio_spend.parse_time(text)
+
+
+def _utc(moment):
+    return None if moment is None else moment.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _since_when(ticket):
+    """(whom the task waits for, since when, the line in its steps): each None where the last `waits` among the steps is
+    not of the sentence in the header, which somebody then wrote by hand."""
+    last = next(((at, event) for at, event in reversed(steps(ticket)[0]) if event["what"] == "waits"), None)
+    if last is None or last[1].get("for") != _waiting(ticket):
+        return None, None, None
+    return last[1].get("on"), last[1]["at"], last[0]
+
+
+def _on_whom(ticket):
+    on, since, _ = _since_when(ticket)
+    return "whose turn it is, is not recorded" if on is None else "on: %s, since %s" % (on, since)
+
+
+def _line_of(ticket, key):
+    """The line of the header that holds `key`."""
+    for at, line in enumerate(ticket.raw.decode("utf-8", "replace").split("\n"), 1):
+        if line.startswith(key + ":"):
+            return at
+    return 1
+
+
+def sections(ticket):
+    """Every part of the ticket whole, in its order, as it stands; what stands before the first has no heading."""
+    lines = ticket.raw.decode("utf-8-sig", "replace").replace("\r\n", "\n").split("\n")
+    start = [line.rstrip() for line in lines].index("---", 1) + 1
+    out = [[None, start + 1, []]]
+    for at, line in enumerate(lines[start:], start + 1):
+        if line.startswith("## "):
+            out.append([line[3:].strip(), at, []])
+        elif len(out) > 1 or out[0][2]:
+            out[-1][2].append(line)
+        elif line.strip() and not line.startswith("# "):  # the title is handed out by itself
+            out[0][1:] = [at, [line]]
+    return [{"heading": heading, "line": at, "text": "\n".join(text).strip("\n")} for heading, at, text in out
+            if heading is not None or "".join(text).strip()]
+
+
+class Seen:
+    """What git, the merge tool's lock, the reviews and the readers' transcripts say about the tasks `wanted`, looked at
+    once. Nothing is written and no lock of the tickets is taken."""
+
+    def __init__(self, place, board, wanted):
+        import merge
+        import record_review
+        self.merge, self.review = merge, record_review
+        self.place, self.board, self.faults = place, board, []
+        self.config = atrio_asks._config(place.project) or {}
+        self.base = _inside(place.project, board.folder)
+        self.records = atrio_asks.records_folder(place.project)
+        try:
+            self.risky = merge.risky_patterns(self.config) or []
+        except merge.Refusal as why:
+            raise Stop(str(why)) from None
+        wanted = {ticket.tid for ticket in wanted if not ticket.epic}
+        self._ask_git(wanted)
+        self.running = self._merge_that_runs()
+        self._read_reviews(wanted)
+        self._find_readers(wanted)
+
+    # git
+    def _ask_git(self, wanted):
+        """The merges of all tasks on the main line, and what the branches of the wanted ones hold beyond it."""
+        line = self.config.get("integration_branch", self.merge.BASE)
+        refs = dict(row.split(" ", 1) for row in _git(
+            self.place.project, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads",
+            "refs/remotes").splitlines())
+        self.main = [ref for ref in ("refs/heads/%s" % line, "refs/remotes/%s/%s" % (self.merge.REMOTE, line))
+                     if ref in refs]
+        self.merges, self.tips, self.commits = {}, {}, {}
+        for commit in self.log("--basic-regexp", "--grep=^Merge issue/T-", *self.main) if self.main else ():
+            tid = commit["subject"].startswith("Merge ") and task_of(commit["subject"][len("Merge "):])
+            if tid:
+                self.merges.setdefault(tid, []).append(commit)  # the newest first
+        for ref, sha in refs.items():
+            if task_of(ref) in wanted:
+                self.tips.setdefault(task_of(ref), []).append(sha)
+        if self.tips:
+            # the names come as the merge tool asks for them: a merge counts by what it brings to its first parent
+            found = self.log("--name-only", "--no-renames", "--diff-merges=first-parent",
+                             *[ref for ref in refs if task_of(ref) in self.tips],
+                             *(["--not"] + self.main if self.main else []))
+            self.commits = {commit["sha"]: commit for commit in found}
+
+    def log(self, *args):
+        """The commits that `git log` names, newest first, with the paths where --name-only asks for them."""
+        out = []
+        text = _git(self.place.project, "log", "-z", "--no-show-signature", "--format=%x01%H%x1f%cI%x1f%P%x1f%s",
+                    *args, "--")
+        for piece in text.split("\0"):
+            piece = piece.lstrip("\n")
+            if piece.startswith("\x01"):
+                head, _, name = piece[1:].partition("\n")
+                sha, at, parents, subject = head.split("\x1f", 3)
+                out.append({"sha": sha, "at": datetime.datetime.fromisoformat(at), "parents": parents.split(),
+                            "subject": subject, "paths": [name] if name else []})
+            elif piece:
+                out[-1]["paths"].append(piece)
+        return out
+
+    def behind(self, shas):
+        """The commits beyond the main line that `shas` hold, themselves among them."""
+        found, todo = {}, list(shas)
+        while todo:
+            sha = todo.pop()
+            if sha in self.commits and sha not in found:
+                found[sha] = self.commits[sha]
+                todo += found[sha]["parents"]
+        return found
+
+    def asks_for_a_reading(self, commit):
+        """By the merge tool's rule: it touches a path that is not docs, or one on the list `risky`."""
+        for path in commit["paths"]:
+            try:
+                if (atrio_paths.match_any(path, self.risky, exact=False)
+                        or atrio_paths.classify(path, self.config) != "docs"):
+                    return True
+            except (atrio_paths.PathError, KeyError):  # KeyError: a project without lists of paths
+                return True
+        return False
+
+    # the merge that runs
+    def _merge_that_runs(self):
+        """The line in the merge tool's lock while a run holds it, else None. The lock is tried only where a line stands
+        in it, which a run that died leaves behind, and let go at once; the file is never written to."""
+        lock = self.merge.RunLock
+        try:
+            handle = os.open(os.path.join(self.place.common, self.merge.LOCK_FILE), os.O_RDWR | getattr(os, "O_BINARY", 0))
+        except FileNotFoundError:
+            return None
+        except OSError as exc:
+            return self._dark("whether a merge runs", exc)
+        try:
+            label = lock._label(handle)
+            if label is None:
+                return None
+            try:
+                lock._lock(handle)
+            except OSError as exc:
+                return label if exc.errno in self.merge._HELD else self._dark("whether a merge runs", exc)
+            lock._lock(handle, unlock=True)
+            return None
+        except OSError as exc:
+            return self._dark("whether a merge runs", exc)
+        finally:
+            os.close(handle)
+
+    def _dark(self, what, why):
+        self.faults.append("%s is not known: %s" % (
+            what, type(why).__name__ if isinstance(why, OSError) else why))
+
+    def merging(self):
+        """(the task whose branch goes in now or None, the Team Lead's seat or None, since when or None)."""
+        import atrio_guard
+        seat, branch = self.running.get("seat"), self.running.get("branch")
+        return (task_of(branch) if isinstance(branch, str) else None,
+                seat if atrio_guard.seat_kind(seat) else None, _moment(self.running.get("start")))
+
+    # the reviews
+    def _read_reviews(self, wanted):
+        self.reviews = {tid: [] for tid in wanted}
+        self.reviewed = set()  # every reader with a record of a wanted task
+        where = self.records + "/reviews"
+        folder = os.path.join(self.place.project, *where.split("/"))
+        try:
+            names = sorted(os.listdir(folder))
+        except FileNotFoundError:
+            return
+        except OSError as exc:
+            self._dark("what the readers said", exc)
+            return
+        for name in names:
+            if not name.endswith(".md") or task_of(name.replace("issue-", "issue/", 1)) not in wanted:
+                continue
+            try:
+                with open(os.path.join(folder, name), "rb") as handle:
+                    text = handle.read().decode("utf-8")
+            except (OSError, UnicodeError) as exc:
+                self._dark("what %s/%s says" % (where, name), OSError() if isinstance(exc, OSError) else "no UTF-8 text")
+                continue
+            fields = self.merge.parse_front_matter(text)
+            verdict = self.merge.read_verdict(fields)
+            if verdict and task_of(verdict["branch"]) in wanted:
+                reader = self.merge.read_reader(fields) or None
+                self.reviewed.add(reader)
+                self.reviews[task_of(verdict["branch"])].append(dict(
+                    verdict, file="%s/%s" % (where, name), text=text.replace("\r\n", "\n"), reader=reader,
+                    fields=fields, began=_moment(fields.get("began")), ended=None))
+
+    # the readers
+    def _find_readers(self, wanted):
+        """The readers of the wanted tasks, by their transcripts on this computer, and how many at work are nobody's."""
+        import atrio_spend
+        self.readers, self.not_placed = {tid: [] for tid in wanted}, 0
+        self.windows = atrio_spend.project_folder(self.place.top)
+        if self.windows is None:
+            self._dark("whether a reader is at work", "this computer has no transcripts of this project")
+            return
+        self.transcripts, complete = atrio_spend.agent_transcripts(self.windows)
+        if not complete:
+            self._dark("whether a reader is at work", "a folder of transcripts cannot be listed")
+        try:
+            kinds = self.review.reader_types(self.config)
+        except self.review.Refusal as why:
+            self._dark("whether a reader is at work", why)
+            return
+        begun = [next((_moment(event["at"]) for _, event in steps(self.board.by_id[tid])[0]
+                       if event["what"] == "begun"), None) for tid in wanted]
+        since = min(begun).timestamp() if begun and None not in begun else 0
+        for agent, paths in self.transcripts.items() if wanted else ():
+            try:
+                if len(paths) != 1 or os.stat(paths[0]).st_mtime < since:
+                    continue
+                with open(paths[0][:-len(".jsonl")] + ".meta.json", encoding="utf-8") as handle:
+                    if json.load(handle).get("agentType") not in kinds:
+                        continue
+            except (OSError, ValueError, AttributeError):
+                continue  # not known to be a reader
+            first = next((rec for _, rec in atrio_spend.read_records(paths[0])), {})
+            named = {number for number in map(task_of, re.findall(r"issue/T-[0-9]+", json.dumps(first.get("message"))))
+                     if number}
+            if len(named) != 1:
+                self.not_placed += since > 0 and agent not in self.reviewed
+            elif named <= wanted:
+                self.readers[named.pop()].append(agent)
+        self.told = {agent: self.review.told(self.transcripts[agent][0])
+                     for agent in {a for some in self.readers.values() for a in some} | self.reviewed
+                     if len(self.transcripts.get(agent, ())) == 1}
+        for records in self.reviews.values():
+            for record in records:
+                record["ended"] = _moment(record["fields"].get("ended")) or (
+                    self.review.ended_of(record["fields"], self.told[record["reader"]])
+                    if record["reader"] in self.told else None)
+
+    def at_work(self, tid):
+        """[(reader, since when, last sign)] of each reader who was asked something that no record answers yet."""
+        out = []
+        for agent in self.readers.get(tid, ()):  # an epic has none
+            told = self.told[agent]
+            began = self.review.began_after(told, [r["ended"] for r in self.reviews[tid] if r["reader"] == agent])
+            if began:
+                out.append((agent, began, told.last))
+        return sorted(out, key=lambda reader: reader[1])
+
+
+def _short(reader):
+    return reader and reader[:8]
+
+
+def _step(ticket, seen):
+    """The step a task in work is in: the first row of the table in docs/task-data.md that is true."""
+    tid, source = ticket.tid, "%s/%s" % (seen.base, ticket.where)
+    beside = source[:-len(".md")] + STEPS
+
+    def step(name, since, source, **more):
+        return _fact(dict({"step": name, "since": _utc(since)}, **more), source)
+
+    if _waiting(ticket) is not None:
+        _, since, at = _since_when(ticket)
+        return step("waiting", _moment(since), "%s:%d" % ((beside, at) if at else (source, _line_of(ticket, "waits"))))
+    own = seen.behind(seen.tips.get(tid, ()))
+    merged = seen.merges.get(tid, [None])[0]
+    if merged and all(commit["at"] <= merged["at"] for commit in own.values()):
+        return step("in", merged["at"], "commit " + merged["sha"])
+    merging, _, started = seen.merging() if seen.running else (None, None, None)
+    if merging == tid:
+        return step("going in", started, "merge lock")
+    wants = [commit for commit in own.values() if seen.asks_for_a_reading(commit)]
+    last = max((commit["at"] for commit in wants), default=None)
+    readers = [reader for reader in seen.at_work(tid) if last is None or reader[2] > last]
+    if readers:
+        return step("being read", readers[0][1], "reader", readers=[
+            {"reader": _short(agent), "began": _utc(began), "last_sign": _utc(sign)} for agent, began, sign in readers])
+    # a pass of stage 1 is a reading that was only begun
+    records = [r for r in seen.reviews[tid] if r["stage"] == 2 or r["verdict"] == "FAIL"]
+
+    def when(record):  # without a time, which an old record lacks where its transcript is not, by what was read
+        at = record["ended"] or seen.commits.get(record["head"], {}).get("at")
+        return at.timestamp() if at else 0
+
+    newest = {record["reader"] or record["file"]: record for record in sorted(records, key=when)}  # each reader's own
+    if newest:
+        late = max(newest.values(), key=when)
+        if any(record["verdict"] == "FAIL" for record in newest.values()):
+            return step("being fixed", late["ended"], late["file"])
+        read = seen.behind([late["head"]])
+        after = [commit for commit in wants if commit["sha"] not in read]
+        if after:
+            first = min(after, key=lambda commit: commit["at"])
+            return step("changed after reading", first["at"], "commit " + first["sha"])
+        if ticket.head.get("risky") == "yes" and len(newest) == 1:
+            return step("read once", late["ended"], late["file"])
+        if seen.running:
+            return step("waiting for its turn", max(filter(None, (late["ended"], started)), default=None), "merge lock")
+        return step("read", late["ended"], late["file"])
+    begun = next(((at, event) for at, event in reversed(steps(ticket)[0]) if event["what"] in ("begun", "goes on")), None)
+    if begun is None:
+        return step("being built", None, "%s:%d" % (source, _line_of(ticket, "state")))
+    return step("being built", _moment(begun[1]["at"]), "%s:%d" % (beside, begun[0]))
+
+
+def _what_for(ticket, seen, step):
+    """What a task waits for, on whom and since when, as a fact."""
+    source = "%s/%s" % (seen.base, ticket.where)
+    if ticket.state == "in work" and _waiting(ticket) is not None:
+        on, since, at = _since_when(ticket)
+        return _fact({"for": _waiting(ticket), "on": on, "since": since}, "%s:%d" % (
+            (source[:-len(".md")] + STEPS, at) if at else (source, _line_of(ticket, "waits"))))
+    if step["recorded"] and step["value"]["step"] == "waiting for its turn":
+        tid, seat, _ = seen.merging()
+        return _fact({"for": "%s is running, and only one merge runs at a time" % (
+            "The merge of %s" % tid if tid else "Another merge"), "on": seat, "since": step["value"]["since"]}, "merge lock")
+    needs = _waits(seen.board, ticket) if ticket.state == "planned" else ""
+    if needs:
+        return _fact({"for": "It needs %s" % needs, "on": needs.split(" ", 1)[0], "since": None},
+                     "%s:%d" % (source, _line_of(ticket, "needs")))
+    return UNKNOWN
+
+
+def _about(ticket, seen):
+    """One ticket, as both forms of `data` give it."""
+    out = {"tid": ticket.tid, "epic": ticket.folder if not ticket.epic and is_epic_id(ticket.folder) else None,
+           "title": ticket.title, "state": ticket.state or None, "private": hidden(ticket)}
+    if hidden(ticket):
+        return dict(out, seat=HIDDEN, step=HIDDEN, waiting=HIDDEN)
+    source = "%s/%s" % (seen.base, ticket.where)
+    working = ticket.state == "in work" and not ticket.epic
+    seat = _seat_of(ticket) if not ticket.epic else None
+    step = _step(ticket, seen) if working else UNKNOWN
+    return dict(out, seat=_fact(seat, "%s:%d" % (source, _line_of(ticket, "seat"))) if seat else UNKNOWN, step=step,
+                waiting=_what_for(ticket, seen, step) if not ticket.epic else UNKNOWN)
+
+
+def _seats(board, seen):
+    """Every Team Lead's seat that has a file or a task in work, with all it has in work, and its window's last sign."""
+    import atrio_guard
+    try:
+        found = atrio_guard.read_seats(seen.place.top)
+    except atrio_guard.Refuse as why:
+        seen._dark("who is on duty", "the seat files cannot be listed")
+        found = []
+    tasks = {name: [] for name, _, _ in found if atrio_guard.seat_kind(name) == "tl"}
+    for _, ticket in _in_order(board):
+        if ticket is not None and ticket.state == "in work" and _seat_of(ticket):
+            tasks.setdefault(_seat_of(ticket), []).append(ticket.tid)
+    windows = {name: record["session_id"] for name, record, _ in found if record is not None}
+    out = []
+    for name in sorted(tasks):
+        sign = UNKNOWN
+        if seen.windows and re.fullmatch(r"[A-Za-z0-9-]+", windows.get(name, "")):
+            try:
+                sign = _fact(_utc(datetime.datetime.fromtimestamp(
+                    os.stat(os.path.join(seen.windows, windows[name] + ".jsonl")).st_mtime, datetime.timezone.utc)), "session")
+            except OSError:
+                pass
+        out.append({"seat": name, "last_sign": sign, "tasks": tasks[name]})
+    return out
+
+
+def _planned(board):
+    """The planned tasks in the queue's order."""
+    return [ticket for _, ticket in _in_order(board) if ticket is not None and ticket.state == "planned"]
+
+
+def data(place, tid=None):
+    """All that is recorded about the project's tasks, or about one ticket."""
+    board = Board(place.folder)
+    found = faults(board, place.project)[0]
+    one = _one(board, tid) if tid else None
+    working = [t for t in board.tickets if not t.epic and t.state == "in work"]
+    seen = Seen(place, board, [t for t in ([one] if one else working) if not hidden(t)])
+    for ticket in [one] if one else board.tickets:
+        unread = 0 if hidden(ticket) else steps(ticket)[1]
+        if unread:
+            seen.faults.append("%s: %d line%s of its steps cannot be read" % (ticket.tid, unread, "s" * (unread > 1)))
+    try:
+        project = atrio_asks.project_name(place.project)
+    except Stop:
+        project = os.path.basename(place.top)
+    out = {"form": FORM, "at": _now(), "project": project}
+    if one:
+        return dict(out, **_one_task(one, board, seen, found), faults=found + seen.faults)
+    paused, running = _paused(place.folder), None
+    if seen.running:
+        task, seat, since = seen.merging()
+        branch = seen.running.get("branch")
+        secret = task in board.by_id and hidden(board.by_id[task])
+        running = {"branch": branch if isinstance(branch, str) and not secret else None, "task": task, "seat": seat,
+                   "since": _utc(since)}
+    order = [board.by_id[t] for t in dict.fromkeys(
+        [t for entry in _entries(board) for t in [entry] + (
+            board.by_id[entry].tasks() if entry in board.by_id and board.by_id[entry].epic else [])]
+        + [t.tid for t in board.tickets]) if t in board.by_id]
+    return dict(out, queue={
+        "paused": UNKNOWN if paused is None else _fact(paused, "%s/%s" % (seen.base, PAUSED)),
+        "next": [t.tid for t in _planned(board)]}, merge=running, seats=_seats(board, seen),
+        tasks=[_about(t, seen) for t in order], readers_not_placed=seen.not_placed, faults=found + seen.faults)
+
+
+def _named_tickets(board, tids):
+    return [{"tid": t, "title": board.by_id[t].title if t in board.by_id else None,
+             "state": (board.by_id[t].state or None) if t in board.by_id else None} for t in tids]
+
+
+def _one_task(ticket, board, seen, found):
+    out = dict(_about(ticket, seen), header=dict(ticket.head))
+    if ticket.epic:
+        out["tasks"] = [] if hidden(ticket) else _named_tickets(board, ticket.tasks())
+    if hidden(ticket):
+        return dict(out, parts=[], place=HIDDEN, needs=[], timeline=[], readings=[], commits=[], merge=HIDDEN, designs=[],
+                    result=HIDDEN, acceptance=HIDDEN, ceo_answer=HIDDEN)
+    parts, source = sections(ticket), "%s/%s" % (seen.base, ticket.where)
+    planned = [t.tid for t in _planned(board)]
+    merges = seen.merges.get(ticket.tid, [])
+    commits = dict(seen.behind(seen.tips.get(ticket.tid, ())))
+    for merged in merges:
+        commits[merged["sha"]] = merged
+        if len(merged["parents"]) > 1:
+            commits.update((c["sha"], c) for c in seen.log("%s..%s" % tuple(merged["parents"][:2])))
+
+    def part(heading):
+        text = [p for p in parts if p["heading"] == heading]
+        return _fact("\n\n".join(p["text"] for p in text), "%s:%d" % (source, text[0]["line"])) if text else UNKNOWN
+
+    accepted = part("Acceptance")
+    answers = _ceo_lines(accepted["value"]) if accepted["recorded"] else ""
+    return dict(
+        out, parts=parts, needs=_named_tickets(board, ticket.needs()),
+        place=_fact({"number": planned.index(ticket.tid) + 1, "of": len(planned),
+                     "blocked_by": _blocks(board, ticket, None, found)}, "queue")
+        if ticket.tid in planned else UNKNOWN,
+        timeline=_timeline(ticket, seen),
+        readings=[{"reader": _short(r["reader"]), "head": r["head"], "stage": r["stage"], "verdict": r["verdict"],
+                   "must_fix": r["must_fix"], "began": _utc(r["began"]), "ended": _utc(r["ended"]), "file": r["file"],
+                   "text": r["text"]} for r in seen.reviews.get(ticket.tid, ())],
+        commits=[{"sha": c["sha"], "at": _utc(c["at"]), "subject": c["subject"]}
+                 for c in sorted(commits.values(), key=lambda c: c["at"])],
+        merge=_fact({"commit": merges[0]["sha"], "at": _utc(merges[0]["at"])}, "commit " + merges[0]["sha"])
+        if merges else UNKNOWN,
+        designs=_designs(seen.place.project, [p["text"] for p in parts if p["heading"] == "Design"]),
+        result=part("Result"), acceptance=accepted,
+        ceo_answer=_fact(answers, accepted["source"]) if answers else UNKNOWN)
+
+
+def _ceo_lines(text):
+    """The entries of `Acceptance` that begin with the CEO, each with its further lines."""
+    out, inside = [], False
+    for line in text.split("\n"):
+        if re.match(r"[-*+ ]*\**(?:The CEO\b|Is it what the CEO meant)", line):
+            inside = True
+        elif not line.startswith((" ", "\t")) or not line.strip():
+            inside = False
+        if inside:
+            out.append(line)
+    return "\n".join(out)
+
+
+def _designs(project, texts):
+    """Each page under docs/ that the part `Design` names and that is there."""
+    out, docs = [], os.path.realpath(os.path.join(project, "docs"))
+    for name in dict.fromkeys(re.findall(r"(?<![\w./-])docs/[\w./-]+\.md(?!\w)", "\n".join(texts))):
+        path = os.path.realpath(os.path.join(project, *name.split("/")))
+        if os.path.normcase(path).startswith(os.path.normcase(docs) + os.sep) and os.path.isfile(path):
+            out.append({"file": name, "text": atrio_asks._plain(atrio_asks._read(path))})
+    return out
+
+
+def _state_changes(ticket, seen):
+    """What git still knows of the line `state:`, oldest first: [(moment, event, commit)]. The time is the commit's."""
+    text = _git(seen.place.project, "log", "--reverse", "--full-history", "--no-show-signature", "-p", "-U0",
+                "--no-renames", "--no-color", "--no-ext-diff", "--no-textconv", "--format=%x01%H %cI", "-G^state:", "HEAD",
+                "--", ":(top,glob)%s/**/%s.md" % (_inside(seen.place.top, seen.board.folder), ticket.tid))
+    out, last, commit = [], None, None
+    for line in text.split("\n"):
+        if line.startswith("\x01"):
+            commit = line[1:].split(" ", 1)
+        match = re.match(r"\+state:[ \t]*(.*?)\s*\Z", line)
+        if match and match.group(1) in STATES and match.group(1) != last:
+            moment = datetime.datetime.fromisoformat(commit[1])
+            if last is None:
+                out.append((moment, "made", commit[0]))
+            last = match.group(1)
+            if last != "planned":
+                out.append((moment, "begun" if last == "in work" else last, commit[0]))
+    return out
+
+
+def _timeline(ticket, seen):
+    """What happened to the task and when, oldest first. Where the steps and git both know an event, the steps count."""
+    rows = []
+
+    def add(moment, what, by, exact, source, **more):
+        if moment is not None:
+            rows.append((moment, dict({"at": _utc(moment), "what": what, "by": by, "exact": exact, "source": source}, **more)))
+
+    source = "%s/%s" % (seen.base, ticket.where)
+    known = []
+    for at, event in steps(ticket)[0]:
+        known.append((_moment(event["at"]), event["what"]))
+        add(known[-1][0], event["what"], event.get("seat"), True, "%s:%d" % (source[:-len(".md")] + STEPS, at),
+            **{key: event[key] for key in ("for", "on", "went") if key in event})
+    for moment, what, sha in _state_changes(ticket, seen):
+        same = next((k for k in known if k[1] == what and k[0] <= moment), None)  # the commit follows the step
+        if same:
+            known.remove(same)
+        else:
+            add(moment, what, None, False, "commit " + sha)
+    records = seen.reviews.get(ticket.tid, ())
+    added = {}
+    if any(record["ended"] is None for record in records):  # from before the line `ended`, and no transcript here
+        for commit in seen.log("--diff-filter=A", "--name-only", "--no-renames", "HEAD", "--", seen.records + "/reviews"):
+            added.update((path, commit) for path in commit["paths"])
+    for record in records:
+        more = {"reader": _short(record["reader"]), "head": record["head"]}
+        add(record["began"], "reading began", None, True, record["file"], **more)
+        commit = added.get(record["file"])
+        add(record["ended"] or (commit and commit["at"]), "reading ended", None, record["ended"] is not None,
+            record["file"] if record["ended"] else "commit " + (commit["sha"] if commit else ""),
+            verdict=record["verdict"], **more)
+    for agent, began, _ in seen.at_work(ticket.tid) if ticket.state == "in work" else ():
+        add(began, "reading began", None, True, "reader", reader=_short(agent))
+    for merged in seen.merges.get(ticket.tid, ()):
+        add(merged["at"], "in", None, True, "commit " + merged["sha"])
+    return [row for _, row in sorted(rows, key=lambda row: row[0])]
 
 
 # --------------------------------------------------------------------------------------------------------- new
@@ -1504,6 +2144,7 @@ def _parser():
     one = subs.add_parser("wait", parents=[common], help="put a task down that only somebody else can move on")
     one.add_argument("tid", metavar="T-n")
     one.add_argument("what", help="what it waits for; begin with `stopped:` when it was stopped")
+    one.add_argument("--on", metavar="WHOM", help="whose turn it is: %s, a Team Lead's seat, or T-n" % ", ".join(WHOM))
     one = subs.add_parser("built", parents=[common], help="a task is built (Team Lead), or an epic (CTO)")
     one.add_argument("tid", metavar="T-n|TE-n")
     one.add_argument("--went", metavar="2x2", help="how large the task really was")
@@ -1511,6 +2152,8 @@ def _parser():
     one.add_argument("reason")
     one.add_argument("--ceo", metavar="WORDS", help="the CEO's words, when another role pauses it for the CEO")
     subs.add_parser("go", parents=[common], help="end the pause (CTO)")
+    one = subs.add_parser("data", parents=[common], help="all that is recorded, as JSON")
+    one.add_argument("tid", nargs="?", metavar="T-n|TE-n")
     return parser
 
 
@@ -1530,7 +2173,7 @@ def _run(args, project, folder):
     if args.command == "take":
         return take(place, args.tid, args.named, args.go)
     if args.command == "wait":
-        return wait(place, args.tid, args.what)
+        return wait(place, args.tid, args.what, args.on)
     if args.command == "built":
         return built(place, args.tid, args.went)
     if args.command == "pause":
@@ -1558,6 +2201,10 @@ def main(argv):
         folder = os.path.normpath(os.path.join(project, args.folder or place))
         if args.command == "new":
             print("\n".join(new(project, folder, args.kind, args.title, args.epic, args.approved)))
+            return 0
+        if args.command == "data":
+            found = data(main_checkout(project, folder), args.tid)
+            print(_CONTROL.sub(lambda m: "\\u%04x" % ord(m.group()), json.dumps(found, ensure_ascii=False)))
             return 0
         if args.command not in ("check", "show"):
             print("\n".join(map(visible, _run(args, project, folder))))
