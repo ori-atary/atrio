@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 00:44 by the clock. Seat generation 6. One agent of mine runs: T-59's reader.
+Last event covered: 2027-01-02, 00:53 by the clock. Seat generation 6. One agent of mine runs: T-59's reader.
 
 ## In work
 - **T-65 is done** (`main` b0c51075, green on all three systems).
-- **T-59 is in work; its refined text is built** (the CEO, `board/decisions/asks/CEO-87.md`; the ticket's last parts). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 4b7d82d890e001717409b283aae8d94e6fc7fb1c, pushed. **Now:** its reader a56cd1817a12a5fc4 (since 00:47, round 1, the only one; no test between 01:30 and 05:00) and GitHub's full run 53211508248; the Architect was asked at 00:47 whether anything depends on it. **Next, in this order:**
+- **T-59 is in work; its refined text is built** (the CEO, `board/decisions/asks/CEO-87.md`; the ticket's last parts). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 9e8b12882d54f5e72d72cbdc3ba73143dc51408a, pushed. Its reader a56cd1817a12a5fc4 said FAIL at 4b7d82d8 (one must-fix, recorded; in a public project a later answer would have gone into public files); mended, and the CTO has read the mend and wants no further change. **Now:** the same reader checks the mend (since 00:52; no test between 01:30 and 05:00), and GitHub's full run 53212158830. The Architect had nothing against 4b7d82d8. **Next, in this order:**
   1. Record the reading, commit and push it; the head to the CTO. Mends, if any, in one round.
   2. After 05:00 the live try: `<scratch>/t59-live2/RUN.md` holds the calls, the prompts and what to look for; at the last head only.
   3. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO how CEO-87 is recorded for it). Of T-59 and T-38, the one that is ready first goes in first.
