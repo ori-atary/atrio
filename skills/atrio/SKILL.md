@@ -73,10 +73,11 @@ nothing else of this page. A further Team Lead: section 7. Else go by the answer
 - **a piece missing or damaged:** below.
 
 **A setup that broke off** (`"words": "2.10"` in `.claude/roleopt.json` is one mark of this command's setup) may be
-told that a piece is missing. Did it break off before arming, run section 4 again: a step that has run says `unchanged`
-or `kept`. Did it break off after arming (the guard's hook is in `.claude/settings.json`, and the setup is not committed
-or not pushed), run `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`: on exit 0 go on at section 4, step 9, where the
-list of section 3 stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
+told that a piece is missing, or, before `roles`, that there is no ATRIO. Did it break off before arming, run section 4
+again: a step that has run says `unchanged` or `kept`. Did it break off after arming (the guard's hook is in
+`.claude/settings.json`, and the setup is not committed or not pushed), run
+`"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py`: on exit 0 go on at section 4, step 9, where the list of section 3
+stands for the page, shown with the push for the CEO's yes; else report each `FAIL` line.
 
 **Putting a piece back.** The list of section 3 says where each lies. A damaged file that is still there is put aside
 first, on the CEO's yes.
