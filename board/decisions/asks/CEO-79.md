@@ -1,0 +1,29 @@
+---
+kind: ask
+id: CEO-79
+rev: 1
+short: the pictures of the task window
+type: decision
+state: open
+request: none
+blocks: no
+private: no
+asked: 2027-01-01 14:02
+---
+# May the task window in VS Code be built as the five pictures show it?
+
+## Why it matters
+You will lead ATRIO from this window. What lies on top is what you see first; what is folded takes one more click. Changing a picture costs minutes, changing the finished window costs hours.
+
+## Options
+- A: Yes, as in the pictures.
+- B: Yes, with a change: say in the note what you would look for first and do not find, or what you would rather have folded away.
+
+## Recommended
+A: each picture answers at a glance who works on it, where it stands and what it waits for, and a gap says "not recorded". Against it: the top of a finished task is long, because what the readers found stands there in full.
+
+## Waits for it
+The building of the window (T-74).
+
+## Goes on without it
+The tree with every Team Lead (T-73), and the command that hands out the facts (T-72).
