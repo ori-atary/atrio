@@ -3,14 +3,14 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 14:40. T-61 can start only at 17:45 (its sign-in must hold six hours); the order on the PC is changed.
+Last event covered: 2027-01-01, 14:40. The restart at 16:45 does not harm T-61; the facts for item 245 are in.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
 ## In work
 0. **The CEO's wake-up call, 1 January: "We need to move fast, but also good".** Never again a date without the thing that it waits for. A delay within the hour.
 1. **T-60 is in, state built;** key result 2 is read from the next three merged tasks. The CEO's window can close, and the CEO knows.
-2. **The order on the PC, given to all seats:** the whole test run of the VS Code extension 0.10.0 (I expect its line), then **T-62's private merge** (start by 15:45, over by 16:30), then **the restart at about 16:45** (half an hour's notice at about 16:15 to all and the CEO; "ATRIO bench team leader" answers by 16:00 whether it harms T-61; if so, after T-61), then **T-61 at 17:45** (pinned at 05ff0755; ends between 19:40 and 22:50). From 17:40 until its end no whole test run and no merge on the PC (`--on-github` merges go). Then the large private test, which has the CEO's yes if T-61 reaches its goal. Private `swe-marathon/plan-notes.md`, last parts: nothing bought, nothing public.
+2. **The order on the PC, given to all seats:** the whole test run of the VS Code extension 0.10.0 (I expect its line), then **T-62's private merge** (start by 15:45, over by 16:30), then **the restart at about 16:45** (half an hour's notice at about 16:15 to all and the CEO; it harms nothing of T-61, but **the CEO must open the window "ATRIO bench team leader" again before 17:40,** or nothing starts; one line to it when the PC is back; waiting Windows updates go in with the same restart), then **T-61 at 17:45** (pinned at 05ff0755; ends between 19:40 and 22:50). From 17:40 until its end no whole test run and no merge on the PC (`--on-github` merges go). Then the large private test, which has the CEO's yes if T-61 reaches its goal. Private `swe-marathon/plan-notes.md`, last parts: nothing bought, nothing public.
 3. **A restart of the PC: the CEO said yes,** I choose the moment: see 2, every seat handed over, half an hour's notice to all. Tell the CEO the moment, that the windows of their other projects close too, and the lines that open everything again (LOCAL.md, "Launch lines"). The VS Code extension goes in with it: 0.10.0 from the file if its whole test run is green (it holds all of 0.9.0), else 0.9.0. Before and after it: `tools/test_check_parts.py` (41 s at 12:05, 10 s at 08:26). Why: T-67, end.
 4. **T-58, T-18, T-49: the CEO's "All yes".** No more "is it what you meant" and "could you tell someone else" after a task (the CEO, 14:04; item 253, T-55). Next number on the list: 255.
 5. **TE-4, the task window in VS Code.** T-73: built, read, whole run on. T-72: design accepted, `docs/consults/T-72.md`; "Atrio TL 2nd" takes it beside T-62. **T-74 is built only after the CEO's yes to the pictures (CEO-79, "79 A") and after T-72.** Open, asked of the CEO: only look from the phone, or answer too? Private `vscode-task-window/notes.md`.
@@ -23,7 +23,7 @@ Last event covered: 2027-01-01, 14:40. T-61 can start only at 17:45 (its sign-in
 
 ## Waiting for
 - **The CEO:** CEO-79 (the pictures); one setting of their account (private notes); CEO-53 (private; never open the file); by hand, when they like: the folder `atrio-live` at the root of the work drive can go.
-- **Before T-53:** T-68, item 245 (this PC's installed ATRIO is still v2.6; the CEO was told at 14:05 not to type `/atrio` elsewhere until then; **I owe them a short plan with a way back,** then their yes; one helper of mine gathers the facts since 14:38), item 248. Nothing is prepared in their two projects: they type `/atrio` there themselves, on a day of their own.
+- **Before T-53:** T-68, item 245 (this PC's installed ATRIO is still v2.6; the CEO was told at 14:05 not to type `/atrio` elsewhere until then; **I owe them a short plan with a way back,** then their yes; the facts stand in item 245: told to the CEO in short, the rehearsal and the yes come when T-66 is in), item 248. Nothing is prepared in their two projects: they type `/atrio` there themselves, on a day of their own.
 - **The Architect:** the next look at the whole after ten more merges (last one at e824477c).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
 
