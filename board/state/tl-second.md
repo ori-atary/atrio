@@ -3,10 +3,10 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 20:08: T-71 is read ahead, its questions are in the ticket; T-68 is passed by both readers and waits for T-77; T-72 is in (20:03, a0ea0873) and `built`, its worktree is gone; T-75 merges since 20:06 (Atrio TL 3rd; no run at GitHub beside it, no push to `main` from 20:24 until their line). "ATRIO bench team leader" may write hold: then nobody begins a merge until "free". Seat generation 2.
+Last event covered: 2027-01-01, 20:49: T-77 merges since 20:48 with `--on-github`, head 0ff34980, output `<scratch>/t77_merge.txt`; nobody pushes to `main` from 21:08 until my line; broken off: ask the merge tool. T-75 is in (20:47). T-68 is passed and goes next, but first one trial of T-70 ("Atrio TL 3rd" gets the line that T-77 has ended and writes when it is through). T-71 is read ahead, answered in its ticket. "ATRIO bench team leader" may write hold: then nobody begins a merge until "free". Seat generation 2.
 
 ## In work
-- **T-77, waits for T-75's merge, passed by both readers; nothing more is changed in it** (1 x 1, risky, TE-4): head **0ff34980**, worktree `.worktrees/T-77`, branch `issue/T-77`, cut from T-72's head c035a71e, not pushed (push after T-72 and T-64 are in, or when GitHub is free), `premerge.py private` clean. Design: the last part of `docs/consults/T-72.md` on `main`, and the Architect's rule in the ticket's last paragraph.
+- **T-77, in work, merges since 20:48, passed by both readers; nothing more is changed in it** (1 x 1, risky, TE-4): head **0ff34980**, worktree `.worktrees/T-77`, branch `issue/T-77`, cut from T-72's head c035a71e, not pushed (push after T-72 and T-64 are in, or when GitHub is free), `premerge.py private` clean. Design: the last part of `docs/consults/T-72.md` on `main`, and the Architect's rule in the ticket's last paragraph.
   1. **Built:** the order of the first five rows (`going in`, stopped, `being read`, `waiting`, `in`); what a task waits for stands beside every step; a FAIL that a rebase took off the branch is answered by later passes, held against `merge.py` (`placed` and `check_conditions` look only at commits the branch holds); a main line under `issue/` refuses; a waiver is named as a limit; the two lines without a test have one. Both copies are the same.
   2. **Tests:** whole at 618015e3: 514 passed. After the mends only picked ones, 96 passed, because T-61 runs: `test_atrio_tasks.py` whole is for GitHub, or for here when T-61 has ended. New ones seen red. Changed of T-72's, as ticket and Architect ask: `test_step_waiting_comes_before_all_others` (now `..._before_what_the_records_say`), two assertions in `test_step_being_read` and `test_a_reader_who_was_thanked_before_the_merge_reads_no_more`, `test_another_branch_of_the_task_changes_no_reading`.
   3. **Seen on the real board:** T-66 and T-72 `going in`, T-64 `waiting for its turn`, T-70 `waiting` (it was `being read` from a thanked reader before the mend).
@@ -26,7 +26,7 @@ Last event covered: 2027-01-01, 20:08: T-71 is read ahead, its questions are in 
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- T-75's merge; the minute T-61 has ended (the CTO), for T-38.
+- T-77's merge; the minute T-61 has ended (the CTO), for T-38.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
