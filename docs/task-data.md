@@ -10,8 +10,8 @@ on what, so that every view shows the same. This page is its form, **number 1**.
 ```
 
 One line of UTF-8 on the standard output and exit code 0. Any other exit code: no data, and the reason on the error
-output, as where `integration_branch` in `atrio.json` is no branch's name; an older ATRIO answers 2. All times are UTC. It
-writes nothing, takes none of the tickets' locks, and works in the main checkout only.
+output, as where `integration_branch` in `atrio.json` is no branch's name or begins with `issue/`; an older ATRIO
+answers 2. All times are UTC. It writes nothing, takes none of the tickets' locks, and works in the main checkout only.
 
 **The number:** a new key may come under the same number, and a reader passes over what it does not know. A key that goes,
 or means something else, makes it 2.
@@ -90,16 +90,20 @@ It is worked out at the moment of asking and written nowhere. **The first row th
 
 | # | `step` | True when | Since |
 |---|---|---|---|
-| 1 | `waiting` | `waits:` in the header | its `waits` line |
-| 2 | `in` | the main line holds a commit `Merge issue/<TID>...` and no branch of the task has a newer commit | that commit |
-| 3 | `going in` | the merge lock is held and names its branch | the lock's `start` |
-| 4 | `being read` | a reader of its branch has had a message that no record of its answers yet, and its last sign is newer than the last commit that needs a reading on the branch it was told | as `began` above |
-| 5 | `being fixed` | the newest record of any of its readers is a FAIL that is not yet answered | the last `ended` among the newest records |
-| 6 | `changed after reading` | there is a record, and after the head that was read last came a commit that needs a reading | the first such commit |
-| 7 | `read once` | the ticket says `risky: yes`, and only one reader has passed it | its `ended` |
-| 8 | `waiting for its turn` | the merge lock is held for another branch | the later of: the last `ended`, the lock's `start` |
-| 9 | `read` | there is a record | the last `ended` |
-| 10 | `being built` | else: nobody has read it yet | the last `begun` or `goes on` |
+| 1 | `going in` | the merge lock is held and names its branch | the lock's `start` |
+| 2 | `waiting` | `waits:` in the header begins with the word `stopped` | its `waits` line |
+| 3 | `being read` | a reader of its branch has had a message that no record of its answers yet, and its last sign is newer than the last commit that needs a reading on the branch it was told, than the task's last merge and, where that has a time, than its `waits` line | as `began` above |
+| 4 | `waiting` | `waits:` in the header | its `waits` line |
+| 5 | `in` | the main line holds a commit `Merge issue/<TID>...` and no branch of the task has a newer commit | that commit |
+| 6 | `being fixed` | the newest record of any of its readers is a FAIL that is not yet answered | the last `ended` among the newest records |
+| 7 | `changed after reading` | there is a record, and after the head that was read last came a commit that needs a reading | the first such commit |
+| 8 | `read once` | the ticket says `risky: yes`, and only one reader has passed it | its `ended` |
+| 9 | `waiting for its turn` | the merge lock is held for another branch | the later of: the last `ended`, the lock's `start` |
+| 10 | `read` | there is a record | the last `ended` |
+| 11 | `being built` | else: nobody has read it yet | the last `begun` or `goes on` |
+
+**What a program sees happening now comes before what somebody wrote down.** So a task that was put down with `wait`
+while its readers work is `being read`. What it waits for stands in `waiting` beside every step, with its own time.
 
 **A commit needs a reading** by the merge tool's rule: it touches a path that is not docs, or one on the list `risky`. So
 a commit of docs alone after a pass leaves the task at `read`. A pass of stage 1 is a reading that was only begun, and
@@ -108,9 +112,10 @@ counts as none.
 **A FAIL is answered** when its own reader passes the task, or when as many readers as the task needs (two if it says
 `risky: yes`, else one) have passed it later: each at a head that holds the one that failed and, after it, a change that
 needs a reading. Those heads may differ. Of each reader only the newest record counts. So a reader may be gone and others
-take over, and at the same code no other reader's pass outvotes a FAIL.
+take over, and at the same code no other reader's pass outvotes a FAIL. Where the branch was made anew and no longer holds the commit that
+failed, as after a rebase, every pass at a commit it does hold is a later one.
 
-**Has a task more than one branch,** one for a trial for example, rows 5 to 9 look only at the branch that was read last,
+**Has a task more than one branch,** one for a trial for example, rows 6 to 10 look only at the branch that was read last,
 and its records. Is that branch gone, they look at the commits of all that are there. Which was read last is told by
 `ended`, and for a record without it by the time of the commit that was read.
 
@@ -146,7 +151,8 @@ exactly one task's branch. The note that wakes a reader when a command of its ow
 
 - Claude Code's transcripts are not in its docs. When they change, no reader at work is seen, and the step falls back to
   what is recorded.
-- A task put down with `wait` while its readers work is `waiting`, not `being read`: row 1 comes first.
+- A must-fix that was waived on record is not seen: the task is `being fixed` until its merge.
+- For a few seconds after `wait` a task that is being read can be `waiting`, until its reader's next sign.
 - A reader who is thanked after its record counts as reading again until the next commit, merge or record; `last_sign`
   shows it.
 - To look at a lock whose run died, it is held for a moment. A merge that starts in that moment is told that one runs.
