@@ -3,9 +3,11 @@
 Each refusal of `new` and each fault of `check` has its own case, and a case names the whole line or a part of it that
 no other rule writes.
 """
+import datetime
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -15,7 +17,9 @@ import pytest
 
 import atrio_guard
 import atrio_paths
+import atrio_spend
 import atrio_tasks as at
+import merge as mt
 
 APPROVAL = "2026-01-02-approval.md"
 APPROVED = """# A directive
@@ -1075,7 +1079,7 @@ def test_a_task_from_take_to_built_changes_its_header_lines_only(desk, capsys, n
 
     done(desk, capsys, "take", "T-1")
     now("state: in work", "seat: tl")
-    done(desk, capsys, "wait", "T-1", "the reader's answer")
+    done(desk, capsys, "wait", "T-1", "the reader's answer", "--on", "cto")
     now("state: in work", 'waits: "the reader\'s answer"', "seat: tl")
     assert "it waited for: the reader's answer" in done(desk, capsys, "take", "T-1")
     now("state: in work", "seat: tl")
@@ -1264,18 +1268,20 @@ def test_a_broken_seat_file_refuses_a_window_whose_seat_is_not_known(desk, capsy
 
 def test_wait_frees_the_seat_and_two_is_the_most(desk, capsys):
     done(desk, capsys, "take", "T-1")
-    done(desk, capsys, "wait", "T-1", "an answer")
+    done(desk, capsys, "wait", "T-1", "an answer", "--on", "architect")
     refused(desk, capsys, "T-1 waits for: an answer; take it up first", "wait", "T-1", "something else")
     refused(desk, capsys, "T-1 waits for: an answer; take it up first", "built", "T-1", "--went", "1x1")
     out = done(desk, capsys, "next")
     assert out.startswith("T-2: Task 2\n") and "T-1: in work at tl, waits for: an answer" in out
     done(desk, capsys, "take", "T-2")
     refused(desk, capsys, "this seat has T-2 in work already", "take", "T-1")
-    done(desk, capsys, "wait", "T-2", "a key")
+    done(desk, capsys, "wait", "T-2", "a key", "--on", "thing")
     done(desk, capsys, "take", "T-3")
-    refused(desk, capsys, "T-1 and T-2 wait at this seat already, and 2 is the most", "wait", "T-3", "a third")
+    refused(desk, capsys, "T-1 and T-2 wait at this seat already, and 2 is the most", "wait", "T-3", "a third",
+            "--on", "cto")
     out = done(desk, capsys, "queue")
-    assert "In work:\n  T-3 | Task 3 | tl\n\nWaits:\n  T-1 | Task 1 | tl | waits for: an answer\n  T-2 |" in out, out
+    assert re.search(r"In work:\n  T-3 \| Task 3 \| tl\n\nWaits:\n  T-1 \| Task 1 \| tl \| waits for: an answer \| "
+                     r"on: architect, since 20\S+Z\n  T-2 \|", out), out
 
 
 def test_wait_and_built_are_for_this_seats_task_in_work(desk, capsys):
@@ -1358,7 +1364,7 @@ def test_a_pause_and_its_end(desk, capsys, monkeypatch):
     refused(desk, capsys, "go is the CTO's, and this window holds the seat tl", "go")
     refused(desk, capsys, "the queue is paused: when: 20", "next")
     refused(desk, capsys, "by: cto; why: The disk is full", "take", "T-2")
-    done(desk, capsys, "wait", "T-1", "an answer")  # what is in work goes on to its end
+    done(desk, capsys, "wait", "T-1", "an answer", "--on", "ceo")  # what is in work goes on to its end
     refused(desk, capsys, "the queue is paused", "take", "T-1")
     assert "--named says that the CEO named" in done(desk, capsys, "take", "T-1", "--named")
     done(desk, capsys, "built", "T-1", "--went", "1x1")
@@ -1410,9 +1416,9 @@ def test_the_queue_is_ten_long_and_in_the_backlogs_order(desk, capsys):
     assert done(desk, capsys, "next").startswith("T-20: ")
     assert done(desk, capsys, "next", "TE-1").startswith("T-2: ")
     done(desk, capsys, "take", "T-20")
-    done(desk, capsys, "wait", "T-20", "a lamp")
+    done(desk, capsys, "wait", "T-20", "a lamp", "--on", "thing")
     done(desk, capsys, "take", "T-30")
-    done(desk, capsys, "wait", "T-30", "a shelf")
+    done(desk, capsys, "wait", "T-30", "a shelf", "--on", "thing")
     out = refused(desk, capsys, "no task can be taken now", "next", "TE-2")
     assert "T-30: in work at tl, waits for: a shelf" in out and "T-31: it has no ticket" in out and "T-20" not in out
     refused(desk, capsys, "next takes an epic's number", "next", "T-2")
@@ -1451,7 +1457,7 @@ def test_a_write_that_fails_leaves_the_ticket_and_no_lock(desk, capsys, monkeypa
 
 
 EVERY_COMMAND = [("queue",), ("next",), ("take", "T-1"), ("wait", "T-1", "x"), ("built", "T-1", "--went", "1x1"),
-                 ("pause", "x", "--ceo", "x"), ("go",), ("new", "task", "A thing")]
+                 ("pause", "x", "--ceo", "x"), ("go",), ("new", "task", "A thing"), ("data",), ("data", "T-1")]
 
 
 def test_the_main_checkout_only(desk, capsys, tmp_path):
@@ -1753,7 +1759,7 @@ def test_shipped_work_goes_on_while_a_summary_lies_open(desk, capsys, monkeypatc
     with_key(desk)
     desk.put("papers/summary.md", SUMMARY, top=True)
     done(desk, capsys, "take", "T-1")
-    done(desk, capsys, "wait", "T-1", "an answer")
+    done(desk, capsys, "wait", "T-1", "an answer", "--on", "cto")
     done(desk, capsys, "take", "T-2")
     done(desk, capsys, "built", "T-2", "--went", "1x1")
     done(desk, capsys, "pause", "a look", "--ceo", "stop")
@@ -1763,3 +1769,702 @@ def test_shipped_work_goes_on_while_a_summary_lies_open(desk, capsys, monkeypatc
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "A")
     done(desk, capsys, "take", "T-1")
     assert check(desk, capsys)[0] == 0
+
+
+# ------------------------------------------------------------------------------------- the steps of a task (ticket T-72)
+
+def steps_of(world, tid="T-1", epic_="TE-1"):
+    return [json.loads(line) for line in (world.folder / epic_ / (tid + ".steps")).read_bytes().decode("utf-8").split("\n")
+            if line]
+
+
+def test_take_wait_and_built_write_down_when(desk, capsys):
+    start = at._now()
+    out = done(desk, capsys, "take", "T-1")
+    assert "to commit: board/tasks/TE-1/T-1.md board/tasks/TE-1/T-1.steps" in out
+    done(desk, capsys, "wait", "T-1", "the paint, \u00e4 \"good\" one", "--on", "tl-docs")
+    done(desk, capsys, "take", "T-1")
+    done(desk, capsys, "built", "T-1", "--went", "2x1")
+    rows = steps_of(desk)
+    assert all(start <= row.pop("at") <= at._now() for row in rows)
+    assert rows == [{"what": "begun", "seat": "tl"},
+                    {"what": "waits", "seat": "tl", "for": "the paint, \u00e4 \"good\" one", "on": "tl-docs"},
+                    {"what": "goes on", "seat": "tl"}, {"what": "built", "seat": "tl", "went": "2 x 1"}]
+    assert "no fault" in (out := done(desk, capsys, "check")) and "steps" not in out, out
+
+
+@pytest.mark.parametrize("on", ["ceo", "cto", "architect", "thing", "tl", "tl-docs", "T-2"])
+def test_whose_turn_it_is(desk, capsys, on):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    done(desk, capsys, "wait", "T-1", "a yes", "--on", on)
+    assert steps_of(desk)[-1]["on"] == on
+    assert "T-1 | Label the shelves | tl | waits for: a yes | on: %s, since 20" % on in done(desk, capsys, "queue")
+
+
+@pytest.mark.parametrize("on", [None, "me", "T-1", "T-99", "TE-1", "tl second", ""])
+def test_without_it_the_whole_command_is_named(desk, capsys, on):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    out = refused(desk, capsys, 'wait T-1 "a yes" --on <ceo, cto, architect, thing, a seat tl',
+                  "wait", "T-1", "a yes", *([] if on is None else ["--on", on]))
+    assert ("whose turn it is" if on is None else "names nobody here") in out
+
+
+def test_a_sentence_written_by_hand_is_on_nobody(desk, capsys):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    done(desk, capsys, "wait", "T-1", "a yes", "--on", "ceo")
+    desk.put("TE-1/T-1.md", working("T-1", waits='"a lamp"'))
+    assert "waits for: a lamp | whose turn it is, is not recorded" in done(desk, capsys, "queue")
+
+
+def test_a_private_task_gets_no_steps(desk, capsys):
+    desk.put("TE-1/T-1.md", full(private="yes", design="Held privately."))
+    out = done(desk, capsys, "take", "T-1")
+    done(desk, capsys, "wait", "T-1", "a yes", "--on", "ceo")
+    assert not list(desk.folder.rglob("*.steps")) and "to commit: board/tasks/TE-1/T-1.md\n" in out
+
+
+def test_a_step_that_cannot_be_written_undoes_nothing(desk, capsys):
+    (desk.folder / "TE-1" / "T-1.steps").mkdir()
+    out = done(desk, capsys, "take", "T-1")
+    assert "the time of it is not recorded: T-1.steps cannot be written" in out
+    assert "state: in work" in text_of(desk, "T-1")
+
+
+def test_a_line_cut_off_is_ended_and_passed_over(desk, capsys):
+    desk.put("TE-1/T-1.steps", '{"at": "2026-01-01T00:00:00Z", "what": "begun"}\n{"at": "2026-01')
+    done(desk, capsys, "take", "T-1")
+    lines = (desk.folder / "TE-1" / "T-1.steps").read_bytes().split(b"\n")
+    assert lines[1] == b'{"at": "2026-01' and json.loads(lines[2])["what"] == "begun" and lines[3:] == [b""]
+    ticket_ = at.Board(str(desk.folder)).by_id["T-1"]
+    assert [n for n, _ in at.steps(ticket_)[0]] == [1, 3] and at.steps(ticket_)[1] == 1
+
+
+def test_steps_without_their_ticket_stay_a_note(desk, capsys):
+    desk.put("TE-1/T-9.steps", "")
+    desk.put("TE-1/notes.steps", "")
+    done(desk, capsys, "take", "T-1")
+    notes = [line for line in done(desk, capsys, "check").splitlines() if line.startswith("note: ")]
+    assert notes == ["note: TE-1/%s: not a ticket by its name, so it is not read" % n for n in ("T-9.steps", "notes.steps")
+                     ] + [n for n in notes if "BACKLOG" in n]
+
+
+def test_built_for_an_epic_writes_a_step_too(desk, capsys, monkeypatch):
+    for n in range(1, 5):
+        desk.put("TE-1/T-%d.md" % n, full("T-%d" % n, "Task %d" % n, state="built"))
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "C")
+    done(desk, capsys, "built", "TE-1")
+    assert [(row["what"], row["seat"]) for row in steps_of(desk, "TE-1")] == [("built", "cto")]
+
+
+# ----------------------------------------------------------------------------------------- data: what is recorded (T-72)
+
+READER, SECOND, THIRD = "a1b2c3d4e5f60708", "b1b2c3d4e5f60708", "c1b2c3d4e5f60708"
+LISTS = {"integration_branch": "main", "sub_agents": {"x-reviewer": {}}, "risky": ["src/door.py", "docs/key.md"],
+         "write_allowlist": {"shelf-cto": []},
+         "paths": {"code": ["src/**"], "docs": ["docs/**", "board/**"], "ceo_gated": ["CLAUDE.md"],
+                   "governing": [".claude/**"]}}
+
+
+def clock(minute):
+    return "2026-01-02T10:%02d:00Z" % minute
+
+
+class Field(World):
+    """A project with git, readers and a merge lock, in which a test says what happened at which minute."""
+
+    def __init__(self, root, config, monkeypatch):
+        self.root, self.folder, self.config, self.patch = root, root / "board" / "tasks", config, monkeypatch
+        self.windows = config / "projects" / atrio_spend.folder_name(os.path.abspath(root))
+
+    def at(self, minute, *paths, text="x", message="work", branch="issue/T-1"):
+        """A commit of these paths at this minute, on this branch."""
+        self.patch.setenv("GIT_COMMITTER_DATE", clock(minute))
+        self.git("switch", "-q", branch)
+        for path in paths:
+            self.put(path, "%s %d\n" % (text, minute), top=True)
+            self.git("add", "-f", path)
+        self.git("commit", "-q", "--allow-empty", "-m", message)
+        sha = self.head()
+        self.git("switch", "-q", "main")
+        return sha
+
+    def head(self, ref="HEAD"):
+        return atrio_paths.run_git(["rev-parse", ref], cwd=str(self.root), capture_output=True).stdout.decode().strip()
+
+    def join(self, minute, branch="issue/T-1"):
+        self.patch.setenv("GIT_COMMITTER_DATE", clock(minute))
+        self.git("merge", "-q", "--no-ff", "-m", "Merge %s (brief T-1)" % branch, branch)
+        return self.head()
+
+    def review(self, head, verdict, minute=None, reader=READER, branch="issue/T-1", stage=2, **more):
+        lines = ["---", "brief: T-1", "branch: " + branch, "head: " + head, "stage: %d" % stage, "verdict: " + verdict,
+                 "must_fix: %s" % ("[1]" if verdict == "FAIL" else "[]"), "reader: " + reader]
+        lines += ["%s: %s" % pair for pair in more.items()] + (["ended: " + clock(minute)] if minute else [])
+        name = "%s-%s-%s.md" % (branch.replace("/", "-"), head[:8], reader[:8])
+        self.put("board/reviews/" + name, "\n".join(lines + ["---", "All is said.", ""]), top=True)
+        return "board/reviews/" + name
+
+    def reader(self, *minutes, agent=READER, ask="read issue/T-1 at its head", kind="x-reviewer", last=None):
+        """A reader that was sent a message at each of these minutes; its last sign one minute later, or at `last`."""
+        folder = self.windows / "session-1" / "subagents"
+        folder.mkdir(parents=True, exist_ok=True)
+        rows = [{"type": "user", "timestamp": clock(m), "message": {"role": "user", "content": ask if not n else "again"}}
+                for n, m in enumerate(minutes)]
+        rows.append({"type": "assistant", "timestamp": clock(last or minutes[-1] + 1),
+                     "message": {"id": "m", "content": [{"type": "text", "text": "I look."}]}})
+        (folder / ("agent-%s.jsonl" % agent)).write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+        (folder / ("agent-%s.meta.json" % agent)).write_text(json.dumps({"agentType": kind}), encoding="utf-8")
+
+    def steps(self, *events, tid="T-1"):
+        self.put("TE-1/%s.steps" % tid, "".join(json.dumps(dict({"at": clock(m), "what": what, "seat": "tl"}, **more)) + "\n"
+                                               for m, what, more in events))
+
+    @property
+    def lock(self):
+        return self.root / ".git" / mt.LOCK_FILE
+
+
+@pytest.fixture
+def field(tmp_path, monkeypatch, made):
+    """TE-1 with T-1 (in work at tl since 10:01, its branch cut at 10:00), T-2 (planned) and T-3 (in work at tl-docs)."""
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID", raising=False)
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
+    for key in ("GIT_AUTHOR_DATE", "GIT_COMMITTER_DATE"):
+        monkeypatch.setenv(key, clock(0))
+    shutil.copytree(made / ".git", tmp_path / "project" / ".git")
+    world = Field(tmp_path / "project", tmp_path / "config", monkeypatch)
+    world.windows.mkdir(parents=True)
+    world.put("board/decisions/" + APPROVAL, APPROVED, top=True)
+    world.put(".claude/atrio.json", json.dumps(LISTS), top=True)
+    world.put("TE-1/TE-1.md", epic(tasks="[T-1, T-2, T-3]"))
+    world.put("TE-1/T-1.md", full("T-1"))  # planned, as git knows it
+    world.put("TE-1/T-2.md", full("T-2", "Sweep the floor"))
+    world.put("TE-1/T-3.md", working("T-3", "tl-docs"))
+    world.git("branch", "-M", "main")
+    world.commit()
+    world.git("branch", "issue/T-1")
+    world.put("TE-1/T-1.md", working("T-1"))
+    world.steps((1, "begun", {}))
+    return world
+
+
+def asked(world, capsys, *args):
+    """What `data` says; it changes no file and leaves the tickets' lock alone."""
+    before = {p: p.read_bytes() for p in world.root.rglob("*") if p.is_file() and p.name != "index"}
+    code, out = run(world, capsys, "data", *args)
+    assert code == 0, out
+    assert {p: p.read_bytes() for p in world.root.rglob("*") if p.is_file() and p.name != "index"} == before
+    return json.loads(out)
+
+
+def about(world, capsys, tid="T-1"):
+    return next(t for t in asked(world, capsys)["tasks"] if t["tid"] == tid)
+
+
+def step_of(world, capsys, tid="T-1"):
+    fact = about(world, capsys, tid)["step"]
+    assert fact["recorded"], fact
+    return fact["value"]["step"], fact["value"]["since"], fact["source"]
+
+
+@pytest.fixture
+def merging(field):
+    """Starts a merge run of a branch: the line in the lock, and the lock held, as merge.py does it."""
+    held = []
+
+    def start(branch, minute, seat_="tl-docs"):
+        lock = mt.RunLock(str(field.root))
+        lock.acquire()
+        lock.write({"seat": seat_, "pid": 1, "branch": branch, "head": "0" * 40, "scratch": "x", "start": clock(minute)})
+        held.append(lock)
+        return lock
+
+    yield start
+    for lock in held:
+        lock.release()
+
+
+def test_step_being_built(field, capsys):
+    field.at(5, "src/a.py")
+    assert step_of(field, capsys) == ("being built", clock(1), "board/tasks/TE-1/T-1.steps:1")
+    field.steps((1, "begun", {}), (2, "waits", {"for": "x", "on": "cto"}), (4, "goes on", {}))
+    assert step_of(field, capsys) == ("being built", clock(4), "board/tasks/TE-1/T-1.steps:3")
+    assert step_of(field, capsys, "T-3") == ("being built", None, "board/tasks/TE-1/T-3.md:5")
+
+
+def test_step_waiting_comes_before_all_others(field, capsys, merging):
+    field.review(field.at(5, "src/a.py"), "PASS", 9)
+    merging("issue/T-1", 10)
+    field.put("TE-1/T-1.md", working("T-1", waits='"a yes"'))
+    field.steps((1, "begun", {}), (12, "waits", {"for": "a yes", "on": "ceo"}))
+    assert step_of(field, capsys) == ("waiting", clock(12), "board/tasks/TE-1/T-1.steps:2")
+    assert about(field, capsys)["waiting"] == {"recorded": True, "source": "board/tasks/TE-1/T-1.steps:2", "value": {
+        "for": "a yes", "on": "ceo", "since": clock(12)}}
+    field.put("TE-1/T-1.md", working("T-1", waits='"another yes"'))
+    line = about(field, capsys)
+    assert line["step"]["value"] == {"step": "waiting", "since": None}
+    assert line["waiting"]["value"] == {"for": "another yes", "on": None, "since": None}
+    assert line["waiting"]["source"] == "board/tasks/TE-1/T-1.md:%d" % (
+        working("T-1", waits="x").split("\n").index("waits: x") + 1)
+
+
+def test_step_in(field, capsys):
+    field.review(field.at(5, "src/a.py"), "PASS", 9)
+    sha = field.join(20)
+    assert step_of(field, capsys) == ("in", clock(20), "commit " + sha)
+    field.at(21, "src/a.py")  # the branch goes on after its merge
+    assert step_of(field, capsys)[0] == "changed after reading"
+
+
+def test_step_going_in(field, capsys, merging):
+    field.review(field.at(5, "src/a.py"), "PASS", 9)
+    merging("issue/T-1", 10)
+    assert step_of(field, capsys) == ("going in", clock(10), "merge lock")
+    assert asked(field, capsys)["merge"] == {"branch": "issue/T-1", "task": "T-1", "seat": "tl-docs", "since": clock(10)}
+
+
+def test_step_being_read(field, capsys):
+    head = field.at(5, "src/a.py")
+    field.reader(6)
+    fact = about(field, capsys)["step"]
+    assert fact == {"recorded": True, "source": "reader", "value": {"step": "being read", "since": clock(6), "readers": [
+        {"reader": READER[:8], "began": clock(6), "last_sign": clock(7)}]}}
+    field.reader(5, agent=SECOND, last=8)
+    value = about(field, capsys)["step"]["value"]
+    assert value["since"] == clock(5) and [r["reader"] for r in value["readers"]] == [SECOND[:8], READER[:8]]
+    field.review(head, "PASS", 9)
+    assert [r["reader"] for r in about(field, capsys)["step"]["value"]["readers"]] == [SECOND[:8]]
+    field.review(head, "FAIL", 9, reader=SECOND)
+    field.reader(5, 12, agent=SECOND)  # asked again, before any mend
+    assert step_of(field, capsys) == ("being read", clock(12), "reader")
+    field.at(14, "src/a.py")  # a mend came after its last sign: that reading was broken off
+    assert step_of(field, capsys)[0] == "being fixed"
+    field.reader(5, 15, agent=SECOND)
+    assert step_of(field, capsys) == ("being read", clock(15), "reader")
+
+
+@pytest.mark.parametrize("how", ["another kind", "no branch", "two branches", "another task"])
+def test_who_is_no_reader_of_the_task(field, capsys, how):
+    field.at(5, "src/a.py")
+    field.steps((1, "begun", {}), tid="T-3")  # so that it is known since when a reader counts
+    field.reader(6, **{"another kind": {"kind": "x-worker"}, "no branch": {"ask": "try the whole"},
+                       "two branches": {"ask": "read issue/T-1 beside issue/T-3"},
+                       "another task": {"ask": "read issue/T-12"}}[how])
+    assert step_of(field, capsys)[0] == "being built"
+    assert asked(field, capsys)["readers_not_placed"] == (1 if "branch" in how else 0)
+
+
+def test_step_being_fixed(field, capsys):
+    head = field.at(5, "src/a.py")
+    where = field.review(head, "FAIL", 8)
+    field.review(head, "PASS", 7, reader=SECOND)
+    assert step_of(field, capsys) == ("being fixed", clock(8), where)
+    field.at(10, "src/a.py")
+    assert step_of(field, capsys)[0] == "being fixed"  # until its reader has read again
+
+
+@pytest.mark.parametrize("risky", ["no", "yes"])
+def test_a_fail_ends_when_as_many_as_the_task_needs_have_passed_a_later_change(field, capsys, risky):
+    """Its reader is gone and others took over, as the merge tool allows it."""
+    field.put("TE-1/T-1.md", working("T-1", risky=risky))
+    field.review(field.at(5, "src/a.py"), "FAIL", 8)
+    field.review(field.at(9, "docs/a.md"), "PASS", 10, reader=SECOND)
+    assert step_of(field, capsys)[0] == "being fixed"  # nothing was mended that needs a reading
+    new = field.at(11, "src/a.py")
+    where = field.review(new, "PASS", 12, reader=SECOND)
+    if risky == "yes":
+        assert step_of(field, capsys)[0] == "being fixed"
+        where = field.review(new, "PASS", 13, reader=THIRD)
+    assert step_of(field, capsys) == ("read", clock(12 if risky == "no" else 13), where)
+    field.review(new, "FAIL", 14)
+    assert step_of(field, capsys)[0] == "being fixed"
+
+
+def test_each_pass_answers_a_fail_by_itself_and_only_as_its_readers_newest(field, capsys):
+    field.put("TE-1/T-1.md", working("T-1", risky="yes"))
+    field.review(field.at(5, "src/a.py"), "FAIL", 8)
+    one = field.at(9, "src/a.py")
+    field.review(one, "PASS", 10, reader=SECOND)
+    two = field.at(11, "src/a.py")
+    where = field.review(two, "PASS", 12, reader=THIRD)
+    assert step_of(field, capsys) == ("read", clock(12), where)  # the passes lie at different heads
+    field.review(two, "FAIL", 13, reader=SECOND)
+    assert step_of(field, capsys)[0] == "being fixed"  # who failed it later has not passed it
+
+
+def test_another_branch_of_the_task_changes_no_reading(field, capsys):
+    head = field.at(5, "src/a.py")
+    field.git("branch", "issue/T-1-trial", "main")
+    field.review(field.at(3, "src/b.py", branch="issue/T-1-trial"), "FAIL", 4, reader=SECOND, branch="issue/T-1-trial")
+    where = field.review(head, "PASS", 8)
+    field.at(9, "src/b.py", branch="issue/T-1-trial")
+    assert step_of(field, capsys) == ("read", clock(8), where)
+    field.reader(6, 10, last=11)
+    field.at(12, "src/b.py", branch="issue/T-1-trial")
+    assert step_of(field, capsys) == ("being read", clock(10), "reader")
+    field.reader(6, 10, last=11, ask="read issue/T-1-trial.")
+    assert step_of(field, capsys) == ("read", clock(8), where)  # that one was broken off
+
+
+def test_a_reading_on_a_branch_that_is_gone_is_held_against_what_is_there(field, capsys):
+    field.review(field.at(5, "src/a.py"), "PASS", 8, branch="issue/T-1-old")
+    first = field.at(9, "src/a.py")
+    assert step_of(field, capsys) == ("changed after reading", clock(9), "commit " + first)
+
+
+def test_step_changed_after_reading(field, capsys):
+    where = field.review(field.at(5, "src/a.py"), "PASS-WITH-MINORS", 8)
+    field.at(9, "docs/a.md")
+    assert step_of(field, capsys) == ("read", clock(8), where)  # docs alone leave the reading good
+    first = field.at(11, "src/a.py")
+    field.at(12, "src/a.py")
+    assert step_of(field, capsys) == ("changed after reading", clock(11), "commit " + first)
+
+
+def test_step_read_once(field, capsys):
+    head = field.at(5, "src/a.py")
+    where = field.review(head, "PASS-WITH-MINORS", 8)
+    field.put("TE-1/T-1.md", working("T-1", risky="yes"))
+    assert step_of(field, capsys) == ("read once", clock(8), where)
+    where = field.review(head, "PASS", 9, reader=SECOND)
+    assert step_of(field, capsys) == ("read", clock(9), where)
+
+
+@pytest.mark.parametrize("started, since", [(4, 8), (10, 10)])
+def test_step_waiting_for_its_turn(field, capsys, merging, started, since):
+    field.review(field.at(5, "src/a.py"), "PASS", 8)
+    merging("issue/T-3", started)
+    assert step_of(field, capsys) == ("waiting for its turn", clock(since), "merge lock")
+    assert about(field, capsys)["waiting"] == {"recorded": True, "source": "merge lock", "value": {
+        "for": "The merge of T-3 is running, and only one merge runs at a time", "on": "tl-docs", "since": clock(since)}}
+
+
+def test_step_read(field, capsys):
+    head = field.at(5, "src/a.py")
+    field.review(head, "FAIL", 7)
+    new = field.at(8, "src/a.py")
+    where = field.review(new, "PASS", 9)
+    assert step_of(field, capsys) == ("read", clock(9), where)
+    field.review(head, "PASS", 6, reader=SECOND, stage=1)  # a reading that was only begun is no reading
+    field.put("TE-1/T-1.md", working("T-1", risky="yes"))
+    assert step_of(field, capsys)[0] == "read once"
+
+
+def test_an_old_record_takes_its_time_from_the_transcript(field, capsys):
+    head = field.at(5, "src/a.py")
+    where = field.review(head, "PASS")
+    assert step_of(field, capsys) == ("read", None, where)
+    field.reader(6)
+    path = field.windows / "session-1" / "subagents" / ("agent-%s.jsonl" % READER)
+    answer = (field.root / where).read_text(encoding="utf-8").replace("reader: %s\n" % READER, "")
+    path.write_text(path.read_text(encoding="utf-8") + json.dumps({"type": "assistant", "timestamp": clock(9), "message": {
+        "id": "n", "content": [{"type": "text", "text": answer}]}}) + "\n", encoding="utf-8")
+    assert step_of(field, capsys) == ("read", clock(9), where)
+    ended = [e for e in asked(field, capsys, "T-1")["timeline"] if e["what"] == "reading ended"]
+    assert [(e["at"], e["exact"], e["source"]) for e in ended] == [(clock(9), True, "reader")]  # the record holds no time
+
+
+def test_when_a_reading_ended_is_known_without_any_transcript(field, capsys):
+    where = field.review(field.at(5, "src/a.py"), "FAIL", 8, began=clock(6))
+    shutil.rmtree(field.config)
+    assert step_of(field, capsys) == ("being fixed", clock(8), where)
+    got = asked(field, capsys, "T-1")
+    assert [(r["began"], r["ended"]) for r in got["readings"]] == [(clock(6), clock(8))]
+    assert [(e["at"], e["exact"]) for e in got["timeline"] if e["what"] == "reading ended"] == [(clock(8), True)]
+
+
+def test_a_review_that_does_not_count_is_named(field, capsys):
+    where = field.review(field.at(5, "src/a.py"), "PASS", 8, stage=2)
+    path = field.root / where
+    path.write_text(path.read_text(encoding="utf-8").replace("stage: 2", "stage: two"), encoding="utf-8")
+    for args in ((), ("T-1",)):
+        assert any(where in line for line in asked(field, capsys, *args)["faults"])
+
+
+def test_a_design_that_is_no_text_is_named_and_the_rest_comes(field, capsys):
+    (field.root / "docs").mkdir(exist_ok=True)
+    (field.root / "docs" / "bad.md").write_bytes(b"\xff\xfe\x00")
+    field.put("docs/plan.md", "The plan.\n", top=True)
+    field.put("TE-1/T-1.md", working("T-1") + "\n## Design\ndocs/bad.md and docs/plan.md\n")
+    got = asked(field, capsys, "T-1")
+    assert [d["file"] for d in got["designs"]] == ["docs/plan.md"]
+    assert any("docs/bad.md" in line for line in got["faults"])
+
+
+def test_a_reader_with_a_record_is_not_counted_as_nobodys(field, capsys):
+    head = field.at(5, "src/a.py")
+    field.reader(6, ask="try the whole")
+    assert asked(field, capsys)["readers_not_placed"] == 0  # since when T-3 is in work is not recorded
+    field.steps((1, "begun", {}), tid="T-3")
+    assert asked(field, capsys)["readers_not_placed"] == 1
+    field.review(head, "PASS", 8)
+    assert asked(field, capsys)["readers_not_placed"] == 0
+
+
+def test_a_step_answers_no_commit_from_before_it(field, capsys):
+    """Begun before the steps existed, and begun again with them: both are told."""
+    field.put("TE-1/T-1.md", full("T-1"))
+    for minute, text in ((2, working("T-1")), (3, full("T-1")), (20, working("T-1"))):
+        field.put("TE-1/T-1.md", text)
+        field.patch.setenv("GIT_COMMITTER_DATE", clock(minute))
+        field.git("add", "-f", "board/tasks/TE-1/T-1.md")
+        field.git("commit", "-q", "--allow-empty", "-m", "state")
+    field.steps((19, "begun", {}))
+    begun = [(e["at"], e["exact"]) for e in asked(field, capsys, "T-1")["timeline"] if e["what"] == "begun"]
+    assert begun == [(clock(2), False), (clock(19), True)]
+
+
+def test_both_programs_ask_for_a_reading_of_the_same_commits(field):
+    """A commit of each kind on one branch, judged by this program and by the merge tool's own search for the last one."""
+    shas = [field.at(5, "docs/a.md"), field.at(6, "src/a.py"), field.at(7, "docs/key.md"), field.at(8, "CLAUDE.md"),
+            field.at(9), field.at(10, "src/b.py", "docs/a.md"), field.at(11, "elsewhere.txt"), field.at(12, "docs/b c.md")]
+    for minute, path in ((13, "src/main.py"), (15, "docs/main.md")):  # the main line goes on and is merged in
+        field.at(minute, path, branch="main")
+        field.git("switch", "-q", "issue/T-1")
+        field.git("merge", "-q", "--no-ff", "-m", "main again", "main~0")
+        shas.append(field.head())
+        field.git("switch", "-q", "main")
+    base = field.head("main~2")
+    place = at.main_checkout(str(field.root), str(field.folder))
+    board = at.Board(str(field.folder))
+    seen = at.Seen(place, board, [board.by_id["T-1"]])
+    config = atrio_paths.load_config(str(field.root / ".claude" / "atrio.json"))
+    per_commit = {}
+    for sha in mt.git_text(["rev-list", "%s..issue/T-1" % base], str(field.root)).split():
+        names = mt.git(["diff", "--name-only", "-z", "--no-renames", sha + "^1", sha], str(field.root)).stdout.split(b"\0")
+        per_commit[sha] = mt.check_paths([("100644", "100644", "M", n) for n in names if n], config, ())[1]
+    risky = mt.risky_patterns(config)
+    for sha in shas:
+        touched = [n for n in per_commit[sha] if atrio_paths.match_any(n, risky, exact=False)]
+        only = {s: per_commit[s] if s == sha else {} for s in per_commit}
+        last, why = mt.last_touching(str(field.root), base, "issue/T-1", only, {"ceo_gated", "code"}, touched)
+        assert why is None and seen.asks_for_a_reading(seen.commits[sha]) == (last == sha), per_commit[sha]
+    assert [seen.asks_for_a_reading(seen.commits[sha]) for sha in shas] == [
+        False, True, True, True, False, True, True, False, True, False]
+
+
+# -- who works on what, and the queue
+
+def test_every_team_lead_on_duty_and_a_seat_without_a_file(field, capsys):
+    for n, name in enumerate(("tl", "tl-docs", "tl-a", "tl-b", "tl-c", "cto")):
+        seat(field, name, "s%d" % n)
+    (field.windows / "s0.jsonl").write_text("{}", encoding="utf-8")
+    os.utime(field.windows / "s0.jsonl", (0, datetime.datetime(2026, 1, 2, 10, 30, tzinfo=datetime.timezone.utc).timestamp()))
+    field.put("TE-1/T-2.md", working("T-2", "tl-far", waits='"a yes"'))
+    none = {"recorded": False}
+    assert asked(field, capsys)["seats"] == [
+        {"seat": "tl", "last_sign": {"recorded": True, "value": clock(30), "source": "session"}, "tasks": ["T-1"]},
+        {"seat": "tl-a", "last_sign": none, "tasks": []}, {"seat": "tl-b", "last_sign": none, "tasks": []},
+        {"seat": "tl-c", "last_sign": none, "tasks": []}, {"seat": "tl-docs", "last_sign": none, "tasks": ["T-3"]},
+        {"seat": "tl-far", "last_sign": none, "tasks": ["T-2"]}]
+
+
+def test_the_queue_the_order_and_a_planned_task_that_needs_another(field, capsys):
+    field.put("BACKLOG.md", "- T-5\n- TE-1\n")
+    field.put("single/T-5.md", full("T-5", "Oil the door", helps="none", needs="[T-1, T-6]"))
+    field.put("single/T-6.md", full("T-6", "Buy oil", helps="none"))
+    field.put("PAUSED.md", "# The queue is paused\n\nwhy: no light\n")
+    got = asked(field, capsys)
+    assert got["form"] == 1 and got["project"] == "shelf" and got["merge"] is None
+    assert got["queue"] == {"next": ["T-5", "T-2", "T-6"], "paused": {
+        "recorded": True, "value": "why: no light", "source": "board/tasks/PAUSED.md"}}
+    assert [t["tid"] for t in got["tasks"]] == ["T-5", "TE-1", "T-1", "T-2", "T-3", "T-6"]
+    line = got["tasks"][0]
+    assert line["waiting"]["value"] == {"for": "It needs T-1 (in work), T-6 (planned)", "on": "T-1", "since": None}
+    assert line["epic"] is None and line["seat"] == line["step"] == {"recorded": False}
+    assert got["tasks"][2]["epic"] == "TE-1" and got["tasks"][2]["seat"]["value"] == "tl"
+    assert any(f.startswith("T-6: order: is in no list") for f in got["faults"])
+
+
+def test_one_planned_task(field, capsys):
+    field.put("TE-1/T-2.md", full("T-2", "Sweep the floor", needs="[T-1, T-9]"))
+    got = asked(field, capsys, "T-2")
+    assert got["needs"] == [{"tid": "T-1", "title": "Label the shelves", "state": "in work"},
+                            {"tid": "T-9", "title": None, "state": None}]
+    assert got["place"]["value"]["number"] == got["place"]["value"]["of"] == 1
+    assert "needs T-1 (in work), T-9 (no ticket)" in got["place"]["value"]["blocked_by"]
+    for key in ("result", "acceptance", "ceo_answer", "merge", "step", "seat"):
+        assert got[key] == {"recorded": False}, key
+    assert got["readings"] == got["commits"] == got["designs"] == []
+
+
+def test_one_finished_task_gives_every_part_whole(field, capsys):
+    field.put("docs/plan.md", "The plan.\n", top=True)
+    field.put("plan.md", "Not this.\n", top=True)
+    text = ("---\nkind: task\ntid: T-1\ntype: feature\nstate: %s\nseat: tl\nhelps: TE-1.1\nsize: 1 x 1\nrisky: no\n"
+            "needs: []\nmood: bright\nmade: 2026-01-01\n---\n# T-1: Label the shelves\n\n*From:* a talk.\n\n"
+            "## Objective\nEach shelf says what it holds.\n\n## Key results\n1. Every shelf has a label.\n\n"
+            "## Definition of done\nThe common list.\n\n## Design\n`docs/plan.md`, docs/gone.md, docs/../plan.md\n\n"
+            "## A part no program knows\nOne.\n\n  Two, after a blank line.\n\n## Result\nAll is built.\n\n## Acceptance\n"
+            "By the CTO: **achieved.**\n- *Seen by me:* the CEO's shelf.\n- **The CEO, 2026-01-03:** \"Yes\":\n"
+            "  it is what was meant.\n- *Left:* nothing.\n")
+    field.put("TE-1/T-1.md", text % "planned")
+    shas = {}
+    for minute, state in ((3, "in work"), (30, "built"), (40, "achieved")):
+        field.put("TE-1/T-1.md", text % state)
+        field.patch.setenv("GIT_COMMITTER_DATE", clock(minute))
+        field.git("add", "-f", "board/tasks/TE-1/T-1.md")
+        field.git("commit", "-q", "--allow-empty", "-m", "state")
+        shas[state] = field.head()
+        if state == "in work":
+            first = field.at(5, "src/a.py", message="Labels")
+            bad = field.review(first, "FAIL", 8, began=clock(6))
+            second = field.at(10, "src/a.py", message="Better labels")
+            good = field.review(second, "PASS", 15, began=clock(11))
+            merged = field.join(20)
+            field.git("branch", "-q", "-D", "issue/T-1")
+    field.steps((1, "begun", {}), (29, "built", {"went": "1 x 1"}))
+    got = asked(field, capsys, "T-1")
+    assert got["header"]["mood"] == "bright" and got["header"]["state"] == "achieved"
+    assert [p["heading"] for p in got["parts"]] == [None, "Objective", "Key results", "Definition of done", "Design",
+                                                   "A part no program knows", "Result", "Acceptance"]
+    lines = (text % "x").split("\n")
+    assert all(lines[p["line"] - 1] == ("## " + p["heading"] if p["heading"] else "*From:* a talk.") for p in got["parts"])
+    assert got["parts"][0]["text"] == "*From:* a talk."
+    assert got["parts"][5]["text"] == "One.\n\n  Two, after a blank line."
+    assert got["designs"] == [{"file": "docs/plan.md", "text": "The plan.\n"}]
+    assert got["result"]["value"] == "All is built." and got["acceptance"]["value"].startswith("By the CTO")
+    assert got["ceo_answer"]["value"] == '- **The CEO, 2026-01-03:** "Yes":\n  it is what was meant.'
+    assert [(r["verdict"], r["must_fix"], r["began"], r["ended"], r["file"]) for r in
+            sorted(got["readings"], key=lambda r: r["ended"])] == [
+        ("FAIL", [1], clock(6), clock(8), bad), ("PASS", [], clock(11), clock(15), good)]
+    assert all(r["text"].startswith("---\nbrief: T-1") and "All is said." in r["text"] for r in got["readings"])
+    assert [(c["sha"], c["subject"]) for c in got["commits"]] == [
+        (first, "Labels"), (second, "Better labels"), (merged, "Merge issue/T-1 (brief T-1)")]
+    assert got["merge"]["value"] == {"commit": merged, "at": clock(20)}
+    assert got["step"] == got["place"] == {"recorded": False}
+    assert [(e["at"], e["what"], e["exact"]) for e in got["timeline"]][1:] == [
+        (clock(1), "begun", True), (clock(6), "reading began", True), (clock(8), "reading ended", True),
+        (clock(11), "reading began", True), (clock(15), "reading ended", True), (clock(20), "in", True),
+        (clock(29), "built", True), (clock(40), "achieved", False)]
+    assert got["timeline"][0]["what"] == "made" and got["timeline"][-1]["source"] == "commit " + shas["achieved"]
+
+
+def test_an_epic_names_its_tasks_in_order(field, capsys):
+    got = asked(field, capsys, "TE-1")
+    assert got["tasks"] == [{"tid": "T-1", "title": "Label the shelves", "state": "in work"},
+                            {"tid": "T-2", "title": "Sweep the floor", "state": "planned"},
+                            {"tid": "T-3", "title": "Label the shelves", "state": "in work"}]
+
+
+# -- what is private, the lock, and what cannot be looked at
+
+@pytest.mark.parametrize("how", ["yes", "a word nobody reads", "capital", "no colon"])
+def test_a_private_ticket_hands_out_its_header_and_title_only(field, capsys, merging, how):
+    head = field.at(5, "src/a.py", message="zebra commit")
+    field.review(head, "PASS", 8, zebra="zebra")
+    field.reader(6, 9, ask="read issue/T-1, the zebra")
+    field.put("docs/zebra.md", "zebra\n", top=True)
+    text = working("T-1", "tl", risky="yes", private="yes", objective="A zebra.", results="- A zebra.\n1. A zebra.", done="A zebra.",
+                   today="zebra", proof="zebra", scope="zebra")
+    text += "\n## Design\ndocs/zebra.md\n\n## Result\nzebra\n\n## Acceptance\nThe CEO: zebra\n"
+    text = text.replace("private: yes", {"yes": "private: yes", "capital": "Private: yes",
+                                          "no colon": "private = yes"}.get(how, "private: until May"))
+    field.put("TE-1/T-1.md", text)
+    field.put("TE-1/T-1.steps", '{"at": "%s", "what": "begun", "zebra": "zebra"}\n' % clock(1))
+    field.git("add", "-f", "board/tasks/TE-1/T-1.md")
+    field.git("commit", "-q", "-m", "zebra")
+    merging("issue/T-1", 10)
+    withheld = {"recorded": False, "private": True}
+    for args in ((), ("T-1",), ("T-2",)):
+        code, out = run(field, capsys, "data", *args)
+        assert code == 0 and "zebra" not in out.lower() and "issue/T-1" not in out and READER[:8] not in out, out
+        assert head not in out
+        got = json.loads(out)
+        assert how == "yes" or any(line.startswith("T-1: ") for line in got["faults"])  # its header's fault is told
+        if args == ("T-2",):
+            continue
+        line = got if args else next(t for t in got["tasks"] if t["tid"] == "T-1")
+        assert line["title"] == "Label the shelves" and line["private"] is True
+        assert line["seat"] == line["step"] == line["waiting"] == withheld
+        if args:
+            assert got["header"]["tid"] == "T-1" and got["result"] == got["acceptance"] == got["merge"] == withheld
+            assert got["parts"] == got["readings"] == got["commits"] == got["timeline"] == got["designs"] == []
+        else:
+            assert got["merge"] == {"branch": None, "task": "T-1", "seat": "tl-docs", "since": clock(10)}
+
+
+def test_a_look_leaves_the_merge_lock_as_it_is(field, capsys, merging):
+    assert asked(field, capsys)["merge"] is None and not field.lock.exists()
+    lock = merging("issue/T-3", 10)
+    line = field.lock.read_bytes()
+    assert asked(field, capsys)["merge"]["task"] == "T-3"
+    assert field.lock.read_bytes() == line
+    with pytest.raises(mt.Busy):
+        mt.RunLock(str(field.root)).acquire()
+    os.close(lock.fd)  # the run dies: its line stays and nobody holds the lock
+    lock.fd = None
+    assert asked(field, capsys)["merge"] is None and field.lock.read_bytes() == line
+    mt_lock = mt.RunLock(str(field.root))
+    assert mt_lock.acquire()["branch"] == "issue/T-3"  # free again, and the next run reads the line
+    mt_lock.release()
+    assert asked(field, capsys)["merge"] is None
+
+
+def test_what_cannot_be_looked_at_is_said(field, capsys):
+    field.at(5, "src/a.py")
+    shutil.rmtree(field.config)
+    field.put("TE-1/T-1.steps", "nonsense\n")
+    got = asked(field, capsys)
+    assert any("whether a reader is at work is not known" in line for line in got["faults"])
+    assert "T-1: 1 line of its steps cannot be read" in got["faults"]
+
+
+@pytest.mark.parametrize("line", [5, "ma in", ["main"], "", None])
+def test_a_broken_name_of_the_main_line_is_no_data(field, capsys, line):
+    field.put(".claude/atrio.json", json.dumps(dict(LISTS, integration_branch=line)), top=True)
+    for args in ((), ("T-1",)):
+        code, out = run(field, capsys, "data", *args)
+        assert code == 1 and "integration_branch" in out
+
+
+def test_a_main_line_that_is_not_there_is_said(field, capsys):
+    field.review(field.at(5, "src/a.py"), "PASS", 9)
+    field.join(20)
+    assert asked(field, capsys)["faults"] == []
+    field.put(".claude/atrio.json", json.dumps(dict(LISTS, integration_branch="trunk")), top=True)
+    assert any("trunk" in line for line in asked(field, capsys)["faults"])
+
+
+def test_a_steps_line_by_hand_is_told_in_utc_or_passed_over(field, capsys):
+    field.put("TE-1/T-1.md", working("T-1", waits='"a yes"'))
+    field.put("TE-1/T-1.steps", '{"at": "2026-01-02T12:04:00+02:00", "what": "waits", "for": "a yes", "on": "ceo"}\n')
+    assert about(field, capsys)["waiting"]["value"] == {"for": "a yes", "on": "ceo", "since": clock(4)}
+    field.put("TE-1/T-1.steps", '{"at": "%s", "what": "waits", "for": "a yes", "on": ["ceo"]}\n' % clock(4))
+    got = asked(field, capsys)
+    assert "T-1: 1 line of its steps cannot be read" in got["faults"]
+    assert about(field, capsys)["waiting"]["value"] == {"for": "a yes", "on": None, "since": None}
+
+
+def test_data_asks_git_four_times_however_many_tasks_there_are(field, capsys, monkeypatch):
+    for n in range(4, 9):
+        field.put("TE-1/T-%d.md" % n, working("T-%d" % n, "tl-%d" % n))
+        field.git("branch", "issue/T-%d" % n)
+    field.at(5, "src/a.py")
+    calls, real = [], atrio_paths.run_git
+    monkeypatch.setattr(atrio_paths, "run_git", lambda args, **more: calls.append(args[0]) or real(args, **more))
+    assert run(field, capsys, "data")[0] == 0
+    assert calls == ["rev-parse", "for-each-ref", "log", "log"]
+
+
+def test_nothing_of_this_computer_is_handed_out(field, capsys):
+    seat(field, "tl", "session-of-tl")
+    (field.windows / "session-of-tl.jsonl").write_text("{}", encoding="utf-8")
+    field.at(5, "src/a.py")
+    field.reader(6)
+    for args in ((), ("T-1",)):
+        out = run(field, capsys, "data", *args)[1]
+        for secret in (str(field.root), field.root.as_posix(), "session-of-tl", "read issue", READER):
+            assert secret not in out.replace("\\\\", "\\"), secret
+
+
+def test_no_such_ticket_is_no_data(field, capsys):
+    code, out = run(field, capsys, "data", "T-77")
+    assert code == 1 and "T-77 has no ticket" in out
+
+
+def test_control_characters_come_as_json_writes_them(field, capsys):
+    field.put("TE-1/T-1.md", working("T-1", objective="Turned \u202e round \u0085 and \u2028 broken."))
+    code, out = run(field, capsys, "data", "T-1")
+    assert code == 0 and not re.search("[\u202e\u0085\u2028]", out) and out.count("\n") == 1
+    assert json.loads(out)["parts"][0]["text"] == "Turned \u202e round \u0085 and \u2028 broken."

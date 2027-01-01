@@ -622,6 +622,95 @@ def test_the_record_reads_as_the_answer_does(world):
     assert b"reader: " + AGENT.encode() + b"\r\n---\r\n" in rr.with_reader(crlf, AGENT, rr.read_answer(crlf))
 
 
+# --------------------------------------------------------------------------------------- when a reading began and ended
+
+NOTE = {"kind": "task-notification"}  # what Claude Code 2.1.354 writes when a command of the reader's own has ended
+
+
+def at(minute):
+    return {"timestamp": "2026-01-02T10:%02d:07.250Z" % minute}
+
+
+def first_reading(answer):
+    return [line("user", "review it", **at(1)),
+            line("user", [{"type": "tool_result", "content": "x"}], **at(2)),
+            line("assistant", [text_block("I wait for my tests.")], "m1", "end_turn", **at(3)),
+            line("user", "<task-notification>", origin=NOTE, **at(4)),
+            line("assistant", [text_block(answer)], "m2", "end_turn", **at(5))]
+
+
+def times(world, head=None):
+    fields = mt.parse_front_matter((world.reviews / world.name(head=head)).read_text(encoding="utf-8"))
+    return fields.get("began"), fields.get("ended")
+
+
+def test_the_first_reading_began_with_the_transcript_and_ended_with_the_answer(world):
+    world.reader(records=first_reading(world.answer()))
+    proc = world.run()
+    assert proc.returncode == 0, proc.stderr
+    assert times(world) == ("2026-01-02T10:01:07Z", "2026-01-02T10:05:07Z")
+
+
+@pytest.mark.parametrize("queued", [False, True], ids=["sent", "queued"])
+@pytest.mark.parametrize("old", ["with its times", "from before them"])
+def test_a_second_reading_began_with_the_message_that_asked_for_it(world, queued, old):
+    records = first_reading(world.answer())
+    world.reader(records=records)
+    assert world.run().returncode == 0
+    path = world.reviews / world.name()
+    if old == "from before them":
+        path.write_text("".join(row for row in path.read_text(encoding="utf-8").splitlines(keepends=True)
+                                if not row.startswith(("began:", "ended:"))), encoding="utf-8")
+    new = world.fx.commit({"tools/thing.py": "X = 2\n"})
+    tm.git(world.fx.main, "fetch", "-q", "origin")
+    ask = (dict(at(8), type="attachment", attachment={"type": "queued_command", "prompt": "read it again"}) if queued
+           else line("user", "read it again", origin={"kind": "coordinator"}, **at(8)))
+    records += [line("user", "<task-notification>", origin=NOTE, **at(6)),
+                line("assistant", [text_block("That one was late.")], "m3", "end_turn", **at(7)),
+                ask, line("user", "one thing more", **at(9)),
+                line("assistant", [text_block(world.answer(head=new))], "m4", "end_turn", **at(10))]
+    world.reader(records=records)
+    proc = world.run()
+    assert proc.returncode == 0, proc.stderr
+    assert times(world, new) == ("2026-01-02T10:08:07Z", "2026-01-02T10:10:07Z")
+
+
+def test_when_a_reading_began_is_not_known_after_one_whose_end_is_not(world):
+    """The record before it has no line `ended`, and no answer in the transcript names its head."""
+    records = first_reading(world.answer())
+    world.reader(records=records)
+    assert world.run().returncode == 0
+    path = world.reviews / world.name()
+    path.write_text("".join(row for row in path.read_text(encoding="utf-8").splitlines(keepends=True)
+                            if not row.startswith(("began:", "ended:"))), encoding="utf-8")
+    new = world.fx.commit({"tools/thing.py": "X = 2\n"})
+    tm.git(world.fx.main, "fetch", "-q", "origin")
+    world.reader(records=records[:-1] + [line("user", "read it again", **at(8)),
+                                        line("assistant", [text_block(world.answer(head=new))], "m4", "end_turn", **at(10))])
+    proc = world.run()
+    assert proc.returncode == 0, proc.stderr
+    assert times(world, new) == (None, "2026-01-02T10:10:07Z")
+
+
+def test_a_time_that_is_not_known_is_left_out_and_refuses_nothing(world):
+    world.reader()
+    assert world.run().returncode == 0
+    assert times(world) == (None, None)
+
+
+def test_the_times_change_nothing_that_the_merge_tool_reads(world):
+    world.reader(records=first_reading(world.answer()))
+    assert world.run().returncode == 0
+    fields = mt.parse_front_matter((world.reviews / world.name()).read_text(encoding="utf-8"))
+    assert mt.read_verdict(fields) == rr.read_answer(world.answer()) and mt.read_reader(fields) == AGENT
+
+
+@pytest.mark.parametrize("key", ["began", "ended"])
+def test_an_answer_that_names_a_time_itself(world, key):
+    world.reader(world.answer(**{key: "2026-01-02T10:01:07Z"}))
+    world.refused("already holds a `%s` line" % key)
+
+
 def test_a_record_that_would_read_otherwise_is_refused(world):
     text = world.answer()
     other = dict(rr.read_answer(text), stage=1)
