@@ -3,13 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 22:43 by the clock. Seat generation 6.
+Last event covered: 2027-01-01, 22:45 by the clock. Seat generation 6.
 
 ## In work
 - **T-65, private, in work:** worktree `.worktrees/T-65`, branch `issue/T-65`, head dfe7284e (base c97b51f4), **never pushed**, nothing of it in a public line. Ticket, design, what was seen and the mends: `<private>/team-engine/tickets/` (T-65, find-229, the two readings). Both readers said FAIL at fb7269c8 (recorded); all is mended in one round, 114 picked tests green. **Next, in this order:**
-  1. Two new tests seen red at 0882c61e (the private ticket says which), in `.worktrees/T-65-red` (mine, throwaway; reset it first).
-  2. Both readers check the mends at dfe7284e by SendMessage: the first a9dc145634c36e68e, the second a42fe3a8744de7128. Each gets the new head and only its own findings, and hears that the CTO changed key result 2 in the private ticket. Their order stays `<scratch>/t65/reader.md`; new private files with the new head in the name. Neither runs now.
-  3. Both passed, the second's run of `skills/atrio` over, and it can end before 01:30 (start by 00:45): a line to the second and third, then the private merge with the whole suite (`--local-branch`). Else after 05:00.
+  1. **Both readers check the mends at dfe7284e since 22:45:** the first a9dc145634c36e68e, the second a42fe3a8744de7128. Their answers by `tools/record_review.py`; their readings go into that folder, with the new head in the name. Every new test was seen red at 0882c61e. `.worktrees/T-65-red` is mine and throwaway.
+  2. Both passed, the second's run of `skills/atrio` over, and it can end before 01:30 (start by 00:45): a line to the second and third, then the private merge with the whole suite (`--local-branch`). Else after 05:00.
 - **T-59 is built and at `wait`:** `.worktrees/T-59`, branch `issue/T-59`, head b5fbabf8, private check clean, NOT pushed, no test run yet. **Next:** GitHub is taken by T-70's trials, so ask the third when its two runs fit in; push 37cce201 (the tests alone, must be red at GitHub), then the head (must be green); the live proof on this PC (`<scratch>/t59-live/RUN.md`), after T-65; one `atrio-reviewer`; the fixed head to the CTO, who prepares the CEO's go for `SKILL.md`.
 - The older worktrees in `git worktree list` belong to the old work below. After T-65: T-59, T-51, by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **Who merges:** T-68 is in (22:37, 525b0f0c), pushes are free. T-70's second trial runs at GitHub since 22:39, a third follows, then its merge (the third). T-65's merge falls together with none of them: a line before it, not before 23:15.
