@@ -15,7 +15,7 @@ It starts no session and ends none: the guard allows a start only as a command t
 the printed line. `check --follow` runs beside it in the background and ends with STOP at the first sign of paid use or
 of something of ours; the Team Lead then ends the session. A `check` after the end looks for the same signs again.
 Broken off by the plan's limit or a crash, the session goes on once: the same line with `--resume <session id>`, and
-`Go on.` as its prompt. The log goes on in the same file; start `check --follow` again with it, since the first one left.
+`Go on.` as its prompt. The log goes on in the same file; start `check --follow` again too, since the first one left.
 
 --trace, --but and --leave-out may stand several times. The task's number, the design's name and each --trace are looked
 for in every file's name and text; a hit is refused until the file is named with --but (it may stay) or --leave-out.
@@ -645,6 +645,7 @@ def keep(a):
     inner = [line.split("\t", 1)[1] for line in text_of(git(["ls-files", "-s"], work)).split("\n")
              if line.startswith("160000 ")]
     if inner:
+        git(["rm", "-q", "-f", "--cached", "--"] + inner, work)  # else git keeps the entry, and the way out leads back here
         raise Refused("the session made a repository of its own inside the copy, and a patch does not hold what is in it: "
                       "%s. Move its .git folder out of %s, the files stay, and run `keep` again" % (", ".join(inner), work))
     diff = ["diff", "--cached", "--no-renames", made["start"]]

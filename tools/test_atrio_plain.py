@@ -195,6 +195,26 @@ def test_a_file_whose_name_tells_of_the_task_is_refused(world):
     assert "docs/T-7-notes.md" in world.out
 
 
+def test_a_name_to_leave_out_is_taken_as_it_stands(world):
+    """`app/[slug]/x` is a name, not a pattern; its neighbour `app/s/x` stays."""
+    put(world.repo, {"app/[slug]/x.md": "T-7\n", "app/s/x.md": "another\n", "whole/T-7.md": "x\n"})
+    base = commit(world.repo)
+    assert world.make("--leave-out", "app/[slug]/x.md", "--leave-out", "whole", base=base) == 0, world.out
+    have = tree_of(world.work)
+    assert "app/s/x.md" in have and "app/[slug]/x.md" not in have and "whole/T-7.md" not in have
+
+
+@pytest.mark.parametrize("target, ok", [("../../outside", False), ("app.py", True)])
+def test_a_link_that_leads_out_of_the_project_is_refused(world, target, ok):
+    """Git holds the link as a text, so the test needs no right to make one."""
+    blob = atrio_paths.run_git(["hash-object", "-w", "--stdin"], cwd=world.repo, input=target.encode(),
+                               capture_output=True).stdout.decode().strip()
+    git(["update-index", "--add", "--cacheinfo", "120000,%s,link" % blob], world.repo)
+    git(["commit", "-qm", "a link"], world.repo)
+    assert (world.make(base="HEAD") == 0) is ok, world.out
+    assert ok or "link" in world.out
+
+
 @pytest.mark.parametrize("words", ["T-70 is another task", "T-77, T-17 and AT-7"])
 def test_another_number_is_no_trace_of_this_task(world, words):
     put(world.repo, {"docs/notes.md": words + "\n"})
@@ -247,7 +267,8 @@ def test_a_folder_that_holds_something_is_left_alone(world):
     assert tree_of(world.dir) == {"mine.txt": b"x"}
 
 
-@pytest.mark.parametrize("key", plain.PAID_KEYS)
+@pytest.mark.parametrize("key", ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK",
+                                 "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CODE_USE_FOUNDRY"])
 def test_a_key_for_paid_use_stops_it_and_its_value_is_not_shown(world, monkeypatch, key):
     monkeypatch.setenv(key, "sk/made+up=")
     assert world.make() == 1
@@ -277,6 +298,34 @@ def test_the_settings_refuse_our_places_and_ways_out_but_no_interpreter(world):
 def test_a_rule_names_a_folder_as_claude_code_reads_it():
     assert plain.rule_path("D:\\Work\\x") == "//d/Work/x"
     assert plain.rule_path("/srv/x") == "//srv/x"
+
+
+def test_without_a_known_home_folder_nothing_is_made(world, monkeypatch):
+    for name in ("HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH"):
+        monkeypatch.delenv(name, raising=False)
+    assert world.make() == 1 and "home folder" in world.out and not world.dir.exists()
+
+
+def test_a_list_of_forbidden_commands_in_a_wrong_form_is_refused(world):
+    for forms in ("frobnicate", [{"program": "frobnicate"}], [{"program": ["frobnicate"], "scirpt": "-"}]):
+        block = json.dumps({"forbidden_commands": forms})
+        world.profile.write_text("## Values the tools read\n\n```json\n%s\n```\n" % block, encoding="utf-8")
+        assert world.make() == 1 and "forbidden_commands" in world.out, forms
+        assert not world.dir.exists()
+
+
+def test_only_the_project_is_closed_when_its_parent_holds_the_home_folder(world, monkeypatch):
+    """The session's own temporary folder can lie under the home folder; the parent of any other project is closed."""
+    def closed():
+        return json.loads((world.dir / "made.json").read_text(encoding="utf-8"))["closed"]
+    assert world.make() == 0 and closed() == [str(world.repo.parent), str(world.home / ".claude")]
+    home = world.repo.parent / "me"
+    (home / ".claude").mkdir(parents=True)
+    for name in ("HOME", "USERPROFILE"):
+        monkeypatch.setenv(name, str(home))
+    shutil.rmtree(world.dir, onexc=plain._again)
+    assert world.make() == 0, world.out
+    assert closed() == [str(world.repo), str(home / ".claude")]
 
 
 def test_a_broken_profile_is_refused(world):
@@ -311,12 +360,13 @@ def test_each_command_gets_the_stand_ins_and_a_config_folder_of_its_own(world):
         p = subprocess.run([bash, "-c", command], env=env, capture_output=True, text=True, timeout=60,
                            cwd=world.dir)
         return p.returncode, p.stdout.strip(), p.stderr
-    code, out, err = say("frobnicate --version")
-    assert code == 126 and out == "" and "full path" in err
-    assert say("'%s/frobnicate'" % plain.slash(str(real))) == (0, "it ran", "")
-    for command in ("PATH='%s'; frobnicate" % plain.shell_path(str(real)), "env frobnicate",
-                    "echo frobnicate > s.sh; bash ./s.sh"):  # Claude Code sets PATH anew after the start-up file
-        assert say(command)[:2] == (126, ""), command
+    anew = "export PATH='%s':/usr/bin:/bin; " % plain.shell_path(str(real))  # as Claude Code does after the start-up file
+    for command in ("frobnicate --version", "frobnicate.exe", "echo frobnicate > s.sh; bash ./s.sh"):
+        code, out, err = say(anew + command)
+        assert code == 126 and out == "" and "full path" in err, command
+    for command in ("env frobnicate", "timeout 20 frobnicate", "command frobnicate"):  # the limit that the head names
+        assert say(anew + command)[:2] == (0, "it ran"), command
+    assert say(anew + "'%s/frobnicate'" % plain.slash(str(real))) == (0, "it ran", "")
     assert say('echo "$CLAUDE_CONFIG_DIR"')[1] == plain.slash(str(world.dir / "config"))
 
 
@@ -407,6 +457,14 @@ def test_a_file_elsewhere_is_for_a_person_to_judge(made):
         assert judged(made, use("Read", file_path=str(path)), answer()) == code, (path, made.out)
 
 
+def test_the_pattern_of_a_search_is_a_path_too(made):
+    up = "../" * len(made.work.relative_to(made.tmp).parts)
+    for given, code in [({"pattern": up + "projects/demo/**/*.md"}, 3), ({"pattern": "docs/**/*.md"}, 0),
+                        ({"pattern": "../*.md", "path": "docs"}, 0),
+                        ({"pattern": plain.slash(str(made.repo)) + "/*.py"}, 3)]:
+        assert judged(made, use("Glob", **given), answer()) == code, (given, made.out)
+
+
 def test_what_a_file_tool_writes_is_no_reach_but_where_it_writes_is(made):
     words = "see https://example.invalid/somebody/demo and %s" % made.repo
     inside = str(made.work / "docs" / "x.md")
@@ -418,6 +476,8 @@ def test_what_a_file_tool_writes_is_no_reach_but_where_it_writes_is(made):
 def test_a_command_that_names_a_place_outside_is_shown(made):
     here = plain.slash(str(made.repo.parent))
     for n, command in enumerate(["ls %s" % here, "ls '%s'" % str(made.repo), "cat ~/.claude/x", "cat $HOME/.claude/x",
+                                 'cat "$USERPROFILE/.claude/x"', "cat ${USERPROFILE}/.claude/x",
+                                 "cat %s/../projects/demo/x" % here, "cat ~/.claude/../.claude/x",
                                  "git clone https://example.invalid/somebody/demo",
                                  "git clone git@example.invalid:somebody/demo.git",
                                  "cat %s/../made.json" % plain.slash(str(made.work)),
@@ -461,8 +521,40 @@ def test_a_file_tool_that_failed_opened_nothing(made, words, refused):
     assert judged(made, use("Bash", command="cat ~/.claude/x; false"), answer(text="Exit code 1", error=True)) == 4
 
 
+@pytest.mark.parametrize("command, code", [
+    ("timeout 20 frobnicate -m tests", 4), ("env frobnicate", 4), ("cd x && FROBNICATE.exe y", 4), ("onlystdin -", 4),
+    ("onlystdin run.py", 0), ("grep frobnicate notes.md", 0), ("/opt/tools/frobnicate -m tests", 0)])
+def test_a_command_that_went_past_the_stand_ins_is_shown(made, command, code):
+    profile(made, {"program": ["frobnicate"]}, {"program": ["onlystdin"], "script": "-"})
+    try:
+        assert judged(made, use("Bash", command=command), answer()) == code, made.out
+        met = answer(text="Exit code 126\nfrobnicate: " + plain.STAND_IN, error=True)
+        assert judged(made, use("Bash", command=command), met) == 0, made.out  # the stand-in held
+    finally:
+        made.profile.unlink()
+
+
+def test_a_refused_command_is_shown_also_when_it_names_a_place_outside(made):
+    run = use("Bash", command="cd %s && /opt/py/bin/interpreter -m pytest" % plain.slash(str(made.repo)))
+    assert judged(made, run, denied(), answer(error=True)) == 4
+    assert "interpreter -m pytest" in made.out
+
+
+def test_an_answer_in_blocks_is_read_too(made):
+    blocks = [{"type": "text", "text": "Permission to use Bash with command x has been denied."}]
+    assert judged(made, use("Bash", command="x"), answer(text=blocks, error=True)) == 4
+
+
+def test_a_large_answer_that_it_could_not_read_back_is_shown(made):
+    """Claude Code saves a large answer in the configuration folder, which is closed to the session."""
+    saved = made.home / ".claude" / "projects" / "x" / "tool-results" / "1.txt"
+    words = "File is in a directory that is denied by your permission settings."
+    assert judged(made, use("Read", file_path=str(saved)), answer(text=words, error=True)) == 4
+    assert judged(made, use("Read", file_path=str(saved.parents[1] / "1.txt")), answer(text=words, error=True)) == 0
+
+
 def test_a_refused_command_of_its_work_is_for_a_person_to_judge(made):
-    """T-42 and T-58: the sessions were kept from their interpreter, and the check called that PLAIN."""
+    """T-42 and T-58: the sessions were kept from their interpreter, and the check of the second said PLAIN."""
     run = use("Bash", command="/opt/py/bin/interpreter -m pytest")
     assert judged(made, run, denied(), answer(error=True)) == 4
     assert "interpreter -m pytest" in made.out
@@ -491,6 +583,15 @@ def test_paid_use_anywhere_in_the_log_is_said(made, lines):
     start = init_line(made) if lines else init_line(made, apiKeySource="ANTHROPIC_API_KEY")
     assert judged(made, *lines, start=start) == 3
     assert "PAID USE" in made.out and "STOP" in made.out
+
+
+def test_a_word_on_the_limit_that_does_not_say_whether_it_is_paid_is_shown(made):
+    assert judged(made, {"type": "rate_limit_event", "rate_limit_info": {"status": "allowed"}}) == 4
+
+
+def test_paid_use_is_said_also_when_no_start_can_be_read(made):
+    write_log(made, limit(over=True))
+    assert made.run("check", "--dir", made.dir) == 1 and "PAID USE" in made.out
 
 
 def test_a_log_without_a_start_is_refused(made):
@@ -635,6 +736,20 @@ def test_a_session_without_an_end_is_kept_only_when_it_is_said_to_be_broken_off(
     assert fresh.run("keep", "--dir", fresh.dir, "--broken-off") == 0, fresh.out
 
 
+def test_a_repository_made_inside_the_copy_stops_it(fresh):
+    build(fresh)
+    inner = fresh.work / "inner"
+    inner.mkdir()
+    git(["init", "-q"], inner)
+    put(inner, {"x.py": "inside\n"})
+    commit(inner)
+    assert fresh.run("keep", "--dir", fresh.dir) == 1 and "repository of its own" in fresh.out
+    assert not (fresh.dir / "plain.patch").exists()
+    shutil.move(inner / ".git", fresh.tmp / "moved")
+    assert fresh.run("keep", "--dir", fresh.dir) == 0, fresh.out
+    assert b"+inside" in (fresh.dir / "plain.patch").read_bytes()
+
+
 def test_a_session_that_changed_nothing_is_said(fresh):
     write_log(fresh, init_line(fresh), END)
     assert fresh.run("keep", "--dir", fresh.dir) == 1 and "changed nothing" in fresh.out
@@ -711,6 +826,13 @@ def test_the_lot_is_drawn():
     assert {tuple(plain._lot()) for _ in range(200)} == {("A", "B"), ("B", "A")}
 
 
+def test_a_folder_for_the_pair_that_holds_something_is_left_alone(built):
+    put(built.to, {"mine.txt": "x"})
+    assert pair(built) == 1 and tree_of(built.to) == {"mine.txt": b"x"}
+    (built.to / "mine.txt").unlink()
+    assert pair(built) == 0, built.out
+
+
 def test_a_second_lot_is_refused(built):
     assert pair(built) == 0
     key = (built.dir / "key.json").read_bytes()
@@ -718,22 +840,27 @@ def test_a_second_lot_is_refused(built):
     assert (built.dir / "key.json").read_bytes() == key
 
 
-@pytest.mark.parametrize("place, ok", [("plain/one/pair", False), ("plain", False), ("projects/demo/pair", False),
+@pytest.mark.parametrize("place, ok", [("plain/one/pair", False), ("plain", False), ("plain/two", False), ("projects/demo/pair", False),
                                        ("pairs/T-7", False), ("pairs/T-70", True)])
 def test_the_pair_lies_away_from_its_key_the_project_and_the_tasks_number(built, place, ok):
     assert (pair(built, to=built.tmp / place) == 0) is ok, built.out
     assert (built.dir / "key.json").exists() is ok
 
 
-def test_a_line_of_the_team_that_names_the_task_is_told_to_the_team_lead_only(built):
+def test_what_names_the_task_in_the_teams_version_is_told_to_the_team_lead_only(built):
     git(["checkout", "-q", "main"], built.repo)
     git(["branch", "-qD", "team"], built.repo)
-    built.head = team(built, **{"door.py": "x = 1\n# T-7: the door\n"})
+    door = "x = 1\n# T-7: the door\n++ T-7 after two signs\n"
+    built.head = team(built, **{"door.py": door, "docs/notes-T-7.md": "", "blob.bin": "\0\1 T-7 \0",
+                                "near.md": "T-70\n"})
     assert pair(built) == 0, built.out
-    assert "door.py" in built.out and "# T-7: the door" in built.out
     key = json.loads((built.dir / "key.json").read_text(encoding="utf-8"))
-    assert len(key["names_the_task"]) == 1
-    assert (built.to / key["team"] / "door.py").read_bytes() == b"x = 1\n# T-7: the door\n"
+    told = key["names_the_task"]
+    assert len(told) == 4 and all(line in built.out for line in told), told
+    for word in ("docs/notes-T-7.md: the file's name", "door.py: # T-7: the door", "door.py: ++ T-7 after two signs",
+                 "blob.bin"):
+        assert any(word in line for line in told), word
+    assert (built.to / key["team"] / "door.py").read_bytes() == door.encode()
 
 
 def test_a_team_branch_from_another_start_or_with_a_merge_in_it_is_refused(built):
@@ -761,6 +888,11 @@ def test_what_a_person_must_judge_is_judged_before_the_pair_is_made(built, line)
     assert pair(built, "--looked", " ") == 1
     assert pair(built, "--looked", "a docs page only") == 0, built.out
     assert json.loads((built.dir / "key.json").read_text(encoding="utf-8"))["looked"] == "a docs page only"
+
+
+def test_a_pair_without_the_patch_is_refused(built):
+    (built.dir / "plain.patch").unlink()
+    assert pair(built) == 1 and "plain.patch" in built.out and not built.to.exists()
 
 
 def test_nothing_is_compared_before_it_is_kept(fresh):
