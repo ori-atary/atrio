@@ -4,11 +4,12 @@ id: CEO-80
 rev: 1
 short: the new /atrio page goes in
 type: decision
-state: open
+state: answered
 request: none
 blocks: yes
 private: no
 asked: 2027-01-01 15:54
+closed: 2027-01-01 15:59
 ---
 # May the new page of `/atrio` go in as it stands (T-66)?
 
@@ -27,3 +28,6 @@ T-66, and behind it T-65 and T-59; also your own first try of `/atrio` in anothe
 
 ## Goes on without it
 All other work.
+
+## Answer
+Choice: A, Yes, the page goes in as it stands.

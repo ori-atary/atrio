@@ -4,11 +4,12 @@ id: CEO-81
 rev: 1
 short: the README's links go in
 type: decision
-state: open
+state: answered
 request: none
 blocks: no
 private: no
 asked: 2027-01-01 15:54
+closed: 2027-01-01 15:59
 ---
 # May the README and the vision page open the right text of the standard (T-75)?
 
@@ -27,3 +28,6 @@ T-75.
 
 ## Goes on without it
 All other work.
+
+## Answer
+Choice: A, Yes. Six links open the text of v2.8, and the README gets one line: "Version 2.10 is in use in this repository and not released yet."
