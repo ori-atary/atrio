@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 01:22. T-78 and T-38 have both passed both readers. No agent runs, no background command, no merge of mine. No test and no merge on this PC until about 05:00. Seat generation 2.
+Last event covered: 2027-01-02, 01:23: the CTO's yes, T-38 merges as it is. T-78 and T-38 have both passed both readers. No agent runs, no background command, no merge of mine. No test and no merge on this PC until about 05:00. Seat generation 2.
 
 ## In work
-- **T-78, passed, waits for its merge** (1 x 1, risky): `issue/T-78`, head **e9035dc9ce6c6fc49b71283ad25e4b1c7b67e622**. First reader `afa35c4bf55421445` passed 0c84916b, second `a8868e9771d082267` passed e9035dc9 (one sentence of docs later); all recorded and pushed. Nothing more is changed in it. After 05:00, when "Atrio TL 1st" says that the plain sessions of T-42 and T-58 have ended: read the ticket, then `tools/merge.py issue/T-78 <head> --brief T-78 --on-github`. `built` needs `take T-78` first, and that needs T-38 put down. For the result: the second reader alone found the untrue sentence on an older git as a must-fix, the first had it as a should-fix; git 2.29 belongs into `docs/adopting.md`, `README.md`, `docs/facts.md`, `docs/manual.md` and the plugin's README too (none in `area`).
-- **T-38, in work, passed, waits for the CTO's word and its merge** (2 x 1, risky): `issue/T-38`, head **8f591312b46ba1d1ec93b2b82ad24d10c0e2d292**. Both readers PASS-WITH-MINORS there, recorded and pushed. Nothing more is changed in it. **Before the merge the CTO answers on should-fix 11** (the ticket, last part): the reader calls it the same kind as the second name; I proposed to merge and put it on the list. Was it a no: nothing is mended before the CTO's word. `bash <private>/T-38/rec.sh <agent id> "<subject>"` records an answer.
-  Merge with `--on-github` after 05:00, when "Atrio TL 1st" says the plain sessions have ended, one after the other with T-78. Look at the public check first (`<private>/T-38/checks.py <head>`). Whichever of T-59 and T-38 is ready first goes in first. `docs/adopting.md` belongs to the change, though the header leaves it out.
+- **T-78, passed, waits for its merge** (1 x 1, risky): `issue/T-78`, head **e9035dc9ce6c6fc49b71283ad25e4b1c7b67e622**. First reader `afa35c4bf55421445` passed 0c84916b, second `a8868e9771d082267` passed e9035dc9 (one sentence of docs later); all recorded and pushed. Nothing more is changed in it. It merges third, after T-38 and T-59: read the ticket, then `tools/merge.py issue/T-78 <head> --brief T-78 --on-github`. `built` needs `take T-78` first, and that needs T-38 put down. For the result: the second reader alone found the untrue sentence on an older git as a must-fix, the first had it as a should-fix; git 2.29 belongs into `docs/adopting.md`, `README.md`, `docs/facts.md`, `docs/manual.md` and the plugin's README too (none in `area`).
+- **T-38, in work, passed, merges first** (2 x 1, risky): `issue/T-38`, head **8f591312b46ba1d1ec93b2b82ad24d10c0e2d292**. Both readers PASS-WITH-MINORS there, recorded. Nothing more is changed in it. The CTO's yes: finding 11 is item 281 (with 273), and the result names it as a known limit with the way out: remove that link.
+  **The order after 05:00** (the CTO), once "ATRIO bench team leader" says that the PC is free: T-38 with `--on-github`, while T-59's live try has the PC; then T-59; then T-78. One line to "Atrio TL 1st" when mine starts and when it ends. Look at the public check first (`<private>/T-38/checks.py <head>`). Does `docs/adopting.md` not join, whoever is second asks the CTO. It belongs to the change, though the header leaves it out.
   For the result: 79 tests in the file, the relative target skipped here (no right to symbolic links); 25 conditions broken one at a time, all red; walked by hand; `test_only_the_links_...` was turned round (the CTO wants it named).
   What follows here up to "Tried" is from before the mends; 681aaa4b stays kept for T-55.
   1. **The readers:** first `a4cf91f4092adb6fb`, second `a5fe0c79ff055f981` (fable). Their orders: `<private>/T-38/order38_1.md`, `order38_2.md`.
@@ -30,7 +30,7 @@ Last event covered: 2027-01-02, 01:22. T-78 and T-38 have both passed both reade
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The CTO's answer on should-fix 11 of T-38; the end of the quiet hours and of the plain sessions of T-42 and T-58; the public checks of 8f591312 and e9035dc9.
+- "ATRIO bench team leader": the PC is free, after about 05:00; the public checks of 8f591312 and e9035dc9.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
