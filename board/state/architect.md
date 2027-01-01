@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**TE-4, the task window in VS Code.** T-72's design is accepted and on `main` (`00f585c1`), the form of the data settled with the VS Code Team Lead; built on its branch by "Atrio TL 2nd", its readers come next. After it and T-68 are in: my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record, and the row in `docs/INDEX.md`.
+**TE-4, the task window in VS Code.** T-72 is built by "Atrio TL 2nd" and being read; rows 4 to 9 of my step table are mended there, with my yes. When it is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
 
 **0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now.
 
@@ -57,13 +57,13 @@ All in `board/decisions/` where no other place is named.
 - No attribution line in any commit. The standard, README, vision and `docs/manual.md` change only on the CEO's go; the merge tool does not stop the manual. Leave `docs/proposals/` alone.
 
 ## Known and written nowhere
-- **My check scripts,** private `architect-scripts/`: `doccheck.py` on each path before a commit of docs, `linkcheck.py` on a page with links; `t39_rule.py` and `t39_bs.py` try a guard rule on all commands that really ran. The page tests: `skills/atrio/test_atrio_templates.py`, `tools/test_docs_release_true.py`, `skills/compaction-roleopt/test_manual_numbers.py`.
+- **My check scripts,** private `architect-scripts/`: `doccheck.py` on each path before a commit of docs, `linkcheck.py` on a page with links; `t39_rule.py` and `t39_bs.py` try a guard rule on all commands that really ran. The page tests: `test_atrio_templates.py`, `test_role_templates.py`, `test_docs_release_true.py`, `test_manual_numbers.py`.
 - **The shell here:** Bash. The profile's interpreter with `-I`, a script path or `-c`, input from the null device, never `-`; pytest without `-I`, with the profile's plugin variable. A command that holds Claude Code's lowercase program name as a word is refused: use the search tool. So is a move or removal in `docs/`, and a commit in one command with `branch -a` or a wildcard.
 - **A push** can carry another role's commit along: fetch and look before it. The board alone ends its subject with `[skip ci]`, docs never. Docs first, then this file.
 
 ## Lessons
 - **Before a push of docs, ask whether a merge runs:** an empty `.git/atrio-merge.lock` means none. Between two merges a background command that waits for the empty lock, looks whether the merge is really in, and then pushes, hits the gap.
-- **Measure an idea before it becomes a task** (T-69).
+- **Measure an idea before it becomes a task** (T-69), and replay a rule on old records before it is sent: eight of 30 tasks broke my step table (T-72).
 - **Asked for one mend in four places, look for the one place first,** and name a way closed only after trying the variables that git itself offers (T-70).
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. No new folder right under a drive's root: its removal is refused.
 - A form for a file is tried on the program that reads it, a rule on real records, before either is proposed (T-45).
