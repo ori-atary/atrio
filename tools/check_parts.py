@@ -5,11 +5,11 @@ As a pytest plugin (`-p tools.check_parts`) it keeps one part of the collected t
 
     --part K/N        run part K of N: every N-th test of the sorted names, so any new test falls into a part by itself
     --ran-names FILE  the name of each test once it has finished (a skipped test counts), written one by one
-    --all-names FILE  the names of the tests collected, for a run without --part
 
 As a program (`python tools/check_parts.py FOLDER`), the check's last job, it holds the two against each other for each
-system of PARTS. FOLDER has one folder per part, `report-<system>-<part>`, with `ran.txt` in each and `all.txt` in the
-first. `all.txt` comes from a collection of its own, so a fault in the cut cannot also hide the test it dropped.
+system of PARTS. FOLDER has one folder per part, `report-<system>-<part>`, with `ran.txt` in each and `all-out.txt` in
+the first. `all-out.txt` is what a plain collection of pytest prints, made without this plugin, so a fault in the
+plugin cannot also hide the test it dropped.
 """
 import argparse
 import collections
@@ -38,7 +38,6 @@ def _part(text):
 def pytest_addoption(parser):
     parser.addoption("--part", type=_part, help="run part K of N of the collected tests, as K/N")
     parser.addoption("--ran-names", help="file for the names of the tests that run")
-    parser.addoption("--all-names", help="file for the names of the tests collected")
 
 
 class _Ran:
@@ -68,18 +67,22 @@ def pytest_collection_modifyitems(config, items):
     items[:] = [item for item in items if item.nodeid in keep]
 
 
-def pytest_collection_finish(session):
-    path = session.config.getoption("--all-names")
-    if path:
-        Path(path).write_text("".join(item.nodeid + "\n" for item in session.items), encoding="utf-8")
-
-
 def _names(path):
     """The names in a file, or None where there is no file."""
     try:
         return Path(path).read_text(encoding="utf-8").split("\n")[:-1]
     except FileNotFoundError:
         return None
+
+
+def _collected(path):
+    """The names that a plain collection of pytest printed into a file, or None where there is no file. With -q it
+    prints one name on each line, then an empty line."""
+    try:
+        text = Path(path).read_text(encoding="utf-8", errors="replace")
+    except FileNotFoundError:
+        return None
+    return [name for name in text.partition("\n\n")[0].split("\n") if name]
 
 
 def problems(folder, parts=PARTS):
@@ -93,7 +96,7 @@ def problems(folder, parts=PARTS):
                 found.append("%s: part %d of %d did not run" % (system, k, count))
             else:
                 ran.update(names)
-        exists = _names(Path(folder) / ("report-%s-1" % system) / "all.txt")
+        exists = _collected(Path(folder) / ("report-%s-1" % system) / "all-out.txt")
         if not exists:
             found.append("%s: no list of the tests that exist" % system)
             continue
@@ -188,12 +191,8 @@ def run_here(command, folder, env, reports, parts, limit):
         lines = [line.strip() for line in out.read_text(encoding="utf-8", errors="replace").splitlines() if line.strip()]
         ends.append((name, codes[name], lines))
     _, code, lines = ends.pop()
-    # with -q, which `command` has, a collection prints one name on each line, then an empty line
-    listed = jobs[listing][1].read_text(encoding="utf-8", errors="replace").partition("\n\n")[0]
-    names = [name for name in listed.split("\n") if name]
-    (first / "all.txt").write_text("".join(name + "\n" for name in names), encoding="utf-8")
     found = ["%s (exit %d): %s" % (listing, code, " | ".join(lines[-3:]))] if code else []
-    return ends, found + problems(reports, {_HERE: parts}) + stays, len(names)
+    return ends, found + problems(reports, {_HERE: parts}) + stays, len(_collected(jobs[listing][1]))
 
 
 def main(argv=None):
@@ -207,7 +206,7 @@ def main(argv=None):
     if found:
         return 1
     for system, count in PARTS.items():
-        total = len(_names(Path(folder) / ("report-%s-1" % system) / "all.txt"))
+        total = len(_collected(Path(folder) / ("report-%s-1" % system) / "all-out.txt"))
         print("%s: %d tests, each ran once, in %d parts" % (system, total, count))
     return 0
 

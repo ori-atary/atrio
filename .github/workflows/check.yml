@@ -69,9 +69,12 @@ jobs:
       - name: List the tests that exist
         if: always() && matrix.part == 1
         shell: bash
+        env:
+          PYTHONIOENCODING: utf-8
+        # Without our plugin: a fault in it must not take a test out of the list as well as out of the parts.
         run: |
           mkdir -p "$RUNNER_TEMP/report"
-          python -m pytest skills tools -qq -p no:cacheprovider -p tools.check_parts --collect-only --all-names "$RUNNER_TEMP/report/all.txt"
+          python -m pytest skills tools -q -p no:cacheprovider --collect-only | tee "$RUNNER_TEMP/report/all-out.txt"
       - name: Name the failed tests
         if: always()
         shell: bash

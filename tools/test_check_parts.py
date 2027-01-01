@@ -5,6 +5,7 @@ a part did not run. The runs of pytest are on a tiny suite in a temp folder.
 """
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -29,6 +30,12 @@ def _pytest(folder, *options):
     run = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "check_parts",
                           *options], cwd=folder, env=env, capture_output=True, text=True, timeout=120)
     assert run.returncode == 0, run.stdout + run.stderr
+    return run.stdout
+
+
+def _list(folder, report):
+    """The list of the tests as the check makes it: what a plain collection prints."""
+    (report / "all-out.txt").write_text(_pytest(folder, "--collect-only"), encoding="utf-8")
 
 
 def test_the_parts_of_a_suite_are_the_whole_suite_each_test_once(tmp_path):
@@ -38,7 +45,7 @@ def test_the_parts_of_a_suite_are_the_whole_suite_each_test_once(tmp_path):
         report = reports / ("report-s-%d" % k)
         report.mkdir(parents=True)
         _pytest(tmp_path, "--part", "%d/3" % k, "--ran-names", str(report / "ran.txt"))
-    _pytest(tmp_path, "--collect-only", "--all-names", str(reports / "report-s-1" / "all.txt"))
+    _list(tmp_path, reports / "report-s-1")
     assert check_parts.problems(reports, {"s": 3}) == []
     ran = [check_parts._names(reports / ("report-s-%d" % k) / "ran.txt") for k in (1, 2, 3)]
     assert [len(names) for names in ran] == [3, 3, 2]
@@ -52,7 +59,7 @@ def test_a_test_that_ends_the_run_and_exits_green_did_not_run(tmp_path, end):
     report = tmp_path / "reports" / "report-s-1"
     report.mkdir(parents=True)
     _pytest(tmp_path, "--ran-names", str(report / "ran.txt"))
-    _pytest(tmp_path, "--collect-only", "--all-names", str(report / "all.txt"))
+    _list(tmp_path, report)
     assert check_parts.problems(tmp_path / "reports", {"s": 1}) == ["s: did not run: test_end.py::test_z"]
 
 
@@ -64,7 +71,7 @@ def _reports(tmp_path, exists, *parts):
         report.mkdir()
         (report / "ran.txt").write_text("".join(n + "\n" for n in names), encoding="utf-8")
     if exists is not None:
-        (tmp_path / "report-s-1" / "all.txt").write_text("".join(n + "\n" for n in exists), encoding="utf-8")
+        (tmp_path / "report-s-1" / "all-out.txt").write_text("".join(n + "\n" for n in exists), encoding="utf-8")
     return check_parts.problems(tmp_path, {"s": len(parts)})
 
 
@@ -330,6 +337,61 @@ def test_a_part_that_is_through_is_ended_at_once_and_once(tree, slow):
 def test_what_a_part_starts_is_looked_up_while_it_runs(tree, slow):
     mt.run_required_check(str(tree))
     assert slow["3/3"][1] >= 3
+
+
+# ------------------------------------------------------------ the steps of the workflow, run as written
+
+
+def _bash():
+    """Git Bash on Windows, never the WSL launcher in system32 (the lookup of tools/test_atrio_governing.py)."""
+    found = shutil.which("bash")
+    if found and "system32" not in found.lower().replace("\\", "/"):
+        return found
+    git = Path(shutil.which("git")).parent
+    return next(str(path) for path in (git / rel for rel in ("../bin/bash.exe", "../../bin/bash.exe",
+                                                            "../usr/bin/bash.exe")) if path.is_file())
+
+
+def _step(job, name):
+    """(script, the env it sets to a plain word) of one step of one job."""
+    step = re.search(r"^      - name: %s\n((?:        .*\n)+)" % re.escape(name), _job(job), re.M).group(1)
+    script = re.search(r"^        run: \|\n((?:          .*\n)+)", step, re.M).group(1)
+    env = dict(re.findall(r"^          (\w+): ([\w.-]+)$", step.split("        run:")[0], re.M))
+    return "".join(line[10:] + "\n" for line in script.splitlines()), env
+
+
+def _run_step(job, name, folder, runner_temp, **matrix):
+    """One step as a runner would run it: in bash with -eo pipefail, with this interpreter as `python`."""
+    script, its = _step(job, name)
+    for key, value in matrix.items():
+        script = script.replace("${{ matrix.%s }}" % key, str(value))
+    assert "${{" not in script
+    env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", ATRIO_PUBLIC_CHECK="1", RUNNER_TEMP=str(runner_temp),
+               PYTHON_HERE=sys.executable, **its)
+    env.pop("PYTHONIOENCODING", None) if "PYTHONIOENCODING" not in its else None
+    return subprocess.run([_bash(), "--noprofile", "--norc", "-eo", "pipefail", "-c",
+                           'python() { "$PYTHON_HERE" "$@"; }\n' + script], cwd=folder, env=env, capture_output=True,
+                          encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=120)
+
+
+def test_the_last_jobs_list_is_made_without_the_branchs_plugin(tree, tmp_path):
+    """A fault in the branch's own check_parts.py must not take a test out of the list as well as out of the parts."""
+    (tree / "tools" / "test_gr\u00fc\u00df.py").write_text("def test_name():\n    pass\n", encoding="utf-8")
+    own = tree / "tools" / "check_parts.py"
+    own.write_text(own.read_text(encoding="utf-8").replace(
+        '    part = config.getoption("--part")\n',
+        '    items[:] = [i for i in items if i.name != "test_y"]\n    part = config.getoption("--part")\n'),
+        encoding="utf-8")
+    temp = tmp_path / "runner"
+    run = _run_step("suite", "List the tests that exist", tree, temp)
+    assert run.returncode == 0, run.stdout + run.stderr
+    report = tmp_path / "reports" / "report-s-1"
+    shutil.copytree(temp / "report", report)
+    env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
+    subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "tools.check_parts",
+                    "--part", "1/1", "--ran-names", str(report / "ran.txt")], cwd=tree, env=env, check=True,
+                   capture_output=True, timeout=120)
+    assert check_parts.problems(tmp_path / "reports", {"s": 1}) == ["s: did not run: tools/test_more.py::test_y"]
 
 
 # ---- only on a runner or in a container: a part that hangs, or is ended from outside
