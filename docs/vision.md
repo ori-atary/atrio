@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <a href="../skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.8-blue" alt="Standard"></a>
+  <a href="https://github.com/ori-atary/atrio/blob/v2.8/skills/atrio/STANDARD.md"><img src="https://img.shields.io/badge/Standard-v2.8-blue" alt="Standard"></a>
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-green" alt="License"></a>
   <img src="https://img.shields.io/badge/Reference-Claude%20Code-orange" alt="Claude Code">
   <img src="https://img.shields.io/badge/Status-Experimental-yellow" alt="Experimental">
@@ -24,7 +24,7 @@
 <p align="center">
   <a href="#getting-started">Getting Started</a> |
   <a href="#the-organisation">Architecture</a> |
-  <a href="../skills/atrio/STANDARD.md">The Standard</a> |
+  <a href="https://github.com/ori-atary/atrio/blob/v2.8/skills/atrio/STANDARD.md">The Standard</a> |
   <a href="#persistence-and-context-management">Persistence</a> |
   <a href="#known-limitations">Limitations</a>
 </p>
