@@ -15,6 +15,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import merge as mt  # noqa: E402
 import merge_github as mg  # noqa: E402
+import check_parts  # noqa: E402
 
 WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "check.yml"
 SMALL_NAME = "suite (every test, on Linux only)"
@@ -157,3 +158,46 @@ ROWS = {
 @pytest.mark.parametrize("event, ref, message, full", ROWS.values(), ids=ROWS)
 def test_only_a_full_run_gives_its_last_job_the_full_name(event, ref, message, full):
     assert last_job_name(event, ref, message) == (mg.LAST_JOB if full else SMALL_NAME)
+
+
+def _one_rule(code):
+    """The rule inside one of the expressions: its first bracket, without what is chosen by it."""
+    start = code.index("(")
+    depth = 0
+    for at in range(start, len(code)):
+        depth += {"(": 1, ")": -1}.get(code[at], 0)
+        if not depth:
+            return code[start:at + 1]
+    raise AssertionError(code)
+
+
+def _places():
+    """The four places of the rule: (the suite's machines, the last job's name, what it is told, the plugins')."""
+    return [code for job in ("suite", "whole", "plugins") for code in _by_the_rule(job)]
+
+
+def test_the_rule_is_the_same_wherever_it_stands():
+    places = _places()
+    assert len(places) == 4
+    # `fromJSON(` opens a bracket of its own before the rule's
+    rules = {_one_rule(code.split("fromJSON(")[-1]).strip() for code in places}
+    assert len(rules) == 1, rules
+    # nowhere else, and never in a line that a shell reads
+    assert WORKFLOW.read_text(encoding="utf-8").count("head_commit") == 4 * rules.pop().count("head_commit")
+
+
+@pytest.mark.parametrize("event, ref, message, full", ROWS.values(), ids=ROWS)
+def test_a_full_run_takes_all_three_systems_and_a_small_one_linux_alone(event, ref, message, full):
+    suite, name, told, plugins = [_value(code, event, ref, message) for code in _places()]
+    systems = list(check_parts.PARTS) if full else ["ubuntu-latest"]
+    assert sorted({entry["os"] for entry in suite}) == sorted(systems)
+    assert plugins == systems
+    # the last job asks for what the run has: told nothing, for every system
+    assert told == ("" if full else "ubuntu-latest")
+    assert name == (mg.LAST_JOB if full else SMALL_NAME)
+
+
+def test_the_last_job_is_told_by_a_variable_and_never_by_the_message():
+    job = " ".join(line.strip() for line in _block(_lines(), "whole", 2))
+    assert 'run: python tools/check_parts.py "$RUNNER_TEMP/reports" ${ONLY_SYSTEM:+--only "$ONLY_SYSTEM"}' in job
+    assert "ONLY_SYSTEM: >- ${{" in job

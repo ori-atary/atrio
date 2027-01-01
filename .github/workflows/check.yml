@@ -2,6 +2,11 @@ name: check
 
 # The public check: the repository's own test suite on a clean Linux, a clean Windows and a clean macOS runner.
 # No secrets, no tokens; the runner only reads the repository.
+#
+# Two kinds of run, because a free account runs few jobs at once and one run on all systems takes most of them. A full
+# run, on all three, is what lets a change onto main: a passing branch of the merge tool, a pull request, a start by
+# hand, main after a merge whose tests ran on the merging computer, and any push whose last commit message holds
+# [all systems]. Every other run is small: Linux alone.
 
 on:
   push:
@@ -33,18 +38,28 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {os: ubuntu-latest, part: 1, of: 3}
-          - {os: ubuntu-latest, part: 2, of: 3}
-          - {os: ubuntu-latest, part: 3, of: 3}
-          - {os: windows-latest, part: 1, of: 5}
-          - {os: windows-latest, part: 2, of: 5}
-          - {os: windows-latest, part: 3, of: 5}
-          - {os: windows-latest, part: 4, of: 5}
-          - {os: windows-latest, part: 5, of: 5}
-          - {os: macos-latest, part: 1, of: 3}
-          - {os: macos-latest, part: 2, of: 3}
-          - {os: macos-latest, part: 3, of: 3}
+        # The full run's machines, or the small run's: the rule is the one in the job `whole`, and a job's
+        # `if` cannot see the matrix, so the list itself is chosen by it.
+        include: >-
+          ${{ fromJSON((github.event_name != 'push'
+          || startsWith(github.ref, 'refs/heads/issue/candidate-')
+          || contains(github.event.head_commit.message, '[all systems]')
+          || github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Merge ')
+          && !contains(github.event.head_commit.message, 'on the passing branch issue/candidate-'))
+          && '[{"os":"ubuntu-latest","part":1,"of":3},
+          {"os":"ubuntu-latest","part":2,"of":3},
+          {"os":"ubuntu-latest","part":3,"of":3},
+          {"os":"windows-latest","part":1,"of":5},
+          {"os":"windows-latest","part":2,"of":5},
+          {"os":"windows-latest","part":3,"of":5},
+          {"os":"windows-latest","part":4,"of":5},
+          {"os":"windows-latest","part":5,"of":5},
+          {"os":"macos-latest","part":1,"of":3},
+          {"os":"macos-latest","part":2,"of":3},
+          {"os":"macos-latest","part":3,"of":3}]'
+          || '[{"os":"ubuntu-latest","part":1,"of":3},
+          {"os":"ubuntu-latest","part":2,"of":3},
+          {"os":"ubuntu-latest","part":3,"of":3}]') }}
     env:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       ATRIO_PUBLIC_CHECK: '1'
@@ -141,7 +156,17 @@ jobs:
           path: ${{ runner.temp }}/reports
       - name: Hold the tests that ran against the tests that exist
         shell: bash
-        run: python tools/check_parts.py "$RUNNER_TEMP/reports"
+        env:
+          # empty in a full run, which asks for every system. The commit message stays inside the expression: it is text
+          # from outside and never part of a line that a shell reads.
+          ONLY_SYSTEM: >-
+            ${{ !(github.event_name != 'push'
+            || startsWith(github.ref, 'refs/heads/issue/candidate-')
+            || contains(github.event.head_commit.message, '[all systems]')
+            || github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Merge ')
+            && !contains(github.event.head_commit.message, 'on the passing branch issue/candidate-'))
+            && 'ubuntu-latest' || '' }}
+        run: python tools/check_parts.py "$RUNNER_TEMP/reports" ${ONLY_SYSTEM:+--only "$ONLY_SYSTEM"}
       - name: Every part is green
         if: needs.suite.result != 'success'
         shell: bash
@@ -151,13 +176,19 @@ jobs:
 
   plugins:
     # Installs the plugins from scratch local marketplaces and runs their setup steps (tools/plugin_check.py), on each
-    # system. No secrets and no sign-in: the programs are installed but never signed in, and no model is called.
+    # system of the run. No secrets and no sign-in: the programs are installed but never signed in, and no model is called.
     name: plugins (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: >-
+          ${{ fromJSON((github.event_name != 'push'
+          || startsWith(github.ref, 'refs/heads/issue/candidate-')
+          || contains(github.event.head_commit.message, '[all systems]')
+          || github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Merge ')
+          && !contains(github.event.head_commit.message, 'on the passing branch issue/candidate-'))
+          && '["ubuntu-latest","windows-latest","macos-latest"]' || '["ubuntu-latest"]') }}
     env:
       DISABLE_TELEMETRY: '1'
       DISABLE_AUTOUPDATER: '1'

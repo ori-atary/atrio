@@ -3,6 +3,7 @@
 The parts must be the whole suite: each test in exactly one part, and the last job red when one is missing, ran twice or
 a part did not run. The runs of pytest are on a tiny suite in a temp folder.
 """
+import json
 import os
 import re
 import shutil
@@ -135,10 +136,11 @@ def test_a_system_that_the_last_job_does_not_know_is_refused(tmp_path, word):
 
 
 def test_the_workflow_runs_the_parts_the_program_expects():
-    text = WORKFLOW.read_text(encoding="utf-8")
-    entries = re.findall(r"- \{os: ([\w-]+), part: (\d+), of: (\d+)\}", text)
-    want = [(system, str(k), str(n)) for system, n in check_parts.PARTS.items() for k in range(1, n + 1)]
-    assert sorted(entries) == sorted(want)
+    """Both lists of machines, the full run's and the small run's."""
+    lists = [json.loads(text) for text in re.findall(r"'(\[\{.*?\}\])'", WORKFLOW.read_text(encoding="utf-8"), re.S)]
+    got = [sorted((e["os"], e["part"], e["of"]) for e in entries) for entries in lists]
+    full = sorted((system, k, n) for system, n in check_parts.PARTS.items() for k in range(1, n + 1))
+    assert got == [full, [entry for entry in full if entry[0] == "ubuntu-latest"]]
 
 
 def _job(name):
