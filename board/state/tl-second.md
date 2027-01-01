@@ -19,6 +19,7 @@ Last event covered: 2027-01-01, 22:21: T-38 is finished at 011d7fd0 and with its
   5. **For the result:** the row "Fetching the newest release" in the status table of `docs/adopting.md` is not written, because the CTO allowed two places only; `docs/manual.md`, line 294, names only the road by the clone (the Architect's).
 
 ## Rules of the day
+- **Quiet from 01:35 to about 05:00 on 2 January** (the CTO, for T-81): no test, build or merge on this machine, the short tests before a merge neither. Reading, writing and runs at GitHub go on. T-38's tests and those of its readers end before 01:30.
 - **While a merge runs:** pushes of the board alone only, and none at its end (from about 20 minutes after its start until the line that it is in).
 - **T-61 has ended** (21:45): tests run here again. "ATRIO bench team leader" may still write hold: then no merge and no test until "free".
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to both other Team Leads before each. Their branches, worktrees and agents I leave alone.
