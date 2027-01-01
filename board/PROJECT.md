@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2027-01-01, 19:22, after T-64. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2027-01-01, 20:04, after T-72. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -50,7 +50,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - A task carries a size, no estimate.
 - Three roles stay, and the Team Lead may build, in a working copy only.
 - `/atrio-status` and the CEO page in VS Code stay. The command is in since 2026-12-27.
-- **The task window in VS Code** (`decisions/2027-01-01-directive-the-task-window.md`, TE-4, T-72 to T-74): every Team Lead with task, step and what it waits for; one window for a task from every place; ATRIO hands out the facts, VS Code only reads. A part of the extension comes before the release by it.
+- **The task window in VS Code** (`decisions/2027-01-01-directive-the-task-window.md`, TE-4, T-72 to T-74): every Team Lead with task, step and what it waits for; one window for a task from every place; ATRIO hands out the facts, VS Code only reads. A part of the extension comes before the release by it. The command that hands out the facts is in since 1 January, 20:03 (T-72).
 - ATRIO's own rules and every release need the CEO's second yes.
 - Version 3 only after much benchmarking. No benchmark data in public before ATRIO has improved.
 
