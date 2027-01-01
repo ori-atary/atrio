@@ -2,7 +2,7 @@
 
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-02, 01:06. **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** No decision waits.
+Last event covered: 2027-01-02, 01:07. **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** No decision waits.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -12,7 +12,7 @@ Last event covered: 2027-01-02, 01:06. **The CEO said "Ship it" to "Start lean"*
 2. **Merges, one after the other** (the merging seat says from when nobody pushes). When one is in: look at `main`, accept, tell the CEO what and why. **Never `git pull` in the main checkout:** `git fetch origin main`, `git merge origin/main`, a look at what goes out, then the push.
    - **T-70** stays `built` until three merges by GitHub's road have shown its key result 1 (18 minutes; the first took 25): I look at each (item 271). Its window may close, told at 00:50.
    - **T-59** ("Atrio TL 1st"): refined by the CEO (CEO-87), risky, two readers. The first passed 2e3cd767; the second said FAIL, and its points are answered in the ticket (last line): one more small mend after that window's new start, then both check what came after 2e3cd767. A FAIL then is the first failed round and comes to me. Left besides: the green run, the live try after 05:00. Then I record the go for `SKILL.md` at 02ebbe5c from CEO-87 and ask nothing more, unless it goes beyond.
-   - **T-38** ("Atrio TL 2nd", 526ba6c9): a blind comparison found six serious faults in ours, one in the plain version. All eight mends are written; tests, then the same two readers. A FAIL on one of these is the second failed round and comes to me. `docs/adopting.md` is out of its `area` on purpose, and its branch writes it all the same.
+   - **T-38** ("Atrio TL 2nd"): a blind comparison found six serious faults in ours, one in the plain version. All eight mends hold; one of them made a new, narrow fault, so f9058b81 was the second failed round. Another way since 01:08: the program takes the installer's rule for its links, held by a test. **The last round:** a must-fix after it, and points 1 and 2 leave the task, or it is not merged; I decide. `docs/adopting.md` is out of its `area` on purpose, and its branch writes it all the same.
    - **Of T-38 and T-59 the one that is ready first goes in first;** the other takes its state. **T-78** is written (0c84916b), then its readers. After them T-79, T-83, T-84 (private, design accepted, before T-53 and the signing run), T-71, T-80.
 3. **Item 245 is done,** both times; the links lead to the fixed copy at 525b0f0c. In the two sub-projects `/atrio` is not typed: their step is not built. The way back: that copy's `install.py --release v2.6`.
 4. **On this PC:** T-65 is in and accepted, green on all three systems (00:38). Quiet from 01:35. **After 05:00:** T-59's live try; the plain sessions of T-42 and T-58, one after the other, nothing beside them ("Atrio TL 1st").
