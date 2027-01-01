@@ -1422,7 +1422,7 @@ def test_the_same_number_with_other_files_is_said_to_be_older(demo, tmp_path):
     (".claude/atrio/tools/atrio_log.py", "its programs"), (".claude/atrio/tools/upstream.json", "its programs"),
     (".claude/atrio/STANDARD.md", "its rules"), (".claude/atrio/roles.json", "the answers from its setup"),
     (TL_PAGE, "the pages of its roles"), (".claude/agents/demo-worker.md", "the pages of its roles"),
-    ("journal/PROJECT.md", "its board"), ("journal/state/tl.md", "its board")])
+    (".claude/atrio.json", "the setting for merges and the guard"), ("journal/PROJECT.md", "its board"), ("journal/state/tl.md", "its board")])
 def test_a_missing_piece_is_named_by_what_it_is_for(demo, gone, named):
     roles(demo)
     ad.board(str(demo), out=quiet)

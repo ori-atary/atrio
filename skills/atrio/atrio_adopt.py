@@ -675,7 +675,8 @@ def _pages_gone(project, values):
     gone = [not os.path.isfile(os.path.join(project, *rel.format(name=values["name"]).split("/")))
             for _template, rel, _role_page in ROLE_PAGES]
     try:
-        folder = board_folder(project)
+        there = os.path.isfile(os.path.join(project, ".claude", "atrio.json"))
+        folder = board_folder(project, None if there else values["board"])
     except Stop:  # the board lies on another branch, or atrio.json is damaged, which has a name of its own
         return any(gone), False
     board_pages = [front_page(project, folder)] + [
