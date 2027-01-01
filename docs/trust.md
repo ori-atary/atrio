@@ -4,10 +4,10 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 
 ## 1. Testable: the builder
 - **Each refusal has two tests:** what must be refused, and its harmless neighbour that must pass. *`tools/test_atrio_guard_forms.py`, "near miss".*
-- **Before the first reading, each new refusal is taken out once,** and a test turns red. *In T-29, T-33 and T-45 the readers found 16 checks that no test held; in T-45 the mends were then broken in 20 places, and each was caught.*
+- **Before the first reading, each new rule is broken once,** a refusal or any other branch, and a test turns red for that reason and no other. *In T-29, T-33 and T-45 the readers found 16 checks that no test held; in T-66 a test was green because its project lacked the whole board (finding A25).*
 - **A form that another program reads is read back in a test,** by that program's own reader. *T-45: the log lost an answer when a decision came back; T-44: the copy held a sign that the merge tool refuses.*
 - **A way out that a message prints is walked in a test,** up to where it ends well. *T-41, T-42: a stop named a command that was refused, or that led back to the same stop.*
-- **The pages are searched for each name, number and step that the change makes untrue,** before the first reading. *An untrue sentence was a must-fix in seven of ten tasks (finding A24).*
+- **The pages are searched for each name, number and step that the change makes untrue,** before the first reading. A new sentence says no more than was tried. *An untrue sentence was a must-fix in seven of ten tasks (finding A24); T-64: two pages claimed more of two live runs than was on record.*
 - **Git is never faked.** Tests build a real remote and real clones. *`Fixture` in `tools/test_merge.py`.*
 - **The fault is tried too:** git missing, a file that cannot be read. *`test_roleopt_gate1_shell.py`.*
 - **A made-up secret in a test looks like a real one:** it holds a slash, a plus and an equals sign. *T-41: a program took words apart at such signs, and showed the end of a secret.*
@@ -19,6 +19,7 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 - **In doubt the guard and the merge tool refuse; the gauge lets go and says so once.** *`gate_fault`.*
 - **What a check holds the tests against never comes through the code under test.** *T-67: the list of all tests went through the branch's own plugin.*
 - **A broken setting refuses.** It is never read as the default. *`merge_settings`.*
+- **What a check cannot read it names;** it never counts it as clean. *`_dark` in `tools/atrio_tasks.py`.*
 - **A new setting that is absent changes nothing.** *`records_place`.*
 - **Of a project's settings and page headers a program shows the name and the place, never the value.** Which word is harmless can't be told. *T-41: guessed four times, wrong each time.*
 - **A refusal says what, why and the way out,** in one sentence. *`drain_refusal`.*

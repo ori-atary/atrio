@@ -340,7 +340,8 @@ id>` (the reader does not know its own id), and `began:` and `ended:` where the 
   been sent to the reader the earlier answer is refused.
 - It refuses, and writes nothing, not even a folder, when: the agent was no reader (its type is not a `sub_agents`
   entry ending in `-reviewer`); it was compacted, or that is not known; it has not ended its turn, or a later message
-  was sent to it; its answer does not begin with a header that this tool would count; the head is not a commit of the
+  was sent to it; its answer does not begin with a header that this tool would count, or that header already holds `reader:`, `began:` or
+  `ended:`, which the program writes; the head is not a commit of the
   named branch that the integration branch, here or on the remote, does not hold yet, or git cannot tell; the answer
   holds this machine's user name or what may be a path into a user's folder (the board is public); or a record for this reader and head is there already. There is no
   option to give the text by hand: ask the reader again.
@@ -1066,7 +1067,7 @@ such project on a real host has been through it yet.
 
 It is a drift guard, not a security boundary. It does not run a hook as Claude Code does (it runs the
 guard script alone, in a probe folder), keep two runs apart across two machines or two main checkouts (the run lock
-is one checkout's), run the whole suite again after a board-only move (the marked tests only), tie a merge to
+is one checkout's), run the whole suite again after a board-only move (the marked tests only, and with a project's own check none), tie a merge to
 records kept on another branch for longer than up to the last fetch before its push, or check who wrote a record.
 It reads
 the class of a path from `docs/path-classes.md`'s rules and never guesses at what a name outside them imitates.

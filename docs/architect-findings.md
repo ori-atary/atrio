@@ -627,3 +627,50 @@ takes its place. Points 2 to 5 stand as they were.
 T-18. In T-34 it found small points, in T-36, T-40, T-49 and T-58 nothing of its own.
 
 **The release:** nothing that is merged speaks against it. Point 1 speaks against moving a real project before it is mended.
+
+## A25 (2027-01-02): the look at the whole over the next ten merges
+
+**Looked at together:** T-58's merge to T-65's (`10a908a0` to `b0c51075`): the first answer of `/atrio`, the data about a task, the plain
+session's program, the merge tool, the setup check. *Followed from end to end:* the life of one task, from `take` through
+`wait`, the readers' records and the merge to `built`, in the code and in what `atrio_tasks.py data` says of twelve real tasks.
+Two helpers read the reviews and the pages; each place used here was looked at again. *Not looked at:* the private tasks'
+records, the plugin's sources, the VS Code extension, T-70.
+
+**The parts fit.** What `data` says agrees with git and with the readers' transcripts. The whole project takes it 0.8 seconds,
+beside a running merge. The setup check, with its new lines, passes here.
+
+**What to do, the worst first:**
+1. **T-38 and T-59 block each other.** Both are in work, at two seats, and both have `docs/adopting.md` in `area`. So `take`
+   refuses each because of the other, and `built` refuses a task that waits. The page came back into T-38's `area` by hand
+   after it was taken, for a good reason, and `check` says nothing about it. *The way out today:* once T-38 is merged, the
+   page leaves its `area`; then both can be taken up (tried on the board as read, without writing). *Recommended:* `take` no
+   longer asks about files when it takes up a task that waits, since `wait` itself says that they stay its own; and `check`
+   names two tasks in work at two seats with the same file.
+2. **A wait that is over still stands there.** T-38 "waits for its plain session, and the merge of T-68", and T-59 for the
+   same merge. T-68 went in at 22:37, and both tasks went on. `queue`, the status page and the data for VS Code all show the
+   old sentence, and it hides the true step. In part this is point 1. Besides, a new sentence needs `take` and then `wait`:
+   T-70 did that five times in three hours. *Recommended,* with point 1: `wait` on a task that waits already puts the new
+   sentence in place of the old one; and where the wait is on a task that is in by now, the program says so.
+3. **The way onto `main` is where the time goes.** From the last pass to `main` eight tasks took 37 minutes to 3 hours 48, half
+   of them over two hours. In the evening one merge followed the other, 36 to 76 minutes each. T-70 is the right mend.
+   *Recommended:* measure three merges after it before anything else is built for speed, and until then no third Team Lead:
+   a further seat makes the line longer and not the merges quicker.
+4. **The Team Lead's page names only the ticket.** "`take`, `wait` and `built` change the ticket ...: commit and push it". Since T-72
+   they also write `<TID>.steps`, and name both files. *Wanted:* "commit and push the files they name". For the next `/atrio`
+   window, in the page and its template, with item 263.
+5. **T-71 should be counted from its first day.** Four of these tasks were judged 1 x 1 and had two readers. In one of them one
+   reader passed a head that the other failed: had the one who passed it been alone, a must-fix would have gone in. In the other
+   three nothing would have been lost, since in the design any FAIL brings the second reader. *Recommended:* keep T-71 as it is, and look at its
+   first five merges one by one.
+6. **`docs/adopting.md` says that no live session has run the new `/atrio`.** Several have, in made-up projects (T-18, T-41, T-66). Two open
+   tasks change that page, so it is mended when both are in, with T-70's lines.
+7. **`board/PROJECT.md`, "In work",** lists only what has been on `main` for days, and each Team Lead reads it first. And T-1, T-17 and
+   T-22 still stand as built and not accepted.
+
+**What the readers found again and again** is in `docs/trust.md` now: a test that holds nothing, or is green for another reason, in
+six of the seven public tasks with readings; a new sentence that says more than was tried, in three; and item 270.
+
+**The second reader of risky work** alone found a must-fix in T-64, T-66, T-68, T-72 and T-77, and nothing in T-58. The first alone
+found one in T-64, T-66 and T-72. In T-64 and in T-66 one reader passed a mended head that the other failed.
+
+**The release:** nothing that is merged speaks against it.

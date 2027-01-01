@@ -103,6 +103,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | A22 | nothing holds the look for a compacted reviewer that STANDARD §5 asks of the TL | new on 2026-12-22; no harm so far; backlog item 150; **built:** `record_review.py` records no answer of a reader that was compacted |
 | A23 | the look at the whole over eleven merges, 2026-12-27 | its first point is done with T-18, a made-up project carried a task to a merge; the second reader stays (the CEO, 2026-12-30) |
 | A24 | the look at the whole over ten merges, 2027-01-01: a project with its own test command loses a merge run to each push of the board | point 1, the worst, **built** in T-68 (`525b0f0c`); the rest with the CTO |
+| A25 | the look at the whole over the next ten merges, 2027-01-02: two tasks that hold the same page block each other, and a wait that is over still stands | with the CTO |
 
 **Consults,** in [`consults/`](consults), named by the message that asked:
 
