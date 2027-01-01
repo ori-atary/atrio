@@ -273,6 +273,19 @@ def test_a_hook_in_any_other_skill_agent_or_command_fails(project, capsys, rel):
     assert rel.split(".claude/")[1].replace("/SKILL.md", "") in line(out, "a hook in any other skill")
 
 
+@pytest.mark.parametrize("data", [
+    b"---\nhooks:\n  Stop: []\n--- \nx\n", b"--- \nhooks:\n  Stop: []\n---\nx\n", b"---\nhooks:\n  Stop: []\n---",
+    b"---\nhooks:\n  Stop: []\n# \xe9\n---\nx\n"])
+def test_a_header_that_cannot_be_read_is_named_and_never_called_clean(project, capsys, data):
+    what, page = "a hook in any other skill", project / ".claude" / "commands" / "a" / "x.md"
+    page.parent.mkdir(parents=True)
+    page.write_bytes(b"No header here, and a line below.\n\n---\n\nhooks: none, \xe9\n")
+    assert line(run(project, capsys)[1], what).endswith("absent")
+    page.write_bytes(data)
+    code, out = run(project, capsys)
+    assert code == 1 and line(out, what).startswith("FAIL") and "commands/a/x.md" in line(out, what), out
+
+
 def test_a_folder_that_holds_itself_by_a_link_ends(project, capsys):
     put(project, ".claude/agents/review/helper.md", "---\nname: x\nhooks:\n  Stop: []\n---\nbody\n")
     agents = project / ".claude" / "agents"
@@ -288,10 +301,10 @@ def test_a_folder_that_holds_itself_by_a_link_ends(project, capsys):
 @pytest.mark.parametrize("name", ["atrio-reviewer", '"atrio-reviewer"', "'atrio-reviewer'  # ours"])
 def test_two_pages_with_the_name_of_one_agent_fail_and_both_are_named(project, capsys, rel, name):
     """Claude Code loads one of them and does not say which, and a merge rests on the reader."""
-    what = "one page for each agent"
+    what = "a second page for an agent"
     put(project, rel, "---\nname: another\ndescription: atrio-reviewer\n---\nname: atrio-reviewer\n")
     code, out = run(project, capsys)
-    assert code == 0 and line(out, what).endswith("present"), out
+    assert code == 0 and line(out, what).endswith("absent"), out
     put(project, rel, "---\nname: %s\ndescription: x\n---\nbody\n" % name)
     for more in ((), ("--before-arming",)):
         found = line(run(project, capsys, *more)[1], what)
@@ -299,11 +312,39 @@ def test_two_pages_with_the_name_of_one_agent_fail_and_both_are_named(project, c
         assert "atrio-worker" not in found
 
 
-def test_an_agent_without_a_page_of_its_name_fails(project, capsys):
-    (project / ".claude" / "agents" / "atrio-reviewer.md").unlink()
+@pytest.mark.parametrize("header", [
+    "name: >-\n  atrio-reviewer\n", "name:\n  atrio-reviewer\n", "name: !!str atrio-reviewer\n",
+    "name: &a atrio-reviewer\n", 'name: "atrio\\u002dreviewer"\n', "  name: atrio-reviewer\n",
+    "{name: atrio-reviewer}\n", "? name\n: atrio-reviewer\n",
+    "name: other\nname: atrio-reviewer\n"])
+def test_a_page_whose_name_cannot_be_read_may_be_a_second_reader_and_is_named(project, capsys, header):
+    what, rel = "a second page for an agent", ".claude/agents/theirs/q.md"
+    put(project, rel, "---\n%s---\nbody\n" % header)
     code, out = run(project, capsys)
-    found = line(out, "one page for each agent")
-    assert code == 1 and found.startswith("FAIL") and "atrio-reviewer: no page" in found
+    assert code == 1 and line(out, what).startswith("FAIL") and rel in line(out, what), out
+
+
+@pytest.mark.parametrize("text", [
+    "# About these agents\nname: atrio-reviewer\n", "---\nname: other\ndescription: >\n  x\n---\nbody\n",
+    "---\ntitle: About these agents\n---\nname: atrio-reviewer\n", "---\n\nname: atrio-reviewer\n"])
+def test_a_page_that_is_no_agent_or_has_a_plain_name_of_its_own_is_no_second_reader(project, capsys, text):
+    put(project, ".claude/agents/theirs/q.md", text)
+    code, out = run(project, capsys)
+    assert code == 0 and line(out, "a second page for an agent").endswith("absent"), out
+
+
+@pytest.mark.parametrize("more", [(), ("--before-arming",)])
+def test_an_agent_without_a_page_is_said_and_is_no_fault(project, capsys, more):
+    """docs/atrio-guard.md tells a project to name a type that Claude Code brings itself, so that it is held back."""
+    if more:
+        unhook(project)
+    config = json.loads(json.dumps(CONFIG))
+    config["sub_agents"]["Explore"] = {"tools": ["Read"], "write_only_outside_repo": True, "no_merge": True,
+                                       "no_commit_or_push": True}
+    put(project, ".claude/atrio.json", json.dumps(config))
+    code, out = run(project, capsys, *more)
+    found = line(out, "a second page for an agent")
+    assert code == 0 and found.endswith("absent [no page in this project for Explore]"), out
 
 
 @pytest.mark.parametrize("name", ["settings.json", "settings.local.json"])
