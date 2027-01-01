@@ -68,6 +68,26 @@ PROJECT_TIME = 1767323045
 DECOY_TIME = 1700000000
 
 
+@needs_git
+def test_a_repository_that_a_test_makes_or_copies_starts_no_background_maintenance(tmp_path):
+    """The root conftest.py switches it off. A run left behind takes `maintenance.lock` away while a fixture copies."""
+    made, copied, cloned = (tmp_path / name for name in ("made", "copied", "cloned"))
+    env = dict(os.environ, GIT_TRACE="1", **IDENT)
+
+    def started_by(args, cwd):
+        done = atrio_paths.run_git(args, cwd=str(cwd), env=env, capture_output=True, text=True, timeout=60)
+        assert done.returncode == 0 and "built-in: git" in done.stderr, done.stderr
+        return [line for line in done.stderr.splitlines() if "maintenance" in line]
+
+    commit = ["commit", "-q", "--allow-empty", "-m", "x"]
+    assert started_by(["init", "-q", str(made)], tmp_path) == []
+    assert started_by(commit, made) == []
+    shutil.copytree(made, copied)
+    assert started_by(commit, copied) == []
+    assert started_by(["clone", "-q", str(made), str(cloned)], tmp_path) == []
+    assert started_by(commit, cloned) == []
+
+
 # ------------------------------------------------------------------------------------------------------ the helper
 
 def test_git_env_drops_every_listed_variable_in_any_case_and_keeps_the_rest():
