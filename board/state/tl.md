@@ -11,7 +11,7 @@ Last event covered: 2027-01-01, T-42 is built and on `main` (501e6701), its resu
   - Then a worker writes section 1 of the page (the CEO's file) and the sentence from T-42 in section 9, step 1, and in the guide. What is new in a release, the window reads in `skills/atrio/RELEASE.md`: to be tried. Putting back a missing piece (`copy`, `roles`, `board`) is tried for each piece before the page offers it.
 - **T-42 is built** (result in its ticket); worktree and local branch gone. Logs of the live try: `<private>/team-engine/live/T-42/`; the folder `atrio-live` at the root of the work drive is for the CEO to delete (a safety check refused me).
 - **The order: T-66,** then T-65, T-59, T-51, by name and never by `next` (T-51 after T-60 and T-61: the CTO, 2027-01-01, `board/tasks/TE-1/TE-1.md`, its last lines; read them first, the order moves). T-66 is risky and wants the Architect's design first (`docs/consults/T-66.md` is there, bf5fd987): it changes `skills/atrio/SKILL.md`, a file of the CEO's, so a worker writes the page and the CEO's go is needed for the last head. Its area touches neither T-60 nor T-57. Is T-38 on `main` when the building begins, T-63 goes into it (the ticket, "Design").
-- T-50 is on `main` (f7cbf728), by the second Team Lead. T-60 merges next: before a whole run, a merge or a live test ask both others.
+- T-50 and T-57 are on `main`, by the second Team Lead. T-60 merges next: before a whole run, a merge or a live test ask both others.
 - **One at a time on this machine:** whole test runs, merges, live tests. **One line before each to both other Team Leads,** the move's tests whole too. The third ("Atrio TL 3rd", seat `tl-third`) has T-60 only. Are two ready to merge at once, T-60 goes first (the CTO). Reading and building go on beside them.
 - **The VS Code extension 0.9.0:** the restart ends this window's panel. The CTO gives the moment, only when nothing of mine runs.
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-38 is kept as the readers passed it, its head in the ticket, before anything is mended because of the plain one. Each result begins with what was built and why, so that the CEO could tell someone else.
@@ -23,6 +23,7 @@ Last event covered: 2027-01-01, T-42 is built and on `main` (501e6701), its resu
 - Old work, each needs a ticket and the CTO's word first: the old tests' list (`<private>/team-engine/larger-a-answer-2.md`); short piece 73 (`.worktrees/atrio-20261223-1-short73`); PR 11, 13, 14, 16; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
 
 ## Waiting for
+- For the CTO's list, with my next line: gate 1 of the gauge took a commit of the CTO's (e47c4c6f), made in the same main checkout seconds after mine, for my own work, and held my turn.
 - From the CTO: the moment of the restart. From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
