@@ -11,7 +11,7 @@ Last event covered: 2027-01-01, the second reader's must-fix in T-67 is mended, 
   2. **Running: both read the change 878c8697...e860d68a.** Record each answer with `tools/record_review.py` before anything more is said to that reader. A FAIL of the second one on this mend is the first failed round.
   3. Read the public check of the last head to its end before the merge.
   4. Then the ticket read once more in the main checkout, and `tools/merge.py issue/T-67 <head> --brief T-67 --on-github`.
-  - The second reader alone found: the list of the tests went through the branch's own plugin, so one fault there hid a red test (mended); `check_parts.py` is not on the list `risky`, and the public check has the same fault (both told to the CTO).
+  - The second reader alone found: the list of the tests went through the branch's own plugin, so one fault there hid a red test (mended); two points outside the branch, items 236 and 241 of the CTO's list.
   - For the result: a whole run through the new code on this PC at f93974de, `10229 passed, 15 skipped, in 12 parts, each of 10244 tests once`, 18.9 minutes. Key result 2 is seen only by T-50's merge. **Left open:** the line of `docs/adopting.md` about `check_parts.py`; T-38 takes it along (the CTO). **A limit to name:** on Linux and macOS the instant between seeing a part through and looking up its processes stays, in `tools/signing/sign_turns.py`, which is under `not`. The first reader alone found: the sentence on the commit's result line, the late ending of a part, the look that no test held, the line in `docs/adopting.md`. The area grew by `tools/test_known_skips.py` and `docs/notes/merge-tool.md`. To the Architect after the merge: a word in `docs/architecture.md` on `check_parts.py`.
 - **My order (the CTO, 1 January):** T-67; T-50 (only the merge and the result are left, `board/state/tl.md` says what is known; worktree and branch are mine then, **never pushed**); T-57; T-58 with a plain session beside it; T-62; T-38 once T-42 is on `main`; T-64. All designs are agreed.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the first Team Lead before each, and one when it has ended. Its branches, worktrees and agents I leave alone.
@@ -22,3 +22,4 @@ Last event covered: 2027-01-01, the second reader's must-fix in T-67 is mended, 
 
 ## Known and written nowhere
 - `board/state/tl.md`, "Known and written nowhere" and "Lessons", hold for this seat too.
+- **A gap in the merge tool, the guard or the public check that is still open** stands in no public record in detail. Every reader's order says so: the answer names the place only, the rest goes into the private folder under the task's number (the CTO, 1 January).
