@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2027-01-01, 20:04, after T-72. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2027-01-01, 21:46, after T-77. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -50,7 +50,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - A task carries a size, no estimate.
 - Three roles stay, and the Team Lead may build, in a working copy only.
 - `/atrio-status` and the CEO page in VS Code stay. The command is in since 2026-12-27.
-- **The task window in VS Code** (`decisions/2027-01-01-directive-the-task-window.md`, TE-4, T-72 to T-74): every Team Lead with task, step and what it waits for; one window for a task from every place; ATRIO hands out the facts, VS Code only reads. A part of the extension comes before the release by it. The command that hands out the facts is in since 1 January, 20:03 (T-72).
+- **The task window in VS Code** (`decisions/2027-01-01-directive-the-task-window.md`, TE-4, T-72 to T-74): every Team Lead with task, step and what it waits for; one window for a task from every place; ATRIO hands out the facts, VS Code only reads. A part of the extension comes before the release by it. The command that hands out the facts is in since 1 January, 20:03 (T-72), and since 20:49 it also shows a task as being read while that task waits for something (T-77).
 - ATRIO's own rules and every release need the CEO's second yes.
 - Version 3 only after much benchmarking. No benchmark data in public before ATRIO has improved.
 
@@ -64,7 +64,7 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 
 **Next**
 - The status command is in (T-17), and a closed decision can be brought back (T-45). The check that only the CEO's own final word turns talk into work is switched on since 2026-12-30 (T-29, T-43); a tapped word counts. The first real talk showed it on 2026-12-31.
-- For other projects: programs, standard and role pages and the board's pages go into a project (T-32, T-33, T-40), tried in made-up ones. The old forms are gone (T-34), and ATRIO works beside a branch that takes pull requests only (T-36), tried on a made-up server. `/atrio` itself is in since 2026-12-31 (T-18): one run brings a new project the roles, the board, the tickets and the programs of 2.10, seen live in a made-up project up to a merge. ATRIO's programs leave no compiled files in a project any more (T-49). `/atrio` now begins by saying which kind a project is and what in it is its own, and writes nothing for it (T-41); seen live on 1 January. A project with roles of its own comes to 2.10 by one move, built and checked beside it, and one command gives the old state back (T-42, on `main` since 1 January); no real project has gone that way yet. `/atrio` now goes by the CEO's two questions, is ATRIO here and is it as new as the one on this machine, and offers one next step (T-66, on `main` since 1 January, 18:03). Next: this computer's installed ATRIO is renewed before another project moves (item 245, CEO-84).
+- For other projects: programs, standard and role pages and the board's pages go into a project (T-32, T-33, T-40), tried in made-up ones. The old forms are gone (T-34), and ATRIO works beside a branch that takes pull requests only (T-36), tried on a made-up server. `/atrio` itself is in since 2026-12-31 (T-18): one run brings a new project the roles, the board, the tickets and the programs of 2.10, seen live in a made-up project up to a merge. ATRIO's programs leave no compiled files in a project any more (T-49). `/atrio` now begins by saying which kind a project is and what in it is its own, and writes nothing for it (T-41); seen live on 1 January. A project with roles of its own comes to 2.10 by one move, built and checked beside it, and one command gives the old state back (T-42, on `main` since 1 January); no real project has gone that way yet. `/atrio` now goes by the CEO's two questions, is ATRIO here and is it as new as the one on this machine, and offers one next step (T-66, on `main` since 1 January, 18:03). This computer's installed ATRIO is renewed since 1 January, 21:44, and once more when T-68 is in (item 245, CEO-84).
 - The benchmark's three bugs were run with 2.10 (T-10); the result is private. The week of real use begins on 1 January.
 
 **Open**
