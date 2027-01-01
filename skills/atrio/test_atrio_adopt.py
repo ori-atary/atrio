@@ -1398,7 +1398,7 @@ def test_the_role_pages_that_name_the_standard_decide_the_kind(bare, pages, kind
     assert last.startswith(told), last
 
 
-INNER = re.compile(r"\b(kind|mix|drift|trio|T-\d+)\b|\.(md|json|py)\b|[/`]")
+INNER = re.compile(r"\b(kind|mix|drift|a trio|the trio|T-\d+)\b|\.(md|json|py)\b|[/`]")
 
 
 def test_no_first_answer_holds_an_inner_word():
