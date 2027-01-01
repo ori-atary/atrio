@@ -65,7 +65,7 @@ file. The same test had failed once before in a worker's run and passed when run
   re-run, and nothing was pushed. The refusal's advice, a rebase and a new review, fits a branch whose own change
   fails on the new base; for a test that fails by itself it is the wrong road.
 - **What it cost:** a whole run, about a quarter of an hour at that time, with the board held still for it (finding
-  A11). A run takes half an hour or more now.
+  A11). One after the other the tests take over an hour now, in parts less ("The suite in parts").
   The same test refused three more runs that night. Of that night's seven runs, four were lost to it, about an
   hour of held board; the other three landed lanes A, B and S of the brief (`6a95529`, `ddb624b`, `3fd4af7`), the
   tool's fifth, sixth and seventh merges. The seventh carried a CEO-gated file under the CEO's go. The last lane
@@ -642,7 +642,8 @@ quoted.
 ## The lane's state line
 
 Since `0fe9553` (brief `atrio-20261216-2`, backlog item 111) the tool refuses to merge a lane whose lane file does not
-say so first. The TL writes a state line before every merge, and cannot skip it.
+say so first. **Since 2.10 no lane file is written, so nothing here is asked for a ticket's branch.** It holds only for a brief from
+before 2.10 that is still in work.
 
 - **The lane file** is `briefs/<brief>/lanes.md` under the records folder, read at the commit the records are read
   from.
@@ -980,7 +981,8 @@ config key.
 
 **No re-merge with a project's own check.** The re-merge runs "the tests that read the checkout" again by a pytest
 marker of the built-in suite. For another command the tool cannot pick those tests out, so a rejected push is
-always exit 3 there, and the next run does the whole check. An adopter with a slow check keeps its integration
+always exit 3 there, and the next run does the whole check. Since 2.10 every project has roles that push the board all day,
+so this costs such a project whole runs: finding A24, point 1. An adopter with a slow check keeps its integration
 branch still during a run, as this repository did before the re-merge.
 
 **Records on the integration branch** (this repository's shape, or the same with another folder): the folder must

@@ -245,7 +245,7 @@ Two words this page uses:
 | Role pages from templates (`atrio_adopt.py roles`) | On `main`: writes the six role pages, the five agents, the two settings files and the project's profile from `.claude/atrio/roles.json`, after `copy`. Built and tested with no model; no release delivers it. |
 | The board `/atrio` writes, and the cap check | Built. On `main` the board step writes the pages of 2.10 from the values of `roles`. No release delivers that yet. |
 | `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows, which run `main`'s version. The version of `v2.8` is signed on Linux only; on Windows 11 two runs did not pass every check. `main`'s newer version has passed one such run, on Linux with the words of 2.10 switched on ([the record](../board/reviews/signing-words-2.10-linux-20261226-run2.md)); no release stands on it yet. |
-| Seat files, written by the gauge | In daily use here. A second, named Team Lead seat has run one cycle alone, in a scratch project; two Team Leads at once have not been tried. |
+| Seat files, written by the gauge | In daily use here. A second, named Team Lead seat has run one cycle alone, in a scratch project; since 2027-01-01 two named seats work here beside the plain one. |
 | The path-class module ([`tools/atrio_paths.py`](../tools/atrio_paths.py)) | In use here: it tells the guards and the merge tool what kind of file a path is. |
 | The role guard and the sub-agent guard ([`tools/atrio_guard.py`](../tools/atrio_guard.py)) | Armed in this repository since 2026-12-12. They stop drift and accidents; they are not a security boundary. |
 | The guards and the merge tool in another project | Built; `/atrio` copies and arms them in scratch and practice projects. A project that has a PreToolUse hook of its own cannot be armed yet, and `/atrio` says so before it writes. |
@@ -266,7 +266,8 @@ Two words this page uses:
 ### Tests
 
 Run `<python> -m pytest skills tools`. At `cbc69bd`, the commit tagged `v2.8`, 6250 tests passed and 5 were skipped, on
-Windows 11 on 2026-12-22. A run takes half an hour or more. A merge waits for this run on the reference machine, with the
+Windows 11 on 2026-12-22. One after the other, the tests of `main` took over an hour there on 2027-01-01; in twelve parts side
+by side, as the merge tool runs them, 14 to 32 minutes in trials. A merge waits for this run on the reference machine, with the
 public check beside it, or, run with `--on-github`, for the public check of the merge commit. `main` has grown since: it
 held 9,333 tests on 2026-12-26, at `24c08254`. The Architect records the count here with each release.
 
@@ -363,12 +364,15 @@ tools/                       the repository's own tools
   test_atrio_tasks.py        its tests
   atrio_status.py            the CEO's status page, from the tickets, git and the open decisions
   test_atrio_status.py       its tests
+  final_word.py              records the CEO's final word from what the CEO typed
+  test_final_word.py         its tests
   atrio_meeting.py           writes and checks the meeting window's folder, where nothing of the project can be changed
   test_atrio_meeting.py      its tests
   build_plugin.py            builds the plugins from plugins/ and skills/, or checks their sources
   test_build_plugin.py       its tests
   plugin_check.py            installs the built plugins in scratch folders and runs their setup steps (public check)
-  check_parts.py             cuts the public check's suite into parts, and holds the tests that ran against all there are
+  check_parts.py             cuts the suite into parts, for the public check and for a merge here, and holds the parts
+                             against the whole
   test_check_parts.py        its tests, and those that hold the workflow's jobs to it
   test_docs_release_true.py  holds facts.md and this page to the newest release's number
   signing/                   the signing run's harness: the fixture builder and capped runner, the workload and
@@ -393,6 +397,11 @@ docs/                        the architecture docs, kept by the Architect
   gauge-failures.md          the gauge: where its capacity comes from, and how a failure shows
   path-classes.md            how a path gets its class, and the named limits
   atrio-guard.md             the guards: each rule, its strength, the limits, the live-test record
+  gauge.md                   how a role outlives its window: what each role does and when
+  trust.md                   what makes code testable, mergeable and trustworthy here
+  glossary.md                the words of the flow
+  status.md                  the CEO's status page
+  notes/                     what the next builder must know and cannot see in the code, one page for each area
   tasks.md                   task tickets: the form, the queue, how a task is taken and ended
   meeting.md                 the meeting window: how to open it, what it holds and what it cannot hold
   merge-tool.md              the merge tool: its conditions, every refusal, the record formats
@@ -422,7 +431,7 @@ board/                       the working record of this repository's own trio
   atrio/PROFILE.md           the project profile: stack, commands, merge road, hard rules
 CLAUDE.md                    what every session in this repository reads first
 .github/workflows/check.yml  the public check: the suite and the plugins on three systems
-pytest.ini                   one test marker, for the tests that read this checkout (docs/merge-tool.md)
+pytest.ini                   two test markers: tests that read this checkout, and tests that need Claude Code (docs/merge-tool.md)
 NOTICE, LICENSE              Apache-2.0, and the notice for the ideas adapted from Ponytail
 ```
 

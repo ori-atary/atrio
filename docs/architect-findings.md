@@ -586,3 +586,39 @@ form that another program reads is read back in a test (item 210). Rule 15 and t
 
 **The release:** nothing that is merged speaks against it. What is still missing does: T-40, T-34, T-36, T-18, T-41, T-42,
 and point 1.
+
+## A24 (2027-01-01): the look at the whole over ten merges
+
+**Looked at together:** T-40's merge to T-57's (`2fdd7695` to `e824477c`): what other projects get, the move of a project with
+roles of its own, the merge tool, the suite in parts. *Followed from end to end:* the road of one merge, from the reader's answer
+through `record_review.py` and `merge.py` to the landed commit, in the code and in the ten real merges' own messages. Two
+helpers read the reviews and the pages; each place used here was looked at again. *Not looked at:* the private tasks, the
+plugin's sources, the VS Code extension.
+
+**The parts fit.** One reader of headers serves the recorder and the merge tool, one module says what kind of file a path is, and the
+branch under test cannot judge its own tests. All ten merges landed.
+
+**What to do, the worst first:**
+1. **In a project with its own test command, each push to the board during the tests makes the merge void.** The tool merges
+   again on a moved board only for this repository's own suite; else it ends with exit 3 and the whole check runs again
+   (`remerge` in `tools/merge.py`; held by `test_no_re_merge_with_the_projects_own_check`). That was right when a project had
+   no roles that push all day. Here six of the last six merges found the board moved, by 1 to 19 commits. *Recommended,*
+   before T-53: merge again there too. The tool already proves that only the board moved, and that the two results differ in
+   nothing else. A board commit goes onto the branch without any check anyway, so nothing is lost that was held before. The
+   marked tests are left out, since such a project has none, and the merge commit says which base the check ran on. One
+   limit is named: a check that reads the board is not run on the newest one. Small, and risky: it is the merge tool.
+2. **A merge that runs its tests here holds up everyone.** One such merge took an hour, and T-57 waited most of it. One
+   merge at a time is right: two at once would only void each other. *Recommended:* such a merge starts when nothing else is
+   ready. And item 208, the tests of the joined code beside the readers, saves up to 17 minutes in every merge.
+3. **The pages are what the readers mend most.** An untrue sentence was a must-fix in seven of the ten tasks reviewed (T-58
+   among them, a private one not), often in a page the builder had not thought of. It is a line of `docs/trust.md` now.
+4. **What can go:** the merge tool's check of a lane's state line (`check_lane_line` and its two readers), once no brief from
+   before 2.10 is in work. No ticket has a lane file, and a project's copy carries the code for nothing.
+5. **The place of the CEO's page is worked out in four programs** (`atrio_adopt.py`, `atrio_check.py`, `atrio_asks.py`, and the meeting's
+   with T-58). They agree today and no test holds them equal. One function, when one of them is next changed.
+6. **`board/PROJECT.md`** says that a further Team Lead has not been seen live. Two work since this morning.
+
+**The second reader of risky work** found a must-fix in a head that the first had passed in T-41, T-42 and T-67, and should-fixes in
+T-18. In T-34 it found small points, in T-36, T-40, T-49 and T-58 nothing of its own.
+
+**The release:** nothing that is merged speaks against it. Point 1 speaks against moving a real project before it is mended.

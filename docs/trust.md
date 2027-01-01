@@ -6,6 +6,8 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 - **Each refusal has two tests:** what must be refused, and its harmless neighbour that must pass. *`tools/test_atrio_guard_forms.py`, "near miss".*
 - **Before the first reading, each new refusal is taken out once,** and a test turns red. *In T-29, T-33 and T-45 the readers found 16 checks that no test held; in T-45 the mends were then broken in 20 places, and each was caught.*
 - **A form that another program reads is read back in a test,** by that program's own reader. *T-45: the log lost an answer when a decision came back; T-44: the copy held a sign that the merge tool refuses.*
+- **A way out that a message prints is walked in a test,** up to where it ends well. *T-41, T-42: a stop named a command that was refused, or that led back to the same stop.*
+- **The pages are searched for each name, number and step that the change makes untrue,** before the first reading. *An untrue sentence was a must-fix in seven of ten tasks (finding A24).*
 - **Git is never faked.** Tests build a real remote and real clones. *`Fixture` in `tools/test_merge.py`.*
 - **The fault is tried too:** git missing, a file that cannot be read. *`test_roleopt_gate1_shell.py`.*
 - **A made-up secret in a test looks like a real one:** it holds a slash, a plus and an equals sign. *T-41: a program took words apart at such signs, and showed the end of a secret.*
@@ -22,6 +24,7 @@ This code runs in the user's own sessions. A fault in the guard lets harm throug
 - **A refusal says what, why and the way out,** in one sentence. *`drain_refusal`.*
 - **A file that others read is written beside its place, then moved there.** *`write_json`.*
 - **Git is called in one way,** through `run_git`. *`tools/atrio_paths.py`.*
+- **What goes into a project is true there too,** and a program that travels is tried from a bare copy. What is ours alone is a gap to fill. *T-40: a page spoke of `main` in a project that works on `trunk`; T-49: two programs left files behind.*
 - **Each thing has one home.** Where a copy must be, a test holds it equal. *`tools/test_skill_copy.py`.*
 - **A comment says why,** with the day or the case that taught it. *`GIT_DROPPED_ENV`.*
 - **Python's standard library only.**

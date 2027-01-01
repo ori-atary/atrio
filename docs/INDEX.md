@@ -87,7 +87,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | A8 | an idle compaction comes with no hand-over | backlog item 16; one full in-place cycle seen so far |
 | A9 | an armed guard can lock the whole project | done: the "Locked out" page and the merge tool's guard probe |
 | A10 | role names are tied to one machine's folder name | backlog item 19, for the standard's next revision |
-| A11 | every merge runs the whole suite, and needs `main` still while it does | half done at `92dc1ad`: a run lock, and a board commit no longer costs a run; a shorter suite is the next lane (backlog item 22, P1) |
+| A11 | every merge runs the whole suite, and needs `main` still while it does | half done at `92dc1ad`: a run lock, and a board commit no longer costs a run; since T-67 the suite runs in parts side by side here too, and a merge may wait for the public check instead |
 | A12 | nothing carries the guard or the merge tool into another project | backlog item 24, P0; the CEO chose the road: a tracked copy per project, armed by `/atrio` |
 | A13 | off Windows the guard decides "inside the repository" with a comparison that minds case, which a macOS volume does not | new on 2026-12-13, read not run; pointed to the CTO for ranking with backlog item 48; a macOS runner exists since 2026-12-21, the test that settles it is not written |
 | A14 | the setup check stops with a traceback on a name its piped output cannot encode; it fails closed | done the same day: fixed with the cap check's last round, merged at `a289abd` |
@@ -98,7 +98,9 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | A19 | STANDARD §8 says gate 1 does not see a commit made in a shell, and the gauge merged at `4544098` counts one | new on 2026-12-19, from reading the docs against Lane Gate1Bash's merge; nothing breaks, the code holds a role to more than the standard says; recommended: one sentence in the standard, on the CEO's go through the merge road (the standard is CEO-gated; the finding's first road was wrong and is corrected in it); ranked the same day as backlog item 138, P1, before the tag; **closed** the same day: the sentence merged at `f8d0edd` |
 | A20 | [`releases.md`](releases.md) step 6 tells the CTO or the TL to type a command the guard refuses for both | settled on 2026-12-22 (item 152): the public check's plugin job carries the check, and step 6 says so |
 | A21 | a plugin install keeps one copy of the standard per machine, where the CEO decided on 2026-12-13 one per project | new on 2026-12-22; no worse than the installer today; item 153: the CTO asks the CEO before a release carries the plugin |
-| A22 | nothing holds the look for a compacted reviewer that STANDARD §5 asks of the TL | new on 2026-12-22; no harm so far; backlog item 150, P2; recommended: a tool makes the look |
+| A22 | nothing holds the look for a compacted reviewer that STANDARD §5 asks of the TL | new on 2026-12-22; no harm so far; backlog item 150; **built:** `record_review.py` records no answer of a reader that was compacted |
+| A23 | the look at the whole over eleven merges, 2026-12-27 | its first point is done with T-18, a made-up project carried a task to a merge; the second reader stays (the CEO, 2026-12-30) |
+| A24 | the look at the whole over ten merges, 2027-01-01: a project with its own test command loses a merge run to each push of the board | new, with the CTO; to be mended before T-53 |
 
 **Consults,** in [`consults/`](consults), named by the message that asked:
 
@@ -152,7 +154,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`atrio-20261214-4`](consults/atrio-20261214-4.md) | two clarity fixes to the standard, for v2.5: who has the last word on an architecture question (§2 against §3 and §6), and a short "work cycle" section | answered for the CTO on 2026-12-14, the first consult under v2.4's §4 step 1; the CEO chose its recommended reading and v2.5 the same day; merged at `3ceb297` as brief `atrio-20261214-5`, with the page's text and one sentence more (its forward line) |
 | [`atrio-20261214-1-tl-1`](consults/atrio-20261214-1-tl-1.md) | for pricing three briefs (the guard and merge tool in an adopting project, numbered releases, the roadmap-page skill): where the tracked copy lives, whether to rebase the parked setup check, what the drill must run live, how this repository's windows stay on `main`, where release notes live, Node or Python, and which files the lanes share | answered on 2026-12-14 for the TL's estimate; nothing built; one scope question in it is the CTO's (the merge tool's values fixed to this repository) |
 | [`T-17`](consults/T-17.md) | the status command: one program that reads tickets, git and the open decisions, the page with three parts, and where an open decision lives, so that status and panel show the same | a design for the CTO, 2026-12-26; built, but for the panel's part ([`status.md`](status.md)) |
-| [`T-18`](consults/T-18.md) | other projects get 2.10: six tasks in place of one, what each project then holds, a branch that takes pull requests only, a project with roles and a gauge of its own | a design for the CTO, 2026-12-26; built, but for T-42, T-38 and T-63 |
+| [`T-18`](consults/T-18.md) | other projects get 2.10: six tasks in place of one, what each project then holds, a branch that takes pull requests only, a project with roles and a gauge of its own | a design for the CTO, 2026-12-26; built, but for T-38 and T-63 |
 | [`T-29`](consults/T-29.md) | talk becomes work only on the CEO's own final word: how a program tells what the CEO typed, what counts as the word, where it is asked for | a design for the CTO, 2026-12-26; built, switched on since 2026-12-30 |
 | [`T-38`](consults/T-38.md) | a program fetches the newest release (T-38), and `/atrio` asks for it (T-63): how one knows it is ours, what it does to the other projects, what happens without a network | a design for the CTO, 2026-12-27; nothing built |
 | [`T-41`](consults/T-41.md) | a project is told which kind it is, what in it is its own, and what would stop a move; what was built otherwise | a design for the CTO, 2026-12-27; built |
@@ -164,7 +166,10 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`T-58`](consults/T-58.md) | the programs find a CEO's page at the project's root: only the meeting's program is wrong | a design for the CTO, 2026-12-31; nothing built |
 | [`T-60`](consults/T-60.md) | a job that one session can build stays one task: when it is cut all the same, one round of mends, nothing changed after a reader has passed it, all questions first | a design for the CTO, 2026-12-31; nothing built |
 | [`T-66`](consults/T-66.md) | `/atrio` goes by the CEO's two questions: is ATRIO here, is it up to date; the program writes the first answer in plain sentences | a design for the CTO, 2027-01-01; nothing built |
-| [`T-67`](consults/T-67.md) | a merge runs its tests in parts side by side on this machine, and the parts are held against the whole | a design for the CTO, 2027-01-01; nothing built |
+| [`T-67`](consults/T-67.md) | a merge runs its tests in parts side by side on this machine, and the parts are held against the whole | a design for the CTO, 2027-01-01; built (`f6986684`) |
+| [`T-68`](consults/T-68.md) | a merge in a project with its own test command goes on when only the board moved | a design for the CTO, 2027-01-01, accepted; nothing built |
+| [`T-69`](consults/T-69.md) | the tests of the joined code run beside the readers: how, and why not now | a design for the CTO, 2027-01-01, with the advice not to build it; dropped by the CTO the same day, T-70 takes its place |
+| [`T-70`](consults/T-70.md) | the public check ends sooner: all three systems only for what goes onto `main`, Linux alone for every other push | a design for the CTO, 2027-01-01; nothing built |
 
 ## What is not here
 
