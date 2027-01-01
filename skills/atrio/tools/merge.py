@@ -1192,11 +1192,11 @@ def unwaived(path, verdict, waivers, by_reader, whose):
     return problems, used
 
 
-def later_fails(after, verdicts, waivers, branch, reader, head):
-    """The FAILs that count at a commit in `after` (newest first), by anyone but `reader`: (why each one still blocks,
-    the verdict files and the waiver files that answer the rest). Either stage counts, and so does a verdict
+def later_fails(after, verdicts, waivers, branch, reader, head, by_reader=True):
+    """The FAILs that count at a commit in `after` (newest first), by anyone but `reader` (None: by anyone): (why each one
+    still blocks, the verdict files and the waiver files that answer the rest). Either stage counts, and so does a verdict
     of another brief or without a reader: nothing shows that it is `reader`'s own. The answer is a pass of the same
-    reader at a later commit, or a waiver of every Must-fix."""
+    reader at a later commit, or a waiver of every Must-fix. `by_reader` is open_faults'."""
     problems, files, used = [], [], []
     passed = {}  # reader -> the file of his pass, at a commit later than the one at hand
     for commit in after:
@@ -1204,10 +1204,10 @@ def later_fails(after, verdicts, waivers, branch, reader, head):
         passed_here = {}
         for path, verdict in here:
             who = verdict["reader"]
-            if who == reader:
+            if reader and who == reader:
                 continue
             if verdict["verdict"] == "FAIL":
-                faults, waived_by = unwaived(path, verdict, waivers, True, "")
+                faults, waived_by = unwaived(path, verdict, waivers, by_reader, "")
                 if not verdict["must_fix"]:
                     faults = ["it names no Must-fix that could be waived"]
                 elif who and sum((v["reader"], v["verdict"], v["brief"]) == (who, "FAIL", verdict["brief"])
@@ -1217,11 +1217,14 @@ def later_fails(after, verdicts, waivers, branch, reader, head):
                     files += [path, passed[who]]
                     continue
                 if faults:
-                    problems.append("%s failed it at %s (%s, stage %d), and that stands until the same reader passes a "
-                                    "later commit up to %s, or each Must-fix is waived, or a second reader passes %s "
-                                    "too: %s" % (
+                    problems.append("%s failed it at %s (%s, stage %d) under brief %s, and that stands until %s passes "
+                                    "a later commit up to %s, or each Must-fix is waived%s: %s" % (
                                         "reader " + who if who else "a reader whom the record does not name",
-                                        verdict["head"], path, verdict["stage"], head, after[0], "; ".join(faults)))
+                                        verdict["head"], path, verdict["stage"], verdict["brief"],
+                                        "the same reader" if who else "the record has the line `reader: <the reader's "
+                                        "agent id>` and that reader", head,
+                                        ", or a second reader passes %s too" % after[0] if reader else " under that brief",
+                                        "; ".join(faults)))
                     continue
                 files.append(path)
                 used += waived_by
@@ -1309,7 +1312,8 @@ def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, r
             raise Refusal("a docs-only branch has no verdict to name its brief: pass --brief")
     else:
         order = git_text(["rev-list", "--topo-order", "%s..%s" % (base_sha, head)], repo).split()
-        verdicts = placed(verdicts, branch, order[:order.index(last) + 1])
+        since = order[:order.index(last) + 1]
+        verdicts = placed(verdicts, branch, since)
         records = verdicts, waivers, gos
         found = find_verdicts(verdicts, branch, last, brief, by_reader)
         if not found:
@@ -1326,12 +1330,19 @@ def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, r
             raise Refusal(*problems)
         verdict_file, verdict = found[0]
         brief = verdict["brief"]
+        # `brief` says whose passes carry the merge. A finding is about the code, which is the same under every brief, so
+        # each FAIL from the last head on is asked about here, at the commit it names.
+        everyone = [(p, dict(v, counts_at=v["head"])) for p, v in verdicts]
+        fails, answered, used = later_fails(since, everyone, waivers, branch, None, head, by_reader)
+        if fails:
+            raise Refusal(*fails)
+        named += used
         others = [p for p, _ in found[1:]]
         if touched and not others:
             others, used = second_reader(repo, base_sha, head, verdict_file, verdict, records, need, per_commit,
                                          touched)
             named += used
-        named = others + named
+        named = [p for p in dict.fromkeys(others + answered + named) if p != verdict_file]
     gated = sorted(n for n, k in classes.items() if k == "ceo_gated")
     if gated:
         last_gated, why = last_touching(repo, base_sha, head, per_commit, {"ceo_gated"})
