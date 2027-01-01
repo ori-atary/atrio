@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 09:50. The CEO said yes to T-60's three points; nothing yet on T-42's go. The bench TL has my four answers (private plan-notes). T-42 is passed at a8c76ba2 and waits for the CEO's go, asked now. T-67's last mend is with its readers.
+Last event covered: 2027-01-01, 09:53. T-67's merge is running. The CEO said yes to T-60's three points; nothing yet on T-42's go.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
@@ -11,7 +11,7 @@ Last event covered: 2027-01-01, 09:50. The CEO said yes to T-60's three points; 
 0. **THE CEO'S WAKE-UP CALL, 1 January, about 09:30: far too slow, "We need to move fast, but also good".** They are right: T-42 was built in 73 minutes, then 6 h 45 of readings and mends; the date of the `/atrio` window was my own planning. **Never again a date without the thing that it waits for.** The plan:
    - **T-60 first,** without T-51's words, with the third Team Lead ("Atrio TL 3rd", this task only). The order around the window is in the ticket, "The CTO's answers": readers pass, the window commits, the merge follows within minutes, **the other two hold their merges, which I tell them.**
    - **The CEO's yes to all three separate points** is in the ticket; only the yes to the finished words is left for the window.
-   - **With the Architect since 09:34:** the page of words without T-51, and where else time goes.
+   - **The page of words is finished** (`docs/consults/T-51-T-52-words.md`, pushed by the Architect after T-67's merge; the third Team Lead works from it). At its head five proposals against waiting. **Asked of the CEO now, all five recommended by me** (the Architect recommends 1 to 4): 1 who has passed is not asked again; 2 only a harmful untrue sentence stops a merge (changes the directive of 31 December, needs its own clear yes); 3 no extra reader for a large task (changes the yes of this morning); 4 after the mends no new search of the whole; 5 the Team Lead waits only for answers that change the whole job. The answer goes to the third Team Lead and the Architect at once. *For the loop after T-61:* fewer tasks marked risky (25 of 35 today), no design for the smallest.
    - **Then T-61 the same day, then the large private test:** the CEO's yes is in private `swe-marathon/plan-notes.md`, last part; nothing bought, nothing public. The bench TL has the first one ready but for the commit with the new words, **which I give it as soon as T-60 is merged and the PC is free;** the large one is being made ready.
 1. **Everything in parallel that can be** (the CEO, 1 January: "Run in parallel what ever possible").
    - **The second Team Lead is open** since 08:20 on 1 January ("Atrio TL 2nd"). Its order: T-67, T-50's merge, T-57, T-58 (with its plain session), T-62, T-38 (after T-42), T-64.
