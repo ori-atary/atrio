@@ -593,7 +593,7 @@ def _undo_plan(state, head):
             want = _joined(state, made, here, was)
             if want is None:
                 # the CEO's page at the root lives on like the board: a used one stays, or `back` would stop for good
-                (kept if rel == ad.ROOT_PAGE else stuck).append(rel)
+                (kept if rel == ad.ROOT_PAGE and here else stuck).append(rel)
                 continue
         if want != here:
             plan[rel] = want

@@ -720,6 +720,22 @@ def test_a_root_board_page_that_was_used_stays_and_the_setup_check_passes(tmp_pa
     assert gauges(root) == (2, 0) and not (root / ".claude/atrio").exists()
 
 
+def test_a_root_board_page_that_was_deleted_is_not_said_to_stay(tmp_path):
+    root = make(tmp_path, "board-branch")
+    put(root, "BOARD.md", "# Harbor\n")
+    commit(root, "the CEO's page")
+    start(root, "board-branch")
+    work(root, "board-branch", extra=lambda c: put(c, "BOARD.md", "# Harbor\n\n## Waits for you\n"))
+    answer(root)
+    moved_in(root)
+    git(root, "rm", "-q", "BOARD.md")
+    commit(root, "the page goes")
+    before, old = tree(root), head(root)
+    with pytest.raises(ad.Stop, match="BOARD.md"):
+        taken_back(root)
+    assert tree(root) == before and head(root) == old
+
+
 def test_a_page_with_hooks_that_stays_needs_its_own_answer(tmp_path):
     root = make(tmp_path, "board-branch")
     put(root, ".claude/skills/notes/SKILL.md", "---\nname: notes\nhooks: \"" + SECRET + "\"\n---\nNotes.\n")  # in its header
