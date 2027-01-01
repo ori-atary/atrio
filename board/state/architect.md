@@ -18,7 +18,7 @@ No agent and no command of mine runs.
 
 **3. T-70, the public check ends sooner:** my design `docs/consults/T-70.md`, built by the third seat. When it is in, I mend `docs/adopting.md` (row "The public check"), `docs/architecture.md` (section 1, rule 12) and `docs/releases.md` (step 6: the tag's commit gets a small run, so the full one is started by hand). `check.yml` needs the CEO's go.
 
-**4. T-68, a merge with a project's own test command:** design accepted, `docs/consults/T-68.md`, after T-62, before T-53. When it is in, A24's point 1 in `docs/architect-findings.md` and `INDEX` get a line. T-69 is dropped.
+**4. T-68, a merge with a project's own test command:** design accepted, `docs/consults/T-68.md`, after T-62, before T-53. When it is in, A24's point 1 in `docs/architect-findings.md` and `INDEX` get a line.
 
 **5. T-71, the smallest tasks with one reader and no design:** new, 2 x 1, risky, after T-60 and T-68. It touches what the merge tool asks for, so a design of mine is likely to be asked. Read only its head so far.
 
@@ -31,7 +31,7 @@ No agent and no command of mine runs.
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header). Only the second one's merges count.
 - The trials for T-38 and T-42, private `architect-scripts/`: `bring_trial.py`, `bring_back.py`, `fetch_trial.py` (needs the network); `gauge_swap.py` again before each release.
-- Conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` stand in `docs/trust.md` too. They leave the first page once the CEO has gone through the second.
+- Conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` leave it once the CEO has gone through `docs/trust.md`, which has them too.
 - Item 185 (no old context is loaded again): consult `atrio-20261222-22-6`, section 16; when its pieces are on `main`, `docs/architecture.md` and the cache's rows in `docs/harness-facts.md`.
 - The records on a branch `board`: `docs/consults/atrio-20261222-22-4.md`, then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`. The log of decisions (item 183): `-22-5`.
 - When PR 11 merges: convention 11's "Held by". When PR 14 has: its line in `docs/INDEX.md`.
@@ -47,9 +47,9 @@ No agent and no command of mine runs.
 
 ## Decided, and where
 All in `board/decisions/` where no other place is named.
-- **The CEO's window of 2027-01-01** put the words of T-60 in force and made the list `risky` exact (`d212cdf6`); `sign_turns.py` and the gauge stayed on it, and no page names the old entries. Its record: `.claude/atrio_record_2027-01-01.md`.
+- **The CEO's window of 2027-01-01** put the words of T-60 in force and made the list `risky` exact (`d212cdf6`); `sign_turns.py` and the gauge stayed on it, and no page names the old entries.
 - **The CEO's orders of 2026-12-30:** no usage credits, two warnings a week, the second reader stays.
-- **2.10:** `2026-12-25-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`, `-directive-use-2-10-first-complete-it-later.md`; the final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`. 2.9 gets no release of its own.
+- **2.10:** `2026-12-25-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`, `-directive-use-2-10-first-complete-it-later.md`; the final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`.
 - **The order:** the list `tasks:` in `board/tasks/TE-1/TE-1.md`. The design for other projects: `docs/consults/T-18.md`.
 - **Three lasting sessions; the engine is parked, not deleted:** `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`. Heads, all local: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`. In public only: "it is still being tested".
 - **Models:** `2026-12-22-go-models-5-6.md`: this seat Opus 5.6, effort high, set again in each new window; helpers Sonnet 5.6, medium.
@@ -66,7 +66,8 @@ All in `board/decisions/` where no other place is named.
 
 ## Lessons
 - **Before a push of docs, ask whether a merge runs:** an empty `.git/atrio-merge.lock` means none. Between two merges a background command that waits for the empty lock, looks whether the merge is really in, and then pushes, hits the gap.
-- **Measure an idea before it becomes a task.** Item 208 promised 17 minutes; git said one (T-69).
+- **Measure an idea before it becomes a task** (T-69).
+- **Look on the disk before asking a role to type something:** a running reader was there all along (T-72).
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. No new folder right under a drive's root: its removal is refused.
 - A form for a file is tried on the program that reads it, a rule on real records, before either is proposed (T-45). One try in a made-up project finds what no reading does (T-42).
 - A check that finds nothing is tried on a known-bad input first.
