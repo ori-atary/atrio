@@ -9,3 +9,4 @@ What the next one must know and cannot see in the code. An untrue line is delete
 - The public check is full (three systems) or small (Linux alone). The rule for it stands four times in `check.yml`, since a job's `if` cannot see the matrix; `tools/test_public_check_triggers.py` holds the four equal. It reads the start of the merge commit's message, `Merge `, and the words `on the passing branch issue/candidate-`: a change of `merge_message` is a change of the rule.
 - A small run shows nothing of Windows or macOS. Who touches paths or tests that start and end programs writes `[all systems]` in the last commit message of the push.
 - A newer push to a work branch ends the older run, a full one too: a small push after an `[all systems]` one takes its answer away.
+- A machine of the check runs two parts side by side in one checkout. A test that is red only beside its neighbour shares something with it: a fixed port, a file in the checkout, a folder under the home folder.

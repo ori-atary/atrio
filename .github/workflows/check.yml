@@ -31,9 +31,10 @@ permissions:
 
 jobs:
   suite:
-    # Each system's tests in parts, side by side. tools/check_parts.py cuts them by one rule, so a new test falls into
-    # a part by itself; the job `whole` below proves that the parts together are every test.
-    name: suite (${{ matrix.os }}, ${{ matrix.part }} of ${{ matrix.of }})
+    # Each system's tests in parts, side by side, two of them on each machine. tools/check_parts.py cuts them by one
+    # rule, so a new test falls into a part by itself; the job `whole` below proves that the parts together are every
+    # test.
+    name: suite (${{ matrix.os }}, ${{ matrix.part }} and ${{ matrix.second }} of ${{ matrix.of }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -46,20 +47,20 @@ jobs:
           || contains(github.event.head_commit.message, '[all systems]')
           || github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Merge ')
           && !contains(github.event.head_commit.message, 'on the passing branch issue/candidate-'))
-          && '[{"os":"ubuntu-latest","part":1,"of":3},
-          {"os":"ubuntu-latest","part":2,"of":3},
-          {"os":"ubuntu-latest","part":3,"of":3},
-          {"os":"windows-latest","part":1,"of":5},
-          {"os":"windows-latest","part":2,"of":5},
-          {"os":"windows-latest","part":3,"of":5},
-          {"os":"windows-latest","part":4,"of":5},
-          {"os":"windows-latest","part":5,"of":5},
-          {"os":"macos-latest","part":1,"of":3},
-          {"os":"macos-latest","part":2,"of":3},
-          {"os":"macos-latest","part":3,"of":3}]'
-          || '[{"os":"ubuntu-latest","part":1,"of":3},
-          {"os":"ubuntu-latest","part":2,"of":3},
-          {"os":"ubuntu-latest","part":3,"of":3}]') }}
+          && '[{"os":"ubuntu-latest","part":1,"second":2,"of":6},
+          {"os":"ubuntu-latest","part":3,"second":4,"of":6},
+          {"os":"ubuntu-latest","part":5,"second":6,"of":6},
+          {"os":"windows-latest","part":1,"second":2,"of":10},
+          {"os":"windows-latest","part":3,"second":4,"of":10},
+          {"os":"windows-latest","part":5,"second":6,"of":10},
+          {"os":"windows-latest","part":7,"second":8,"of":10},
+          {"os":"windows-latest","part":9,"second":10,"of":10},
+          {"os":"macos-latest","part":1,"second":2,"of":6},
+          {"os":"macos-latest","part":3,"second":4,"of":6},
+          {"os":"macos-latest","part":5,"second":6,"of":6}]'
+          || '[{"os":"ubuntu-latest","part":1,"second":2,"of":6},
+          {"os":"ubuntu-latest","part":3,"second":4,"of":6},
+          {"os":"ubuntu-latest","part":5,"second":6,"of":6}]') }}
     env:
       PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
       ATRIO_PUBLIC_CHECK: '1'
@@ -75,11 +76,28 @@ jobs:
       - name: Install pytest
         run: python -m pip install pytest
       # The reports stand outside the checkout, so no test that walks it sees them.
-      - name: Run this part of the suite
+      - name: Run these two parts of the suite
         shell: bash
         run: |
-          mkdir -p "$RUNNER_TEMP/report"
-          python -m pytest skills tools -q -p no:cacheprovider -p tools.check_parts --part ${{ matrix.part }}/${{ matrix.of }} --ran-names "$RUNNER_TEMP/report/ran.txt" --junitxml="$RUNNER_TEMP/report/junit.xml"
+          # Job control: without it bash starts a background program with Ctrl-C ignored, and that would pass on to
+          # every program that a test starts and then stops.
+          set -m
+          one() {
+            mkdir -p "$RUNNER_TEMP/report/$1"
+            python -m pytest skills tools -q -p no:cacheprovider -p tools.check_parts --part "$1/${{ matrix.of }}" --ran-names "$RUNNER_TEMP/report/$1/ran.txt" --junitxml="$RUNNER_TEMP/report/$1/junit.xml" > "$RUNNER_TEMP/report/$1/out.txt" 2>&1
+          }
+          one ${{ matrix.part }} & first=$!
+          one ${{ matrix.second }} & second=$!
+          # both to their end, also when one is red; each output whole, one after the other
+          red=0
+          wait "$first" || red=1
+          wait "$second" || red=1
+          for k in ${{ matrix.part }} ${{ matrix.second }}; do
+            echo "::group::part $k of ${{ matrix.of }}"
+            cat "$RUNNER_TEMP/report/$k/out.txt"
+            echo "::endgroup::"
+          done
+          exit $red
       # After the suite, so a file that cannot be collected is named by the suite's report in part 1 too.
       - name: List the tests that exist
         if: always() && matrix.part == 1
@@ -88,45 +106,55 @@ jobs:
           PYTHONIOENCODING: utf-8
         # Without our plugin: a fault in it must not take a test out of the list as well as out of the parts.
         run: |
-          mkdir -p "$RUNNER_TEMP/report"
-          python -m pytest skills tools -q -p no:cacheprovider --collect-only | tee "$RUNNER_TEMP/report/all-out.txt"
+          mkdir -p "$RUNNER_TEMP/report/${{ matrix.part }}"
+          python -m pytest skills tools -q -p no:cacheprovider --collect-only | tee "$RUNNER_TEMP/report/${{ matrix.part }}/all-out.txt"
       - name: Name the failed tests
         if: always()
         shell: bash
         env:
           OS_NAME: ${{ matrix.os }}
+          PARTS_HERE: ${{ matrix.part }} ${{ matrix.second }}
         run: |
           python -c '
-          import os, sys
+          import os
           import xml.etree.ElementTree as ET
           osn = os.environ.get("OS_NAME", "?")
           def esc(s):
               return s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
-          try:
-              root = ET.parse(os.path.join(os.environ["RUNNER_TEMP"], "report", "junit.xml")).getroot()
-          except Exception as e:
-              print("::error title=" + osn + " no junit report::" + esc("junit.xml not readable: " + str(e)[:150]))
-              sys.exit(0)
           bad = []
-          for tc in root.iter("testcase"):
-              for kind in ("failure", "error"):
-                  el = tc.find(kind)
-                  if el is not None:
-                      msg = (el.get("message") or el.text or "").strip().splitlines()
-                      first = (msg[0] if msg else "").strip()[:200]
-                      bad.append((tc.get("classname", ""), tc.get("name", ""), first))
-                      break
+          for part in os.environ["PARTS_HERE"].split():
+              try:
+                  root = ET.parse(os.path.join(os.environ["RUNNER_TEMP"], "report", part, "junit.xml")).getroot()
+              except Exception as e:
+                  title = osn + " part " + part + " no junit report"
+                  print("::error title=" + title + "::" + esc("junit.xml not readable: " + str(e)[:150]))
+                  continue
+              for tc in root.iter("testcase"):
+                  for kind in ("failure", "error"):
+                      el = tc.find(kind)
+                      if el is not None:
+                          msg = (el.get("message") or el.text or "").strip().splitlines()
+                          first = (msg[0] if msg else "").strip()[:200]
+                          bad.append((tc.get("classname", ""), tc.get("name", ""), first))
+                          break
           for cls, name, first in bad[:45]:
               print("::error title=" + osn + " test failed::" + esc(cls + "::" + name + " \u2014 " + first))
           print("::notice::" + str(len(bad)) + " failed in all")
           '
-      - name: Keep this part's names and times
+      - name: Keep the first part's names and times
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: report-${{ matrix.os }}-${{ matrix.part }}
-          path: ${{ runner.temp }}/report
-          # a re-run of a failed part writes the same name again
+          path: ${{ runner.temp }}/report/${{ matrix.part }}
+          # a re-run of a failed machine writes the same name again
+          overwrite: true
+      - name: Keep the second part's names and times
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: report-${{ matrix.os }}-${{ matrix.second }}
+          path: ${{ runner.temp }}/report/${{ matrix.second }}
           overwrite: true
 
   whole:

@@ -20,8 +20,9 @@ import sys
 import time
 from pathlib import Path
 
-# The systems and the number of parts of each; the workflow's matrix says the same (test_check_parts.py).
-PARTS = {"ubuntu-latest": 3, "windows-latest": 5, "macos-latest": 3}
+# The systems and the number of parts of each; the workflow's matrix says the same (test_check_parts.py). A machine
+# runs two parts side by side, because the suite mostly waits for the programs that it starts.
+PARTS = {"ubuntu-latest": 6, "windows-latest": 10, "macos-latest": 6}
 
 _SHOWN = 20
 _HERE = "here"  # this computer's name in the reports' folders

@@ -3,6 +3,7 @@
 The parts must be the whole suite: each test in exactly one part, and the last job red when one is missing, ran twice or
 a part did not run. The runs of pytest are on a tiny suite in a temp folder.
 """
+import collections
 import json
 import os
 import re
@@ -138,9 +139,11 @@ def test_a_system_that_the_last_job_does_not_know_is_refused(tmp_path, word):
 def test_the_workflow_runs_the_parts_the_program_expects():
     """Both lists of machines, the full run's and the small run's."""
     lists = [json.loads(text) for text in re.findall(r"'(\[\{.*?\}\])'", WORKFLOW.read_text(encoding="utf-8"), re.S)]
-    got = [sorted((e["os"], e["part"], e["of"]) for e in entries) for entries in lists]
+    got = [sorted((e["os"], k, e["of"]) for e in entries for k in (e["part"], e["second"])) for entries in lists]
     full = sorted((system, k, n) for system, n in check_parts.PARTS.items() for k in range(1, n + 1))
     assert got == [full, [entry for entry in full if entry[0] == "ubuntu-latest"]]
+    # two parts side by side on each of the machines that ran one before
+    assert collections.Counter(e["os"] for e in lists[0]) == {"ubuntu-latest": 3, "windows-latest": 5, "macos-latest": 3}
 
 
 def _job(name):
@@ -153,7 +156,7 @@ def _job(name):
 def test_part_1_lists_the_tests_after_it_ran_its_own():
     job = _job("suite")
     listing = "      - name: List the tests that exist\n        if: always() && matrix.part == 1\n"
-    assert job.index("      - name: Run this part of the suite\n") < job.index(listing)
+    assert job.index("      - name: Run these two parts of the suite\n") < job.index(listing)
 
 
 def test_the_last_job_waits_for_the_parts_and_is_red_when_one_is_not_green():
@@ -389,10 +392,10 @@ def _bash():
 
 
 def _step(job, name):
-    """(script, the env it sets to a plain word) of one step of one job."""
+    """(script, env) of one step of one job."""
     step = re.search(r"^      - name: %s\n((?:        .*\n)+)" % re.escape(name), _job(job), re.M).group(1)
     script = re.search(r"^        run: \|\n((?:          .*\n)+)", step, re.M).group(1)
-    env = dict(re.findall(r"^          (\w+): ([\w.-]+)$", step.split("        run:")[0], re.M))
+    env = dict(re.findall(r"^          (\w+): (.+)$", step.split("        run:")[0], re.M))
     return "".join(line[10:] + "\n" for line in script.splitlines()), env
 
 
@@ -400,8 +403,10 @@ def _run_step(job, name, folder, runner_temp, **matrix):
     """One step as a runner would run it: in bash with -eo pipefail, with this interpreter as `python`."""
     script, its = _step(job, name)
     for key, value in matrix.items():
-        script = script.replace("${{ matrix.%s }}" % key, str(value))
-    assert "${{" not in script
+        word = "${{ matrix.%s }}" % key
+        script = script.replace(word, str(value))
+        its = {name: text.replace(word, str(value)) for name, text in its.items()}
+    assert "${{" not in script + "".join(its.values())
     env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1", ATRIO_PUBLIC_CHECK="1", RUNNER_TEMP=str(runner_temp),
                PYTHON_HERE=sys.executable, **its)
     env.pop("PYTHONIOENCODING", None) if "PYTHONIOENCODING" not in its else None
@@ -419,15 +424,81 @@ def test_the_last_jobs_list_is_made_without_the_branchs_plugin(tree, tmp_path):
         '    items[:] = [i for i in items if i.name != "test_y"]\n    part = config.getoption("--part")\n'),
         encoding="utf-8")
     temp = tmp_path / "runner"
-    run = _run_step("suite", "List the tests that exist", tree, temp)
+    run = _run_step("suite", "List the tests that exist", tree, temp, part=1)
     assert run.returncode == 0, run.stdout + run.stderr
     report = tmp_path / "reports" / "report-s-1"
-    shutil.copytree(temp / "report", report)
+    shutil.copytree(temp / "report" / "1", report)
     env = dict(os.environ, PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
     subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "-p", "tools.check_parts",
                     "--part", "1/1", "--ran-names", str(report / "ran.txt")], cwd=tree, env=env, check=True,
                    capture_output=True, timeout=120)
     assert check_parts.problems(tmp_path / "reports", {"s": 1}) == ["s: did not run: tools/test_more.py::test_y"]
+
+
+TWO = ("import os, signal\n\nCTRL_C_IGNORED = %r\n\n\ndef _run(name):\n"
+       "    assert (signal.getsignal(signal.SIGINT) is signal.SIG_IGN) == CTRL_C_IGNORED\n    %s\n\n\n"
+       "def test_a():\n    _run('a')\n\n\ndef test_b():\n    _run('b')\n")
+
+
+def _two_parts(tmp_path, body):
+    """The step that runs one machine's two parts, on a suite of one test for each: test_a falls into part 1."""
+    root, temp = tmp_path / "wt", tmp_path / "runner"
+    (root / "skills").mkdir(parents=True)
+    (root / "tools").mkdir()
+    shutil.copy(TOOLS / "check_parts.py", root / "tools")
+    ignored = signal.getsignal(signal.SIGINT) is signal.SIG_IGN
+    (root / "tools" / "test_two.py").write_text(TWO % (ignored, body), encoding="utf-8")
+    run = _run_step("suite", "Run these two parts of the suite", root, temp, part=1, second=2, of=2)
+    return run, temp
+
+
+def _names_the_failed(tmp_path, temp):
+    run = _run_step("suite", "Name the failed tests", tmp_path, temp, os="some-system", part=1, second=2)
+    assert run.returncode == 0, run.stdout + run.stderr
+    return run.stdout
+
+
+@pytest.mark.parametrize("red", ["", "a", "b", "ab"])
+def test_two_parts_on_one_machine_are_red_when_either_is(tmp_path, red):
+    run, temp = _two_parts(tmp_path, "assert name not in %r" % red)
+    assert run.returncode == (1 if red else 0), run.stdout + run.stderr
+    for k, name in ((1, "a"), (2, "b")):  # each ran to its end, with a report of its own
+        report = temp / "report" / str(k)
+        assert check_parts._names(report / "ran.txt") == ["tools/test_two.py::test_%s" % name]
+        assert (report / "junit.xml").is_file()
+        assert "::group::part %d of 2" % k in run.stdout
+        assert ("FAILED tools/test_two.py::test_%s" % name in run.stdout) == (name in red)
+    said = _names_the_failed(tmp_path, temp)
+    assert "%d failed in all" % len(red) in said
+    for name in red:
+        assert "::error title=some-system test failed::tools.test_two::test_%s" % name in said
+
+
+def test_the_two_parts_run_side_by_side(tmp_path):
+    """Each test waits for the other, which one after the other never comes."""
+    run, _ = _two_parts(tmp_path, "import time\n    open(name, 'w').close()\n"
+                        "    other, until = {'a': 'b', 'b': 'a'}[name], time.monotonic() + 30\n"
+                        "    while not os.path.exists(other) and time.monotonic() < until:\n        time.sleep(0.05)\n"
+                        "    assert os.path.exists(other)")
+    assert run.returncode == 0, run.stdout + run.stderr
+
+
+@pytest.mark.parametrize("dies, part", [("a", 1), ("b", 2)])
+def test_a_part_that_dies_without_a_report_is_red_and_named(tmp_path, dies, part):
+    run, temp = _two_parts(tmp_path, "if name == %r: os._exit(3)" % dies)
+    assert run.returncode == 1, run.stdout + run.stderr
+    other = temp / "report" / str(3 - part)
+    assert check_parts._names(other / "ran.txt") and (other / "junit.xml").is_file()
+    said = _names_the_failed(tmp_path, temp)
+    assert "::error title=some-system part %d no junit report::" % part in said
+    assert "part %d no junit" % (3 - part) not in said
+
+
+def test_each_of_the_two_parts_uploads_its_own_folder():
+    job = _job("suite")
+    for key in ("part", "second"):
+        assert ("          name: report-${{ matrix.os }}-${{ matrix.%s }}\n"
+                "          path: ${{ runner.temp }}/report/${{ matrix.%s }}\n" % (key, key)) in job
 
 
 # ---- only on a runner or in a container: a part that hangs, or is ended from outside
