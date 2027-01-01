@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 01:06 by the clock. Seat generation 6. Nothing of mine runs: no agent, no test, no live call.
+Last event covered: 2027-01-02, 01:09 by the clock. Seat generation 6. Two agents of mine run, both readers of T-59.
 
 ## In work
-- **T-59 is in work, risky** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head a0c87d4704ac83104d20496da0ab29bbba863c49, clean and pushed. Both readings of 2e3cd767 are recorded: the first reader a56cd1817a12a5fc4 **passed it**; the second, a80103061efece9f6 (the other model, round 2), said FAIL with 1 (the list of places: mended in a0c87d47) and 2 (open). **Next, in this order:**
-  1. **Build, the CTO said yes:** in `skills/atrio/templates/intake.md`, question 4, "Fills": "Each of its lines says that it is on offer, and either that it is not demanded or that this is an Unknown under 'Hard rules'." And where nobody can tell whether the project is public, the sentence begins "This project may be public". Before the commit read question 4 from top to bottom for any other line without the third case. Should-fix 3 is item 280.
-  2. Test first, one commit, push; then both readers by their ids check only what came after 2e3cd767 (an id refused: a fresh one from the branch); GitHub's full run. Only a must-fix changes the text again. A FAIL now is the first failed round: mend NOTHING, to the CTO.
+- **T-59 is in work, risky** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 1aeee0bda42c407b5e10062808370df27601ee3f, clean and pushed. Both readings of 2e3cd767 are recorded: the first reader a56cd1817a12a5fc4 **passed it**; the second, a80103061efece9f6 (the other model, round 2), said FAIL with 1 (the list of places: mended in a0c87d47) and 2 (mended in 1aeee0bd, with should-fix 4; 3 is item 280). **Next, in this order:**
+  1. Since 01:09 both readers check `git diff 2e3cd767 1aeee0bd`, each by its id above; GitHub's full run is 53214065881. Record each verdict before a word to the reader, commit, push.
+  2. Only a must-fix changes the text again. A FAIL now is the first failed round: mend NOTHING, to the CTO. Both passed: the head to the CTO.
   3. After 05:00 the live try at the last head: `<scratch>/t59-live2/RUN.md` (five cases, the prompts, what to look for).
   4. The merge with `--on-github`, once the CEO's go for `skills/atrio/SKILL.md` is recorded (unchanged since 02ebbe5c; ask the CTO). Of T-59 and T-38, the one that is ready first goes in first.
   5. Into the result: the accepted limit (a spoken answer written into a public file by hand), what each reader alone found, and that SKILL.md's section 4, step 6 is in T-63.
