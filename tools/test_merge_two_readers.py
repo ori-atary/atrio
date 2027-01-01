@@ -36,8 +36,8 @@ def verdict(head, reader=None, result="PASS", must_fix=(), **more):
     return front(**fields)
 
 
-def waiver(head, finding, reader=None, owner="CTO"):
-    fields = dict(kind="waiver", brief=BRIEF, branch=BRANCH, head=head, finding=finding, owner=owner, reason="a test")
+def waiver(head, finding, reader=None, owner="CTO", brief=BRIEF):
+    fields = dict(kind="waiver", brief=brief, branch=BRANCH, head=head, finding=finding, owner=owner, reason="a test")
     if reader is not None:
         fields["reader"] = reader
     return front(**fields)
@@ -388,6 +388,91 @@ def test_verdicts_of_two_briefs_since_the_last_code_ask_for_the_brief(world):
     world.review("a2", docs, A, brief="brief-2")
     world.refused(docs, "--brief", brief=None)
     assert world.merges(docs) == ["Verdict: board/reviews/a.md"]
+
+
+# ------------------------------------------------------------------------------------- a verdict under another brief
+
+
+@pytest.fixture
+def other_brief(docs_after):
+    """`docs_after`, passed under the brief of the merge; `fail` puts a FAIL under another one on record."""
+    docs_after.review("a", docs_after.code, A)
+    docs_after.passed = ["Verdict: board/reviews/a.md"] + docs_after.second(docs_after.code)
+    docs_after.fail = lambda at, who=C, **more: docs_after.review("c", at, who, "FAIL", [1], brief="brief-2", **more)
+    return docs_after
+
+
+@pytest.mark.parametrize("at,who,stage", [("code", C, 2), ("docs", C, 1), ("head", None, 2), ("docs", A, 2)])
+def test_a_fail_under_another_brief_blocks_whoever_said_it(other_brief, at, who, stage):
+    at = getattr(other_brief, at)
+    other_brief.fail(at, who, stage=stage)
+    text = other_brief.refused(other_brief.head, "%s failed it at %s (board/reviews/c.md, stage %d) under brief brief-2" % (
+        "reader " + who if who else "a reader whom the record does not name", at, stage))
+    assert "a second reader passes" not in text  # from the last head on nobody else's pass is a way out
+
+
+@pytest.mark.parametrize("brief", [BRIEF, "brief-2"])
+def test_a_fail_under_another_brief_is_answered_by_the_same_readers_later_pass(other_brief, brief):
+    other_brief.fail(other_brief.docs)
+    other_brief.review("c0", other_brief.code, C, brief=brief)
+    other_brief.refused(other_brief.head, "reader %s failed it at %s" % (C, other_brief.docs))  # that pass came before
+    other_brief.review("c2", other_brief.head, C, brief=brief)
+    lines = other_brief.merges(other_brief.head)
+    assert lines[:1] == other_brief.passed[:1] and len(lines) == len(set(lines))
+    assert set(lines[1:]) == set(other_brief.passed[1:]) | (
+        {"Record: board/reviews/c.md", "Record: board/reviews/c2.md"} if brief == BRIEF else set())
+
+
+def test_the_one_who_answers_a_fail_under_another_brief_may_carry_the_merge(world):
+    code = world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("a", code, A, "FAIL", [1], brief="brief-2")
+    world.review("a2", docs, A)
+    assert world.merges(docs) == ["Verdict: board/reviews/a2.md", "Record: board/reviews/a.md"]
+
+
+def test_a_waived_fail_under_the_brief_at_hand_answers_like_a_pass(other_brief):
+    other_brief.fail(other_brief.code)
+    other_brief.review("c2", other_brief.docs, C, "FAIL", [1])
+    other_brief.refused(other_brief.head, "Must-fix 1 of board/reviews/c2.md is not waived")
+    other_brief.waive("w", other_brief.docs, 1)
+    assert {"Record: board/reviews/c.md", "Record: board/reviews/c2.md", "Record: board/decisions/w.md"} < set(
+        other_brief.merges(other_brief.head))
+
+
+def test_a_fail_under_another_brief_is_waived_under_that_brief(other_brief):
+    other_brief.fail(other_brief.code)
+    other_brief.waive("w", other_brief.code, 1)
+    other_brief.refused(other_brief.head, "Must-fix 1 of board/reviews/c.md is not waived")
+    other_brief.waive("w", other_brief.code, 1, brief="brief-2")
+    assert other_brief.merges(other_brief.head) == other_brief.passed + [
+        "Record: board/reviews/c.md", "Record: board/decisions/w.md"]
+
+
+@pytest.mark.parametrize("risky", [None, RISKY])
+def test_whose_waiver_it_is_counts_only_with_a_list(project, risky):
+    world = project(risky)
+    code = world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    world.review("a", code, A)
+    world.review("c", code, C, "FAIL", [1], brief="brief-2")
+    world.waive("w", code, 1, A, brief="brief-2")
+    if risky:
+        world.refused(code, "board/decisions/w.md names another reader")
+    else:
+        assert len(world.merges(code)) == 3
+
+
+def test_a_pass_under_another_brief_carries_nothing(docs_after):
+    docs_after.review("a", docs_after.code, A, brief="brief-2")
+    docs_after.refused(docs_after.head, "no verdict names %s at %s" % (BRANCH, docs_after.code))
+
+
+def test_a_fail_under_another_brief_before_the_last_head_does_not_hold_a_normal_change(world):
+    first = world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    world.review("c", first, C, "FAIL", [1], brief="brief-2")
+    code = world.fx.commit({"tools/thing.py": "X = 2\n"})
+    world.review("a", code, A)
+    assert world.merges(code) == ["Verdict: board/reviews/a.md"]
 
 
 # ------------------------------------------------------------------------------------- a risky change
