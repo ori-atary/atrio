@@ -23,12 +23,13 @@ for in every file's name and text; a hit is refused until the file is named with
 Limits, each until a run shows that it matters:
 - Claude Code's log does not say which instruction files were loaded. The start line's --safe-mode loads none.
 - A command is judged by the places it names. One that climbs there by `..` or `cd ~`, or through a program of its own,
-  is not seen; the settings' refusals hold for the file tools.
-- A stand-in holds for a forbidden name that is typed, or stands in a shell script. What another program starts (`env`,
-  `timeout`, `xargs`, `nohup`, `command`, `exec`), or a name in capitals, meets it only while the stand-ins' folder is
-  first in the search path: so it was in both live sessions (2.1.354), and more is not known. What a Windows program
-  starts, or `NAME.exe` behind one of those words, finds the real one. The check shows each such command that the
-  guard's own reader finds and no stand-in answered.
+  is not seen, and neither is a search pattern that climbs after its first wildcard or in braces; the settings'
+  refusals hold for the file tools.
+- PLAIN is no proof that no forbidden name ran. A stand-in answers such a name, also with `.exe`, where it is typed in a
+  Bash or stands in a Bash script. Behind `env`, `timeout`, `nohup`, `command`, `exec`, `xargs` and `find -exec` it
+  answers the name without `.exe` while the stand-ins' folder is first in the search path; when it is not, the real
+  program runs. The check shows that for the first five, and not for `xargs` and `find -exec`. No other way past the
+  stand-ins was tried in a test. What a live session's search path was seen to be stands in docs/harness-facts.md.
 - What a .gitattributes leaves out of archives (`export-ignore`) is missing in the copy and in both versions, and what
   it fills in there (`export-subst`) tells the team's version by its commit.
 
@@ -200,7 +201,7 @@ def forbidden_forms():
 
 def bare_names(forms):
     return sorted({n for programs, script in forms if script is None for n in programs
-                   if re.fullmatch(r"[a-z_][a-z0-9_-]*", n)})
+                   if re.fullmatch(r"[a-z_][a-z0-9_.-]*", n)})
 
 
 def main_checkout(repo):
@@ -309,8 +310,7 @@ def make(a):
     print("files that name the task and stay, by --but: %s" % (", ".join(named) or "none"))
     print("stand-ins for what this machine forbids: %s" % (", ".join(stand_ins) or "none"))
     if stand_ins:
-        print("  they hold for what is typed and for shell scripts; what `timeout`, `env` or `xargs` starts may pass "
-              "them, and the check shows it")
+        print("  what they do not hold, and what the check does not see of it: --help, under Limits")
     print("\nStart it in the background:\n%s" % start_line(a, folder))
     print("\nBeside it, in the background too: atrio_plain.py check --follow --dir %s" % shlex.quote(slash(folder)))
     return 0
@@ -319,8 +319,8 @@ def make(a):
 def write_stand_ins(folder, own, names):
     """env.sh, which the start line names in BASH_ENV, so that every command of the session reads it. It gives the
     command a configuration folder of its own: an installer that is tried out never touches the live one, while the
-    session keeps the real one, where its login is. And it puts a stand-in before each name that is forbidden here. Two
-    ways: a function for what is typed in a Bash, which holds also if Claude Code should set PATH anew after this file,
+    session keeps the real one, where its login is. And it puts a stand-in before each bare name that is forbidden here.
+    Two ways: a function for what is typed in a Bash, which holds also if Claude Code should set PATH anew after this file,
     and the folder for another shell or program, which reads PATH but knows no function."""
     place = os.path.join(folder, "bin")
     os.makedirs(place)

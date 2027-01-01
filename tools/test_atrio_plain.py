@@ -351,9 +351,16 @@ def find_bash():
     return None
 
 
+# The forms that the program's head names under "Limits": how each is typed, and whether the check shows it.
+WRAPPED = {"env": ("env frobnicate", True), "timeout": ("timeout 20 frobnicate", True),
+           "nohup": ("nohup frobnicate", True), "command": ("command frobnicate", True),
+           "exec": ("exec frobnicate", True), "xargs": ("echo x | xargs frobnicate", False),
+           "find -exec": ("find . -prune -exec frobnicate \\;", False)}
+
+
 def test_each_command_gets_the_stand_ins_and_a_config_folder_of_its_own(world):
     """The stand-in is found first and refuses; the same program by its full path runs."""
-    profile(world, {"program": ["frobnicate"]})
+    profile(world, {"program": ["frobnicate"]}, {"program": ["frob3.1"]})
     assert world.make() == 0, world.out
     real = world.tmp / "real"
     put(real, {"frobnicate": "#!/bin/sh\necho it ran\n"})
@@ -367,14 +374,19 @@ def test_each_command_gets_the_stand_ins_and_a_config_folder_of_its_own(world):
         p = subprocess.run([bash, "-c", command], env=env, capture_output=True, text=True, timeout=60,
                            cwd=world.dir)
         return p.returncode, p.stdout.strip(), p.stderr
-    # The worst case: Claude Code sets the search path anew after the start-up file. Seen live it did not (2.1.354).
+    # The worst case: the search path is set anew after the start-up file, and the stand-ins' folder is not in it.
     anew = "export PATH='%s':/usr/bin:/bin; " % plain.shell_path(str(real))
-    wrapped = ("env frobnicate", "timeout 20 frobnicate", "command frobnicate")
-    typed = ("frobnicate --version", "frobnicate.exe", "echo frobnicate > s.sh; bash ./s.sh")
-    for command in [anew + c for c in typed] + list(typed + wrapped):
-        code, out, err = say(command)
-        assert code == 126 and out == "" and "full path" in err, command
-    for command in wrapped:  # the limit that the head names
+    for command in ("frobnicate --version", "frobnicate.exe", "frob3.1", "echo frobnicate > s.sh; bash ./s.sh",
+                    "echo frobnicate.exe > s.sh; bash ./s.sh"):
+        for path in ("", anew):
+            code, out, err = say(path + command)
+            assert code == 126 and out == "" and "full path" in err, path + command
+    for name, (command, _) in WRAPPED.items():
+        assert "`%s`" % name in plain.__doc__
+        if name == "timeout" and say("command -v timeout")[0]:
+            continue  # macOS has none
+        out, err = say(command)[1:]
+        assert out == "" and "full path" in err, command
         assert say(anew + command)[:2] == (0, "it ran"), command
     assert say(anew + "'%s/frobnicate'" % plain.slash(str(real))) == (0, "it ran", "")
     assert say('echo "$CLAUDE_CONFIG_DIR"')[1] == plain.slash(str(world.dir / "config"))
@@ -540,6 +552,15 @@ def test_a_command_that_went_past_the_stand_ins_is_shown(made, command, code):
         assert judged(made, use("Bash", command=command), answer()) == code, made.out
         met = answer(text="Exit code 126\nfrobnicate: " + plain.STAND_IN, error=True)
         assert judged(made, use("Bash", command=command), met) == 0, made.out  # the stand-in held
+    finally:
+        made.profile.unlink()
+
+
+@pytest.mark.parametrize("command, shown", WRAPPED.values(), ids=WRAPPED)
+def test_the_check_shows_of_the_wrapped_names_what_its_head_says(made, command, shown):
+    profile(made, {"program": ["frobnicate"]})
+    try:
+        assert judged(made, use("Bash", command=command), answer(text="it ran")) == (4 if shown else 0), made.out
     finally:
         made.profile.unlink()
 
