@@ -32,6 +32,7 @@ Exit codes: 0 done, 1 stopped, 2 usage error. Standard library only.
 """
 import argparse
 import collections
+import contextlib
 import datetime
 import hashlib
 import json
@@ -155,6 +156,28 @@ def _in_the_way(project, rels, held):
                 here = os.path.relpath(base, project).replace(os.sep, "/")
                 found.update(here + "/" + name for name in names)
     return sorted(found - set(held))
+
+
+def _changed(a, b):
+    """The paths that differ between two trees."""
+    return sorted(rel for rel in set(a) | set(b) if a.get(rel) != b.get(rel))
+
+
+def _no_links(project, rels, held):
+    """Stops at a link that git does not hold, at one of `rels` or at a folder above it: git replaces it, or writes
+    through it, without a word. A folder that git holds files in is git's, linked or not."""
+    known, found = set(held) | _folders(held), set()
+    for rel in rels:
+        parts = rel.split("/")
+        for depth in range(1, len(parts) + 1):
+            path = "/".join(parts[:depth])
+            if _behind_a_link(project, path):  # the first that is: this one is the link
+                if path not in known:
+                    found.add(path)
+                break
+    if found:
+        raise Stop("a link that git does not hold lies where the commit writes: %s. Move each out of the project and "
+                   "keep it, then run the same line again" % ", ".join(sorted(found)))
 
 
 def _under_claude(project):
@@ -598,6 +621,7 @@ def _checked(state):
     if uncovered:
         raise Stop("git ignores these today and would not be any more, and the new commit does not hold them: %s. In "
                    "the working copy keep an ignore line for each, or commit it, and amend" % ", ".join(uncovered))
+    _no_links(project, _changed(head_tree, new_tree), head_tree)
     _check_setup(copy)
     return head, new
 
@@ -609,61 +633,100 @@ def _lock(project):
                    "none runs, delete that file yourself and run the same line again" % os.path.normpath(path))
 
 
-def _hashes(project, rels):
-    """{path: the object id that git would give the file, None where there is no file}."""
-    there = [rel for rel in rels if os.path.isfile(_at(project, rel))]
-    data = "".join(rel + "\n" for rel in there).encode("utf-8", "surrogateescape")
-    ids = _git(project, "hash-object", "--stdin-paths", data=data).decode("ascii").split() if there else []
-    return dict(dict.fromkeys(rels), **dict(zip(there, ids)))
+@contextlib.contextmanager
+def _scratch(state, name, commit):
+    """A working copy of git's with nothing checked out, in the move's folder: its index is not the project's."""
+    project, scratch = state["project"], os.path.join(state["folder"], name)
+    if os.path.lexists(scratch):
+        shutil.rmtree(scratch)
+    _git(project, "worktree", "prune")
+    _git(project, "worktree", "add", "-q", "--detach", "--no-checkout", scratch, commit)
+    try:
+        yield scratch
+    finally:
+        _git(project, "worktree", "remove", "--force", scratch)
+
+
+def _differs(state, commits):
+    """For each commit, the paths that it holds and that the project's folder does not have as it holds them. Git
+    judges, through a fresh index of the commit: it alone knows how it holds a file's line ends.
+
+    Known limit: git reads the `.gitattributes` that lie in the folder. Where the step itself changes one and broke off
+    there, a file that git wrote may count as changed, and the CEO is asked to move it out. It goes only when git gets
+    a way to judge by a commit's own rules."""
+    there, found = "--work-tree=" + state["project"], []
+    with _scratch(state, "judge", commits[0]) as scratch:
+        for commit in commits:
+            _git(scratch, "read-tree", commit)
+            # an exit code above 0 only says that something differs
+            ad._paths().run_git([there, "update-index", "-q", "--refresh"], cwd=scratch, stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE)
+            listed = _git(scratch, there, "diff-files", "--name-only", "-z")
+            found.append({name.decode("utf-8", "surrogateescape") for name in listed.split(b"\0") if name})
+    return found
 
 
 def _settle(state, first, second):
     """Git writes a merge file by file, and may stop in the middle. Bring each path of the step from `first` to `second`
     back to what HEAD, which is one of the two, holds: in git's index and in the folder. A path that holds anything else
-    stops this, and nothing is written."""
+    stops this, and is not written over. Where nothing is half done, nothing is written."""
     project = state["project"]
     _lock(project)
     ends = _tree(project, first), _tree(project, second)
-    held = _tree(project, "HEAD")
-    rels = sorted(rel for rel in set(ends[0]) | set(ends[1]) if ends[0].get(rel) != ends[1].get(rel))
+    rels = _changed(*ends)
+    if not rels:
+        return
+    at = 0 if _line(project, "rev-parse", "HEAD") == first else 1
+    held = ends[at]
+    # a link that the step itself writes may be there already: git judges it like a file
+    _no_links(project, rels, list(held) + [rel for end in ends for rel in end if end[rel][0] == "120000"])
     saved = {s["path"]: s["sha256"] for s in state["saved"]}
-    work, index = _hashes(project, rels), {}
+    differs, index = _differs(state, (first, second)), {}
     for entry in _git(project, "ls-files", "-s", "-z").split(b"\0"):
         meta, _, raw = entry.partition(b"\t")
         if raw:
             index[raw.decode("utf-8", "surrogateescape")] = meta.decode("ascii").split()[1]
-    neither, gone, written, put_back = [], [], [], []
+    neither, half, gone, written, put_back = [], [], [], [], []
     for rel in rels:
-        own = rel not in held and rel in saved  # the project's own file, which git did not hold
-        if own and _sha(_read(_at(project, rel))) == saved[rel]:
+        path = _at(project, rel)
+        empty = not os.path.isfile(path) and not os.path.islink(path)  # a folder there is judged by what is in it
+        # the project's own file, which git did not hold
+        own = rel not in held and rel in saved
+        untouched = own and os.path.isfile(path) and _sha(_read(path)) == saved[rel]
+        as_head = untouched or (rel not in differs[at] if rel in held else empty)
+        if not as_head or index.get(rel) != (held[rel][1] if rel in held else None):
+            half.append(rel)
+        if untouched:
             continue
-        known = {None} | {end[rel][1] for end in ends if rel in end}
+        # an empty place loses nothing; else git must call it as one of the two has it
+        fits = empty or any(rel in end and rel not in differ for end, differ in zip(ends, differs))
         # git would empty a folder that lies where it writes a file, with whatever is in it
-        full = rel in held and held[rel][0] != "160000" and os.path.isdir(_at(project, rel)) and set(
+        full = rel in held and held[rel][0] != "160000" and os.path.isdir(path) and set(
             _in_the_way(project, [rel], ())) - set(rels)
-        if full or work[rel] not in known or index.get(rel) not in known:
+        if full or not fits or index.get(rel) not in {None} | {end[rel][1] for end in ends if rel in end}:
             neither.append(rel)
         elif own:
             put_back.append(rel)
         elif rel not in held:
             gone.append(rel)
-        elif work[rel] != held[rel][1]:
+        elif rel in differs[at]:
             written.append(rel)
     # a file that git does not hold, on a folder that the step makes or takes away
     for rel in _in_the_way(project, [r for r in rels if r not in held], held):
         if rel not in rels and saved.get(rel) != _sha(_read(_at(project, rel))):
             neither.append(rel)
     if neither:
-        raise Stop("neither as before the move nor as after it: %s. Nothing was written. Move each out of the project "
-                   "and keep it (for one that `git add` put into the index: `git reset -- <path>`), then run the same "
-                   "line again" % ", ".join(sorted(neither)))
+        raise Stop("neither as before the move nor as after it: %s. Move each out of the project and keep it (for one "
+                   "that `git add` put into the index: `git reset -- <path>`), then run the same line again"
+                   % ", ".join(sorted(neither)))
+    if not half:
+        return
     for rel in gone:
         if os.path.isfile(_at(project, rel)) or os.path.islink(_at(project, rel)):
             os.remove(_at(project, rel))
         _prune(project, rel, 0)
-    if rels:
-        _git(project, "--literal-pathspecs", "reset", "-q", "HEAD", "--pathspec-from-file=-", "--pathspec-file-nul",
-             data=b"".join(rel.encode("utf-8", "surrogateescape") + b"\0" for rel in rels))
+    _git(project, "--literal-pathspecs", "reset", "-q", "HEAD", "--pathspec-from-file=-", "--pathspec-file-nul",
+         data=b"".join(rel.encode("utf-8", "surrogateescape") + b"\0" for rel in rels))
     if written:
         _git(project, "checkout-index", "-f", "-z", "--stdin",
              data=b"".join(rel.encode("utf-8", "surrogateescape") + b"\0" for rel in written))
@@ -673,10 +736,13 @@ def _settle(state, first, second):
         _write(_at(project, rel), _read(_saved_path(state, rel)), secret=rel in SETTINGS)
 
 
-def take_commit(state, before, after):
-    """Bring the project's branch from `before` to `after`; git does the files."""
+def take_commit(state, before, after, broken_off=False):
+    """Bring the project's branch from `before` to `after`; git does the files. `broken_off`: an earlier run began
+    this step, so what it left half done is put right first."""
     project = state["project"]
-    _settle(state, before, after)
+    _lock(project)
+    if broken_off:
+        _settle(state, before, after)
     if _line(project, "rev-parse", "HEAD") == before:
         try:
             _git(project, "merge", "--ff-only", "--quiet", after)
@@ -729,6 +795,7 @@ def bring_in(project, out=print):
         raise Stop("the way back is under way: `back` finishes it")
     if _line(project, "rev-parse", "--abbrev-ref", "HEAD") != state["branch"]:
         raise Stop("the project does not stand on %s" % state["branch"])
+    broken_off = state["state"] == "moving"
     if state["state"] == "open":
         head, new = _checked(state)
         out("what goes:")
@@ -759,7 +826,7 @@ def bring_in(project, out=print):
     out("No program can see whether another window of this project is open: close each one.")
     out("If the machine stops while git merges: run the same line again. It names what it cannot put right itself, "
         "such as a lock file of git.")
-    take_commit(state, state["old"], state["new"])
+    take_commit(state, state["old"], state["new"], broken_off)
     drop_old_pages(state)
     replace_local(state)
     state["state"] = "in"
@@ -828,12 +895,7 @@ def _undo_plan(state, head):
 
 def _undo_commit(state, head, plan):
     """A commit on `head` with the plan in it, made in an index of its own: no file of the project is touched."""
-    project, scratch = state["project"], os.path.join(state["folder"], "undo")
-    if os.path.lexists(scratch):
-        shutil.rmtree(scratch)
-    _git(project, "worktree", "prune")
-    _git(project, "worktree", "add", "-q", "--detach", "--no-checkout", scratch, head)
-    try:
+    with _scratch(state, "undo", head) as scratch:
         _git(scratch, "read-tree", head)
         # what goes is taken out first: where a file and a folder change places, the other cannot be added before
         for rel, want in sorted(plan.items(), key=lambda item: item[1] is not None):
@@ -843,8 +905,6 @@ def _undo_commit(state, head, plan):
                 _git(scratch, "update-index", "--add", "--cacheinfo", "%s,%s,%s" % (want[0], want[1], rel))
         tree = _line(scratch, "write-tree")
         return _line(scratch, "commit-tree", tree, "-p", head, "-m", UNDO_MESSAGE)
-    finally:
-        _git(project, "worktree", "remove", "--force", scratch)
 
 
 def restore_local(state):
@@ -868,13 +928,14 @@ def restore_files(state):
         rel = saved["path"]
         if rel == LOCAL:
             continue
-        data, now = _read(_saved_path(state, rel)), _read(_at(project, rel))
         if rel in tracked:
             continue
+        if os.path.isdir(_at(project, rel)):  # asked first: a folder cannot be read
+            raise Stop("a folder lies where the file %s was: move it out of there (where git holds a file in it, commit "
+                       "that too), then run the same line again" % rel)
+        data, now = _read(_saved_path(state, rel)), _read(_at(project, rel))
         if now is not None and now != data:
             _keep_aside(state, rel, now)
-        if os.path.isdir(_at(project, rel)):
-            raise Stop("a folder lies where the file %s was: move it away, then run the same line again" % rel)
         _give_back(state, saved, data, now)
 
 
@@ -935,6 +996,7 @@ def back(project, out=print):
         if plan:
             after = _undo_commit(state, head, plan)
         state.update({"from": head, "undo": after, "kept": kept})
+        _no_links(project, _changed(_tree(project, head), _tree(project, after)), _tree(project, head))
     out("No program can see whether another window of this project is open: close each one.")
     state["state"] = "backing"
     save(state)

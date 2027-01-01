@@ -1396,3 +1396,317 @@ def test_git_that_fails_in_a_merge_says_how_to_go_on(tmp_path, monkeypatch):
     monkeypatch.setattr(bring, "_git", failing)
     with pytest.raises(ad.Stop, match="run the same line again"):
         moved_in(root)
+
+
+# ------------------------------------------------------------------------ git alone says whether a file is as held
+
+CRLF_IN_GIT = (".gitignore", "docs/trust.md")  # the move changes both
+ENDS = [("true", False), ("input", False), ("true", True)]  # core.autocrlf, and a .gitattributes in the project
+ENDS_IDS = ["autocrlf-true", "autocrlf-input", "gitattributes"]
+
+
+def crlf_project(tmp_path, autocrlf, attributes):
+    """git holds two of the files that the move changes with CRLF inside, and `git status` is clean."""
+    root = make(tmp_path, "board-branch")
+    for rel in CRLF_IN_GIT:
+        put(root, rel, read(root, rel).replace("\n", "\r\n"))
+    commit(root, "Windows line ends")
+    if attributes:  # afterwards: else git would take the CRLF out as it adds the files
+        put(root, ".gitattributes", "* text=auto\n")
+        commit(root, "attributes")
+    git(root, "config", "core.autocrlf", autocrlf)
+    assert git(root, "status", "--porcelain") == ""
+    for rel in CRLF_IN_GIT:
+        assert b"\r\n" in run_git(["cat-file", "blob", "HEAD:" + rel], cwd=str(root), stdout=subprocess.PIPE).stdout
+    return root
+
+
+def folded(root):
+    """The tree with one kind of line end, and the files that git holds with CRLF byte for byte."""
+    files, folders = tree(root)
+    return ({rel: data.replace(b"\r\n", b"\n") for rel, data in files.items()}, folders,
+            [files[rel] for rel in CRLF_IN_GIT])
+
+
+def ready(root, variant="board-branch", **more):
+    start(root, variant)
+    work(root, variant, **more)
+    answer(root)
+
+
+def broken_off(monkeypatch, step, root, name="take_commit"):
+    with monkeypatch.context() as patch:
+        breaks_at(patch, name, False)
+        with pytest.raises(KeyboardInterrupt):
+            step(root)
+
+
+def is_clean(root):
+    return git(root, "status", "--porcelain") == ""
+
+
+@pytest.mark.parametrize("autocrlf, attributes", ENDS, ids=ENDS_IDS)
+def test_files_that_git_holds_with_crlf_move_and_come_back(tmp_path, autocrlf, attributes):
+    root = crlf_project(tmp_path, autocrlf, attributes)
+    before = folded(root)
+    ready(root)
+    moved_in(root)
+    assert gauges(root) == (0, 8) and is_clean(root)
+    taken_back(root)
+    assert folded(root) == before and is_clean(root)
+
+
+@pytest.mark.parametrize("then", ["in", "back"])
+@pytest.mark.parametrize("autocrlf, attributes", ENDS, ids=ENDS_IDS)
+def test_a_half_written_merge_of_crlf_files_is_put_right(tmp_path, monkeypatch, autocrlf, attributes, then):
+    root = crlf_project(tmp_path, autocrlf, attributes)
+    before = folded(root)
+    ready(root)
+    broken_off(monkeypatch, moved_in, root)
+    half(root, bring.open_move(str(root))["new"], CRLF_IN_GIT)
+    if then == "in":
+        moved_in(root)
+        assert gauges(root) == (0, 8) and is_clean(root)
+    taken_back(root)
+    assert folded(root) == before and is_clean(root)
+
+
+@pytest.mark.parametrize("autocrlf, attributes", ENDS, ids=ENDS_IDS)
+def test_a_half_written_way_back_of_crlf_files_finishes(tmp_path, monkeypatch, autocrlf, attributes):
+    root = crlf_project(tmp_path, autocrlf, attributes)
+    before = folded(root)
+    ready(root)
+    moved_in(root)
+    broken_off(monkeypatch, taken_back, root)
+    half(root, bring.open_move(str(root))["undo"], CRLF_IN_GIT)
+    taken_back(root)
+    assert folded(root) == before and is_clean(root)
+
+
+def scratches(root):
+    return git(root, "worktree", "list").count("judge")
+
+
+def test_asking_git_leaves_the_projects_index_and_no_scratch_behind(tmp_path, monkeypatch):
+    root = prepared(tmp_path, "board-branch")
+    broken_off(monkeypatch, moved_in, root)
+    state = bring.open_move(str(root))
+    index = (root / ".git/index").read_bytes()
+    both = state["old"], state["new"]
+    old, new = bring._differs(state, both)
+    assert "docs/trust.md" not in old and "docs/trust.md" in new
+    assert (root / ".git/index").read_bytes() == index and scratches(root) == 0
+    real = bring._git
+
+    def failing(where, *args, **kwargs):
+        if "diff-files" in args:
+            raise ad.Stop("git diff-files failed")
+        return real(where, *args, **kwargs)
+    with monkeypatch.context() as patch:
+        patch.setattr(bring, "_git", failing)
+        with pytest.raises(ad.Stop, match="diff-files"):
+            bring._differs(state, both)
+    assert scratches(root) == 0
+    git(root, "worktree", "add", "-q", "--detach", "--no-checkout", str(Path(state["folder"]) / "judge"))  # one left
+    assert bring._differs(state, both) == [old, new] and scratches(root) == 0
+
+
+def test_on_the_first_run_nothing_is_repaired_before_the_merge(tmp_path, monkeypatch):
+    root = prepared(tmp_path, "board-branch")
+    old, real, at = head(root), bring._settle, []
+
+    def seen(*args):
+        at.append(head(root))
+        real(*args)
+    monkeypatch.setattr(bring, "_settle", seen)
+    moved_in(root)
+    assert at and old not in at
+
+
+def test_where_nothing_is_half_done_nothing_is_written(tmp_path, monkeypatch):
+    root, _before, new = broken_in(tmp_path, monkeypatch)
+    state = bring.open_move(str(root))
+    real, ran = bring._git, []
+
+    def seen(where, *args, **kwargs):
+        ran.extend(args)
+        return real(where, *args, **kwargs)
+    monkeypatch.setattr(bring, "_git", seen)
+    bring._settle(state, state["old"], new)
+    assert "read-tree" in ran and "reset" not in ran and "checkout-index" not in ran
+
+
+def test_a_new_file_that_the_old_ignore_rule_hides_is_still_half_done(tmp_path, monkeypatch):
+    root, before, new = broken_in(tmp_path, monkeypatch, "whole")
+    half(root, new, (".claude/atrio/roles.json",))
+    assert is_clean(root)
+    taken_back(root)
+    assert tree(root) == before
+
+
+def after_the_merge(monkeypatch, root, leave):
+    """`leave` runs as if git had done it: after its merge, before the program looks."""
+    real = bring._git
+
+    def merging(where, *args, **kwargs):
+        done = real(where, *args, **kwargs)
+        if args[0] == "merge":
+            leave(root)
+        return done
+    monkeypatch.setattr(bring, "_git", merging)
+
+
+def test_what_git_could_not_remove_goes_after_the_merge(tmp_path, monkeypatch):
+    root = prepared(tmp_path, "board-branch", extra=lambda c: (c / ".claude/commands/ship.md").unlink())
+    answer(root, **{".claude/commands/ship.md": "goes"})
+    after_the_merge(monkeypatch, root, lambda r: put(r, ".claude/commands/ship.md", "Ship it.\n"))
+    moved_in(root)
+    assert not (root / ".claude/commands/ship.md").exists() and is_clean(root)
+
+
+@pytest.mark.parametrize("way", ["in", "back"])
+def test_a_stop_after_the_merge_says_what_is_so_and_its_way_out_ends(tmp_path, monkeypatch, way):
+    root = prepared(tmp_path, "board-branch")
+    before = tree(root)
+    if way == "back":
+        moved_in(root)
+    step = moved_in if way == "in" else taken_back
+    with monkeypatch.context() as patch:
+        after_the_merge(patch, root, lambda r: put(r, "docs/trust.md", "neither\n"))
+        with pytest.raises(ad.Stop, match="neither .*docs/trust.md") as stopped:
+            step(root)
+    assert "Nothing was written" not in str(stopped.value)
+    shutil.move(str(root / "docs/trust.md"), str(tmp_path / "kept"))
+    step(root)
+    assert is_clean(root)
+    if way == "in":
+        assert gauges(root) == (0, 8)
+        taken_back(root)
+    assert tree(root) == before
+
+
+def test_a_file_on_a_folder_that_the_step_makes_stops_and_is_not_written_over(tmp_path, monkeypatch):
+    root, before, _new = broken_in(tmp_path, monkeypatch)
+    put(root, ".git/info/exclude", "journal\n")  # git writes over an ignored file without a word
+    put(root, "journal", "late\n")
+    frozen = tree(root)
+    with pytest.raises(ad.Stop, match="neither .*journal"):
+        moved_in(root)
+    assert tree(root) == frozen
+    shutil.move(str(root / "journal"), str(tmp_path / "kept"))
+    moved_in(root)
+    assert gauges(root) == (0, 8)
+
+
+# ------------------------------------------------------------------------------------- a link that git does not hold
+
+LINKS = [("docs/new", "docs/new/page.md"), ("docs/new.md", "docs/new.md")]  # above what is written, and at it
+LINKS_IDS = ["folder-above", "the-path"]
+
+
+def with_ignored_link(tmp_path, root, link):
+    (tmp_path / "elsewhere").mkdir()
+    put(root, ".git/info/exclude", link + "\n")
+    (root / link).parent.mkdir(parents=True, exist_ok=True)
+    link_folder(tmp_path / "elsewhere", root / link)
+
+
+def unlink(path):
+    os.rmdir(str(path)) if os.name == "nt" else os.unlink(str(path))
+
+
+def stops_at_the_link(step, root, link):
+    frozen, old = tree(root), head(root)
+    with pytest.raises(ad.Stop, match="a link that git does not hold .*: %s\\." % re.escape(link)) as stopped:
+        step(root)
+    assert tree(root) == frozen and head(root) == old
+    assert os.path.lexists(str(root / link))
+    return str(stopped.value)
+
+
+@pytest.mark.parametrize("link, written", LINKS, ids=LINKS_IDS)
+@pytest.mark.parametrize("when", ["first run", "broken off"])
+def test_in_stops_at_a_link_that_git_does_not_hold(tmp_path, monkeypatch, link, written, when):
+    root = make(tmp_path, "board-branch")
+    ready(root, extra=lambda c: put(c, written, "A page.\n"))
+    if when == "broken off":
+        broken_off(monkeypatch, moved_in, root)
+    with_ignored_link(tmp_path, root, link)
+    stops_at_the_link(moved_in, root, link)
+    unlink(root / link)
+    moved_in(root)
+    assert read(root, written) == "A page.\n"
+
+
+@pytest.mark.parametrize("link, written", LINKS, ids=LINKS_IDS)
+def test_back_stops_at_a_link_that_git_does_not_hold(tmp_path, link, written):
+    root = make(tmp_path, "board-branch")
+    put(root, written, "Old.\n")
+    commit(root, "a page that the move takes away")
+    before = tree(root)
+    ready(root, extra=lambda c: (c / written).unlink())
+    moved_in(root)
+    if (root / link).is_dir():
+        (root / link).rmdir()
+    with_ignored_link(tmp_path, root, link)
+    stops_at_the_link(taken_back, root, link)
+    assert gauges(root) == (0, 8)
+    unlink(root / link)
+    taken_back(root)
+    assert tree(root) == before
+
+
+# ------------------------------------------------------------------------------ a folder, and a path held as a link
+
+def test_back_names_a_folder_that_lies_where_a_saved_file_was(tmp_path):
+    root = make(tmp_path, "board-branch")
+    with_own_file(root, "docs/notes", "my notes\n", "docs/notes")
+    ready(root, extra=lambda c: put(c, ".gitignore", LOCAL + "\n"))
+    moved_in(root)
+    put(root, "docs/notes/later.md", "Later.\n")
+    commit(root, "a later page")
+    with pytest.raises(ad.Stop, match="folder lies where the file docs/notes was"):
+        taken_back(root)
+    shutil.move(str(root / "docs/notes"), str(tmp_path / "kept"))
+    commit(root, "moved away")
+    taken_back(root)
+    assert read(root, "docs/notes") == "my notes\n"
+
+
+def link_file(root, rel, target):
+    """A symbolic link as git writes it: where the system makes none, its text in a plain file."""
+    (root / rel).unlink(missing_ok=True)
+    if os.name == "nt":
+        put(root, rel, target)
+    else:
+        os.symlink(target, str(root / rel))
+
+
+def test_a_path_that_git_holds_as_a_link_is_put_right_after_a_broken_off_in(tmp_path, monkeypatch):
+    root = make(tmp_path, "board-branch")
+    if os.name == "nt":
+        git(root, "config", "core.symlinks", "false")
+    link_file(root, "docs/latest", "trust.md")
+    git(root, "add", "docs/latest")
+    if os.name == "nt":
+        git(root, "update-index", "--cacheinfo", "120000,%s,docs/latest" % git(root, "hash-object", "-w", "docs/latest"))
+    git(root, "commit", "-q", "-m", "a link")
+    before = tree(root)
+
+    def window(copy):  # one link is changed, and one is new
+        link_file(copy, "docs/latest", "gauge.md")
+        link_file(copy, "docs/also", "trust.md")
+        git(copy, "add", "docs/also")
+        if os.name == "nt":
+            git(copy, "update-index", "--cacheinfo", "120000,%s,docs/also" % git(copy, "hash-object", "-w",
+                                                                              "docs/also"))
+    ready(root, extra=window)
+    broken_off(monkeypatch, moved_in, root)
+    new = bring.open_move(str(root))["new"]
+    for rel, target in (("docs/latest", "gauge.md"), ("docs/also", "trust.md")):
+        assert git(root, "ls-tree", new, rel).startswith("120000")
+        link_file(root, rel, target)  # git wrote it and stopped
+    moved_in(root)
+    assert is_clean(root)
+    taken_back(root)
+    assert tree(root) == before and is_clean(root)
