@@ -517,17 +517,17 @@ _NAMES_STANDARD = re.compile(r"atrio/STANDARD\.md|\bSTANDARD(?:\.md)?`?[ \t]*\u0
 OWN_REPOSITORY = "skills/atrio/STANDARD.md"  # only ATRIO's own repository holds the standard there
 # What the CEO is told first, before anything else: one text for each branch, without a word from inside the program.
 FIRST = {
-    "same": "ATRIO is set up here, and it is as new as the one on this machine: release {here}. There is nothing to "
-            "update. What would you like to change?",
+    "same": "ATRIO is set up here, and it is as new as the one on this machine: release {here}. What would you "
+            "like to change?",
     "older": "ATRIO is set up here, but it is older than the one on this machine: release {here} here, the newer "
              "release {machine} on this machine. Shall I show you what an update would change? Nothing changes before "
              "you have seen it and said yes.",
     "other files": "ATRIO is set up here with the same number as on this machine, release {here}, but some of ATRIO's "
-                   "own files are not the same. Shall I show you what an update from this machine would change? "
-                   "Nothing changes before you have seen it and said yes.",
+                   "own files are not the same. I can't tell which of the two is newer. Shall I show you what an "
+                   "update from this machine would change? Nothing changes before you have seen it and said yes.",
     "newer": "ATRIO is set up here, and it is newer than the one on this machine: release {here} here, the older "
-             "release {machine} on this machine. It came from another computer. Nothing has to change in the project; "
-             "the ATRIO on this machine has to be renewed first. Shall I tell you how?",
+             "release {machine} on this machine. It probably came from another computer. Nothing has to change in "
+             "the project; the ATRIO on this machine has to be renewed first. Shall I tell you how?",
     "in part": "ATRIO is set up here, but a piece of it is missing or damaged: {what}. Shall I look at how it can be "
                "put back? Nothing changes before you have seen it and said yes.",
     "on old ATRIO words": "An old ATRIO, from before release 2.10, is set up here, and it goes on working. The step "
