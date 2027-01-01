@@ -408,7 +408,8 @@ def test_a_fail_under_another_brief_blocks_whoever_said_it(other_brief, at, who,
     other_brief.fail(at, who, stage=stage)
     text = other_brief.refused(other_brief.head, "%s failed it at %s (board/reviews/c.md, stage %d) under brief brief-2" % (
         "reader " + who if who else "a reader whom the record does not name", at, stage))
-    assert "a second reader passes" not in text  # from the last head on nobody else's pass is a way out
+    # from the last head on nobody else's pass is a way out
+    assert "is waived under that brief: " in text and "a second reader passes" not in text
 
 
 @pytest.mark.parametrize("brief", [BRIEF, "brief-2"])

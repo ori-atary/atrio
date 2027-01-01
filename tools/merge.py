@@ -1218,11 +1218,10 @@ def later_fails(after, verdicts, waivers, branch, reader, head, by_reader=True):
                     continue
                 if faults:
                     problems.append("%s failed it at %s (%s, stage %d) under brief %s, and that stands until the same "
-                                    "reader passes a later commit up to %s, or each Must-fix is waived under that "
-                                    "brief%s: %s" % (
+                                    "reader passes a later commit up to %s, or each Must-fix is waived%s: %s" % (
                                         "reader " + who if who else "a reader whom the record does not name",
                                         verdict["head"], path, verdict["stage"], verdict["brief"], head,
-                                        ", or a second reader passes %s too" % after[0] if reader else "",
+                                        ", or a second reader passes %s too" % after[0] if reader else " under that brief",
                                         "; ".join(faults)))
                     continue
                 files.append(path)
