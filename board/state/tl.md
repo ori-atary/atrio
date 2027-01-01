@@ -3,17 +3,15 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 17:46 by the clock. **T-66 merges for the third time** with `--on-github` since 17:34, head 2b13443d; its output: `<scratch>/t66_merge3.txt`; broken off: ask the merge tool, never assume. The second run was green, and pushes to the board kept it out. All four others hold their pushes to main from 18:05 until my line that it is in; nor do I push then. T-75 waits for that line. Seat generation 6.
+Last event covered: 2027-01-01, 18:04 by the clock. **T-66 is merged (18:03, 4fc7d23c) and `built`;** its worktree and branches go away, the lines to the others are sent. **T-64 is taken and goes in next,** as soon as its own public check is green. Seat generation 6.
 
 ## In work
 - **T-64: the mend is finished once, by the CTO's yes (the ticket's last part), pushed, head 009f1c99dfaa2d708c96a21ee702124cb02f8434** (135 tests). The limits of the stand-ins stand in the program's head only, each form from a test. The second reader `a413770a908cdfd6c` passed 8c466a8d, recorded, and is not asked again. The first, `a60f2517a77679966`, passed the head, recorded. **Nothing is changed in it any more. Then,** once T-66 is in and `built`: look at the branch's public check, `take T-64`, merge with `--on-github`, the result (its draft: `<scratch>/t64_result.md`; the first reader's 18 is in it). For the CTO's list: 16 of both readers, and a `Grep` whose `glob` climbs out (the second's 17).
   - *Seen live at 15:49 and 16:41* (logs and prompts: `<private>/team-engine/plain/T-64/`, `probe` and `probe2`): the stand-ins hold typed, in a script and by `env`, their folder is first in the path; the closed folder stays closed, also for a large answer of the session's own; `keep` and `pair` tried in the same copy.
   - *For the result:* the line for `docs/INDEX.md` and the row of `docs/architecture.md` are the Architect's, and the row on the shell snapshot in `docs/harness-facts.md` says "not yet seen live", which it now is; the list `risky` does not name the program (item 255); the CTO lets T-42's and T-58's plain sessions run again with this program when it is in, and T-38's waits for it. The private start sheets still name the old script.
-- **T-66:** branch `issue/T-66`, head **2b13443d4c8e010df83e46e1073261b95d24d0ef**, pushed, passed by both readers (the first at bd771173, the second at the head), the CEO's go recorded for 7efea799. Nothing is changed in it any more.
-  - **After the merge:** the result's last lines (it stands in the ticket), `built T-66 --went 2x3`, one line to the CTO (the list stands in the result), one to the third and one to the second Team Lead, one to the Architect (the line in `docs/consults/T-41.md`), worktree and branches away.
 - **The times (the CTO):** a new time for the restart comes with half an hour's notice, not before T-61 has ended. T-62 is merged (15:47). No live test, no whole test run and no merge on the PC between 17:40 and the end of T-61. **No whole test run of mine on this PC:** single test files are fine, the whole suite runs at GitHub.
 - **For the CEO to delete** (a safety check refused me): at the root of the work drive `atrio-live` and `atrio-pairs`, and in `atrio-plain` the folders `try-64`, `probe-64` and `probe-64b`. T-42 is built and accepted.
-- **The order: T-66,** then T-65, T-59, T-51, by name and never by `next` (`board/tasks/TE-1/TE-1.md`, its last lines: read them first, the order moves).
+- **The order: T-64,** then T-65, T-59, T-51, by name and never by `next` (`board/tasks/TE-1/TE-1.md`, its last lines: read them first, the order moves).
 - **One at a time on this machine:** merges, live tests, whole runs; **one line before each to both other Team Leads.**
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-38 is kept as the readers passed it, its head in the ticket. Each result begins with what was built and why, for the CEO to retell.
 - **No usage credits:** at the plan's limit stop at a commit and tell the CTO (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
@@ -52,6 +50,7 @@ Last event covered: 2027-01-01, 17:46 by the clock. **T-66 merges for the third 
 - Tell a reader in the brief: begin with the header itself, no code fence, no machine path; a folder of its own.
 - A page that goes into a project is tried with other values than ours (T-40). What a program shows of a project is names, never values (T-41).
 - Before each merge: look at the branch's own public check, and run the repository-wide tests here (`tools/rename/test_name_check.py` too); T-66's check had been red for an hour (T-66).
+- Before a merge at GitHub ends, ask all four others to hold their pushes to main: four pushes in a row kept a green T-66 out.
 - A merge commit on a branch is refused by the merge tool: never merge `main` into it.
 - A new skip in a test needs its line in `tools/test_known_skips.py`. A test that commits gives git a name of its own (T-41).
 - Ask the program for the reason it has; never work the same state out a second time beside it (T-66).
