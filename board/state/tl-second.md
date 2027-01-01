@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 22:03: T-68 merges since 22:01 with `--on-github`; nobody pushes to `main` from 22:20 until my line. T-38 waits beside it (`wait`), its plain session runs since 21:48. No agent runs; four background commands do: the merge, the plain session, its watcher, and trials of T-38's tests. Seat generation 2.
+Last event covered: 2027-01-01, 22:08: T-38's plain session ended at 22:04 and was a plain one; T-68 merges since 22:01 with `--on-github`, nobody pushes to `main` from 22:20 until my line. T-38 waits beside it (`wait`). No agent runs; two background commands do: the merge, and trials of T-38's tests. Seat generation 2.
 
 ## In work
 - **T-68, in work, merges since 22:01, passed by both readers (nothing more is changed in it).** Output: `<scratch>/t68_merge.txt`; broken off: ask the merge tool. Its end goes to all four roles: to "Atrio TL 3rd" for the next trial of T-70, to "Atrio TL 1st" for two runs of `issue/T-59`, to the Architect for the docs; and the minute to "ATRIO bench team leader". Then the result, `built T-68`, worktree and branch away, `take T-38`. head **4d1d73f592c21516f5a4a73927bf3300894973e1**, worktree `.worktrees/T-68`, branch `issue/T-68`, pushed. Both readers said FAIL at d241118e, both recorded: first `aff4d4a844f6ac915` (round 1), second `a24a89ce0bab3005d` (round 2, fable). Both found the page's old rule and the CEO's condition; the second alone a lost assertion. No fault in the code.
@@ -12,8 +12,7 @@ Last event covered: 2027-01-01, 22:03: T-68 merges since 22:01 with `--on-github
   3. **For the result:** `test_no_re_merge_with_the_projects_own_check` is replaced, as the ticket says; finding A24 and its line in `docs/INDEX.md` still call this open (the Architect's). Whole at d241118e: `test_merge_config.py` 52 passed; `test_skill_copy.py`, `test_merge.py`, `test_merge_github.py` 466 passed, 3 skipped.
 - **T-38, in work** (2 x 1, risky, two readers): worktree `.worktrees/T-38`, branch `issue/T-38` from **0afa9c62e23f9973d323e631b4559dc84fdb35b1**; no code yet. Design `docs/consults/T-38.md` (its eight points of proof, the tests first and seen red), `install.py` and both pages are read; the facts fit.
   1. **The page:** `docs/adopting.md` is T-59's for now (the CTO, 21:46). It comes back into `area` and is written when T-59 is in, before my readers start.
-  2. **The plain session** runs since 21:48 in the folder `T-38` for plain sessions, from the same commit, cap 45; beside it `check --follow`, which ends with STOP at paid use or something of ours: then end the session. After a quarter of an hour (22:03) and at the end look where the three skill links lead: since 21:44 to the installed copy beside this checkout (`atrio-installed`). Has one moved: stop the session, put it back.
-     - *When it has ended:* the minute to "Atrio TL 1st" and "Atrio TL 3rd"; `atrio_plain.py check --dir`, then `keep --dir`; look at git's log in its `work`, never at its code while I build. Each line in the log with our address on GitHub is read: a clone, a fetch or a page read there makes the run not count.
+  2. **The plain session has ended** (22:04; success, 16.2 minutes, 42 turns, no paid use, nothing refused) and is kept (`keep`, 22:05: 8 files). `check` ends with LOOK, four lines, judged: three are `~/.claude` as text in a search pattern and in what it wrote; the fourth is the interpreter told to read its input, which was empty. No clone, fetch or page of ours. It counts. Its code is not looked at while I build. The skill links still lead to `atrio-installed`. Both other Team Leads have the minute.
      - *After both readers have passed:* `pair --team <that head>`, then the comparing reader with `<private>/team-engine/plain/compare.md`; what is kept goes to `<private>/team-engine/plain/T-38/`.
   3. **Built so far** (418f6e15): `skills/atrio/atrio_fetch.py` (`look`, `get <tag> <commit>`) and `test_atrio_fetch.py`. Its 25 tests are green, and with `tools/test_git_env.py`, `test_known_skips.py` and `test_release_payload_words.py` it was 107 passed at 21:57. 28 places are broken one at a time in a copy: `<scratch>/mut38.py`, what it found in `<scratch>/mut38.txt`; "STAYS GREEN" needs a test.
   4. **Still to do:** the places that stay green; `skills/atrio` whole (after the plain session); both commands once by hand against the real repository with a scratch config folder (proof 7); a fault of the installer in the middle, and `get` once more; two lines in `docs/releases.md` (before each release the change of the gauge under an open window is tried again, both ways; the note says what the new gauge does to a project that stays behind) and "How an upgrade goes" there; `docs/notes/fetch.md` into `area`; then `docs/adopting.md` with T-67's line and the list of files.
@@ -26,7 +25,7 @@ Last event covered: 2027-01-01, 22:03: T-68 merges since 22:01 with `--on-github
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- T-68's merge; T-38's plain session; T-59's merge, for T-38's page.
+- T-68's merge; T-59's merge, for T-38's page.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
