@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 15:58 by the clock. The restart at 16:20 is off. T-64's two readers run since 15:58. T-66 waits for the CEO's go, CEO-80. Seat generation 6.
+Last event covered: 2027-01-01, 16:00 by the clock. **T-66 merges** with `--on-github` since then, on the go of CEO-80 (`board/decisions/2027-01-01-go-t-66-the-atrio-page.md`); its output: `<scratch>/t66_merge.txt`; broken off: ask the merge tool, never assume. T-75 (the third Team Lead) waits for my line that it is in. T-64 is being read since 15:58 and waits in the queue until both readers have answered. Seat generation 6.
 
 ## In work
 - **T-64 is being read,** both readers started at 15:58 on the head below: the first `a60f2517a77679966`, the second `a413770a908cdfd6c` (the other model). After each answer `<PY> tools/record_review.py <id>` at once, commit and push the record; mend only when both have answered. branch `issue/T-64`, head **e936ce80986ac68ad98354069af45b4c5d28e4e0**, pushed, worktree clean: `tools/atrio_plain.py`, its tests (103, whole in 83 seconds), `docs/notes/plain-session.md`. Both my questions and the CTO's answers stand in the ticket, and "Found before building": both plain sessions of the trial could not run a test. **Then:** mends in one round, each reader checks its own, merge with `--on-github`.
