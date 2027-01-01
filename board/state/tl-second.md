@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 12:15: T-57 is pushed, its reader reads. T-50 is accepted. Seat generation 1.
+Last event covered: 2027-01-01, about 12:08: T-57 is pushed, its reader reads; booted again after the compaction at 12:09. T-50 is accepted. Seat generation 1.
 
 ## In work
 - **T-57** (`board/tasks/TE-1/T-57.md`, with the CTO's yes of 11:03). Worktree `.worktrees/T-57`, branch `issue/T-57`, head **9440eeb562a681a46e8f0d96c9eb9827a3b237be**, pushed. The state "then" on the status page is read from the last commit that changed a ticket, without `--first-parent`. All 61 tests of the file green at this head; each of the two changes taken out once, a test went red; over 330 half-hours of this repository the old and the new rule name the same tickets.
