@@ -1292,7 +1292,8 @@ def _stops_arm(project, hooks, unread):
                 front = front.replace(check.role_hooks(guard, role), "", 1)
         if check._has_hooks(front):
             stop.append("a hook in %s" % page)
-    agents = (_read_json(os.path.join(project, ".claude", "atrio.json")) or {}).get("sub_agents")
+    config = _read_json(os.path.join(project, ".claude", "atrio.json"))
+    agents = config.get("sub_agents") if isinstance(config, dict) else None
     stop += check.agent_faults(project, agents if isinstance(agents, dict) else {})[0]
     for name in _SETTINGS_FILES:
         data = _read_json(os.path.join(project, *name.split("/")))

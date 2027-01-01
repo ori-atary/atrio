@@ -95,7 +95,7 @@ NOT_CHECKED = ("Not checked: that the harness runs any hook; that a role skill's
                "a hook; that any window is guarded; hooks from outside the project's tracked files (user or managed "
                "settings, personal skills, plugins, a --settings flag); branch protection; any platform but this one.")
 NOT_CANON = "a hook this check did not write: read it yourself"
-UNREAD = "%s: its header cannot be read"
+UNREAD = "%s cannot be read: save it as UTF-8, with plain `---` lines around its header"
 COPY_DIR = ".claude/atrio/tools"  # where /atrio puts the copy in an adopting project
 GUARD = "atrio_guard.py"
 UNIT = ("atrio_guard.py", "atrio_paths.py", "merge.py", "premerge.py", "atrio_check.py", "atrio_asks.py",
@@ -246,18 +246,34 @@ def header_pages(project):
     return sorted(os.path.relpath(path, project).replace(os.sep, "/") for path in found if os.path.isfile(path))
 
 
-_ANY_NAME = re.compile(r"""\bname["']?\s*:""")  # also indented, or on a line of its own before the colon
-_NAME_KEY = r"""(?m)^(?:name|"name"|'name')[ \t]*:"""
-_NAME = re.compile(_NAME_KEY + r"""[ \t]*(?:"([^"\\\n]*)"|'([^'\n]*)'|(\w[^\n]*?))[ \t]*(?:[ \t]#.*)?$""")
+_KEY = re.compile(r"""(?:(\w[\w-]*)|"(\w[\w-]*)"|'(\w[\w-]*)')[ \t]*:(?:[ \t]+(.*))?$""")
+_PLAIN = re.compile(r"""(?:"([^"\\]*)"|'([^']*)'|(\w.*?))[ \t]*(?:[ \t]#.*)?$""")
 
 
 def _name_of(front):
-    """The `name` in a page's header, without its quotes or a comment behind it; None when it does not stand there
-    once, on one line and in plain letters. YAML has many more ways to write one name; they are not read here."""
-    found = _NAME.search(front)
-    if not found or len(re.findall(_NAME_KEY, front)) != 1:
-        return None
-    return next(text for text in found.groups() if text is not None)
+    """(the `name` in a page's header, or None; whether the header is plain enough to say so). YAML has many ways to
+    write one name, so no list of them is kept here: each line at the left edge must be a plain key, a list item or a
+    comment, and `name` must stand there once at most, with its value on the same line."""
+    keys, names = [], []
+    for line in front.split("\n"):
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if line[0] in " \t":  # it belongs to the key above it
+            if not keys or keys[-1] == "name":
+                return None, False
+            continue
+        if keys and re.match(r"-(?:[ \t]|$)", line):
+            continue
+        key = _KEY.match(line)
+        if not key:
+            return None, False
+        keys.append(key.group(1) or key.group(2) or key.group(3))
+        if keys[-1] == "name":
+            value = _PLAIN.match(key.group(4) or "")
+            if names or not value:
+                return None, False
+            names.append(next(text for text in value.groups() if text is not None))
+    return (names[0] if names else None), True
 
 
 def _find_agent(agents, marks, suffix=""):
@@ -368,13 +384,14 @@ def agent_faults(project, agents):
     for page in header_pages(project):
         if page.startswith(".claude/agents/"):
             front, unread = _header(os.path.join(project, *page.split("/")))
-            name = _name_of(front) if front is not None else None
-            if name is not None:
-                pages.setdefault(name, []).append(page)
-            elif unread:
+            name, plain = _name_of(front or "")
+            if unread:
                 faults.append(UNREAD % page)
-            elif _ANY_NAME.search(front or ""):
-                faults.append("%s: its name cannot be read; write `name: <name>` once, on one line" % page)
+            elif not plain:
+                faults.append("%s: its name cannot be read; write each key plainly at the left edge, and "
+                              "`name: <name>` once, on one line" % page)
+            elif name is not None:
+                pages.setdefault(name, []).append(page)
     faults += ["%s: %s" % (name, " and ".join(pages[name])) for name in sorted(agents) if len(pages.get(name, [])) > 1]
     return faults, [name for name in sorted(agents) if name not in pages]
 
