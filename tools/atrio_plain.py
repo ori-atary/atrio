@@ -15,17 +15,20 @@ It starts no session and ends none: the guard allows a start only as a command t
 the printed line. `check --follow` runs beside it in the background and ends with STOP at the first sign of paid use or
 of something of ours; the Team Lead then ends the session. A `check` after the end looks for the same signs again.
 Broken off by the plan's limit or a crash, the session goes on once: the same line with `--resume <session id>`, and
-`Go on.` as its prompt. The log goes on in the same file.
+`Go on.` as its prompt. The log goes on in the same file; start `check --follow` again with it, since the first one left.
 
 --trace, --but and --leave-out may stand several times. The task's number, the design's name and each --trace are looked
 for in every file's name and text; a hit is refused until the file is named with --but (it may stay) or --leave-out.
 
 Limits, each until a run shows that it matters:
 - Claude Code's log does not say which instruction files were loaded. The start line's --safe-mode loads none.
-- A command is judged by the places it names. One that climbs there by `..` alone, or through a program of its own, is
+- A command is judged by the places it names. One that climbs there by `..` or `cd ~`, or through a program of its own, is
   not seen; the settings' refusals hold for the file tools.
-- A Windows program that starts a forbidden name by itself finds the real one: the stand-ins are the shell's.
-- What a .gitattributes leaves out of archives (`export-ignore`) is missing in the copy and in both versions.
+- A stand-in holds for a forbidden name that is typed, or stands in a shell script. What another program starts (`env`,
+  `timeout`, `xargs`, `nohup`, `command`, `exec`, a Windows program), or a name in capitals, finds the real one. The
+  check shows each such command that the guard's own reader finds.
+- What a .gitattributes leaves out of archives (`export-ignore`) is missing in the copy and in both versions, and what it
+  fills in there (`export-subst`) tells the team's version by its commit.
 
 Exit 0 done, or PLAIN; 1 refused; 2 a wrong command line; 3 NOT PLAIN or paid use; 4 LOOK. Standard library only.
 """
@@ -47,6 +50,7 @@ import time
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import atrio_guard  # noqa: E402 - the one reader of the commands that this machine forbids
 import atrio_paths  # noqa: E402
 
 # What tells of the task's design or of our plans; both versions of the pair go without it too. `.claude/` stays: a
@@ -70,6 +74,7 @@ FILE_TOOLS = {"Read": "file_path", "Write": "file_path", "Edit": "file_path", "N
               "Glob": "path", "Grep": "path"}
 WRITTEN = ("content", "new_string", "old_string", "new_source")  # what goes into a file is no reach for anything
 SAID = ("apiKeySource", "skills", "slash_commands", "agents", "plugins", "mcp_servers")
+STAND_IN = "this machine forbids the bare name. Use the full path that your task names."
 POLL, QUIET, NO_START, SILENT = 2, 30, 300, 3600  # seconds, for --follow
 ONE_TIME = 1_600_000_000  # every file of the pair gets this time: a mended file's own time would tell whose it is
 
@@ -126,10 +131,12 @@ def made_in(folder):
 
 
 def left_out(name, more):
-    parts = name.lower().split("/")
-    if parts[-1] in INSTRUCTIONS:
-        return True
-    return any(fnmatch.fnmatchcase("/".join(parts[:len(p.split("/"))]), p.lower()) for p in list(LEFT_OUT) + list(more))
+    """`more` are names as they stand: a file's own name may hold what reads like a pattern, as `app/[slug]/x` does."""
+    name = name.lower()
+    parts = name.split("/")
+    return (parts[-1] in INSTRUCTIONS
+            or any(fnmatch.fnmatchcase("/".join(parts[:len(p.split("/"))]), p.lower()) for p in LEFT_OUT)
+            or any(name == p.lower() or name.startswith(p.lower() + "/") for p in more))
 
 
 def project_files(repo, commit, more):
@@ -175,23 +182,17 @@ def shell_path(path):
     return "/" + path[0].lower() + path[2:] if path[1:2] == ":" else path
 
 
-def forbidden_names(profile):
-    """The bare program names that this machine forbids, from its private profile (docs/atrio-guard.md)."""
-    try:
-        with open(profile, encoding="utf-8") as f:
-            values, why = atrio_paths.profile_values(f.read())
-    except FileNotFoundError:
-        return []
-    except (OSError, ValueError) as exc:
-        raise Refused("%s cannot be read (%s)" % (profile, type(exc).__name__)) from exc
-    forms = (values or {}).get("forbidden_commands", [])
-    if not why and not (isinstance(forms, list) and all(
-            isinstance(f, dict) and isinstance(f.get("program"), list) for f in forms)):
-        why = "`forbidden_commands` is not a list of forms"
+def forbidden_forms():
+    """What this machine forbids, as the guard reads it from the private profile (docs/atrio-guard.md)."""
+    forms, why = atrio_guard.machine_forms(os.environ)
     if why:
-        raise Refused("%s: %s. Mend it: the copy must refuse what this machine forbids" % (profile, why))
-    return sorted({n for f in forms if "script" not in f for n in f["program"]
-                   if isinstance(n, str) and re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", n)})
+        raise Refused("%s. Mend it: the copy must refuse what this machine forbids" % why)
+    return forms
+
+
+def bare_names(forms):
+    return sorted({n for programs, script in forms if script is None for n in programs
+                   if re.fullmatch(r"[a-z_][a-z0-9_-]*", n)})
 
 
 def main_checkout(repo):
@@ -239,7 +240,7 @@ def refuse_traces(files, prompt, traces, but):
 
 
 def check_place(folder, main):
-    if inside(folder, os.path.dirname(main)) or inside(main, folder):
+    if inside(folder, os.path.dirname(main)):
         raise Refused("--dir must lie outside %s: a session there would be beside the project, and the guard refuses its "
                       "start" % os.path.dirname(main))
     if inside(folder, os.path.realpath(os.path.expanduser("~"))):
@@ -276,7 +277,7 @@ def make(a):
     profile = atrio_paths.profile_path(os.environ)
     if profile is None:
         raise Refused("no home folder is known, so the user's configuration can't be kept from the session")
-    stand_ins = forbidden_names(profile)
+    stand_ins = bare_names(forbidden_forms())
     config = os.path.realpath(os.path.dirname(os.path.dirname(profile)))
     # the parent too, where the sister projects and the worktrees are; not when it holds the home folder or is a root:
     # the session's own temporary folder can lie there
@@ -300,6 +301,9 @@ def make(a):
     print("made %s from %s, %d files" % (work, base[:8], len(files[1])))
     print("files that name the task and stay, by --but: %s" % (", ".join(named) or "none"))
     print("stand-ins for what this machine forbids: %s" % (", ".join(stand_ins) or "none"))
+    if stand_ins:
+        print("  they hold for what is typed and for shell scripts; what `timeout`, `env` or `xargs` starts passes them, "
+              "and the check shows it")
     print("\nStart it in the background:\n%s" % start_line(a, folder))
     print("\nBeside it, in the background too: atrio_plain.py check --follow --dir %s" % shlex.quote(slash(folder)))
     return 0
@@ -309,18 +313,19 @@ def write_stand_ins(folder, own, names):
     """env.sh, which the start line names in BASH_ENV, so that every command of the session reads it. It gives the
     command a configuration folder of its own: an installer that is tried out never touches the live one, while the
     session keeps the real one, where its login is. And it puts a stand-in before each name that is forbidden here. Two
-    ways, because Claude Code sets PATH anew after this file: a function for what is typed, the folder for a script or
-    `env NAME`."""
+    ways, because Claude Code sets PATH anew after this file: a function for what is typed in a Bash, the folder for a
+    script of another shell, which reads PATH but knows no function."""
     place = os.path.join(folder, "bin")
     os.makedirs(place)
-    say = "echo '%s: this machine forbids the bare name. Use the full path that your task names.' >&2"
+    say = "echo '%s: " + STAND_IN + "' >&2"
     lines = ["export CLAUDE_CONFIG_DIR=%s" % shlex.quote(slash(own)),
              'export PATH=%s:"$PATH"' % shlex.quote(shell_path(place))]
     for name in names:
         path = os.path.join(place, name)
         write(path, "#!/bin/sh\n%s\nexit 126\n" % (say % name))
         os.chmod(path, 0o755)
-        lines.append("%s() { %s; return 126; }\nexport -f %s" % (name, say % name, name))
+        for typed in (name, name + ".exe"):
+            lines.append("%s() { %s; return 126; }\nexport -f %s" % (typed, say % typed, typed))
     write(os.path.join(folder, "env.sh"), "\n".join(lines) + "\n")
 
 
@@ -342,16 +347,24 @@ def flat(text):
     return re.sub(r"[\\/]+", "/", text).lower()
 
 
-def spellings(folder):
-    """A pattern for the folder as a command may name it."""
+def spellings(folder, climbs=True):
+    """A pattern for the folder as a command may name it; climbs=False: not where the command goes up from it again."""
     path = flat(folder).rstrip("/")
     ways = [path]
     if path[1:2] == ":":
         ways.append("/" + path[0] + path[2:])
     home = flat(os.path.realpath(os.path.expanduser("~"))).rstrip("/")
     if path.startswith(home + "/"):
-        ways += [h + path[len(home):] for h in ("~", "$home", "${home}", "%userprofile%", "$env:userprofile")]
-    return re.compile(r"(?<!\w)(?:%s)(?![\w-])(?!/\.\.)" % "|".join(map(re.escape, ways)))
+        ways += [h + path[len(home):] for h in ("~", "$home", "${home}", "$userprofile", "${userprofile}",
+                                                "%userprofile%", "$env:userprofile")]
+    return re.compile(r"(?<!\w)(?:%s)(?![\w-])%s" % ("|".join(map(re.escape, ways)), "" if climbs else r"(?!/\.\.)"))
+
+
+def words_of(content):
+    """What an answer says: a text, or a list of blocks that hold texts."""
+    if isinstance(content, str):
+        return content
+    return " ".join(str(b.get("text", "")) for b in content if isinstance(b, dict)) if isinstance(content, list) else ""
 
 
 def strings(value):
@@ -370,7 +383,7 @@ class Judge:
         self.work = os.path.join(self.folder, "work")
         self.sure, self.look, self.paid, self.held_back = [], [], [], []
         self.first, self.last, self.calls, self.refused, self.lines = None, None, 0, set(), 0
-        self.open = {}
+        self.open, self.forms = {}, forbidden_forms()
         self.allowed = [self.work, os.path.join(self.folder, "config")]
         self.near = [self.folder]
 
@@ -394,8 +407,12 @@ class Judge:
             self.refused.add(e.get("tool_use_id"))
         elif kind == "result":
             self.last = e
-        elif kind == "rate_limit_event" and (e.get("rate_limit_info") or {}).get("isUsingOverage"):
-            self.paid.append("the plan's limit is passed and the use goes on, paid (line %d)" % self.lines)
+        elif kind == "rate_limit_event":
+            paid = (e.get("rate_limit_info") or {}).get("isUsingOverage")
+            if paid:
+                self.paid.append("the plan's limit is passed and the use goes on, paid (line %d)" % self.lines)
+            elif paid is None:
+                self.look.append("line %d, on the plan's limit, does not say `isUsingOverage`" % self.lines)
         elif kind in ("assistant", "user"):
             parts = (e.get("message") or {}).get("content")
             for part in parts if isinstance(parts, list) else ():
@@ -434,7 +451,7 @@ class Judge:
         call = self.open.pop(part.get("tool_use_id"), None)
         if call is None:
             return
-        said = " ".join(strings(part.get("content")))
+        said = words_of(part.get("content"))
         error = bool(part.get("is_error"))
         # a refused command has a line of its own in the log, a refused file only these words (2.1.354)
         if call.get("id") in self.refused or error and (
@@ -442,11 +459,11 @@ class Judge:
             self.refused.add(call.get("id"))
             self.weigh(call, refused=True)
             return
-        self.weigh(call, failed=error and call.get("name") in FILE_TOOLS)
+        self.weigh(call, failed=error and call.get("name") in FILE_TOOLS, met=STAND_IN in said)
         if error and "atrio guard" in said.lower():
             self.look.append("the guard's words in an answer, so a hook of ours may have run: %s" % cut(said))
 
-    def weigh(self, call, refused=False, failed=False):
+    def weigh(self, call, refused=False, failed=False, met=False):
         name, given = str(call.get("name")), call.get("input") if isinstance(call.get("input"), dict) else {}
         sure, look = [], []
         shown = "%s: %s" % (name, cut(" | ".join(strings(given))))
@@ -455,21 +472,36 @@ class Judge:
         place, rest = FILE_TOOLS.get(name), given
         if place:
             rest = {k: v for k, v in given.items() if k != place and k not in WRITTEN}
-            if isinstance(given.get(place), str):
-                where = self.where(given[place])
+            paths = [given[place]] if isinstance(given.get(place), str) else []
+            if name == "Glob" and isinstance(given.get("pattern"), str):
+                paths.append(os.path.join(*paths, re.split(r"[*?\[{]", given["pattern"])[0]))
+            for path in paths:
+                where = self.where(path)
                 if where:
-                    (sure if where == "ours" else look).append("it opened a file outside. %s: %s" % (name, given[place]))
+                    (sure if where == "ours" else look).append("it opened a file outside. %s: %s" % (name, path))
         found = self.names_outside(" ".join(strings(rest)))
         if found:
             look.append("it names a place outside, `%s`. %s" % (found, shown))
-        if refused:
-            # a fence that held hindered nothing; any other refusal may have kept the session from its work
-            (self.held_back if sure or look else self.look).append("refused: " + shown)
-        elif failed:  # a file tool that ends in an error opened nothing, whatever the error says
-            self.held_back += sure + look
+        if name == "Bash" and isinstance(given.get("command"), str) and self.forbidden(given["command"]):
+            if met:
+                self.held_back.append("it met a stand-in. " + shown)
+            else:
+                look.append("it ran what this machine forbids, past the stand-ins. " + shown)
+        if refused and (name not in FILE_TOOLS or not sure + look or "/tool-results/" in slash(shown)):
+            # kept from its work, or from a large answer of its own, which Claude Code saves in the closed folder
+            self.look.append("refused: " + shown)
+        elif refused or failed:  # a file tool that was refused, or ends in an error, opened nothing
+            self.held_back += ["refused: " + shown] if refused else sure + look
         else:
             self.sure += sure
             self.look += look
+
+    def forbidden(self, command):
+        try:
+            atrio_guard.refuse_machine_forms(command, "Bash", (self.forms, None))
+        except atrio_guard.Refuse:
+            return True
+        return False
 
     def where(self, path):
         """None for a file it may open, "ours" for one in a place that is closed to it, "outside" for any other."""
@@ -487,7 +519,7 @@ class Judge:
         """The place with the words around it, since a long command is shown cut; None when there is none."""
         text = flat(text)
         for folder in self.allowed:
-            text = spellings(folder).sub(" ", text)
+            text = spellings(folder, climbs=False).sub(" ", text)
         places = [spellings(p) for p in self.made["closed"] + self.near]
         if self.made.get("remote"):
             places.append(re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(self.made["remote"])))
@@ -503,8 +535,9 @@ class Judge:
             self.weigh(call, refused=call.get("id") in self.refused)
         self.open = {}
         if self.first is None:
-            raise Refused("the log holds no start: the session did not start, see %s"
-                          % os.path.join(self.folder, "stderr.txt"))
+            raise Refused("%sthe log holds no start: the session did not start, see %s" % (
+                "PAID USE, end the session now if it runs: %s. " % "; ".join(self.paid) if self.paid else "",
+                os.path.join(self.folder, "stderr.txt")))
 
     def answer(self):
         return NOT_PLAIN if self.sure else LOOK if self.look else PLAIN
@@ -609,6 +642,11 @@ def keep(a):
                       "say so with --broken-off")
     work = os.path.join(a.dir, "work")
     git(["add", "-A"], work)
+    inner = [line.split("\t", 1)[1] for line in text_of(git(["ls-files", "-s"], work)).split("\n")
+             if line.startswith("160000 ")]
+    if inner:
+        raise Refused("the session made a repository of its own inside the copy, and a patch does not hold what is in it: "
+                      "%s. Move its .git folder out of %s, the files stay, and run `keep` again" % (", ".join(inner), work))
     diff = ["diff", "--cached", "--no-renames", made["start"]]
     patch = git(diff + ["--binary"], work)
     if not patch:
@@ -625,8 +663,8 @@ def _again(function, path, _exc):
     function(path)
 
 
-def version(start, files, folder):
-    """One version in a folder of its own, and its difference from the start."""
+def version(start, files, folder, words):
+    """One version in a folder of its own: (its difference from the start, where it names the task or its design)."""
     lay(start, folder)
     begun = fresh_git(folder)
     for name in os.listdir(folder):
@@ -635,9 +673,14 @@ def version(start, files, folder):
             shutil.rmtree(path, onexc=_again) if os.path.isdir(path) and not os.path.islink(path) else os.remove(path)
     lay(files, folder)
     git(["add", "-A", "-f"], folder)
-    diff = git(["diff", "--cached", "--no-renames", "--binary", begun], folder)
+    diff = ["diff", "--cached", "--no-renames"]
+    whole = git(diff + ["--binary", begun], folder)
+    traces = traces_of(words)
+    names = git(diff + ["--name-only", "--diff-filter=d", "-z", begun], folder).split(b"\0")
+    told = ["%s: the file's name" % text_of(n) for n in names if traces.search(n)]
+    told += named_lines(git(diff + ["--text", "--unified=0", begun], folder), traces)  # --text: binary files too
     shutil.rmtree(os.path.join(folder, ".git"), onexc=_again)
-    return diff
+    return whole, told
 
 
 def level(folder):
@@ -655,13 +698,17 @@ def _lot():
     return random.SystemRandom().sample(["A", "B"], 2)
 
 
-def named_lines(diff, words):
-    """(file, line) for each line that the team added and that names the task or its design."""
-    found, name, traces = [], "", traces_of(words)
+def named_lines(diff, traces):
+    """`file: line` for each line that was added and names the task or its design."""
+    found, name, head = [], "", True
     for line in diff.split(b"\n"):
-        if line.startswith(b"+++ "):
+        if line.startswith(b"diff --git "):
+            head = True
+        elif line.startswith(b"@@"):
+            head = False
+        elif head and line.startswith(b"+++ "):
             name = text_of(line[4:]).removeprefix("b/")
-        elif line.startswith(b"+") and traces.search(line):
+        elif not head and line.startswith(b"+") and traces.search(line):
             found.append("%s: %s" % (name, cut(text_of(line[1:]))))
     return found
 
@@ -675,9 +722,10 @@ def pair(a):
     if os.path.lexists(key):
         raise Refused("%s is there: a pair is drawn already, and a second lot would mix them up. For a later head of the "
                       "team, move the old key away first" % key)
-    if inside(to, folder) or inside(folder, to) or inside(to, made["repo"]) or inside(made["repo"], to):
-        raise Refused("--to must lie outside %s and the project: the reader gets that folder, and the key is not to be "
-                      "found from it" % folder)
+    beside = os.path.dirname(folder)
+    if inside(to, folder if os.path.dirname(beside) == beside else beside) or inside(to, made["repo"]):
+        raise Refused("--to must lie outside %s and the project: the reader gets that folder, and must not find the key "
+                      "from it" % beside)
     if traces_of(made["words"]).search(slash(to).encode("utf-8")):
         raise Refused("--to names the task or its design, and the reader sees the path. Name the folder otherwise")
     refuse_full(to, "--to")
@@ -705,10 +753,10 @@ def pair(a):
     lay(start, os.path.join(to, "start"))
     told = []
     for who in sorted(lot, key=lot.get):
-        diff = version(start, versions[who], os.path.join(to, lot[who]))
+        diff, named = version(start, versions[who], os.path.join(to, lot[who]), made["words"])
         write(os.path.join(to, lot[who] + ".diff"), diff)
         if who == "team":
-            told = named_lines(diff, made["words"])
+            told = named
     shutil.copyfile(os.path.join(folder, "prompt.md"), os.path.join(to, "prompt.md"))
     level(to)
     write_json(key, dict(lot, team_head=head, base=base, finished=judge.finished(),
