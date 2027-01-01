@@ -8,6 +8,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -1087,6 +1088,27 @@ def test_in_names_every_hook_that_stays_and_is_not_atrios(tmp_path):
     shown = text.split("stays:\n")[1]
     assert "hook in %s, UserPromptSubmit, group 2, hook 1" % LOCAL in shown.split("\n")[0]
     assert "backup" not in text
+
+
+def test_a_file_given_back_has_the_mode_it_had(tmp_path, monkeypatch):
+    """A hook's script that lost its right to run would be a broken hook."""
+    root = make(tmp_path, "ignored")
+    os.chmod(str(root / CTO), 0o750)
+    os.chmod(str(root / LOCAL), 0o640)
+    had = {rel: stat.S_IMODE(os.stat(str(root / rel)).st_mode) for rel in (CTO, LOCAL)}
+    start(root, "ignored")
+    work(root, "ignored")
+    answer(root)
+    moved_in(root)
+    real, given = os.chmod, {}
+
+    def seen(path, mode, **more):
+        given[Path(path)] = mode
+        real(path, mode, **more)
+    monkeypatch.setattr(os, "chmod", seen)
+    taken_back(root)
+    assert {rel: given.get(root / rel) for rel in had} == had  # Windows keeps no such mode, so the call is held too
+    assert {rel: stat.S_IMODE(os.stat(str(root / rel)).st_mode) for rel in had} == had
 
 
 def test_the_secrets_are_written_for_their_owner_alone(tmp_path, monkeypatch):

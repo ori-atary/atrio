@@ -37,6 +37,7 @@ import hashlib
 import json
 import os
 import shutil
+import stat
 import subprocess
 import sys
 
@@ -207,9 +208,18 @@ def _keep_aside(state, rel, data):
 
 
 def _save_file(state, rel):
-    data = _read(_at(state["project"], rel))
+    path = _at(state["project"], rel)
+    data = _read(path)
     _write(_saved_path(state, rel), data, secret=True)
-    state["saved"].append({"path": rel, "sha256": _sha(data)})
+    state["saved"].append({"path": rel, "sha256": _sha(data), "mode": stat.S_IMODE(os.stat(path).st_mode)})
+
+
+def _give_back(state, saved, data, now):
+    """The saved file as it was, with its mode: a hook's script that may not run any more is a broken hook."""
+    path = _at(state["project"], saved["path"])
+    if now != data:
+        _write(path, data, secret=True)
+    os.chmod(path, saved["mode"])
 
 
 # ------------------------------------------------------------------------------------------------------------ start
@@ -842,16 +852,14 @@ def restore_local(state):
     project = state["project"]
     if LOCAL in _tree(project, state["old"]):
         return
-    old = _read(_saved_path(state, LOCAL)) if any(s["path"] == LOCAL for s in state["saved"]) else None
-    now = _read(_at(project, LOCAL))
-    if now == old:
-        return
-    if now is not None:
+    saved = next((s for s in state["saved"] if s["path"] == LOCAL), None)
+    old, now = _read(_saved_path(state, LOCAL)) if saved else None, _read(_at(project, LOCAL))
+    if now is not None and now != old:
         _keep_aside(state, LOCAL, now)
-    if old is None:
+    if old is not None:
+        _give_back(state, saved, old, now)
+    elif now is not None:
         os.remove(_at(project, LOCAL))
-    else:
-        _write(_at(project, LOCAL), old, secret=True)
 
 
 def restore_files(state):
@@ -861,13 +869,13 @@ def restore_files(state):
         if rel == LOCAL:
             continue
         data, now = _read(_saved_path(state, rel)), _read(_at(project, rel))
-        if rel in tracked or now == data:
+        if rel in tracked:
             continue
-        if now is not None:
+        if now is not None and now != data:
             _keep_aside(state, rel, now)
         if os.path.isdir(_at(project, rel)):
             raise Stop("a folder lies where the file %s was: move it away, then run the same line again" % rel)
-        _write(_at(project, rel), data, secret=rel in SETTINGS)
+        _give_back(state, saved, data, now)
 
 
 def drop_seats(state):
