@@ -151,6 +151,245 @@ def test_two_verdicts_of_two_briefs_ask_for_the_brief(world):
     assert world.merges(head) == ["Verdict: board/reviews/a.md"]
 
 
+# ------------------------------------------------------------------------------------- docs after the last code
+
+
+@pytest.fixture(params=["no list", "a list that names nothing here", "a risky change"])
+def docs_after(request, project):
+    """A branch whose last two commits touch docs only: `code` is the last commit that needs a verdict, `docs` the one
+    after it, `head` the last. `second` is the other reader's pass, which only a risky change needs."""
+    risky = request.param == "a risky change"
+    world = project(None if request.param == "no list" else RISKY)
+    world.code = world.fx.branch(BRANCH, CORE if risky else {"tools/thing.py": "X = 1\n"})
+    world.docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.head = world.fx.commit({"docs/page.md": "two\n"})
+
+    def second(at):
+        if risky:
+            world.review("second", at, B)
+        return ["Record: board/reviews/second.md"] if risky else []
+    world.second = second
+    return world
+
+
+@pytest.mark.parametrize("at", ["docs", "head"])
+def test_a_pass_on_a_later_docs_commit_counts(docs_after, at):
+    commit = getattr(docs_after, at)
+    docs_after.review("a", commit, A)
+    more = docs_after.second(commit)
+    assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a.md"] + more
+
+
+def test_a_pass_that_names_no_reader_counts_on_a_later_docs_commit_too(project):
+    world = project(None)
+    world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    head = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("a", head)
+    assert world.merges(head) == ["Verdict: board/reviews/a.md"]
+
+
+@pytest.mark.parametrize("stage", [1, 2])
+@pytest.mark.parametrize("who", [A, C])
+def test_a_fail_on_a_later_docs_commit_blocks_whoever_said_it(docs_after, who, stage):
+    docs_after.review("a", docs_after.code, A)
+    docs_after.second(docs_after.code)
+    docs_after.review("late", docs_after.docs, who, "FAIL", [1], stage=stage)
+    docs_after.refused(docs_after.head, "board/reviews/late.md", docs_after.docs[:8])
+
+
+def test_a_pass_on_a_later_docs_commit_answers_the_same_readers_fail(docs_after):
+    docs_after.review("a", docs_after.code, A, "FAIL", [1])
+    more = docs_after.second(docs_after.docs)
+    docs_after.refused(docs_after.head, "Must-fix 1 of board/reviews/a.md is not waived at " + docs_after.code[:8])
+    docs_after.review("a2", docs_after.docs, A)
+    assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a2.md"] + more
+
+
+def test_the_newest_of_three_answers_of_one_reader_counts(docs_after):
+    docs_after.review("a", docs_after.code, A)
+    docs_after.review("a2", docs_after.docs, A, "FAIL", [1])
+    docs_after.review("a3", docs_after.head, A)
+    more = docs_after.second(docs_after.code)
+    assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a3.md"] + more
+
+
+def test_a_fail_on_a_later_docs_commit_is_waived_at_that_commit(docs_after):
+    docs_after.review("a", docs_after.docs, A, "FAIL", [1])
+    more = docs_after.second(docs_after.docs)
+    docs_after.waive("w", docs_after.code, 1)  # it names another commit than the verdict
+    docs_after.refused(docs_after.head, "Must-fix 1 of board/reviews/a.md is not waived at " + docs_after.docs[:8])
+    docs_after.waive("w", docs_after.docs, 1)
+    assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a.md"] + more + [
+        "Record: board/decisions/w.md"]
+
+
+def test_a_stage_one_pass_on_a_later_docs_commit_takes_nothing_back(docs_after):
+    docs_after.review("a", docs_after.code, A)
+    more = docs_after.second(docs_after.code)
+    docs_after.review("late", docs_after.docs, A, stage=1)
+    assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a.md"] + more
+
+
+def test_a_stage_one_pass_does_not_count_beside_its_readers_whole_reading_of_the_same_commit(docs_after):
+    docs_after.review("begun", docs_after.code, A, stage=1)
+    docs_after.review("a", docs_after.code, A)
+    more = docs_after.second(docs_after.docs)
+    assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a.md"] + more
+
+
+def test_a_stage_one_pass_of_another_reader_is_refused_beside_a_whole_reading(docs_after):
+    docs_after.review("begun", docs_after.code, C, stage=1)
+    docs_after.review("a", docs_after.code, A)
+    docs_after.second(docs_after.docs)
+    docs_after.refused(docs_after.head, "board/reviews/begun.md")
+
+
+def test_a_later_verdict_settles_two_of_the_same_reader_at_one_commit(docs_after):
+    docs_after.review("a", docs_after.code, A)
+    docs_after.review("a2", docs_after.code, A, "FAIL", [1])
+    more = docs_after.second(docs_after.docs)
+    docs_after.refused(docs_after.head, "more than one verdict", "board/reviews/a.md", "board/reviews/a2.md")
+    docs_after.review("a3", docs_after.docs, A)
+    assert docs_after.merges(docs_after.head) == ["Verdict: board/reviews/a3.md"] + more
+
+
+def test_two_passed_and_one_of_them_failed_a_later_docs_commit(docs_after):
+    docs_after.review("a", docs_after.code, A)
+    docs_after.review("b", docs_after.code, B)
+    docs_after.review("late", docs_after.docs, B, "FAIL", [1])
+    docs_after.refused(docs_after.head, "Must-fix 1 of board/reviews/late.md is not waived at " + docs_after.docs[:8])
+
+
+def test_one_reader_twice_on_a_later_docs_commit_is_refused(docs_after):
+    docs_after.review("a", docs_after.code, A)
+    docs_after.second(docs_after.code)
+    docs_after.review("late", docs_after.docs, A)
+    docs_after.review("late2", docs_after.docs, A, "FAIL", [1])
+    docs_after.refused(docs_after.head, "more than one verdict", "board/reviews/late.md", "board/reviews/late2.md")
+
+
+def test_a_verdict_that_names_no_reader_beside_one_on_another_commit_is_refused(docs_after):
+    docs_after.review("a", docs_after.code, A)
+    docs_after.second(docs_after.code)
+    docs_after.review("late", docs_after.docs)
+    docs_after.refused(docs_after.head, "the header of board/reviews/late.md lacks the line `reader:")
+
+
+def test_two_verdicts_that_name_no_reader_are_not_taken_for_one_readers(docs_after):
+    docs_after.review("a", docs_after.code, None, "FAIL", [1])
+    docs_after.review("a2", docs_after.docs)
+    docs_after.refused(docs_after.head, "the header of board/reviews/a.md, board/reviews/a2.md lacks the line `reader:")
+
+
+def test_code_after_the_docs_commit_needs_a_new_verdict(docs_after):
+    docs_after.review("a", docs_after.docs, A)
+    docs_after.second(docs_after.docs)
+    head = docs_after.fx.commit({"tools/thing.py": "X = 2\n"})
+    docs_after.refused(head, "no verdict names %s at %s" % (BRANCH, head))
+
+
+def test_two_readers_who_passed_different_commits_since_the_last_code_are_two(world):
+    code = world.fx.branch(BRANCH, CORE)
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("a", code, A)
+    world.review("b", docs, B)
+    assert world.merges(docs) == ["Verdict: board/reviews/a.md", "Record: board/reviews/b.md"]
+
+
+def test_without_a_list_two_readers_count_on_different_commits_and_never_on_one(project):
+    world = project(None)
+    code = world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("a", docs, A)
+    world.review("b", docs, B)
+    assert world.refused(docs) == "more than one verdict file names %s at %s: board/reviews/a.md, board/reviews/b.md" \
+        % (BRANCH, docs[:8])
+    world.review("a", code, A)
+    assert world.merges(docs) == ["Verdict: board/reviews/a.md", "Record: board/reviews/b.md"]
+
+
+def test_a_waiver_without_a_reader_is_for_the_one_who_failed_at_its_commit(world):
+    code = world.fx.branch(BRANCH, CORE)
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("a", code, A, "FAIL", [1])
+    world.review("b", docs, B, "FAIL", [1])
+    world.waive("w", code, 1)
+    text = world.refused(docs, "Must-fix 1 of board/reviews/b.md is not waived at %s (reader %s)" % (docs[:8], B))
+    assert "board/reviews/a.md" not in text and "more than one verdict failed" not in text
+
+
+def test_a_waiver_that_named_no_reader_where_two_failed_fits_neither_after_one_of_them_passed(world):
+    code = world.fx.branch(BRANCH, CORE)
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("a", code, A, "FAIL", [1])
+    world.review("b", code, B, "FAIL", [1])
+    world.waive("w", code, 1)
+    world.review("a2", docs, A)
+    world.refused(docs, "Must-fix 1 of board/reviews/b.md is not waived at %s (reader %s)" % (code[:8], B),
+                  "more than one verdict failed at that commit")
+
+
+def test_a_stage_one_pass_does_not_answer_the_same_readers_stage_one_fail(docs_after):
+    docs_after.review("a", docs_after.code, A, "FAIL", [1], stage=1)
+    docs_after.second(docs_after.code)
+    docs_after.review("a2", docs_after.docs, A, stage=1)
+    docs_after.refused(docs_after.head, "the verdict board/reviews/a.md at %s" % docs_after.code[:8], "stage-1")
+
+
+def test_the_mends_may_be_passed_on_a_docs_commit_after_them(world):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A)
+    world.review("b", first, B, "FAIL", [1])
+    world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("b2", docs, B)
+    assert world.merges(docs) == ["Verdict: board/reviews/b2.md", "Record: board/reviews/a.md",
+                                  "Record: board/reviews/b.md"]
+
+
+def test_a_fail_of_another_brief_on_a_later_docs_commit_blocks(world):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A)
+    world.review("b", first, B, "FAIL", [1])
+    code = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("b2", code, B)
+    world.review("c", docs, C, "FAIL", [1], brief="brief-2")
+    world.refused(docs, "reader %s failed it at %s (board/reviews/c.md, stage 2)" % (C, docs))
+
+
+def test_one_pass_on_a_docs_commit_asks_for_the_second_at_the_last_commit_that_needs_one(world):
+    code = world.fx.branch(BRANCH, CORE)
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("a", docs, A)
+    world.refused(docs, "Only reader %s passed at the last head, %s" % (A, code),
+                  "Missing: a passing verdict of a second reader at " + code)
+
+
+def test_a_fail_of_another_brief_is_answered_on_a_later_docs_commit(world):
+    first = world.fx.branch(BRANCH, CORE)
+    world.review("a", first, A)
+    world.review("b", first, B, "FAIL", [1])
+    code = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("b2", code, B)
+    world.review("c", code, C, "FAIL", [1], brief="brief-2")
+    world.refused(docs, "reader %s failed it at %s (board/reviews/c.md, stage 2)" % (C, code),
+                  "passes a later commit up to " + docs)
+    world.review("c2", docs, C, brief="brief-2")
+    assert world.merges(docs) == ["Verdict: board/reviews/b2.md", "Record: board/reviews/a.md",
+                                  "Record: board/reviews/b.md"]
+
+
+def test_verdicts_of_two_briefs_since_the_last_code_ask_for_the_brief(world):
+    code = world.fx.branch(BRANCH, {"tools/thing.py": "X = 1\n"})
+    docs = world.fx.commit({"docs/page.md": "one\n"})
+    world.review("a", code, A)
+    world.review("a2", docs, A, brief="brief-2")
+    world.refused(docs, "--brief", brief=None)
+    assert world.merges(docs) == ["Verdict: board/reviews/a.md"]
+
+
 # ------------------------------------------------------------------------------------- a risky change
 
 
