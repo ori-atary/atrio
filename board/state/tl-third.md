@@ -3,21 +3,23 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, T-50 is on `main` (f7cbf728), both patches still fit there; T-57 merges before T-60, the CEO's window is not open yet. Seat generation 1.
+Last event covered: 2027-01-01, T-60 put down with `wait`, T-70 taken on the CEO's yes (13:28). Seat generation 1.
 
 ## In work
+- **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my task now; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`. `.github/workflows/check.yml` is the CEO's file: only a worker changes it, on the branch; the CTO gets the go for the finished head.
+- **THE MERGE OF T-60 GOES BEFORE EVERYTHING:** the moment the CTO says that the CEO's window has pushed, `take T-60` and merge at once (point 5 below), even in the middle of T-70.
 - **T-60** (`board/tasks/TE-1/T-60.md`, with the questions, all answers and the result so far; design `docs/consults/T-60.md`). Worktree `.worktrees/T-60`, branch `issue/T-60`, head **0a10e483aaa1052331de998a511a9474ae0481c8**, **pushed**. No agent runs.
   1. **Passed:** the first reader `ad74424ff05b747e3` and the second `a80de1048e279d718`, both PASS-WITH-MINORS on this head, recorded on `main`. **Nothing is changed any more.** Their six small points stand in the result, for the CTO's list.
   2. **Done:** the patch fits unchanged on `main` with T-42 in it, 210 tests of the pages are green in that clone. With the patch of the list `risky` on top, the six test files that read our real settings are green too (`tools/test_merge.py` uses a copy of its own).
   3. **Done:** the public check of the head (run 53116153984): exactly the six tests named in the result are red, each on all three systems, nothing else.
   4. The CTO has the line. **The CTO's way (1 January):** the CEO answers in the window already now; the window writes only on the CTO's "go", which comes after my line and after the end of T-50's merge, which runs in this gap. It makes two commits: the six files of `window.patch`, and, on the CEO's yes, `.claude/atrio.json` alone (`<private>/team-engine/window-t60/risky.patch`; `skills/atrio/tools/atrio_tasks.py` leaves the list `risky`, both readings count all the same).
   5. **When the CTO says that the window has pushed, merge at once:** read the ticket once more (a stop?), hold both commits against the two patches, one line to the other two Team Leads, then `tools/merge.py issue/T-60 0a10e483aaa1052331de998a511a9474ae0481c8 --brief T-60 --on-github`. If the merge fails, the CEO's window takes its words commit back with one `git revert`; it stays open until T-60 is in.
-  6. Then: the result finished in the ticket, `built T-60 --went <c>x<e>`, one line to the CTO, this file, the worktree and the branch cleared away, the clones in the scratch folder too. **I take no further task.**
+  6. Then: the result finished in the ticket, `built T-60 --went <c>x<e>`, one line to the CTO, this file, the worktree and the branch cleared away, the clones in the scratch folder too. Then T-70 again.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
 - The CTO: the word that the CEO's window has pushed.
-- The second Team Lead ("Atrio TL 2nd"): the end of T-57's merge; no push outside `board/` before. Tell them when T-60 is in. T-58's plain session may run beside my merge.
+- The second Team Lead ("Atrio TL 2nd"): the end of T-58's merge; no push outside `board/` before. Tell both other Team Leads when T-60 is in.
 
 ## Decided, and where
 - The order around the window, the patch in place of typing, what may be red: the ticket, "The CTO's answers".
