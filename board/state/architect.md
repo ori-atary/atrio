@@ -3,7 +3,7 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**0. T-42 is merged** (`501e6701`), and what I owed after it and after T-67 is on `main`: `docs/architecture.md`, `docs/trust.md`. **The list `risky`** changes in the CEO's window: I advised to keep `tools/signing/sign_turns.py` (firm: `check_parts.py` ends programs with it) and the gauge (advice). If it changes, look whether a page names the old list.
+**0. T-42 is merged** (`501e6701`), and what I owed after it and after T-67 is on `main` (`2f559350`): `docs/architecture.md`, `docs/trust.md`. "Atrio TL 2nd" knows that T-50's merge may start: no push of docs while it runs. **The list `risky`** changes in the CEO's window: I advised to keep `tools/signing/sign_turns.py` (firm: `check_parts.py` ends programs with it) and the gauge (advice). If it changes, look whether a page names the old list.
 
 **1. T-60 goes first** (the CTO), built by "Atrio TL 3rd"; both readers pass it. **The page for the CEO's window,** `docs/consults/T-51-T-52-words.md`, is final and pushed (`3d693709`): without T-51, with four proposals of mine on the CEO's yes, the fifth not now. Its words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; what stands before "### The standard, its opening" is written by hand. T-51's words and the fifth wait beside it, in the two `words_51_52_with_*` files. If a word changes, tell "Atrio TL 3rd" directly.
 
