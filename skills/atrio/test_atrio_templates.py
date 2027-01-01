@@ -642,8 +642,8 @@ def test_in_a_public_project_the_profile_always_keeps_a_later_answer_out_of_the_
     text = demands()
     assert 'In a public project "Hard rules" always begins with these words, whatever the answer was:' in text
     assert ('"This project is public: ask the CEO about the organisation\'s rules and services as a private question, so '
-            'that their words stay in the private folder. In `<board>/decisions/`, here and in the project file stand '
-            'only what follows for the work and the place, in words that give nothing away."') in text
+            'that their words stay in the private folder. In the project\'s files and commits write only what follows '
+            'for the work and the place, in words that give nothing away."') in text  # no list: a list leaves one out
     assert text.count("private question") == 1
     asks = (HERE / "tools" / "atrio_asks.py").read_text(encoding="utf-8")
     assert '(short "private": a private one)' in asks  # the private question that the line names
