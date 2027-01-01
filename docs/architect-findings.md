@@ -618,6 +618,11 @@ branch under test cannot judge its own tests. All ten merges landed.
    with T-58). They agree today and no test holds them equal. One function, when one of them is next changed.
 6. **`board/PROJECT.md`** says that a further Team Lead has not been seen live. Two work since this morning.
 
+**2027-01-01, point 1 is built** (T-68, `525b0f0c`): with a project's own test command too, a merge goes on when only the board moved. Its
+tests run once, on the CEO's answer of that day, and the merge commit says that those which read the board did not run
+again. The test that point 1 names is gone; `test_the_board_is_pushed_while_the_projects_own_command_runs_and_the_merge_goes_in`
+takes its place. Points 2 to 5 stand as they were.
+
 **The second reader of risky work** found a must-fix in a head that the first had passed in T-41, T-42 and T-67, and should-fixes in
 T-18. In T-34 it found small points, in T-36, T-40, T-49 and T-58 nothing of its own.
 

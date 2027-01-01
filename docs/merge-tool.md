@@ -328,12 +328,13 @@ them", point 1.
 
 `reader: <agent id>` (optional) says whose reading it is. `tools/record_review.py` writes the line. The tool
 reads it with a list `risky` in the config and without one. Any `agent-` before the id and the case of its letters make
-no difference.
+no difference. `began:` and `ended:` (both optional) say when that reading began and when its answer was given, in UTC. The
+same program writes them, and this tool passes over them: they are for `atrio_tasks.py data` (`docs/task-data.md`).
 
 **The command that writes a verdict.** `record_review.py <agent id>`, run by the window that started the reader, in
 the main checkout or a worktree of it. It takes the reader's own last answer from the project's transcripts and writes
-it into `reviews/` of the main checkout, unchanged but for one line added as the last of the header, `reader: <agent
-id>` (the reader does not know its own id). It commits nothing.
+it into `reviews/` of the main checkout, unchanged but for the lines added at the end of the header: `reader: <agent
+id>` (the reader does not know its own id), and `began:` and `ended:` where the transcript shows them. It commits nothing.
 
 - **Record each answer before the reader is asked again.** Only the last answer is read, and once a later message has
   been sent to the reader the earlier answer is refused.

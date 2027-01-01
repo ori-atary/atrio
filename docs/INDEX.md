@@ -102,7 +102,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | A21 | a plugin install keeps one copy of the standard per machine, where the CEO decided on 2026-12-13 one per project | new on 2026-12-22; no worse than the installer today; item 153: the CTO asks the CEO before a release carries the plugin |
 | A22 | nothing holds the look for a compacted reviewer that STANDARD §5 asks of the TL | new on 2026-12-22; no harm so far; backlog item 150; **built:** `record_review.py` records no answer of a reader that was compacted |
 | A23 | the look at the whole over eleven merges, 2026-12-27 | its first point is done with T-18, a made-up project carried a task to a merge; the second reader stays (the CEO, 2026-12-30) |
-| A24 | the look at the whole over ten merges, 2027-01-01: a project with its own test command loses a merge run to each push of the board | new, with the CTO; to be mended before T-53 |
+| A24 | the look at the whole over ten merges, 2027-01-01: a project with its own test command loses a merge run to each push of the board | point 1, the worst, **built** in T-68 (`525b0f0c`); the rest with the CTO |
 
 **Consults,** in [`consults/`](consults), named by the message that asked:
 
@@ -169,7 +169,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`T-60`](consults/T-60.md) | a job that one session can build stays one task: when it is cut all the same, one round of mends, nothing changed after a reader has passed it, all questions first | a design for the CTO, 2026-12-31; in force (`6d0e6e81`) and on `main` (`05ff0755`) |
 | [`T-66`](consults/T-66.md) | `/atrio` goes by the CEO's two questions: is ATRIO here, is it up to date; the program writes the first answer in plain sentences; what was built otherwise | a design for the CTO, 2027-01-01; built (`4fc7d23c`) |
 | [`T-67`](consults/T-67.md) | a merge runs its tests in parts side by side on this machine, and the parts are held against the whole | a design for the CTO, 2027-01-01; built (`f6986684`) |
-| [`T-68`](consults/T-68.md) | a merge in a project with its own test command goes on when only the board moved | a design for the CTO, 2027-01-01, accepted; nothing built |
+| [`T-68`](consults/T-68.md) | a merge in a project with its own test command goes on when only the board moved | a design for the CTO, 2027-01-01; built (`525b0f0c`), on an answer of the CEO's |
 | [`T-69`](consults/T-69.md) | the tests of the joined code run beside the readers: how, and why not now | a design for the CTO, 2027-01-01, with the advice not to build it; dropped by the CTO the same day, T-70 takes its place |
 | [`T-70`](consults/T-70.md) | the public check ends sooner: all three systems only for what goes onto `main`, Linux alone for every other push | a design for the CTO, 2027-01-01; nothing built |
 | [`T-71`](consults/T-71.md) | the smallest tasks, 1 x 1, go with one reader and no design, also at a place on the list `risky`: the merge tool reads the ticket, and the reader checks the size | a design for the CTO, 2027-01-01; nothing built |
