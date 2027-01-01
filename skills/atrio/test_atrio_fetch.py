@@ -173,6 +173,12 @@ def test_a_copy_nobody_knows_the_origin_of_is_not_renewed(world, capsys, tmp_pat
         assert code == af.NOTHING and "not known how" in out and len(out.splitlines()) == 1
 
 
+def test_a_repository_without_a_release_is_said(world, capsys):
+    world.git("tag", "-d", "v2.8", "v2.9", "v2.10")
+    code, out = world.run(capsys, "look")
+    assert code == af.STOPPED and "no numbered release" in out and len(out.splitlines()) == 1
+
+
 def test_the_newest_and_a_newer_one_than_the_newest_are_said(world, capsys):
     assert world.run(capsys, "get", "v2.10", world.new)[0] == 0
     code, out = world.run(capsys, "look")
@@ -335,11 +341,14 @@ def test_git_is_never_let_ask_for_a_sign_in(world, capsys, monkeypatch):
         assert "GIT_SSL_NO_VERIFY" not in keys["env"]
 
 
-def test_an_installer_that_fails_is_shown_and_named(world, capsys):
+def test_an_installer_that_fails_is_shown_and_named(world, capsys, monkeypatch):
     broken = world.commit(note("2.12", "## Release 2.12\n\nTwelve.\n"), "v2.12",
                           install__py="import sys\nprint('the disk is full')\nsys.exit(1)\n")
     code, out = stopped(world, capsys, "get", "v2.12", broken)
     assert code == af.STOPPED and "the disk is full" in out and world.leads_to("v2.8")
+    monkeypatch.setattr(af, "leads_there", lambda *_: True)  # it failed after it had made the links
+    code, out = stopped(world, capsys, "get", "v2.12", broken)
+    assert code == af.STOPPED and "the disk is full" in out
 
 
 def test_an_installer_that_says_done_and_did_nothing_is_not_believed(world, capsys):
