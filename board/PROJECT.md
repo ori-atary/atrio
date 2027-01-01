@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2027-01-01, 22:40, after T-68. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2027-01-02, 00:49, after T-65 and T-70. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -56,12 +56,19 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 - Version 3 only after much benchmarking. No benchmark data in public before ATRIO has improved.
 
 **Done for 2.10**
+- Since December on `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6, achieved: the first risky merge had both). The shorter hand-over (T-7) is on `main` too. All are switched on with the new words. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
 - The meeting window is on `main`, and its hands were tied when it was opened live for the first time.
 - A program records each review (T-3). A program reads the tickets and checks them (T-11). A program looks for private text before each merge (T-22). A turn ends without needless paper (T-5).
 - The Team Lead may build, the CTO may keep the CEO's page and this file, and further Team Leads can be opened: all three were seen live; two further Team Leads work since 1 January.
 
 **In work**
-- On `main`: the merge tool can use a read-only key (T-24), the queue with its switch (T-12), the two readers of risky work in the merge tool (T-6, achieved: the first risky merge had both). The shorter hand-over (T-7) is on `main` too. All are switched on with the new words. The live test of the hand-over (T-8) ran once: 23 of 24 checks, one late line; T-27 has mended it, and the second run passed all 24. On `main`: the tests that know both texts (T-25).
+- What is in work this hour stands in the tickets: `tools/atrio_tasks.py queue`.
+- **ATRIO starts lean** (T-81): the lean words are tried in at most three runs, the first on 2 January; then a second job (T-82).
+- **The program that fetches the newest release** (T-38): a blind comparison with a plain session's version found six serious faults that both readers had missed. Five are mended in one more round, the sixth is T-84.
+- **The question on the organisation** (T-59), as the CEO refined it on 2 January (`decisions/asks/CEO-87.md`): what is demanded, what is on offer, and what an Unknown means.
+- **The faster check at GitHub** (T-70) is on `main` since 2 January, 00:38; whether a merge takes 18 minutes, three merges show.
+- **The task window in VS Code** (T-74) is built and being mended.
+- Built, and one proof missing: the meeting window (T-1), the status command from the phone (T-17), the false alarms of the search for private text (T-22).
 
 **Next**
 - The status command is in (T-17), and a closed decision can be brought back (T-45). The check that only the CEO's own final word turns talk into work is switched on since 2026-12-30 (T-29, T-43); a tapped word counts. The first real talk showed it on 2026-12-31.
