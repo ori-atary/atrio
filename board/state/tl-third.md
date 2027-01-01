@@ -3,19 +3,19 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, the program part of T-60 stands at a15b0639; the templates wait for the Architect's page. Seat generation 1.
+Last event covered: 2027-01-01, T-60 is built at 12093af0; the two readers start when T-67's merge has ended. Seat generation 1.
 
 ## In work
-- **T-60** (`board/tasks/TE-1/T-60.md`, with my questions and the CTO's answers; design `docs/consults/T-60.md`). Worktree `.worktrees/T-60`, branch `issue/T-60`, **not pushed**.
-  1. Done: a15b0639, the program, its copy, its tests (seen red before), `docs/tasks.md`.
-  2. **Waits for the Architect:** the page of words without T-51 (`docs/consults/T-51-T-52-words.md`, still 741fc530). `<scratch>/words.py PAGE ROOT ours|templates` puts the page into our pages or the templates; `<scratch>/trial.sh PAGE` does both in a copy and runs the tests of the pages. Tried with the old page: only the two tests that look for `tools/atrio_plain.py` fail.
-  3. Then: the templates, what the CEO decides by itself each in a commit of its own; the patch for the standard and our pages, from the same program; the tests in the joined copy; each key result tried; then both readers, who also hold the patch against the page word for word.
-  4. The order around the window: readers pass, the window commits to `main`, I merge at once with `--on-github`. The CTO holds the other merges meanwhile.
-  - No push outside `board/` while T-67's merge runs; the second Team Lead says when it has ended.
+- **T-60** (`board/tasks/TE-1/T-60.md`, with my questions, the CTO's and the CEO's answers; design `docs/consults/T-60.md`). Worktree `.worktrees/T-60`, branch `issue/T-60`, head **12093af0**, **not pushed**: the program (a15b0639) and the five templates.
+  1. The page of words lies changed and not committed in the main checkout (`docs/consults/T-51-T-52-words.md`, the Architect's; pushed after T-67's merge). A copy, the patch for the CEO's window, the program that makes both halves (`words.py`) and the readers' order lie in `<private>/team-engine/T-60/`.
+  2. Seen in a joined copy: the patch applies, the tests of the pages are green. On the branch alone exactly six tests are red, in `skills/atrio/test_role_templates.py`; that is meant.
+  3. **Next:** when the second Team Lead says that T-67's merge has ended, start both readers at once (the second on `fable`), with the CEO's answer to the five proposals or without it. `words.py PAGE ROOT templates "" 1234` puts chosen proposals in. Comes the yes later, the same two readers read only that difference.
+  4. Then push the branch and read the public check; tell the CTO "readers passed, patch tried"; the CTO opens the window and holds the other merges; after the window's commit I merge at once with `--on-github`. Before that the patch is tried once more on the newest `main` (`<scratch>/joined.sh`).
+  - After T-60 I take nothing further: one line to the CTO.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. Their branches, worktrees and agents I leave alone (`tl`: T-42, T-50's copy until it goes over; `tl-second`: T-67).
 
 ## Waiting for
-- The Architect: the page without T-51. The CTO: the CEO's answers on what is decided by itself.
+- The second Team Lead: the end of T-67's merge. The CTO: the CEO's answer to the five proposals.
 
 ## Known and written nowhere
 - `board/state/tl.md`, "Known and written nowhere" and "Lessons", hold for this seat too.
