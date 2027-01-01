@@ -11,7 +11,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 
 **3. Three Team Leads work now.** Beside T-60: T-58, T-62, T-38, T-64. T-38 is the program alone, T-63 its question in `/atrio`; T-64 is the program for the plain session, out of T-51, and waits for one plain session that has really run. **T-58** is being merged; the manual's sentence went to T-54. One whole run, one merge, one plain session at a time.
 
-**4. Private tasks:** T-50 is merged (`f7cbf728`); T-62 has its design (`tickets/T-62-design.md`): **hold it against T-50 as it went in.** T-65 (find 229) has its design (`tickets/find-229-design.md`), after T-42. Nothing of their subject into a public file. The bench's ATRIO is pinned.
+**4. Private tasks:** T-50 is merged (`f7cbf728`); T-62 has its design (`tickets/T-62-design.md`), and its built change fits it and T-50 (looked at `a0f9cc89`; the readers come next). T-65 (find 229) has its design (`tickets/find-229-design.md`), after T-42. Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
 **5. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs, all agreed: `docs/consults/T-51.md`, `T-52.md`, `T-58.md`, `T-60.md`, `T-42.md`. **I keep to T-60's point 4:** a later thought on a design in work goes to the CTO, not into the design. Private `plain/`: for T-42, T-58 and T-38 a start sheet and the plain session's task; `compare.md` for the comparing reader; the script `architect-scripts/plain_trial.py` (copy, check, pair and the probe tried; the real start is the Team Lead's).
 
