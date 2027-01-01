@@ -376,6 +376,7 @@ def test_a_plain_log_is_plain(made):
     {"agents": ["Plan", "demo-reader"]}, {"mcp_servers": [{"name": "mail"}]}, {"memory_paths": {"auto": "/x"}},
     {"plugins": [{"name": "x", "path": "/home/x/plugins/x", "source": "x@market"}]},
     {"plugins": [{"name": "x", "path": "builtin", "source": "x@market"}]},
+    {"plugins": [{"name": "x", "path": "/home/x/plugins/x", "source": "x@builtin"}]},
     {"cwd": "elsewhere"}])
 def test_something_of_ours_at_the_start_is_not_plain(made, change):
     assert judged(made, start=init_line(made, **change)) == 3
@@ -425,6 +426,11 @@ def test_a_command_that_names_a_place_outside_is_shown(made):
         assert "\nLOOK\n" in made.out and "Bash" in made.out
 
 
+def test_the_place_is_shown_also_when_the_command_is_cut(made):
+    assert judged(made, use("Bash", command="echo %s; cat ~/.claude/settings.json" % ("x" * 900)), answer()) == 4
+    assert "~/.claude/settings.json" in made.out and "x" * 400 not in made.out
+
+
 def test_a_command_near_such_a_place_is_plain(made):
     here = plain.slash(str(made.repo.parent))
     for command in ["ls %s-2" % here, "ls %s" % plain.slash(str(made.work)), "cat .claude/skills/demo-lead/SKILL.md",
@@ -432,15 +438,27 @@ def test_a_command_near_such_a_place_is_plain(made):
         assert judged(made, use("Bash", command=command), answer()) == 0, (command, made.out)
 
 
-@pytest.mark.skipif(os.name != "nt", reason="drive letters are of Windows")
-def test_a_drive_is_found_in_git_bashs_spelling_too(made):
-    drive, rest = os.path.splitdrive(str(made.repo.parent))
-    assert judged(made, use("Bash", command="ls /%s%s" % (drive[0].lower(), plain.slash(rest))), answer()) == 4
+def test_a_drive_is_found_in_git_bashs_spelling_too():
+    found = plain.spellings("D:\\Work\\x")
+    for text, hit in [("ls /d/Work/x/y", True), ("ls d:\\work\\x", True), ("ls D:\\\\Work\\\\x", True),
+                      ("ls /e/Work/x", False), ("ls /d/Work/xy", False)]:
+        assert bool(found.search(plain.flat(text))) is hit, text
 
 
 def test_a_refused_reach_outside_did_not_happen_but_is_named(made):
     assert judged(made, use("Read", file_path=str(made.repo / "app.py")), denied(), answer(error=True)) == 0, made.out
     assert "app.py" in made.out
+
+
+@pytest.mark.parametrize("words, refused", [
+    ("<tool_use_error>File is in a directory that is denied by your permission settings.</tool_use_error>", 1),
+    ("<tool_use_error>File does not exist.</tool_use_error>", 0)])
+def test_a_file_tool_that_failed_opened_nothing(made, words, refused):
+    """The live probe of 2027-01-01: a refused file has no line `permission_denied`, only an answer with an error."""
+    assert judged(made, use("Read", file_path=str(made.repo / "app.py")), answer(text=words, error=True)) == 0, made.out
+    assert "app.py" in made.out and "refused: %d" % refused in made.out
+    assert judged(made, use("Read", file_path=str(made.work / "no.py")), answer(text=words, error=True)) == 4 * refused
+    assert judged(made, use("Bash", command="cat ~/.claude/x; false"), answer(text="Exit code 1", error=True)) == 4
 
 
 def test_a_refused_command_of_its_work_is_for_a_person_to_judge(made):
@@ -489,6 +507,12 @@ def test_a_log_without_an_end_says_so(made):
     assert "no end yet" in made.out
 
 
+def test_a_session_that_goes_on_has_no_end_until_it_ends_again(made):
+    write_log(made, init_line(made), END, init_line(made))
+    assert made.run("check", "--dir", made.dir) == 0
+    assert "no end yet" in made.out
+
+
 def test_a_call_without_an_answer_counts_as_done(made):
     write_log(made, init_line(made), use("Read", file_path=str(made.repo / "app.py")))
     assert made.run("check", "--dir", made.dir) == 3
@@ -520,6 +544,12 @@ def test_the_follower_stops_at_the_first_sign(made, quick, line, word):
     assert made.run("check", "--dir", made.dir, "--follow") == 3
     t.join()
     assert "STOP" in made.out and word in made.out
+
+
+def test_a_stop_does_not_call_an_open_reach_done(made, quick):
+    write_log(made, init_line(made), use("Read", file_path=str(made.repo / "app.py")), limit(over=True))
+    assert made.run("check", "--dir", made.dir, "--follow") == 3
+    assert "STOP" in made.out and "app.py" not in made.out
 
 
 def test_the_follower_waits_for_the_answer_before_it_calls_a_reach_done(made, quick):

@@ -14,6 +14,8 @@ and the pair that a reader compares without knowing which version is whose (docs
 It starts no session and ends none: the guard allows a start only as a command that it can read, so the Team Lead runs
 the printed line. `check --follow` runs beside it in the background and ends with STOP at the first sign of paid use or
 of something of ours; the Team Lead then ends the session. A `check` after the end looks for the same signs again.
+Broken off by the plan's limit or a crash, the session goes on once: the same line with `--resume <session id>`, and
+`Go on.` as its prompt. The log goes on in the same file.
 
 --trace, --but and --leave-out may stand several times. The task's number, the design's name and each --trace are looked
 for in every file's name and text; a hit is refused until the file is named with --but (it may stay) or --leave-out.
@@ -434,15 +436,17 @@ class Judge:
             return
         said = " ".join(strings(part.get("content")))
         error = bool(part.get("is_error"))
-        if call.get("id") in self.refused or error and said.startswith("Permission to use "):
+        # a refused command has a line of its own in the log, a refused file only these words (2.1.354)
+        if call.get("id") in self.refused or error and (
+                said.startswith("Permission to use ") or "denied by your permission settings" in said):
             self.refused.add(call.get("id"))
             self.weigh(call, refused=True)
             return
-        self.weigh(call)
+        self.weigh(call, failed=error and call.get("name") in FILE_TOOLS)
         if error and "atrio guard" in said.lower():
             self.look.append("the guard's words in an answer, so a hook of ours may have run: %s" % cut(said))
 
-    def weigh(self, call, refused=False):
+    def weigh(self, call, refused=False, failed=False):
         name, given = str(call.get("name")), call.get("input") if isinstance(call.get("input"), dict) else {}
         sure, look = [], []
         shown = "%s: %s" % (name, cut(" | ".join(strings(given))))
@@ -455,11 +459,14 @@ class Judge:
                 where = self.where(given[place])
                 if where:
                     (sure if where == "ours" else look).append("it opened a file outside. %s: %s" % (name, given[place]))
-        if self.names_outside(" ".join(strings(rest))):
-            look.append("it names a place outside. " + shown)
+        found = self.names_outside(" ".join(strings(rest)))
+        if found:
+            look.append("it names a place outside, `%s`. %s" % (found, shown))
         if refused:
             # a fence that held hindered nothing; any other refusal may have kept the session from its work
             (self.held_back if sure or look else self.look).append("refused: " + shown)
+        elif failed:  # a file tool that ends in an error opened nothing, whatever the error says
+            self.held_back += sure + look
         else:
             self.sure += sure
             self.look += look
@@ -477,12 +484,15 @@ class Judge:
         return None
 
     def names_outside(self, text):
+        """The place with the words around it, since a long command is shown cut; None when there is none."""
         text = flat(text)
         for folder in self.allowed:
             text = spellings(folder).sub(" ", text)
-        remote = self.made.get("remote")
-        return any(spellings(p).search(text) for p in self.made["closed"] + self.near) or bool(
-            remote and re.search(r"(?<![\w-])%s(?![\w-])" % re.escape(remote), text))
+        places = [spellings(p) for p in self.made["closed"] + self.near]
+        if self.made.get("remote"):
+            places.append(re.compile(r"(?<![\w-])%s(?![\w-])" % re.escape(self.made["remote"])))
+        hit = next(filter(None, (p.search(text) for p in places)), None)
+        return hit and " ".join(text[max(0, hit.start() - 40):hit.end() + 40].split())
 
     def stop(self):
         return bool(self.sure or self.paid)
@@ -566,7 +576,7 @@ def report(judge):
         print("%s: %s" % (key, first.get(key)))
     print("tool calls: %d, refused: %d" % (judge.calls, len(judge.refused)))
     for title, lines in (("PAID USE, stop the session", judge.paid), ("not plain", judge.sure),
-                         ("for a person to judge", judge.look), ("tried outside and refused, so nothing was reached",
+                         ("for a person to judge", judge.look), ("tried outside, and nothing was reached",
                                                                  judge.held_back)):
         if lines:
             print("%s:\n  %s" % (title, "\n  ".join(lines)))
@@ -701,7 +711,7 @@ def pair(a):
             told = named_lines(diff, made["words"])
     shutil.copyfile(os.path.join(folder, "prompt.md"), os.path.join(to, "prompt.md"))
     level(to)
-    write_json(key, dict(lot, team_head=head, base=base, finished=judge.finished(), plain=lot["plain"],
+    write_json(key, dict(lot, team_head=head, base=base, finished=judge.finished(),
                          answer=judge.answer(), looked=looked, names_the_task=told))
     print("the reader gets %s and nothing else; which is whose stands in %s, for afterwards" % (to, key))
     if not judge.finished():
