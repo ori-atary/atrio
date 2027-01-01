@@ -3,13 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, the second reader passes the last mend, a8c76ba2, the first still reads; T-50 waits for T-67. Seat generation 6.
+Last event covered: 2027-01-01, both readers pass T-42 at 0b7eff6e, the comparison is done, both readers pass T-42's last mend, a8c76ba2, it waits for the CEO's go; T-50 waits for T-67. Seat generation 6.
 
 ## In work
 - **T-42** (`board/tasks/TE-1/T-42.md`; design `docs/consults/T-42.md`, newest in the main checkout). Worktree `.worktrees/T-42`, branch `issue/T-42`, from 2197ba2d06ec4e6b2d8005a5a708c9ef729466ee. **Our version is 0b7eff6edd8d8851a4e23507bdbce0df86c9e3a2:** both readers pass it, its public check is green.
   1. **Two failed rounds are behind it,** both in `_settle` in `atrio_bring.py` (the ticket, above "Proof"). **The CTO's limit: one more must-fix in this part, found by a reader, and the part goes:** the program then stops after a broken-off merge and says what to type; the CTO changes key result 2. A fault elsewhere goes the usual way.
   2. The readers: the first `ac177414a4133adb2` (`round: 1`, new findings from 16), the second `ad39656e399e178a8` (`fable`, `round: 2`, from 7).
-  3. **The last mend is pushed: head a8c76ba273d397ee0cb2b040a6cbafada4585376,** 231 tests green here; its public check is to be read. **The second reader passes it** (recorded; its point 10, a clause in the guide, goes onto the CTO's list with the result); the first reads a958cf31...head now: record the verdict. The Architect passes both pages. Only a must-fix changes anything from now on; one more in what came since 0b7eff6e: that part goes back to 0b7eff6e with its words, and to the CTO (the ticket, above "Proof").
+  3. **The last mend: head a8c76ba273d397ee0cb2b040a6cbafada4585376. Both readers and the Architect pass it,** recorded; 231 tests green here; its public check is to be read to its end. The small points for the list stand in the ticket, above "Proof". Only a must-fix changes anything now. **Asked of the CTO: the CEO's go.**
   4. The last commits of the two `SKILL.md`: 77ed15cb (`/atrio`), a7e8d06d (`/compaction-roleopt`).
   5. **The comparison is done** (`## Beside a plain session` in the ticket; answer and key in `<private>/team-engine/plain/T-42/`).
   6. The CEO's go for both `SKILL.md`, **after** those mends (through the CTO: the branch's head and the last commit that changed each file). The live try once, capped, one line to the CTO first: a role boots in a moved made-up project, and what `/atrio` says first (closes T-41's key result 1). Merge with `--on-github`.
