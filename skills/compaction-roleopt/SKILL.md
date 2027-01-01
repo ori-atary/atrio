@@ -102,8 +102,9 @@ A role skill written by hand gets, by citation of `docs/gauge.md` and never a co
   - last, run the gauge's `booted` command: `"<PY>" -I <the gauge> booted <first 8 of $CLAUDE_CODE_SESSION_ID>`,
     in Bash, where `<the gauge>` is the shared gauge from the home folder,
     `~/.claude/skills/compaction-roleopt/roleopt_gauge.py` (on a plugin install,
-    `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/atrio/gauge/roleopt_gauge.py`, the path the hooks name), or a project's own
-    gauge by its path in the project, and never a machine path. On a refusal, do what it names and run it again.
+    `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/atrio/gauge/roleopt_gauge.py`, the path the hooks name), or, where a
+    repository runs the shared gauge from its own checkout, by that path, and never a machine path. On a refusal, do
+    what it names and run it again.
 
 Each `-oldtonew` skill, under about 30 lines, gets:
 - the in-place steps, as in `templates/roles/tl-oldtonew.md` of the `atrio` skill beside this one, ending with the `handed-off` command its gauge line gives. On a refusal, fix
