@@ -5,9 +5,9 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**HOLD, 2027-01-01: T-72 merges since 19:20. No docs to `main` and none committed here; from 19:40 not even the board, until "Atrio TL 2nd" writes how it ended.** Then my docs go out in one push, in the gap before T-75's merge ("Atrio TL 3rd" waits up to 10 minutes for my line; write it after the push, and look at the lock first). Private `architect-scripts/`, in this order, each with this checkout's root: `after_T-66_docs.py`, `after_T-64_docs.py`, `after_T-72_docs.py` (also the first 8 of T-72's merge commit). Tried in a copy of the joined tree. No `[skip ci]` on that commit.
+**HOLD, 2027-01-01, 20:05: T-75 merges, T-77 follows: no push until "Atrio TL 3rd" writes that T-75 is in, and no docs committed here while a merge runs.** All docs owed for T-66, T-64, T-72 and T-77's rule are out (`46d329f1`). **No test on this computer, not even a picked one, until the CTO writes that T-61 has ended** (22:46 at the latest); so the page tests have not run on that commit here, the public check has it.
 
-**TE-4, the task window in VS Code.** T-72 is merging; T-77, passed, follows and brings the new order of the first rows onto `docs/task-data.md` (why: the end of `docs/consults/T-72.md`, and my yes in its ticket). Owed after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
+**TE-4, the task window in VS Code.** T-72 is in (`a0ea0873`); T-77, passed, follows and brings the new order of the first rows onto `docs/task-data.md` (why: the end of `docs/consults/T-72.md`, and my yes in its ticket). Owed after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
 
 **0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now.
 
@@ -25,7 +25,7 @@ No agent and no command of mine runs.
 
 **7. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. T-51's words and my fifth proposal wait in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-64 is in (`0510e666`). Private: `plain/`.
 
-**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62, T-66, T-64. Due after ten, and before the release. The last one: A24.
+**The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62, T-66, T-64, T-72. Due after ten, and before the release. The last one: A24.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
