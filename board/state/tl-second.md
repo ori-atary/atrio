@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 17:30: T-72 waits for T-66's merge; T-68's second reader said FAIL, its first still reads. Seat generation 1.
+Last event covered: 2027-01-01, 17:33: T-72 waits for T-66's merge; both readers of T-68 answered, its mends are in but for one sentence that waits for CEO-82. Seat generation 1.
 
 ## In work
 - **T-72, in work, passed by both readers** at **c035a71e** (PASS-WITH-MINORS twice, recorded: 22e2a820, 09a6a5a0). **Nothing more is changed in it.** Not pushed: T-66's merge runs since 16:53; push right after it is in. The first look at 86763300 was FAIL by both (four and three must-fixes, one the same). Worktree `.worktrees/T-72`, branch `issue/T-72`.
@@ -14,11 +14,10 @@ Last event covered: 2027-01-01, 17:30: T-72 waits for T-66's merge; T-68's secon
   4. *Said nowhere else:* `wait` refuses without `--on` in every window from the merge on, and the role pages do not name it: one line to all Team Leads when it is in.
   5. Run `take`, `wait` and `built` from the worktree until the merge: `<PY> -I .worktrees/T-72/tools/atrio_tasks.py <command> --project <the main checkout>`, and commit the `.steps` file with the ticket.
 - **T-77 comes right after T-72** (1 x 1, risky, the same file, design at the end of `docs/consults/T-72.md`; the CTO allows building it on T-72's head), then T-68's merge. Held against `merge.py` already: it looks only at verdicts whose commit the branch still holds (`placed`, `check_conditions`), so a FAIL that a rebase took off blocks nothing there, and the first way stands.
-- **T-68, waits for T-72 to merge first;** d241118e, worktree `.worktrees/T-68`, branch `issue/T-68`, not pushed, `premerge.py private` clean. The first reader, `aff4d4a844f6ac915` (round 1), reads since 17:21. **The second, `a24a89ce0bab3005d` (round 2, fable), said FAIL** (recorded, 522ba924). When the first has answered too, one round of mends:
-  1. The old rule still stands in `docs/merge-tool.md` under "When `main` moves during a run" ("This holds for the built-in suite only ..."), in the comment above `PYTHON_ARG` and in the module's head text, both copies of `merge.py`.
-  2. `assert "pull requests only" not in out` goes into `test_any_other_move_still_stops_it_with_the_projects_own_check`; see it red by printing that way out.
-  3. **With the CTO since 17:29:** decision 3 of 2026-12-12 asks that every check that reads a main-only path runs again. A dated line of the CEO's or the CTO's why that does not reach a project's own tests; then one sentence on the page. No code.
-  Tests whole at d241118e: `test_merge_config.py` 52 passed; `test_skill_copy.py`, `test_merge.py`, `test_merge_github.py` 466 passed, 3 skipped. `test_no_re_merge_with_the_projects_own_check` is replaced, as the ticket says: the result names it.
+- **T-68, waits for T-72 to merge first, and for CEO-82;** worktree `.worktrees/T-68`, branch `issue/T-68`, not pushed. Both readers said FAIL at d241118e, both recorded: first `aff4d4a844f6ac915` (round 1: the page's old rule; the CEO's condition), second `a24a89ce0bab3005d` (round 2, fable: the same two, and a lost assertion). No fault in the code.
+  1. **Mended in f90b7453:** the old rule in `docs/merge-tool.md`, two comments in both copies of `merge.py`, the assertion (seen red). Not sent to the readers yet: one round.
+  2. **Left: CEO-82** (the CTO sends the record). On yes: where the page rests the carried result on decision 3 of 2026-12-12 (about line 253), the new record is named for a project's own check: the condition that every check that reads a main-only path runs again does not reach a project's own tests, because a commit on the board goes in without any check, so a board that breaks a test breaks it with or without this merge. On no: T-68 does not go in. Then `test_merge_config.py` whole once more, and each reader gets the new head with its own findings.
+  3. **For the result:** `test_no_re_merge_with_the_projects_own_check` is replaced, as the ticket says; finding A24 and its line in `docs/INDEX.md` still call this open (the Architect's). Whole at d241118e: `test_merge_config.py` 52 passed; `test_skill_copy.py`, `test_merge.py`, `test_merge_github.py` 466 passed, 3 skipped.
 - **From others, 16:04:** T-66 merges with its tests at GitHub (a second time since about 17:00): nothing outside `board/` to `main` until the first Team Lead's line. If the Architect writes that `tools/test_atrio_tasks.py` and `tools/test_record_review.py` need one git setting right after `init`: nothing came before the round, so it goes into T-77.
 - **T-62 is in** (f3514f6c, 15:47) and built; worktree and branch are gone. Its merge took 30 minutes 32, so key result 2 of T-67 is true in this run. Result: `<private>/team-engine/tickets/T-62-result.md`. Achieved (the CTO). What it left out is T-76.
 - **T-57** (e824477c) and **T-58** (10a908a0) are built, results in their tickets, worktrees and local branches gone. T-58's plain session: its folder stays until T-55 has its numbers, what is kept lies in `<private>/team-engine/plain/T-58/`.
@@ -30,7 +29,7 @@ Last event covered: 2027-01-01, 17:30: T-72 waits for T-66's merge; T-68's secon
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The first Team Lead's line that T-66 is in; T-68's first reader; the CTO on T-68's must-fix 3. **The CTO has decided:** what T-62 left out is T-76, a small private ticket after T-71; T-68 stays as its design has it.
+- The first Team Lead's line that T-66 is in; CEO-82 for T-68. **The CTO has decided:** what T-62 left out is T-76, a small private ticket after T-71; T-68 stays as its design has it.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
