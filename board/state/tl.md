@@ -41,6 +41,7 @@ Last event covered: 2027-01-01, 20:49 by the clock. T-66 (18:03, 4fc7d23c) and T
 - A live try: `<scratch>/t42_live_prep.py` builds made-up projects and the plugin from a head, `t18_live_read.py` reads a call's stream. The prompt comes from a file by `<`, the working folder has a short path outside the temporary folder, the cap is 1. This machine's installed gauge is v2.8's and answers nothing on `booted`.
 
 ## Lessons
+- **Never `git pull` in the main checkout:** a merge tool fetches in the same repository, and a pull merges what stands in the shared fetch file (T-77 came onto `main` so, 4e972fb2; the CTO decides on it: nobody builds on it or takes it back). Only `git fetch origin main`, `git merge --ff-only origin/main`, and `git log -1` before a push.
 - A limit of a program stands once, in its head, and each form named there has a test. Written from what should hold, it was untrue twice (T-64).
 - A reader's small finding can hide a large one: the message about a deleted branch led to a `back` that did nothing after a squashed pull request (T-42). When a message sends someone somewhere, go there and try it.
 - No command of a worker or reader takes longer than about four minutes. Tests in parts, at most four side by side, or I run the long one. Mends go to a fresh, narrow agent; the reader who checks its own findings is the exception.
@@ -51,7 +52,6 @@ Last event covered: 2027-01-01, 20:49 by the clock. T-66 (18:03, 4fc7d23c) and T
 - While a merge runs, nobody pushes outside `board/`. `[skip ci]` only on pushes that change `board/` alone; after a window of the CEO's run `skills/atrio/test_words_210.py` on `main`.
 - A worker's own list of what it did not build is where the holes are. Of two readers' findings on one head make one commit. Start the whole run only when no mend is due any more.
 - Tell a reader in the brief: begin with the header itself, no code fence, no machine path; a folder of its own.
-- A page that goes into a project is tried with other values than ours (T-40). What a program shows of a project is names, never values (T-41).
 - Before each merge: look at the branch's own public check, and run the repository-wide tests here (`tools/rename/test_name_check.py` too); T-66's check had been red for an hour (T-66).
 - Before a merge at GitHub ends, ask all four others to hold their pushes to main: four pushes in a row kept a green T-66 out.
 - A merge commit on a branch is refused by the merge tool: never merge `main` into it.
