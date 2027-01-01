@@ -241,8 +241,8 @@ reviewed, since a fold changes the head.
   in this repository").
 - **The tool's own fetches** write its remote-tracking refs and leave git's shared file of the last fetch,
   `FETCH_HEAD`, as it was: `git pull` merges what that file names, and every window in the checkout shares it. The
-  option for it, `--no-write-fetch-head`, needs git 2.29 or later; with an older git the tool refuses, since its first
-  fetch fails.
+  option for it, `--no-write-fetch-head`, needs git 2.29 or later. With an older git a run ends at its first
+  fetch with exit 1 and git's own words about the unknown option, and nothing is pushed.
 - **A required check** is the allowed-text scan and the guard probe (below), then the full suite (with `--on-github`,
   GitHub's check of the merge commit in its place, "The check on GitHub"),
   `python -m pytest skills tools -q -p no:cacheprovider`, in parts side by side where the merge result can ("The suite
