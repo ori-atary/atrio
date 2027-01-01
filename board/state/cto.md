@@ -22,7 +22,7 @@ Last event covered: 2027-01-01, 15:48. T-62 is on `main` (f3514f6c, 30.5 minutes
 11. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone), T-22 (false alarms).
 
 ## Waiting for
-- **The CEO:** CEO-79 (the pictures); one setting of their account (private notes); CEO-53 (private; never open the file); by hand, when they like: the folder `atrio-live` at the root of the work drive can go.
+- **The CEO:** CEO-80 (T-66), CEO-81 (T-75), CEO-79 (the pictures, not urgent, the CEO leaves it open: do not repeat it); one setting of their account (private notes); CEO-53 (private; never open the file); by hand, when they like: the folder `atrio-live` at the root of the work drive can go.
 - **Before T-53:** T-68, item 245 (this PC's installed ATRIO is still v2.6; the CEO was told at 14:05 not to type `/atrio` elsewhere until then; **I owe them a short plan with a way back,** then their yes; the facts stand in item 245: told to the CEO in short, the rehearsal and the yes come when T-66 is in), item 248. Nothing is prepared in their two projects: they type `/atrio` there themselves, on a day of their own.
 - **The Architect:** the next look at the whole after ten more merges (last one at e824477c).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
@@ -30,7 +30,7 @@ Last event covered: 2027-01-01, 15:48. T-62 is on `main` (f3514f6c, 30.5 minutes
 ## Decided, and where
 - **Five directives rule,** in `board/decisions/`: `2026-12-31-directive-the-road-to-2-10-second-version.md`, `2026-12-31-directive-one-job-stays-whole.md`, `2026-12-25-directive-use-2-10-first-complete-it-later.md`, `-directive-atrio-2-10.md`, `-directive-everything-is-a-task.md`. The files of 26 and 27 December go before those of the 25th where they differ. The CEO's answers of today: `2027-01-01-*`.
 - **The program holds the final word** (`tools/final_word.py`; `docs/tasks.md`). "Ship it" counts for the last whole summary shown; "do it" only as the very next one. An answer that brings new work: the question stands word for word in my last message.
-- **Open decisions are files,** `board/decisions/asks/`, by `tools/atrio_asks.py`, never by hand.
+- **Open decisions are files,** `board/decisions/asks/`, by `tools/atrio_asks.py`, never by hand. **A go for a file of the CEO's too, before I ask in the chat:** on 1 January T-66 and T-75 stood only in the chat, and the CEO missed them on the status page. Now CEO-80 and CEO-81.
 - **A go for a file of the CEO's:** its `head:` is the last commit that changed such a file. The Architect reads the finished text before I ask. Only a worker changes such a file on a branch.
 - **A merge without a file of the CEO's needs no word from me.** What a reader passed is not changed any more.
 - **The CEO's orders of 30 December:** `2026-12-30-no-usage-credits-and-the-order-after-t-18.md`.
