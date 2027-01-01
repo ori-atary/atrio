@@ -118,6 +118,11 @@ def machine(request, tmp_path, monkeypatch):
     if request.function.__name__ not in REAL_CHECK and "setup_check" not in request.node.name:
         monkeypatch.setattr(ad, "_check", written_hooks)
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "config"))
+    # a machine's own ignore file can hide a settings file that the move would commit
+    (tmp_path / "gitconfig").write_bytes(b"")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "gitconfig"))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
     monkeypatch.setenv("ATRIO_PY", sys.executable)
     monkeypatch.setenv("CLAUDECODE", "")  # so that what a test sets is taken away again
     monkeypatch.delenv("CLAUDECODE")
@@ -128,7 +133,8 @@ def machine(request, tmp_path, monkeypatch):
 
 def make(tmp_path, variant):
     """`ignored`: the role pages and the gauge's program are ignored by git, and `main` takes pull requests only.
-    `board-branch`: git holds the pages, and the old board lies on another branch."""
+    `board-branch`: git holds the pages, and the old board lies on another branch. `whole`: git ignores all of
+    `.claude/`, with a file there that no step knows."""
     root = tmp_path / "old harbor"
     root.mkdir()
     git(root, "init", "-q", "-b", "main")
@@ -136,6 +142,9 @@ def make(tmp_path, variant):
     ignore = LOCAL + "\n"
     if variant == "ignored":
         ignore += ".claude/skills/harbor-*/\n.claude/hooks/\n.claude/roleopt.json\n"
+    if variant == "whole":
+        ignore = ".claude/\n"
+        put(root, ".claude/plans/mine.txt", "a plan of ours\n")
     put(root, ".gitignore", ignore)
     put(root, "src/app.py", "print('harbor')\n")
     put(root, "docs/trust.md", TRUST)
@@ -197,6 +206,11 @@ def work(root, variant, gauge=True, extra=None):
             (copy / ".claude" / name).unlink()
     put(copy, ".gitignore", "".join(line for line in read(copy, ".gitignore").splitlines(True)
                                     if "harbor" not in line and "roleopt" not in line))
+    if variant == "whole":  # the rule is narrowed; what stays and is the project's own goes in or keeps a line
+        put(copy, ".gitignore", "".join(".claude/%s\n" % rule for rule in (
+            "atrio/seats/", "settings.local.json", "hooks/", "plans/")))
+        for rel in (AGENT, ".claude/commands/ship.md"):
+            put(copy, rel, read(root, rel))
     put(copy, "docs/trust.md", read(copy, "docs/trust.md").replace("two", "two, and the project's rule"))
     put(copy, ".claude/atrio/roles.json", json.dumps({
         "name": "harbor", "title": "harbor", "board": "journal", "integration_branch": branch_of(variant),
@@ -222,7 +236,9 @@ def answer(root, **by_file):
     another one for a file."""
     state = bring.open_move(str(root))
     for entry in state["entries"]:
-        if entry["kind"] == "hook":
+        if entry["kind"] == "settings":
+            entry["answer"] = "looked through, no secret"
+        elif entry["kind"] == "hook":
             entry["answer"] = "goes" if entry["gauge"] else "stays"
         else:
             entry["answer"] = "goes" if entry["role"] else "stays"
@@ -254,7 +270,7 @@ def head(root):
     return git(root, "rev-parse", "HEAD")
 
 
-VARIANTS = ("ignored", "board-branch")
+VARIANTS = ("ignored", "board-branch", "whole")
 
 
 @pytest.mark.parametrize("variant", VARIANTS)
@@ -283,7 +299,7 @@ def test_the_move_brings_the_project_over_and_its_first_ticket_is_made(tmp_path,
                            "Paint the door"], cwd=str(root), capture_output=True, text=True)
     assert made.returncode == 0, made.stdout + made.stderr
     assert (root / "journal" / "tasks" / "single" / "T-1.md").is_file()
-    if variant == "board-branch":
+    if variant != "ignored":
         assert git(root, "show", "board-branch:board/BOARD.md") == "# The old board"
     else:
         git(root, "push", "-q", "origin", "work")
@@ -889,3 +905,472 @@ def test_the_commands_from_the_command_line(tmp_path, capsys, monkeypatch):
         assert "inside a session" in text and "atrio_bring.py" in text and "%s --project" % command in text
     assert bring.main(["start", "--project", str(root)]) == 2
     assert bring.main(["nonsense"]) == 2
+
+
+# ------------------------------------------------------------------------------------- what ignore rules and git hide
+
+def moves():
+    return Path(os.environ["CLAUDE_CONFIG_DIR"]) / "atrio" / "moves"
+
+
+def stops_unchanged(root, why):
+    before, old = tree(root), head(root)
+    with pytest.raises(ad.Stop, match=why) as stopped:
+        moved_in(root)
+    assert tree(root) == before and head(root) == old
+    for piece in PIECES:
+        assert piece not in str(stopped.value)
+    return str(stopped.value)
+
+
+def narrowed_to(*rules):
+    def extra(copy):
+        put(copy, ".gitignore", "".join(".claude/%s\n" % rule for rule in rules))
+    return extra
+
+
+def test_in_stops_where_the_new_commit_holds_the_local_settings(tmp_path):
+    root = prepared(tmp_path, "whole", extra=narrowed_to("atrio/seats/", "hooks/", "plans/"))
+    stops_unchanged(root, "holds .claude/settings.local.json")
+
+
+def test_in_stops_where_a_file_would_not_be_ignored_any_more_and_names_each(tmp_path):
+    root = make(tmp_path, "whole")
+    put(root, ".gitignore", read(root, ".gitignore") + "node_modules/\n")
+    commit(root, "a package folder")
+    for number in range(300):
+        put(root, "node_modules/p/%d.js" % number, "x\n")
+    # folders that ignore themselves, as test and environment folders do: nothing changes for them
+    put(root, ".claude/cache/.gitignore", "*\n")
+    put(root, ".claude/cache/x", "x\n")
+    put(root, "tool-cache/.gitignore", "*\n")
+    put(root, "tool-cache/x", "x\n")
+    start(root, "whole")
+    work(root, "whole", extra=narrowed_to("atrio/seats/", "settings.local.json"))
+    answer(root)
+    put(state_copy(root), ".gitignore", read(state_copy(root), ".gitignore") + "node_modules/\n")
+    git(state_copy(root), "commit", "-q", "-a", "--amend", "--no-edit")
+    text = stops_unchanged(root, "would not be any more")
+    assert ".claude/plans/mine.txt" in text and ".claude/hooks/old_gauge.py" in text
+    assert "node_modules/" not in text and "-cache" not in text and "cache/x" not in text and CTO not in text
+    assert not (state_copy(root) / "tool-cache").exists()  # what was lent for the question is gone again
+
+
+def state_copy(root):
+    return Path(bring.open_move(str(root))["copy"])
+
+
+def test_start_puts_the_projects_own_settings_into_the_copy_and_they_keep_their_permissions(tmp_path):
+    root = make(tmp_path, "whole")
+    start(root, "whole")
+    assert read(state_copy(root), ".claude/settings.json") == read(root, ".claude/settings.json")
+    work(root, "whole")
+    answer(root)
+    moved_in(root)
+    assert "Bash(make test)" in read(root, ".claude/settings.json")
+    assert "atrio_guard.py" in read(root, ".claude/settings.json")
+
+
+def test_in_stops_where_git_would_not_hold_the_settings_file(tmp_path):
+    root = prepared(tmp_path, "whole", extra=narrowed_to("atrio/seats/", "settings.local.json", "hooks/", "plans/",
+                                                         "settings.json"))
+    stops_unchanged(root, "does not hold .claude/settings.json")
+
+
+def test_a_settings_file_that_git_did_not_hold_needs_the_ceos_look_before_it_is_committed(tmp_path):
+    root = make(tmp_path, "board-branch")
+    put(root, ".gitignore", ".claude/settings*.json\n")
+    git(root, "rm", "-q", "--cached", ".claude/settings.json")
+    commit(root, "ignored")
+    put(root, ".claude/settings.json", json.dumps({"env": {"KEY": SECRET}}))
+    text = start(root, "board-branch")
+    assert "settings file .claude/settings.json" in text and "looked through, no secret" in text
+    assert SECRET not in text
+    work(root, "board-branch", extra=lambda c: put(c, ".gitignore", LOCAL + "\n"))
+    answer(root)
+    for wrong in (None, "stays"):
+        set_answer(root, wrong, kind="settings", file=".claude/settings.json")
+        assert ".claude/settings.json" in stops_unchanged(root, "looked through")
+    set_answer(root, "looked through, no secret", kind="settings", file=".claude/settings.json")
+    moved_in(root)
+
+
+def test_in_stops_at_a_settings_file_that_came_after_start(tmp_path):
+    root = make(tmp_path, "board-branch")
+    (root / ".claude/settings.json").unlink()
+    commit(root, "no settings")
+    start(root, "board-branch")
+    work(root, "board-branch")
+    answer(root)
+    put(root, ".git/info/exclude", ".claude/settings.json\n")
+    put(root, ".claude/settings.json", "{}")
+    stops_unchanged(root, "came after `start`")
+
+
+def test_in_stops_where_local_settings_came_after_start(tmp_path):
+    root = make(tmp_path, "board-branch")
+    (root / LOCAL).unlink()
+    start(root, "board-branch")
+
+    def local(copy):
+        edit_local(copy, lambda d: d.setdefault("env", {}).update(ATRIO_PY=sys.executable))
+    state = bring.open_move(str(root))
+    put(state["copy"], LOCAL, "{}")
+    work(root, "board-branch", extra=local)
+    answer(root)
+    put(root, LOCAL, json.dumps({"env": {"TOKEN": SECRET}}))
+    stops_unchanged(root, "came after `start`")
+
+
+def with_own_file(root, rel, text, rule):
+    put(root, ".gitignore", read(root, ".gitignore") + rule + "\n")
+    commit(root, "a file that git does not hold")
+    put(root, rel, text)
+
+
+def test_a_file_that_lies_where_a_folder_comes_is_saved_and_comes_back(tmp_path):
+    root = make(tmp_path, "board-branch")
+    with_own_file(root, "docs/notes", "my notes\n", "docs/notes")
+    before = tree(root)
+    start(root, "board-branch")
+    work(root, "board-branch", extra=lambda c: put(c, ".gitignore", LOCAL + "\n"))
+    answer(root)
+    moved_in(root)
+    assert (root / "docs/notes").is_dir()
+    assert next(moves().glob("*/files/docs/notes")).read_text() == "my notes\n"
+    taken_back(root)
+    assert tree(root) == before
+
+
+def test_the_way_back_saves_a_file_that_lies_where_a_folder_comes(tmp_path):
+    root = make(tmp_path, "board-branch")
+    put(root, "docs/old/page.md", "Old.\n")
+    commit(root, "a page")
+    start(root, "board-branch")
+
+    def window(copy):
+        shutil.rmtree(str(copy / "docs/old"))
+    work(root, "board-branch", extra=window)
+    answer(root)
+    moved_in(root)
+    put(root, ".git/info/exclude", "docs/old\n")
+    put(root, "docs/old", "written later\n")
+    taken_back(root)
+    assert read(root, "docs/old/page.md") == "Old.\n"
+    assert next(moves().glob("*/later/*/docs/old")).read_text() == "written later\n"
+
+
+@pytest.mark.parametrize("how", ["gone", "replaced"])
+@pytest.mark.parametrize("answered", ["stays", "stays, no gauge"])
+def test_a_staying_page_that_git_holds_and_the_commit_does_not_stops_in(tmp_path, answered, how):
+    root = make(tmp_path, "board-branch")
+    extra = (lambda c: (c / AGENT).unlink()) if how == "gone" else (lambda c: (c / AGENT).rename(c / "moved.md"))
+    start(root, "board-branch")
+    work(root, "board-branch", extra=extra)
+    answer(root, **{AGENT: answered})
+    stops_unchanged(root, "answered `%s`" % answered)
+
+
+def test_a_staying_page_that_git_ignored_is_not_replaced(tmp_path):
+    root = make(tmp_path, "board-branch")
+    with_own_file(root, ".claude/agents/own.md", "Our own.\n", ".claude/agents/own.md")
+    start(root, "board-branch")
+    work(root, "board-branch", extra=lambda c: (put(c, ".gitignore", LOCAL + "\n"),
+                                                put(c, ".claude/agents/own.md", "Theirs.\n")))
+    answer(root)
+    stops_unchanged(root, "own.md was answered `stays`")
+
+
+def test_in_names_every_hook_that_stays_and_is_not_atrios(tmp_path):
+    root = prepared(tmp_path, "board-branch")
+    text = moved_in(root)
+    shown = text.split("stays:\n")[1]
+    assert "hook in %s, UserPromptSubmit, group 2, hook 1" % LOCAL in shown.split("\n")[0]
+    assert "backup" not in text
+
+
+def test_the_secrets_are_written_for_their_owner_alone(tmp_path, monkeypatch):
+    asks = ad._unit("atrio_asks")
+    real, written = asks._write, []
+
+    def seen(path, data, new=False, secret=False):
+        written.append((Path(path), secret))
+        real(path, data, new=new, secret=secret)
+    monkeypatch.setattr(asks, "_write", seen)
+    root = make(tmp_path, "whole")
+    start(root, "whole")
+    copy = state_copy(root)
+    at_start = [(p, s) for p, s in written if p.name != "move.json"]
+    assert at_start and all(s for _p, s in at_start), at_start
+    assert {copy / LOCAL, copy / ".claude/settings.json"} <= {p for p, _s in at_start}
+    work(root, "whole")
+    answer(root)
+    del written[:]
+    moved_in(root)
+    taken_back(root)
+    kept = [(p, s) for p, s in written if p.name != "move.json" and moves() in p.parents and "join" not in p.parts]
+    assert {"new-settings.local.json"} <= {p.name for p, _s in kept} and any("later" in p.parts for p, _s in kept)
+    assert all(s for _p, s in kept), kept
+    if os.name != "nt":
+        assert all(p.stat().st_mode & 0o077 == 0 for p in moves().rglob("*") if p.is_file() and p.name != "move.json")
+
+
+def test_back_names_what_came_under_claude_after_the_move(tmp_path):
+    root = prepared(tmp_path, "whole")
+    moved_in(root)
+    put(root, ".claude/skills/harbor-tl2/SKILL.md", "A second lead.\n")
+    commit(root, "a further lead")
+    text = taken_back(root)
+    assert "stays      .claude/skills/harbor-tl2/SKILL.md" in text
+    assert "mine.txt" not in text and "helper.md" not in text
+
+
+def test_back_keeps_a_compiled_file_that_git_holds(tmp_path):
+    root = make(tmp_path, "board-branch")
+    put(root, ".claude/atrio/tools/__pycache__/atrio_paths.cpython-314.pyc", "x")
+    commit(root, "compiled")
+    before = tree(root)
+    start(root, "board-branch")
+    work(root, "board-branch")
+    answer(root)
+    moved_in(root)
+    taken_back(root)
+    assert tree(root) == before and git(root, "status", "--porcelain") == ""
+
+
+# ------------------------------------------------------------------------------------------- guards that keep data
+
+def test_in_stops_where_a_saved_copy_was_changed(tmp_path):
+    root = prepared(tmp_path, "ignored")
+    put(bring.open_move(str(root))["folder"], "files/" + CTO, "changed in the saved folder\n")
+    stops_unchanged(root, "changed since it was saved")
+
+
+def test_in_stops_where_the_copy_stands_on_another_branch(tmp_path):
+    root = prepared(tmp_path, "board-branch")
+    git(state_copy(root), "checkout", "-q", "-b", "elsewhere")
+    stops_unchanged(root, "is not there on the branch")
+
+
+def test_back_leaves_seat_files_that_were_there_before_the_move(tmp_path):
+    root = make(tmp_path, "board-branch")
+    put(root, ".git/info/exclude", ".claude/atrio/seats/\n")
+    put(root, ".claude/atrio/seats/old.json", "{}")
+    before = tree(root)
+    start(root, "board-branch")
+    work(root, "board-branch")
+    answer(root)
+    moved_in(root)
+    taken_back(root)
+    assert tree(root) == before
+
+
+def test_back_keeps_what_it_writes_over_or_removes(tmp_path):
+    root = prepared(tmp_path, "ignored")
+    moved_in(root)
+    edit_local(root, lambda d: d.update(later=True))
+    put(root, ".git/info/exclude", ".claude/skills/harbor-tl/\n")
+    now = read(root, LOCAL)
+    git(root, "rm", "-q", "--cached", ".claude/skills/harbor-tl/SKILL.md")
+    commit(root, "no longer held")
+    put(root, ".claude/skills/harbor-tl/SKILL.md", "our later words\n")
+    taken_back(root)
+    later = {p.relative_to(p.parents[[q.name for q in p.parents].index("later") - 1]).as_posix(): p.read_bytes()
+             for p in moves().glob("*/later/**/*") if p.is_file()}
+    assert later[LOCAL] == now.encode()
+    assert later[".claude/skills/harbor-tl/SKILL.md"] == b"our later words\n"
+
+
+def test_in_keeps_an_old_page_that_changed_while_it_was_broken_off(tmp_path, monkeypatch):
+    root = make(tmp_path, "board-branch")
+    with_own_file(root, ".claude/commands/old.md", "Old.\n", ".claude/commands/old.md")
+    start(root, "board-branch")
+    work(root, "board-branch", extra=lambda c: put(c, ".gitignore", LOCAL + "\n"))
+    answer(root, **{".claude/commands/old.md": "goes"})
+    with monkeypatch.context() as patch:
+        breaks_at(patch, "drop_old_pages", False)
+        with pytest.raises(KeyboardInterrupt):
+            moved_in(root)
+    put(root, ".claude/commands/old.md", "Changed.\n")
+    moved_in(root)
+    assert next(moves().glob("*/later/1/.claude/commands/old.md")).read_text() == "Changed.\n"
+
+
+def test_the_setup_check_takes_the_interpreter_from_the_copys_local_settings(tmp_path, monkeypatch):
+    root = prepared(tmp_path, "board-branch")
+    monkeypatch.delenv("ATRIO_PY")  # a plain terminal
+    moved_in(root)
+    assert gauges(root) == (0, 8)
+
+
+# --------------------------------------------------------------------------------------- git breaks off in a merge
+
+def half(root, source, rels):
+    """What git leaves when it stops in the middle: these paths are as `source` has them, HEAD and index are not."""
+    for rel in rels:
+        there = run_git(["cat-file", "blob", "%s:%s" % (source, rel)], cwd=str(root), stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE)
+        if there.returncode:
+            (root / rel).unlink()
+        else:
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(there.stdout)
+
+
+HALF = ("docs/trust.md", "journal/BACKLOG.md", ".claude/commands/ship.md", "docs/gauge.md")
+
+
+def broken_in(tmp_path, monkeypatch, variant="board-branch"):
+    """(project, its tree before, the copy's commit): `in` stopped where git begins to write."""
+    root = make(tmp_path, variant)
+    before = tree(root)
+    start(root, variant)
+    work(root, variant, extra=None if variant == "whole" else lambda c: (c / ".claude/commands/ship.md").unlink())
+    answer(root, **{".claude/commands/ship.md": "stays" if variant == "whole" else "goes"})
+    with monkeypatch.context() as patch:
+        breaks_at(patch, "take_commit", False)
+        with pytest.raises(KeyboardInterrupt):
+            moved_in(root)
+    return root, before, bring.open_move(str(root))["new"]
+
+
+@pytest.mark.parametrize("then", ["in", "back"])
+@pytest.mark.parametrize("staged", [False, True])
+def test_a_half_written_merge_is_put_right_and_the_same_command_finishes(tmp_path, monkeypatch, then, staged):
+    root, before, new = broken_in(tmp_path, monkeypatch)
+    half(root, new, HALF)
+    if staged:
+        git(root, "add", "-A", "--", "docs", "journal")
+    if then == "in":
+        moved_in(root)
+        assert gauges(root) == (0, 8) and git(root, "status", "--porcelain") == ""
+    taken_back(root)
+    assert tree(root) == before and git(root, "status", "--porcelain") == ""
+
+
+def test_a_half_written_merge_in_a_project_that_ignored_claude_whole(tmp_path, monkeypatch):
+    root, before, new = broken_in(tmp_path, monkeypatch, "whole")
+    half(root, new, (".gitignore", CTO, ".claude/settings.json", ".claude/atrio/roles.json", "docs/gauge.md"))
+    (root / AGENT).unlink()
+    moved_in(root)
+    assert gauges(root) == (0, 8) and git(root, "status", "--porcelain") == ""
+    taken_back(root)
+    assert tree(root) == before
+
+
+@pytest.mark.parametrize("where", ["folder", "index", "new path"])
+def test_what_is_neither_old_nor_new_stops_and_is_not_written_over(tmp_path, monkeypatch, where):
+    root, before, new = broken_in(tmp_path, monkeypatch)
+    half(root, new, ("journal/BACKLOG.md",))
+    rel = "journal/PROJECT.md" if where == "new path" else "docs/trust.md"
+    put(root, rel, "neither\n")
+    if where == "index":
+        git(root, "add", rel)
+        git(root, "show", "HEAD:" + rel)
+        put(root, rel, TRUST)
+    frozen = tree(root)
+    with pytest.raises(ad.Stop, match=re.escape(rel)) as stopped:
+        moved_in(root)
+    assert "neither" in str(stopped.value) and tree(root) == frozen
+    with pytest.raises(ad.Stop, match=re.escape(rel)):
+        taken_back(root)
+    assert tree(root) == frozen
+    # the way out that the message gives: move it out of the project, then the same line
+    if where == "index":
+        git(root, "reset", "-q", "--", rel)
+    else:
+        shutil.move(str(root / rel), str(tmp_path / "kept"))
+    moved_in(root)
+    taken_back(root)
+    assert tree(root) == before
+
+
+def test_a_folder_that_lies_where_a_file_belongs_is_not_emptied(tmp_path, monkeypatch):
+    root, before, new = broken_in(tmp_path, monkeypatch)
+    (root / "docs/trust.md").unlink()
+    put(root, "docs/trust.md/mine", "ours\n")
+    frozen = tree(root)
+    with pytest.raises(ad.Stop, match="neither .*docs/trust.md"):
+        moved_in(root)
+    assert tree(root) == frozen
+    shutil.move(str(root / "docs/trust.md"), str(tmp_path / "kept"))
+    moved_in(root)
+    taken_back(root)
+    assert tree(root) == before
+
+
+def test_a_file_that_became_a_folder_is_put_right(tmp_path, monkeypatch):
+    root = make(tmp_path, "board-branch")
+    put(root, "docs/old", "A page.\n")
+    commit(root, "a page")
+    before = tree(root)
+    start(root, "board-branch")
+
+    def window(copy):
+        (copy / "docs/old").unlink()
+        put(copy, "docs/old/page.md", "Moved.\n")
+    work(root, "board-branch", extra=window)
+    answer(root)
+    moved_in(root)
+    with monkeypatch.context() as patch:
+        breaks_at(patch, "drop_old_pages", False)
+        # as if the machine had stopped after the merge and before the record said so
+        state = bring.open_move(str(root))
+        bring.save(dict(state, state="moving"))
+        with pytest.raises(KeyboardInterrupt):
+            moved_in(root)
+    taken_back(root)
+    assert tree(root) == before
+
+
+def test_back_removes_nothing_where_git_cannot_say_what_it_holds(tmp_path, monkeypatch):
+    root = prepared(tmp_path, "board-branch")
+    moved_in(root)
+    monkeypatch.setattr(bring.ad, "_git_list", lambda *args: None)
+    taken_back(root)
+    assert not list(moves().glob("*/later/*/docs/trust.md")) and read(root, "docs/trust.md") == TRUST
+
+
+def test_gits_lock_is_named_and_never_removed(tmp_path, monkeypatch):
+    root, before, new = broken_in(tmp_path, monkeypatch)
+    half(root, new, HALF)
+    put(root, ".git/index.lock", "")
+    frozen = tree(root)
+    for step in (moved_in, taken_back):
+        with pytest.raises(ad.Stop, match="index.lock"):
+            step(root)
+        assert tree(root) == frozen and (root / ".git/index.lock").is_file()
+    (root / ".git/index.lock").unlink()
+    moved_in(root)
+    taken_back(root)
+    assert tree(root) == before
+
+
+def test_a_way_back_that_git_broke_off_finishes(tmp_path, monkeypatch):
+    root = make(tmp_path, "board-branch")
+    before = tree(root)
+    start(root, "board-branch")
+    work(root, "board-branch")
+    answer(root)
+    moved_in(root)
+    with monkeypatch.context() as patch:
+        breaks_at(patch, "take_commit", False)
+        with pytest.raises(KeyboardInterrupt):
+            taken_back(root)
+    undo = bring.open_move(str(root))["undo"]
+    half(root, undo, ("docs/trust.md", "journal/BACKLOG.md", ".claude/skills/harbor-cto/SKILL.md"))
+    taken_back(root)
+    assert tree(root) == before and git(root, "status", "--porcelain") == ""
+
+
+def test_git_that_fails_in_a_merge_says_how_to_go_on(tmp_path, monkeypatch):
+    root = prepared(tmp_path, "board-branch")
+    real = bring._git
+
+    def failing(where, *args, **kwargs):
+        if args[0] == "merge":
+            raise ad.Stop("git merge failed")
+        return real(where, *args, **kwargs)
+    monkeypatch.setattr(bring, "_git", failing)
+    with pytest.raises(ad.Stop, match="run the same line again"):
+        moved_in(root)
