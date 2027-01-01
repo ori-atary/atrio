@@ -23,7 +23,7 @@ Last event covered: 2027-01-01, 22:40. **The CEO said "Ship it" to "Start lean"*
 ## Waiting for
 - **The CEO:** CEO-79 (not urgent, they leave it open: do not repeat it); CEO-53 (private; never open the file); one setting of their account (private notes); by hand, when they like, on the work drive: `atrio-live`, `atrio-pairs`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1`, `reader-2` (the last three not told yet); `T-42` and `T-58` stay.
 - **Before T-53:** item 248. Nothing is prepared in their two projects: they type `/atrio` there themselves, on a day of their own.
-- **The Architect:** the next look at the whole after ten more merges (last one at e824477c; nine since).
+- **The Architect:** the next look at the whole after ten more merges (last one at e824477c; nine since; the docs for T-68 are in, 736d08cc).
 - **The other project's CTO:** step 1 of the two savings, a measurement after three working days.
 
 ## Decided, and where
