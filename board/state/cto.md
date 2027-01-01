@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 12:10. T-50 accepted; all is ready for the CEO's window, which waits only for the CEO; a restart of the PC is proposed.
+Last event covered: 2027-01-01, 12:07. T-50 accepted; all is ready for the CEO's window, which waits only for the CEO; a restart of the PC is proposed.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -21,7 +21,7 @@ Last event covered: 2027-01-01, 12:10. T-50 accepted; all is ready for the CEO's
 6. **Too many risky tasks?** Counted (24 of 35 finished ones): private `night-brief-2027-01-01/risky-count.md`. The list itself saves little now that the gauge stays; what saves is the second half: one reader and no design for a task of 1 x 1, unless someone calls it risky. That is asked of the CEO in the chat; on the yes `tools/final_word.py answer` and a small ticket.
 7. **T-51's words wait;** its trial on T-42 is done. **The CEO tries ATRIO by themselves, nothing prepared:** T-53 first, from GitHub before the release (T-56).
 8. **The week of real use runs:** after each finished task two questions, is it what you meant, and could you tell someone else what was built and why? Answers under `## Acceptance`. The CEO may end it early (CEO-74, B). The bar for speed stands in T-55.
-9. **A restart of the PC is proposed to the CEO** (12:10): programs start slowly, T-50's merge took three times as long as its tests in the morning (T-67, end). When: right after T-60 is in, before T-61, only on the CEO's yes and with every seat handed over; it ends every window, those of the other projects too. The VS Code extension 0.9.0 (T-46) goes in with it. Before and after it: `tools/test_check_parts.py` (41 s at 12:05, 10 s at 08:26).
+9. **A restart of the PC is proposed to the CEO** (12:07): programs start slowly, T-50's merge took three times as long as its tests in the morning (T-67, end). When: right after T-60 is in, before T-61, only on the CEO's yes and with every seat handed over; it ends every window, those of the other projects too. The VS Code extension 0.9.0 (T-46) goes in with it. Before and after it: `tools/test_check_parts.py` (41 s at 12:05, 10 s at 08:26).
 10. **The plan's week:** 24% on 1 January, 09:43, until 6 January. Warn at 75% and 90%, and before anything large.
 11. **Built, one proof missing:** T-1 (clicked choices), T-17 (an answer from the phone), T-22 (false alarms).
 
@@ -56,7 +56,7 @@ Last event covered: 2027-01-01, 12:10. T-50 accepted; all is ready for the CEO's
 - While a window of the CEO's is due or open: no commit in the main checkout; it needs `main` level with origin.
 - A page for an `/atrio` window: on a copy run `skills/atrio/test_words_210.py` and `test_role_templates.py` first; the window commits without `[skip ci]`.
 - For whatever other projects get, I try the whole road, up to a merge.
-- Before I say what a record, a program or a window did, I open it. I told the CEO "no real project is on the old ATRIO" from an old note; two were. A time in a record comes from `date`.
+- Before I say what a record, a program or a window did, I open it. Times in my records come from `date` inside the script that writes them: I guessed five on 1 January, all too late. I told the CEO "no real project is on the old ATRIO" from an old note; two were. A time in a record comes from `date`.
 - A push of `docs/` while a merge runs starts it again. The board alone is taken.
 - The gauge counts only the Read tool. Never `-` behind the interpreter.
 - Only `git fetch`. Commit by named paths, `[skip ci]` on board-only pushes, `premerge.py private` before each push, then look that `main` is level.
