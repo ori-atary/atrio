@@ -247,12 +247,16 @@ reviewed, since a fold changes the head.
   into the current `origin/main`. It must exit 0 and end in a `N passed` line, and must leave no tracked file
   changed. The tool then pushes that exact merge commit with a plain push. A rejected push means that the base moved, or that
   origin takes no push to it.
-  When it moved on the board only, the tool merges again on the new base, runs every check but the suite again there
+  When it moved on the board only, the tool merges again on the new base, runs every check but the required one again there
   and pushes that; after any other move the run ends with exit 3 and the next run does the whole check on the new
   base ("When `main` moves during a run"). Either way no merge is pushed onto a base its checks did not see. The
-  one thing carried over a board move is the suite's result, on the CEO's decision
+  one thing carried over a board move is the required check's result, on the CEO's decision
   (`board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 3), which relaxes "all tests green on the
   joined code" for main-only paths and for nothing else.
+  That decision asks that every check that reads a main-only path runs again on the new base. For the built-in suite this
+  holds. For a project's own check it does not, by the CEO's later answer
+  (`board/decisions/2027-01-01-yes-a-projects-own-tests-run-once-when-only-the-board-moved.md`): its tests that read the
+  board do not run again, and the merge commit says so.
 
 ## The suite in parts
 
@@ -807,7 +811,8 @@ refuses if the index tree changed meanwhile. The merge commit is built from exac
 
 The one exception is a board-only re-merge: its commit is built from the tree of the second merge, which the suite
 did not run on. That tree passed every other check itself, differs from the tested tree in the board's move and
-nothing else (compared by object id), and passed the marked tests ("When `main` moves during a run").
+nothing else (compared by object id), and passed the marked tests ("When `main` moves during a run"); with a project's
+own check no test runs again.
 
 ## The run lock
 
@@ -861,11 +866,10 @@ Named limits:
 The suite takes half an hour or more (31 to 56 minutes in the merges of 2026-12-22), and three role windows commit
 to `main` all day. A push to `main` during a run rejects the tool's push. What happens next depends on what moved.
 
-**The board only: the tool merges again, without the suite.** This holds for the built-in suite only; with a
-project's own required check every rejected push is exit 3 ("The three keys for an adopting project"). No branch can
-touch a main-only path ("What the
-tool trusts"), so a board commit cannot change what the branch does. The tool fetches, and carries on only when
-all of this holds:
+**The board only: the tool merges again, without the required check.** This holds for the built-in suite and for a
+project's own check; with the second no test runs again ("The three keys for an adopting project"). No branch can touch a
+main-only path ("What the tool trusts"), so a board commit cannot change what the branch does. The tool fetches, and
+carries on only when all of this holds:
 
 1. The tested base is an ancestor of the new base. Every commit between them is compared with each of its parents,
    merge commits included, and the net move is compared too; a move that puts code in and takes it out again does
@@ -880,7 +884,8 @@ all of this holds:
    suite ran stops the merge.
 4. The new result differs from the tested one exactly as the new base differs from the tested base, entry for
    entry, with modes and object ids.
-5. The tests marked `real_checkout` pass on the new tree and leave it unchanged (below).
+5. The tests marked `real_checkout` pass on the new tree and leave it unchanged (below). With a project's own check no
+   test runs again ("A re-merge with a project's own check").
 
 Then it pushes the new merge commit, which names both bases. If that push is rejected too, it starts again from the
 fetch, always against the base the suite ran on: at most three rebuilds in one run, then exit 3.
@@ -945,8 +950,8 @@ under another brief from the last head on; and after two passes at the last head
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
 own first parent: `Tested base:` (the base the required check ran on), `Base:` (the new base, with the number of
-board commits between the two) and `Marked tests on the new base:` with those tests' literal result line. The
-records it names are the ones read on the new base.
+board commits between the two) and `Marked tests on the new base:` with those tests' literal result line, or, with a
+project's own check, the sentence that the tests that read the board did not run again. The records it names are the ones read on the new base.
 
 Where a project keeps its records on another branch, the commit also carries `Records: origin/<branch> at <commit>`:
 the commit of the records branch the verdict was last read at, since the merge's own parents no longer say it.
@@ -986,11 +991,13 @@ pushed. The limit is there to end a run that hangs, not to judge a slow machine.
 (`09fe103`), and it still is in release v2.8; one passing run that day had taken 56 minutes (`5d3e75f`). It is not a
 config key.
 
-**No re-merge with a project's own check.** The re-merge runs "the tests that read the checkout" again by a pytest
-marker of the built-in suite. For another command the tool cannot pick those tests out, so a rejected push is
-always exit 3 there, and the next run does the whole check. Since 2.10 every project has roles that push the board all day,
-so this costs such a project whole runs: finding A24, point 1. An adopter with a slow check keeps its integration
-branch still during a run, as this repository did before the re-merge.
+**A re-merge with a project's own check.** When only the board moved while the command ran, the tool merges again on the
+new base, as with the built-in suite: every other check runs again there, the two results are compared exactly, and the
+command does not run a second time. The merge commit names both bases and says `Tests that read the board: not run again
+(the project's own check has no mark for them)`. That is the one limit: a test that reads the board is not run on the
+newest one, and neither is a check that reads git itself, such as the number of commits. The next full run is the first to
+see what the move did to it. What counts as the board is `main_only` and the records' folder; a push of `docs/` or of
+anything else still ends with exit 3.
 
 **Records on the integration branch** (this repository's shape, or the same with another folder): the folder must
 be docs-class, and it becomes main-only by itself, so no lane branch can carry a record.
