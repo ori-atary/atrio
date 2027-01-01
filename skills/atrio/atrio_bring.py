@@ -68,8 +68,8 @@ UNDO_MESSAGE = "Take back the move to ATRIO 2.10"
 def _git(where, *args, data=None):
     done = ad._paths().run_git(list(args), cwd=where, input=data, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     if done.returncode:
-        raise Stop("git %s failed in %s: %s" % (args[0], where,
-                                                 done.stderr.decode("utf-8", "replace").strip()[:600]))
+        name = next(arg for arg in args if arg[0] != "-" and arg.replace("-", "").isalpha())  # behind the options
+        raise Stop("git %s failed in %s: %s" % (name, where, done.stderr.decode("utf-8", "replace").strip()[:600]))
     return done.stdout
 
 
@@ -566,7 +566,7 @@ def _uncovered(state, new_tree):
     files = shown - set(folders)
     for at in range(0, len(folders), 50):  # no command line grows past what the system takes
         files.update(_listed_ignored(project, "--", *folders[at:at + 50]))
-    if LOCAL not in new_tree and os.path.isfile(_at(copy, LOCAL)):
+    if os.path.isfile(_at(copy, LOCAL)):
         files.add(LOCAL)  # `in` writes it into the project
     removed = {e["file"] for e in state["entries"] if e["kind"] == "page" and _gone(e)}
     files -= set(new_tree) | removed | _folders(new_tree)
@@ -600,7 +600,8 @@ def _checked(state):
     if _line(project, "rev-list", "--parents", "-n", "1", new).split()[1:] != [head]:
         raise Stop("the working copy is not exactly one commit on top of the project's head; bring it there first")
     head_tree, new_tree = _tree(project, head), _tree(project, new)
-    if LOCAL in new_tree and LOCAL not in head_tree:
+    # held by git it would come back after the old gauge on the way back, and carry this machine's paths to others
+    if LOCAL in new_tree:
         raise Stop("the new commit holds %s, which may hold secrets. In the working copy narrow the ignore rule so "
                    "that git still ignores that file, take it out with `git rm --cached %s`, and amend" % (LOCAL, LOCAL))
     _check_answers(state, new_tree)
@@ -629,6 +630,11 @@ def _checked(state):
         raise Stop("git ignores these today and would not be any more, and the new commit does not hold them: %s. In "
                    "the working copy keep an ignore line for each, or commit it, and amend" % ", ".join(uncovered))
     _no_links(project, _changed(head_tree, new_tree) + [LOCAL], head_tree)  # `in` writes the local settings itself
+    hidden = _hidden(state, head, [rel for rel in _changed(head_tree, new_tree) if rel in head_tree])
+    if hidden:
+        raise Stop("changed, and git was told not to look at it, so it calls the project clean and would refuse the "
+                   "merge: %s. Take the mark off (`git update-index --no-assume-unchanged -- <path>`, then the "
+                   "same with `--no-skip-worktree`), and commit or remove the change" % ", ".join(hidden))
     _check_setup(copy)
     return head, new
 
@@ -701,6 +707,15 @@ def _judge(state, commits, rels):
     return found, own
 
 
+def _hidden(state, head, rels):
+    """Those of `rels` that lie there changed and that git was told not to look at: `git status` is silent on them."""
+    marked = {entry[2:].decode("utf-8", "surrogateescape")
+              for entry in _git(state["project"], "ls-files", "-v", "-z").split(b"\0")
+              if entry and (entry[:1].islower() or entry[:1] == b"S")} & set(rels)
+    there = sorted(rel for rel in marked if os.path.lexists(_at(state["project"], rel)))
+    return sorted(_judge(state, [head], there)[0][0]) if there else []
+
+
 def _keep_first(state, rels, out):
     """Git is about to write over these, or they go, and it could not write them again as they lie there: a clean filter
     may have taken something out of a file before git held it."""
@@ -729,6 +744,7 @@ def _settle(state, first, second, out=print):
     saved = {s["path"]: s["sha256"] for s in state["saved"]}
     (differs, own_text), index = _judge(state, (first, second), rels), {}
     changed = set(_dirty(project))  # in git's own eyes, by which it would refuse to merge
+    ours = _read(os.path.join(state["folder"], "new-settings.local.json"))
     for entry in _git(project, "ls-files", "-s", "-z").split(b"\0"):
         meta, _, raw = entry.partition(b"\t")
         if raw:
@@ -740,6 +756,8 @@ def _settle(state, first, second, out=print):
         # the project's own file, which git did not hold
         own = rel not in held and rel in saved
         untouched = own and os.path.isfile(path) and _sha(_read(path)) == saved[rel]
+        # the local settings that `in` wrote, in a project whose git held that file before
+        untouched = untouched or rel == LOCAL and rel not in held and ours is not None and _read(path) == ours
         as_head = untouched or (rel not in differs[at] if rel in held else empty)
         if not as_head or index.get(rel) != (held[rel][1] if rel in held else None) or (rel in held and rel in changed):
             half.append(rel)
@@ -778,9 +796,12 @@ def _settle(state, first, second, out=print):
     if wrong:  # never with an empty list: git would then write over the whole project
         # not the project's own hook for a checkout, which a merge would not run either; nothing inside a submodule;
         # and also where only a part of the project is checked out
-        _git(project, "-c", "core.hooksPath=" + os.devnull, "-c", "submodule.recurse=false", "--literal-pathspecs",
-             "checkout", "-q", "-f", "--ignore-skip-worktree-bits", "HEAD", "--pathspec-from-file=-",
-             "--pathspec-file-nul", data=_listed(wrong))
+        try:
+            _git(project, "-c", "core.hooksPath=" + os.devnull, "-c", "submodule.recurse=false", "--literal-pathspecs",
+                 "checkout", "-q", "-f", "--ignore-skip-worktree-bits", "HEAD", "--pathspec-from-file=-",
+                 "--pathspec-file-nul", data=_listed(wrong))
+        except Stop as stop:
+            raise Stop("%s\nClose what holds a file open, and run the same line again" % stop)
     # a saved file comes back where HEAD has neither a file nor a folder
     for rel in put_back + sorted(rel for rel in _folders(rels) & set(saved) - set(held) - _folders(held)
                                  if not os.path.isfile(_at(project, rel))):
@@ -826,8 +847,6 @@ def drop_old_pages(state):
 
 def replace_local(state):
     project = state["project"]
-    if LOCAL in _tree(project, state["new"]):
-        return  # git holds it: it came with the commit
     new, now = _read(os.path.join(state["folder"], "new-settings.local.json")), _read(_at(project, LOCAL))
     if new is None or now == new:
         return
@@ -886,7 +905,7 @@ def bring_in(project, out=print):
     state["state"] = "in"
     save(state)
     copy_local = _at(state["copy"], LOCAL)
-    if os.path.isfile(copy_local) and LOCAL not in _tree(project, state["new"]):
+    if os.path.isfile(copy_local):
         os.remove(copy_local)  # the same secrets need not lie twice
     out("in         the project is on 2.10, as one commit; nothing is pushed")
     out("the working copy is not needed now: git worktree remove \"%s\", then git branch -d %s" % (state["copy"],
@@ -1069,17 +1088,18 @@ def back(project, out=print):
         state.update({"from": head, "undo": after, "kept": kept})
         _no_links(project, _changed(_tree(project, head), _tree(project, after)), _tree(project, head))
     out("No program can see whether another window of this project is open: close each one.")
-    state["state"] = "backing"
-    save(state)
-    restore_local(state)
     if after != before:
         saved = {s["path"]: s["sha256"] for s in state["saved"]}
-        # git writes over an ignored file without a word: it is kept, then it makes room
+        # git writes over an ignored file without a word: it is kept, then it makes room. Before the
+        # record says that the way back began: a run broken off here finds nothing that it does not know
         for rel in _in_the_way(project, _tree(project, after), _tracked(project)):
             data = _read(_at(project, rel))
             if saved.get(rel) != _sha(data):
                 _keep_aside(state, rel, data)
             os.remove(_at(project, rel))
+    state["state"] = "backing"
+    save(state)
+    restore_local(state)
     take_commit(state, before, after, False, out)
     restore_files(state)
     drop_seats(state)

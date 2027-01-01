@@ -1917,3 +1917,90 @@ def test_a_project_with_a_part_checked_out_moves_and_comes_back(tmp_path, monkey
     old = bring.open_move(str(root))["old"]
     taken_back(root)
     assert git(root, "rev-parse", "HEAD^{tree}") == git(root, "rev-parse", old + "^{tree}") and is_clean(root)
+
+
+# ------------------------------------------------------------------------------ git's marks, and the order of the parts
+
+def with_held_local_settings(tmp_path, extra):
+    """git holds the local settings of this project, and its old gauge stands in both settings files."""
+    root = make(tmp_path, "board-branch")
+    put(root, ".gitignore", "")
+    commit(root, "the local settings too")
+    assert LOCAL in git(root, "ls-files") and gauges(root)[0] == 2
+    ready(root, extra=extra)
+    return root
+
+
+def test_in_stops_where_git_goes_on_holding_the_local_settings(tmp_path):
+    root = with_held_local_settings(tmp_path, lambda c: put(c, ".gitignore", ""))
+    stops_unchanged(root, "holds .claude/settings.local.json")
+
+
+@pytest.mark.parametrize("after", [False, True])
+@pytest.mark.parametrize("way, step", [("in", step) for step in STEPS] + [("back", "restore_local"), ("back", "take_commit")])
+def test_local_settings_that_git_held_go_out_of_it_and_come_back(tmp_path, monkeypatch, way, step, after):
+    def taken_out(copy):
+        put(copy, ".gitignore", LOCAL + "\n")
+        git(copy, "rm", "-q", "--cached", LOCAL)
+    root = with_held_local_settings(tmp_path, taken_out)
+    before = tree(root)
+    if way == "back":
+        moved_in(root)
+    with monkeypatch.context() as patch:
+        breaks_at(patch, step, after)
+        with pytest.raises(KeyboardInterrupt):
+            (moved_in if way == "in" else taken_back)(root)
+    assert 0 in gauges(root)
+    if way == "in":
+        moved_in(root)
+        assert gauges(root) == (0, 8) and LOCAL not in git(root, "ls-files") and is_clean(root)
+    taken_back(root)
+    assert tree(root) == before and is_clean(root)
+
+
+@pytest.mark.parametrize("mark", ["--assume-unchanged", "--skip-worktree"])
+def test_in_stops_at_a_change_that_git_was_told_not_to_see(tmp_path, mark):
+    root = prepared(tmp_path, "board-branch")
+    git(root, "update-index", mark, "docs/trust.md")
+    put(root, "docs/trust.md", read(root, "docs/trust.md") + "ours alone\n")
+    assert is_clean(root)
+    stops_unchanged(root, "told not to look at it.*docs/trust.md")
+    assert bring.open_move(str(root))["state"] == "open"
+    git(root, "update-index", "--no-assume-unchanged", "--", "docs/trust.md")
+    git(root, "update-index", "--no-skip-worktree", "--", "docs/trust.md")
+    git(root, "checkout", "--", "docs/trust.md")
+    git(root, "update-index", mark, "docs/trust.md")  # the mark alone is no change
+    moved_in(root)
+    assert gauges(root) == (0, 8)
+
+
+@pytest.mark.parametrize("after", [False, True])
+@pytest.mark.parametrize("step", STEPS)
+def test_an_old_page_goes_before_our_gauge_comes(tmp_path, monkeypatch, step, after):
+    """A gauge may stand in the header of an old page that git ignores, which the count in the settings cannot see."""
+    root, page = make(tmp_path, "ignored"), ".claude/skills/old-lead/SKILL.md"
+    with_own_file(root, page, "---\nname: old-lead\nhooks:\n  Stop: old_gauge\n---\nLead.\n", page)
+    start(root, "ignored")
+    work(root, "ignored")
+    answer(root, **{page: "goes"})
+    with monkeypatch.context() as patch:
+        breaks_at(patch, step, after)
+        with pytest.raises(KeyboardInterrupt):
+            moved_in(root)
+    assert not ((root / page).exists() and gauges(root)[1])
+    moved_in(root)
+    assert not (root / page).exists() and gauges(root) == (0, 8)
+
+
+def test_git_that_fails_in_the_repair_names_its_command_and_the_way_out(tmp_path, monkeypatch):
+    root, _before, new = broken_in(tmp_path, monkeypatch)
+    half(root, new, ("docs/trust.md",))
+    real = ad._paths().run_git
+
+    def failing(args, **more):
+        if "checkout" in args:
+            args = ["-c", "core.quotePath=false", "checkout", "-q", "no-such-commit", "--", "docs/trust.md"]
+        return real(args, **more)
+    monkeypatch.setattr(ad._paths(), "run_git", failing)
+    with pytest.raises(ad.Stop, match="git checkout failed (.|\n)*Close what holds a file open, and run the same line"):
+        moved_in(root)
