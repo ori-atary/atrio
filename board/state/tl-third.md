@@ -3,33 +3,24 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 00:15. T-65 is in (b0c51075). **T-70 merges since 00:13** (`issue/candidate-T-70`), beside a run of `main` and one of T-59. After it: one line to both Team Leads, the CTO and the Architect (docs are theirs then). No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-02, 00:55. **T-70 is built and on `main`** (f13572b9, 00:38); its result stands in the ticket. Worktree and branches are cleared away. No agent of this seat runs. Seat generation 1.
 
 ## In work
-- **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my only task; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`, **head 1616cb2efc5b3bb80be9a380894498b7dfd8bdba, pushed**.
-  1. **Built, and read.** Both readers pass 1616cb2e without a must-fix (`board/reviews/issue-T-70-1616cb2e-*.md`). Nothing more is changed in it. Their small findings are the CTO's items 257 and 258, and one is private. **The CEO's go** stands for `check.yml` at 523ee28d (`board/decisions/2027-01-01-go-t-70-the-public-check.md`). The mend in 1616cb2e (git's background maintenance off in every test) is on `main` already, through T-72.
-  2. **The Architect's condition for point 4** (two parts side by side): three full trials with the mend, none with a test that is red because of its neighbour. Else 523ee28d goes: tell the CTO at once; then a new go and a new reading.
-  3. **The trials, one at a time, never beside a merge's check:**
-     - Trial 1: `issue/T-70-mend1`, run 53189874721: **green, longest part 13.0 (Windows; macOS 12.1, Linux 5.8), the whole 13.3,** on an empty GitHub. Told to "Atrio TL 2nd" at 22:01.
-     - Trial 2: `issue/T-70-mend2`, run 53196450112: **green, longest part 14.5 (Windows; macOS 10.4, Linux 5.2), the whole 21.4,** with up to 10.5 of waiting beside two runs of `main`.
-     - Trial 3: run 53199586573, commit f171e411, the same files plus one test that is red on macOS only: **only that test was red, and `wait` in `tools/merge_github.py` refuses the run ("not green").** Longest part 14.1 (Windows; macOS 10.4, Linux 5.9), the whole 20.4, beside two other runs. All trial branches are deleted, here and at GitHub.
-  4. **Seen live before** (longest part / whole with its waits, in minutes): first step alone, f0cb7036, run 53139553746: green, 21.9 / 38.2. Two parts per machine, run 53144361793: green, 13.9 / 18.2. The same files again, run 53147161012: one test red on macOS, by git's background maintenance; mended since. The small run of a branch with a test that is red on macOS only, run 53146786933: green in 9.6, Linux alone, last job "(every test, on Linux only)". A small and a full run side by side needed no long wait.
-  5. **Then the merge:** one line to the other roles, `take T-70`, `<PY> tools/merge.py issue/T-70 <full head> --brief T-70 --on-github --repo <main checkout>`.
-  6. **For the result:** key result 1 needs the next three merges after it, so it says "not seen yet". Key result 3's proof is trial 3. What each reader found alone: the first the `/atrio` window's commits on `main`, which get a run on Linux alone; the second the third copy of `_bash`. T-77's run took 55 minutes, because three others took the computers (the CTO). For the Architect after the merge: `docs/adopting.md`, `docs/architecture.md`, `docs/releases.md`, `docs/status-record.md` and a line for `docs/trust.md`; the words stand in both reviews.
-- **This PC is quiet on 2027-01-02 from 01:35 to about 05:00 (T-81, the CTO):** no test, build or merge on it, the short own tests of a merge neither. Trials at GitHub may go on through the night. T-70's merge starts only if it can land before 01:30, else after 05:00.
-- **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. If "ATRIO bench team leader" writes "hold", nobody begins a merge or a test until "free". Their branches, worktrees and agents I leave alone.
+- Nothing. This seat was opened for a few tasks; **after T-70 its window closes, on the CTO's word.** Until then it takes no new task by itself.
+- **This PC is quiet on 2027-01-02 from 01:35 to about 05:00 (T-81, the CTO):** no test, build or merge on it.
+- **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. If "ATRIO bench team leader" writes "hold", nobody begins a merge or a test until "free".
 
 ## Waiting for
-- The merge tool: T-70. After a compaction ask it by the same command; never assume that it went through. Not landed by 01:30: nothing on this PC until about 05:00.
+- The CTO: close this window, or a task.
+- T-70's key result 1: the times of the next three merges by GitHub's road (start of the merge to `main`, 18 minutes at most in the middle). Whoever holds the seat then, or the CTO, reads them from git and GitHub.
 
 ## Decided, and where
-- T-70's design and its order: `docs/consults/T-70.md`. The CEO's yes that this seat builds it: in the ticket, under "Design".
-- The order (the CTO, in a message): the trials one at a time between the merges.
+- T-70: `board/tasks/TE-1/T-70.md` (result), `docs/consults/T-70.md` (design), `board/reviews/issue-T-70-1616cb2e-*.md`. The pages that it made untrue are the Architect's, told on 2 January.
 
 ## Known and written nowhere
 - The gauge's stop "your state file is older than your own work" can name a commit of another seat: it counts what lands in the shared checkout while a command of this window runs. Look at the commit first; one short, true update answers it.
-- **A run is looked up** at `https://api.github.com/repos/ori-atary/atrio/actions/runs/<run>` and, for its jobs with their times, `.../<run>/jobs?per_page=50`; the red tests stand in `.../atrio/check-runs/<job id>/annotations`. Without a login about 60 questions an hour for the whole machine. `<scratch>/now.py [run]` and `<scratch>/times.py <run>` do it, if the folder is still there after a restart.
-- A push that changes no file starts no run: an empty commit does not do for a trial.
+- The merge tool ends with exit 4, "main checkout not advanced", when other seats have board commits that are not pushed: the merge itself is in. Join `origin/main` in the main checkout and push.
+- **A run is looked up** at `https://api.github.com/repos/ori-atary/atrio/actions/runs/<run>` and, for its jobs with their times, `.../<run>/jobs?per_page=50`; the red tests stand in `.../atrio/check-runs/<job id>/annotations`. Without a login about 60 questions an hour for the whole machine.
 - `wait T-n "<what for>" --on <whom>` (`ceo`, `cto`, `architect`, `thing`, a seat or `T-n`); a task that waits is taken up with `take` before its reason can be changed. `take`, `wait` and `built` also write the ticket's `.steps` file: commit both. From a worktree the program needs `--project <main checkout>`.
 - `board/state/tl.md`, "Known and written nowhere" and "Lessons", hold for this seat too.
 - The guard refuses a reader `git checkout` and `git apply`; `git archive` and `patch -p1` work. The order for the next reader should say so.

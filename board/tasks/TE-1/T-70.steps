@@ -9,3 +9,4 @@
 {"at": "2027-01-01T21:39:34Z", "what": "goes on", "seat": "tl-third"}
 {"at": "2027-01-01T21:39:35Z", "what": "waits", "seat": "tl-third", "for": "its turn to merge: T-65's merge runs on this PC; all three trials are done", "on": "tl"}
 {"at": "2027-01-01T22:12:44Z", "what": "goes on", "seat": "tl-third"}
+{"at": "2027-01-01T22:48:09Z", "what": "built", "seat": "tl-third", "went": "2 x 2"}
