@@ -2021,6 +2021,7 @@ HOOKED = "---\nname: x\nhooks:\n  Stop: []\n---\nx\n"
     (".claude/agents/x.md", HOOKED), (".claude/agents/team/x.md", HOOKED), (".claude/agents/x.txt", HOOKED),
     (".claude/skills/x/SKILL.md", HOOKED), (".claude/skills/x/more.md", HOOKED),
     (".claude/skills/a/b/SKILL.md", HOOKED), (".claude/commands/x.md", HOOKED),
+    (".claude/commands/team/x.md", HOOKED), (".claude/commands/team/x.md", "---\nname: x\n---\nx\n"),
     (".claude/agents/x.md", HOOKED.replace("\nhooks:", "\nx: {hooks: 1}\ny:")),
     (".claude/agents/x.md", HOOKED.replace("\n---\nx", "\n--- \nx")), (".claude/agents/x.md", "hooks: none\n"),
     (".claude/agents/x.md", "---\nhooks:\n  PreToolUse:\n    - matcher: \"Bash\"\n      hooks:\n"
@@ -2039,6 +2040,14 @@ def test_own_says_that_arm_stops_exactly_where_it_does(bare, rel, text):
     put(bare, rel, text)
     found = in_the_way(own(bare))
     assert (": arm stops there" in found) == arm_stops(bare), found
+
+
+@pytest.mark.parametrize("rel", [".claude/agents/team/x.md", ".claude/commands/x.md", ".claude/commands/team/x.md"])
+def test_a_hook_in_a_sub_folder_or_a_command_is_in_the_way(bare, rel):
+    put(bare, rel, HOOKED.replace("hooks:\n  Stop: []\n", ""))
+    assert not arm_stops(bare) and "3. " not in in_the_way(own(bare))
+    put(bare, rel, HOOKED)
+    assert arm_stops(bare) and "3. a hook in %s" % rel in in_the_way(own(bare))
 
 
 @pytest.mark.parametrize("more, named", [
@@ -2439,6 +2448,8 @@ def test_records_that_cannot_be_read_are_named_for_the_tickets_too(theirs):
 def test_a_page_whose_hooks_cannot_be_read_is_said_under_point_3(theirs):
     a_file(".claude/agents/latin.md", b"---\nhooks:\n\xe9\n---\n")(theirs)
     assert "3. .claude/agents/latin.md cannot be read" in in_the_way(own(theirs))
+    a_file(".claude/commands/team/latin.md", b"---\nhooks:\n\xe9\n---\n")(theirs)
+    assert "3. .claude/commands/team/latin.md cannot be read" in in_the_way(own(theirs))
 
 
 def test_what_own_cannot_read_it_says(theirs, monkeypatch):

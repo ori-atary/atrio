@@ -49,7 +49,10 @@ def settings(rel=GUARD, **more):
 
 
 def put_config(root, config):
+    """The config, and a page for each agent that it names, as the setup writes them."""
     put(root, ".claude/atrio.json", json.dumps(config))
+    for name in config["sub_agents"]:
+        put(root, ".claude/agents/%s.md" % name, "---\nname: %s\ndescription: x\n---\nbody\n" % name)
 
 
 @pytest.fixture
@@ -256,13 +259,51 @@ def test_a_missing_role_skill_fails(project, capsys):
     assert code == 1 and line(out, "skills/atrio-tl/SKILL.md").startswith("FAIL")
 
 
-@pytest.mark.parametrize("rel", [".claude/skills/atrio-architect-oldtonew/SKILL.md", ".claude/agents/helper.md"])
-def test_a_hook_in_any_other_skill_or_agent_fails(project, capsys, rel):
+@pytest.mark.parametrize("rel", [
+    ".claude/skills/atrio-architect-oldtonew/SKILL.md", ".claude/agents/helper.md", ".claude/agents/review/helper.md",
+    ".claude/agents/a/b/helper.MD", ".claude/commands/ship.md", ".claude/commands/team/ship.md"])
+def test_a_hook_in_any_other_skill_agent_or_command_fails(project, capsys, rel):
     assert line(run(project, capsys)[1], "a hook in any other skill").endswith("absent")
+    put(project, rel, "---\nname: x\ndescription: x\n---\nbody\n")  # the neighbour: the same page without a hook
+    code, out = run(project, capsys)
+    assert code == 0 and line(out, "a hook in any other skill").endswith("absent"), out
     put(project, rel, "---\nname: x\ndescription: x\nhooks:\n  Stop: []\n---\nbody\n")
     code, out = run(project, capsys)
     assert code == 1 and line(out, "a hook in any other skill").startswith("FAIL")
     assert rel.split(".claude/")[1].replace("/SKILL.md", "") in line(out, "a hook in any other skill")
+
+
+def test_a_folder_that_holds_itself_by_a_link_ends(project, capsys):
+    put(project, ".claude/agents/review/helper.md", "---\nname: x\nhooks:\n  Stop: []\n---\nbody\n")
+    agents = project / ".claude" / "agents"
+    if os.name == "nt":  # a junction, which needs no right of its own
+        import _winapi
+        _winapi.CreateJunction(str(agents), str(agents / "review" / "again"))
+    else:
+        os.symlink(agents, agents / "review" / "again", target_is_directory=True)
+    assert line(run(project, capsys)[1], "a hook in any other skill").count("helper.md") == 1
+
+
+@pytest.mark.parametrize("rel", [".claude/agents/other.md", ".claude/agents/theirs/reviewer.md"])
+@pytest.mark.parametrize("name", ["atrio-reviewer", '"atrio-reviewer"', "'atrio-reviewer'  # ours"])
+def test_two_pages_with_the_name_of_one_agent_fail_and_both_are_named(project, capsys, rel, name):
+    """Claude Code loads one of them and does not say which, and a merge rests on the reader."""
+    what = "one page for each agent"
+    put(project, rel, "---\nname: another\ndescription: atrio-reviewer\n---\nname: atrio-reviewer\n")
+    code, out = run(project, capsys)
+    assert code == 0 and line(out, what).endswith("present"), out
+    put(project, rel, "---\nname: %s\ndescription: x\n---\nbody\n" % name)
+    for more in ((), ("--before-arming",)):
+        found = line(run(project, capsys, *more)[1], what)
+        assert found.startswith("FAIL") and rel in found and ".claude/agents/atrio-reviewer.md" in found
+        assert "atrio-worker" not in found
+
+
+def test_an_agent_without_a_page_of_its_name_fails(project, capsys):
+    (project / ".claude" / "agents" / "atrio-reviewer.md").unlink()
+    code, out = run(project, capsys)
+    found = line(out, "one page for each agent")
+    assert code == 1 and found.startswith("FAIL") and "atrio-reviewer: no page" in found
 
 
 @pytest.mark.parametrize("name", ["settings.json", "settings.local.json"])
