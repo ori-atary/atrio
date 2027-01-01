@@ -288,8 +288,10 @@ says what), and you sort with the CEO what no program can judge. Do this alone. 
    guard must be armed in the copy, or `in` stops: a `PreToolUse` hook of their own, a hook in a page or
    `disableAllHooks` goes on the CEO's word, or the project is not moved. Where `git check-ignore -q
    .claude/settings.local.json` fails in the project, its line in `.gitignore` comes before the variable, committed on
-   the CEO's yes. A gauge in the CEO's own user settings acts in every project and no program here sees it: look there
-   for one by name, and ask.
+   the CEO's yes. Where git holds that file, the line alone does not help: `git rm --cached .claude/settings.local.json`
+   (the file stays on the disk) goes into the same commit, before the variable is written. Tell the CEO with it that
+   colleagues lose their copy of the file with their next pull, so they keep theirs aside first. A gauge in the CEO's
+   own user settings acts in every project and no program here sees it: look there for one by name, and ask.
 2. **`"<PY>" -I "<skill>/atrio_bring.py" start --branch <branch> --project <the project>`.** It saves what git does not
    hold, makes the copy and lists one entry for each old page and hook line. Say where the saved folder is: it may
    hold secrets, and only the CEO deletes it. Where `start` says that a move is open, do not begin anew: the answers
