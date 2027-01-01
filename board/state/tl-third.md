@@ -26,6 +26,7 @@ Last event covered: 2027-01-01, 22:02. T-70's first trial with the mend is green
 - The order of the merges (the CTO, 21:45, in a message): T-68, then the trials.
 
 ## Known and written nowhere
+- The gauge's stop "your state file is older than your own work" can name a commit of another seat: it counts what lands in the shared checkout while a command of this window runs. Look at the commit first; one short, true update answers it.
 - `<scratch>/now.py [run]` shows GitHub's last runs and a run's jobs; `<scratch>/times.py <run>` waits for its end and prints each job's wait and length and the red tests. Without a login GitHub answers about 60 questions an hour for the whole machine.
 - A push that changes no file starts no run: an empty commit does not do for a trial.
 - `wait T-n "<what for>" --on <whom>` (`ceo`, `cto`, `architect`, `thing`, a seat or `T-n`); a task that waits is taken up with `take` before its reason can be changed. `take`, `wait` and `built` also write the ticket's `.steps` file: commit both. From a worktree the program needs `--project <main checkout>`.
