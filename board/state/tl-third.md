@@ -3,10 +3,10 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, about 19:00. T-72 was red on macOS by the race that T-70 mends; on the CTO's word its branch takes 1616cb2e in unchanged, so the five files of the mend have left T-70's area and come in with T-72. The order: T-64 (merges since 18:54; nothing to `main` from 19:15 until "Atrio TL 1st" writes), T-72, T-75, then T-70's three trials. No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-01, about 19:22. T-64 is in (0510e666). T-72 merges next and brings T-70's mend (1616cb2e, unchanged) along, so its five files have left T-70's area. Then T-75, then T-70's three trials; the CEO's go for T-70 stands. No agent of this seat runs. Seat generation 1.
 
 ## In work
-- **T-75** (README's links to the standard, docs only): built and pushed, head 29cf70faec5775c90f1bde72ef5d3425f57f4a4d. The CEO's go stands, and a reader has passed it (`board/reviews/issue-T-75-29cf70fa-a48534f4.md`): the merge tool asks for one where a file is the CEO's, whatever the ticket says. The order is T-64, T-72, T-75 (the CTO). As soon as "Atrio TL 2nd" writes that T-72 is in: one line to the other two Team Leads, `take T-75`, `tools/merge.py issue/T-75 <full head> --brief T-75 --on-github`, result, `built`, clear away.
+- **T-75** (README's links to the standard, docs only): built and pushed, head 29cf70faec5775c90f1bde72ef5d3425f57f4a4d. The CEO's go stands, and a reader has passed it (`board/reviews/issue-T-75-29cf70fa-a48534f4.md`): the merge tool asks for one where a file is the CEO's, whatever the ticket says. The order is T-72, then T-75 (the CTO). As soon as "Atrio TL 2nd" writes that T-72 is in: one line to the other two Team Leads, `take T-75`, `tools/merge.py issue/T-75 <full head> --brief T-75 --on-github`, result, `built`, clear away.
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my task now; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`. `.github/workflows/check.yml` is the CEO's file: only a worker changes it, on the branch; the CTO gets the go for the finished head.
   1. **Built by the worker `a6baff4b5e6bff542`, five commits, not pushed:** f0cb7036 holds points 1, 2, 3 and 5; **523ee28d** adds point 4 alone. I looked the workflow through: it is what the design asks. 96 and 124 tests of the place green.
   2. GitHub's documentation says: text is compared without upper and lower case; a re-run keeps branch and commit; a cancel sends Ctrl-C to the step's first process and after 10 seconds ends the whole tree. **It does not say** that `&&` binds tighter than `||`, nor what a skipped job is called: the live runs show it.
@@ -14,7 +14,7 @@ Last event covered: 2027-01-01, about 19:00. T-72 was red on macOS by the race t
      - f0cb7036, run 53139553746, full: green, 21.9 (Windows; macOS 18.9, Linux 10.9) / 38.2, with old-style runs beside it. Its last job has the full name, and `&&` binds tighter than `||` (the message held the mark and did not begin with "Merge").
      - 523ee28d as `issue/T-70-try1`, run 53144361793, full: green, **13.9** (Windows; macOS 10.9, Linux 6.8) / **18.2**.
      - The same files as `issue/T-70-again2` (5a667efa), run 53147161012, full: **one test red on macOS**, `test_final_word.py` in its setup: git's background maintenance took its lock file away while the fixture copied. The Architect: point 4 stays, **if three full trials with the mend have no red beside its neighbour.** Mended once for all tests in 1616cb2e (`conftest.py`, `tools/git_template/`, a test in `tools/test_git_env.py` that was red without it); the Architect said yes to the way.
-     - **Still to do: the three trials,** ready here as `issue/T-70-mend1` to `-mend3`: push one at a time, not while the check of T-72, T-64 or T-75 runs. A red test beside its neighbour for any other cause: 523ee28d goes.
+     - **Still to do: the three trials,** ready here as `issue/T-70-mend1` to `-mend3`: push one at a time, not while the check of T-72 or T-75 runs. A red test beside its neighbour for any other cause: 523ee28d goes.
      - Proof 5: `issue/T-70-red` (0b239840, a test that is red on macOS only), run 53146786933: green in 9.6, Linux alone, last job "(every test, on Linux only)". **Then `issue/candidate-trial`,** the same commit, ready here, not pushed: must be red, and `tools/merge_github.py`'s `wait` must refuse it; called by hand, it merges nothing.
      - A push that changes no file starts no run (`paths-ignore`): an empty commit does not do for a trial.
      - `<scratch>/now.py [run]` shows the last runs and a run's jobs; `<scratch>/times.py <run>` waits and prints the times. One full run at a time. Afterwards take every trial branch away, here and at GitHub. Is a test red only beside its neighbour: 523ee28d goes.
@@ -25,7 +25,7 @@ Last event covered: 2027-01-01, about 19:00. T-72 was red on macOS by the race t
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
-- "Atrio TL 1st": T-64 is in. Then "Atrio TL 2nd": T-72 is in. Then T-75 merges, and after it the trials of T-70 go out.
+- "Atrio TL 2nd": T-72 is in. Then T-75 merges, and after it the trials of T-70 go out.
 - The CTO: the end of T-61.
 
 ## Decided, and where
