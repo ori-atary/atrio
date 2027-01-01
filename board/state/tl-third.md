@@ -3,10 +3,10 @@
 Written only by the Team Lead at seat `tl-third`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, about 20:05. T-72 is in with T-70's mend (a0ea0873). T-75 merges as soon as the Architect writes that the docs are out, or at 20:13 without that line; then T-77 (write to "Atrio TL 2nd" when T-75 has ended); T-70's three trials go between the merges. No agent of this seat runs. Seat generation 1.
+Last event covered: 2027-01-01, 20:07. T-75 merges since 20:05 (`issue/candidate-T-75`, run 53177762717, behind two runs of `main`). After it: write to "ATRIO bench team leader", "Atrio TL 2nd" (T-77 goes next), "Atrio TL 1st", the Architect and the CTO that it has ended. T-70's three trials go between the merges. No agent of this seat runs. Seat generation 1.
 
 ## In work
-- **T-75** (README's links to the standard, docs only): built and pushed, head 29cf70faec5775c90f1bde72ef5d3425f57f4a4d. The CEO's go stands, and a reader has passed it (`board/reviews/issue-T-75-29cf70fa-a48534f4.md`): the merge tool asks for one where a file is the CEO's, whatever the ticket says. It is taken. `tools/merge.py issue/T-75 <full head> --brief T-75 --on-github`, result, `built`, clear away.
+- **T-75** (README's links to the standard, docs only): built and pushed, head 29cf70faec5775c90f1bde72ef5d3425f57f4a4d. The CEO's go stands, and a reader has passed it (`board/reviews/issue-T-75-29cf70fa-a48534f4.md`): the merge tool asks for one where a file is the CEO's, whatever the ticket says. Merging since 20:05: `tools/merge.py issue/T-75 <full head> --brief T-75 --on-github`, result, `built`, clear away.
 - **T-70** (`board/tasks/TE-1/T-70.md`; design `docs/consults/T-70.md`), my task now; after it this window closes. Worktree `.worktrees/T-70`, branch `issue/T-70`. `.github/workflows/check.yml` is the CEO's file: only a worker changes it, on the branch; the CTO gets the go for the finished head.
   1. **Built by the worker `a6baff4b5e6bff542`, five commits, not pushed:** f0cb7036 holds points 1, 2, 3 and 5; **523ee28d** adds point 4 alone. I looked the workflow through: it is what the design asks. 96 and 124 tests of the place green.
   2. GitHub's documentation says: text is compared without upper and lower case; a re-run keeps branch and commit; a cancel sends Ctrl-C to the step's first process and after 10 seconds ends the whole tree. **It does not say** that `&&` binds tighter than `||`, nor what a skipped job is called: the live runs show it.
@@ -25,7 +25,7 @@ Last event covered: 2027-01-01, about 20:05. T-72 is in with T-70's mend (a0ea08
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to the other two Team Leads before each, and one when it has ended. Their branches, worktrees and agents I leave alone.
 
 ## Waiting for
-- The Architect: the docs are out (until 20:13). Then T-75 merges.
+- The merge tool: T-75. After a compaction ask it by the same command; never assume that it went through.
 - The CTO: the end of T-61.
 
 ## Decided, and where
