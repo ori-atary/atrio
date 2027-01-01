@@ -3,17 +3,16 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01, in the afternoon.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-No agent and no command of mine runs. Nothing of mine is uncommitted.
+No agent and no command of mine runs.
 
-**FIRST, the CTO's order of 2027-01-01, in the afternoon: TE-4, the task window in VS Code** (`board/tasks/TE-4/`, `board/decisions/2027-01-01-directive-the-task-window.md`, the CEO's "ship it"). Cut: T-73 the tree (now), T-72 ATRIO's command that hands out all about a task as data (after T-68, the second seat), T-74 the window (after T-72 and the CEO's yes to pictures). Wanted of me:
-- *Does the cut fit?* A few lines to the CTO.
-- *The design of T-72,* `docs/consults/T-72.md`, **the form of the data first:** both sides build on it. The hard part: the step a task is in, with its times, and what it waits for, written by programs at the moment it happens and never invented. And which `area` it needs. Path to the CTO and to "Atrio TL 2nd".
-- Before it: read my own page anew (`6d0e6e81`).
-The cut is answered: it fits. **The design is a draft on disk, `docs/consults/T-72.md`, uncommitted;** its last part lists what to check in the code.
+**TE-4, the task window in VS Code.** The cut fits. **T-72's design is written and sent** to the CTO and to "Atrio TL 2nd" on 2027-01-01: `docs/consults/T-72.md`, on disk, **not committed yet**. It doesn't touch `merge.py`, so it need not wait for T-68. After it and T-68 are in: my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record, and the row in `docs/INDEX.md`. T-73 and T-74 are the extension's.
 
 **0. No push of docs until the CTO says that T-60 is in.** This file alone may go.
 
-**1. Then, in one commit of docs:** in `docs/INDEX.md` the rows of T-58 and T-60 still say "nothing built" (T-58: `10a908a0`), and the row of `T-51-T-52-words` calls the words of T-60 a draft: they are in force since `6d0e6e81`.
+**1. Then, in one commit of docs:**
+- `docs/consults/T-72.md` with its row in `docs/INDEX.md`; there the rows of T-58 (in, `10a908a0`), T-60 and `T-51-T-52-words`, which are stale.
+- `docs/consults/T-51-T-52-words.md`, line 3, "Nothing of it is in force". Held against `6d0e6e81` by a program: **all of it is in force** in our own pages, T-52, T-59, T-60 and CEO-76; five items stand as a later item of the same page changed them. The templates come with T-60's merge. T-51's words are not on that page and not in force.
+- `docs/harness-facts.md`, a row: a sub-agent's transcript is there and grows while it works, and its turn ends while it waits for its own background command (2.1.354, seen 2027-01-01 on two readers of T-66 and on the readers of T-42 and T-58).
 
 **2. T-66, `/atrio` by the CEO's two questions.** I read the finished page at `1a07a7f6`: it fits, with three sentences to change ("other files" can't say which is newer; no "nothing to update"; "probably" from another computer). "Atrio TL 1st" has that and need not ask me again. When it is merged: a line in `docs/consults/T-41.md`, that the first three lines of `drift` are replaced; the row in `INDEX`. T-63 stays a task of its own while T-38 is not on `main`.
 
