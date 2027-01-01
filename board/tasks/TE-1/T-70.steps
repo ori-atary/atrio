@@ -6,3 +6,5 @@
 {"at": "2027-01-01T20:40:22Z", "what": "waits", "seat": "tl-third", "for": "three trial runs at GitHub: the first is green, the second runs; then its own merge", "on": "thing"}
 {"at": "2027-01-01T21:06:48Z", "what": "goes on", "seat": "tl-third"}
 {"at": "2027-01-01T21:06:49Z", "what": "waits", "seat": "tl-third", "for": "its third and last trial run at GitHub (two are green); then its own merge", "on": "thing"}
+{"at": "2027-01-01T21:39:34Z", "what": "goes on", "seat": "tl-third"}
+{"at": "2027-01-01T21:39:35Z", "what": "waits", "seat": "tl-third", "for": "its turn to merge: T-65's merge runs on this PC; all three trials are done", "on": "tl"}
