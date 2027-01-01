@@ -3,9 +3,9 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01, at about 16:20.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-No agent and no command of mine runs.
+No agent of mine runs. **One background command** commits and pushes `docs/consults/T-72.md` (its last part: T-77's order of the rows) once the merge lock is empty. If that page is still uncommitted after a restart, do it by hand.
 
-**TE-4, the task window in VS Code.** T-72 is built by "Atrio TL 2nd" and being read; rows 4 to 9 of my step table are mended there, with my yes. When it is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
+**TE-4, the task window in VS Code.** T-72 is built by "Atrio TL 2nd" and being read; rows 4 to 9 of my step table are mended there, with my yes. **T-77** (1 x 1, after it) changes the first rows; the CTO and the VS Code Team Lead know. When T-72 is in: in section 3 of `docs/architecture.md` the `.steps` file and the form of `data`; a dated line in `docs/consults/T-72.md` that `docs/task-data.md` counts; its row in `docs/INDEX.md`; and after T-68 my line in `docs/merge-tool.md` on `began:` and `ended:` in a review's record.
 
 **0. Docs go out only while no merge runs** (an empty `.git/atrio-merge.lock`), and go to the CTO in one line. None is owed now.
 
@@ -26,7 +26,7 @@ No agent and no command of mine runs.
 **The next look at the whole** counts from `e824477c` (T-57); merged since: T-58, T-60, T-62. Due after ten, and before the release. The last one: A24.
 
 **Later, each on its cause:**
-- The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header). Only the second one's merges count.
+- The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header).
 - The trials for T-38 and T-42, private `architect-scripts/`: `bring_trial.py`, `bring_back.py`, `fetch_trial.py` (needs the network); `gauge_swap.py` again before each release.
 - Conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` leave it once the CEO has gone through `docs/trust.md`, which has them too.
 - Item 185 (no old context is loaded again): consult `atrio-20261222-22-6`, section 16; when its pieces are on `main`, `docs/architecture.md` and the cache's rows in `docs/harness-facts.md`.
@@ -45,13 +45,13 @@ No agent and no command of mine runs.
 ## Decided, and where
 All in `board/decisions/` where no other place is named.
 - **The CEO's window of 2027-01-01** put the words of T-60 in force and made the list `risky` exact (`d212cdf6`); `sign_turns.py` and the gauge stayed on it, and no page names the old entries.
-- **The CEO's orders of 2026-12-30:** no usage credits, two warnings a week, the second reader stays.
+- **The CEO's orders of 2026-12-30:** no usage credits, two warnings a week.
 - **2.10:** the three directives `2026-12-25-directive-*`; the final word: `2026-12-26-answer-ship-and-do-are-the-contract.md`.
 - **The order:** the list `tasks:` in `board/tasks/TE-1/TE-1.md`. The design for other projects: `docs/consults/T-18.md`.
 - **Three lasting sessions; the engine is parked, not deleted:** `2026-12-24-yes-the-team-lead-builds-three-sessions-2-10.md`. Heads, all local: There `0d3ecb9b`, Reply `9fb0ce17`, Owed's head 3 `9ae639b3`. In public only: "it is still being tested".
 - **Live tests:** ask the CTO first while the benchmark may run.
 - **Models:** `2026-12-22-go-models-5-6.md`: this seat Opus 5.6, effort high, set again in each new window; helpers Sonnet 5.6, medium.
-- **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, page, consult or this file. This seat sees no further task or result of the long test, and no task or specification of SWE-Chain; its transcripts stay unread too. What it was told of the verdict stays with the three roles.
+- **HOLD `benchmark-figures`, no end set:** no result or figure of the benchmark in any commit, page, consult or this file. This seat sees no further task or result of the long test, and no task or specification of SWE-Chain; its transcripts stay unread too.
 - **Consult `atrio-20261222-20` stays on disk and is NEVER committed as it is.** The way back from 2.10: private `window-210/page.md`, part 7.
 - **The two other projects:** no name or detail of them in this repository, nothing is changed there. No helper gets a shell command to run on them or on the user's settings.
 - No attribution line in any commit. The standard, README, vision and `docs/manual.md` change only on the CEO's go; the merge tool does not stop the manual. Leave `docs/proposals/` alone.
@@ -62,7 +62,7 @@ All in `board/decisions/` where no other place is named.
 - **A push** can carry another role's commit along: fetch and look before it. The board alone ends its subject with `[skip ci]`, docs never. Docs first, then this file.
 
 ## Lessons
-- **Before a push of docs, ask whether a merge runs:** an empty `.git/atrio-merge.lock` means none. Between two merges a background command that waits for the empty lock, looks whether the merge is really in, and then pushes, hits the gap.
+- **Before a push of docs, ask whether a merge runs:** an empty `.git/atrio-merge.lock` means none. A background command that waits for it hits the gap between two merges.
 - **Measure an idea before it becomes a task** (T-69), and replay a rule on old records before it is sent: eight of 30 tasks broke my step table (T-72).
 - **Asked for one mend in four places, look for the one place first,** and name a way closed only after trying the variables that git itself offers (T-70).
 - **What must not happen on the live machine is held by the environment, not by a sentence:** `BASH_ENV` gave each command of a session its own config folder. No new folder right under a drive's root: its removal is refused.
