@@ -21,10 +21,10 @@ Work from the project's main checkout; `<p>` is the name the role commands begin
 - A role without its skill is not set up: run `/atrio` first.
 
 ## 2. The gauge: one per project, never two
-- **Where a project whose roles are not `/atrio`'s has its own context gauge** with in-place support (an `in_place_roles` style config):
-  - put each role in it with the lines of `docs/gauge.md`;
-  - check that its PreCompact hook is installed;
-  - make the change through the project's own PR road.
+- **Where the project has a context gauge of its own, it does not stay:** it writes no seat files, and without them no
+  task can be taken. `/atrio` brings such a project over (its section "A project with roles of its own"): there each of
+  the old gauge's hook lines goes, on the CEO's word, before the shared gauge comes. Outside that move, add nothing
+  beside it and say so to the CEO.
 - **Otherwise, install the shared gauge** (`roleopt_gauge.py` beside this file):
   1. `.claude/roleopt.json`. Where it is there and says `"words": "2.10"`, `atrio_adopt.py roles` wrote it: leave it
      as it is and go to step 2. Else:
@@ -102,8 +102,9 @@ A role skill written by hand gets, by citation of `docs/gauge.md` and never a co
   - last, run the gauge's `booted` command: `"<PY>" -I <the gauge> booted <first 8 of $CLAUDE_CODE_SESSION_ID>`,
     in Bash, where `<the gauge>` is the shared gauge from the home folder,
     `~/.claude/skills/compaction-roleopt/roleopt_gauge.py` (on a plugin install,
-    `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/atrio/gauge/roleopt_gauge.py`, the path the hooks name), or a project's own
-    gauge by its path in the project, and never a machine path. On a refusal, do what it names and run it again.
+    `${CLAUDE_CONFIG_DIR:-$HOME/.claude}/atrio/gauge/roleopt_gauge.py`, the path the hooks name), or, where a
+    repository runs the shared gauge from its own checkout, by that path, and never a machine path. On a refusal, do
+    what it names and run it again.
 
 Each `-oldtonew` skill, under about 30 lines, gets:
 - the in-place steps, as in `templates/roles/tl-oldtonew.md` of the `atrio` skill beside this one, ending with the `handed-off` command its gauge line gives. On a refusal, fix
@@ -115,8 +116,7 @@ Each `-oldtonew` skill, under about 30 lines, gets:
 Change only these parts. Keep everything else in the skill as it is.
 
 ## 4. Verify, then report
-1. Run the gauge's tests: `"<PY>" -m pytest <this folder>/test_roleopt_gauge.py -q -p no:cacheprovider`. For a
-   project's own gauge, run its own suite instead.
+1. Run the gauge's tests: `"<PY>" -m pytest <this folder>/test_roleopt_gauge.py -q -p no:cacheprovider`.
 2. Run `"<PY>" -I "<gauge>" hooks "<project folder>"`: it lists the eight entries and exits 0 when each is present
    and right. Then feed each hook one sample JSON on stdin and check its effect. Set each sample's `"cwd"` to a scratch folder that holds
    only a copy of `.claude/roleopt.json`, leave `CLAUDE_PROJECT_DIR` unset and set `ROLEOPT_STATE_DIR` to a scratch

@@ -167,7 +167,8 @@ Two separate choices, both deliberate:
   - In a project that it set up with the words of 2.10, it shows what differs and the newer release notes, and on the
     CEO's yes replaces the copy and renews the pages (section 6). A standard that is the project's own stays where the
     release changed no rule; else the step stops before it writes.
-  - In a project on old ATRIO words, with roles of its own, or a mix, it says so and writes nothing.
+  - A project with roles of its own it brings over to 2.10, on the CEO's yes (`skills/atrio/SKILL.md`, section 9).
+  - In a project on old ATRIO words or a mix, it says so and writes nothing.
   - No file of a project changes because the machine did. The role pages of 2.8 do read the installed standard, so
     read the release note before the machine takes a newer one.
 

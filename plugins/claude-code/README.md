@@ -38,7 +38,7 @@ As a plugin skill it is `/atrio:atrio`.
 Nothing here is hidden. ATRIO acts only when you run one of its commands. The writes in your project wait for your
 yes at the setup.
 
-**It runs** Python scripts from this plugin (`atrio_adopt.py`, `atrio_startload.py`, the guard's check, the context
+**It runs** Python scripts from this plugin (`atrio_adopt.py`, `atrio_bring.py`, `atrio_startload.py`, the guard's check, the context
 gauge `roleopt_gauge.py`, and the roadmap scripts) with the interpreter your profile names, and `git`. It uses
 a sub-agent of your own Claude Code session to study your project, which counts against your own usage.
 
@@ -47,7 +47,9 @@ a sub-agent of your own Claude Code session to study your project, which counts 
   exists, and never edited after that;
 - `atrio/gauge/roleopt_gauge.py`, a copy of the context gauge, so that the hooks below keep a path that does not move
   when the plugin is updated;
-- `roleopt-state/`, the gauge's record of which window holds which role.
+- `roleopt-state/`, the gauge's record of which window holds which role;
+- `atrio/moves/`, only when a project with roles of its own is brought over: the files of that project that git does not
+  hold, saved before the move, and the record of the move. It may hold secrets, and only you delete it.
 
 **It writes in your project,** on your yes at the setup:
 - the board (the project file, the CEO's page, the list of finds, the order of the tasks, one state file per role, the
