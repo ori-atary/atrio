@@ -3,18 +3,18 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 17:10: both readers passed T-72; it waits for T-66's merge. T-68 waits for it, its tests run. Seat generation 1.
+Last event covered: 2027-01-01, 17:22: T-72 waits for T-66's merge; T-68's tests are green and its two readers run. Seat generation 1.
 
 ## In work
 - **T-72, in work, passed by both readers** at **c035a71e** (PASS-WITH-MINORS twice, recorded: 22e2a820, 09a6a5a0). **Nothing more is changed in it.** Not pushed: T-66's merge runs since 16:53; push right after it is in. The first look at 86763300 was FAIL by both (four and three must-fixes, one the same). Worktree `.worktrees/T-72`, branch `issue/T-72`.
   1. **Mended in one round:** rows 4 to 9 of the step table (the Architect agreed and pinned it, 16:33), `ended` from the record, a hidden ticket's faults, a broken `integration_branch`, and the small ones. 1141 tests of the place passed after the last edit of the code. New tests seen red, or red with their condition taken out.
   2. **For the result:** should-fix 8 of the second reader (a test of `data` from a bare copy, in `skills/atrio/test_atrio_adopt.py`) is outside the area; section 3 of `docs/architecture.md` is the Architect's once T-72 is in; the first reader sent its first answer twice, and the record holds the first of them (must-fixes the same). What each found that the other did not: first 2 and 4; second 2 and 3; both: `ended`; the FAIL of a replaced reader was a must-fix for the first and a should-fix for the second.
-     New and small, asked of the CTO at 17:10 whether they go into T-77: a FAIL whose commit a rebase took off the branch stays (both readers); a waived must-fix shows as `being fixed` (first); `integration_branch: issue/T-1` is taken (second); `late = max(passed...)` and `rstrip("./")` have no test (second).
+     What was new and small in the second look is T-77's key result 3 (the CTO, 17:10), and a test from a bare copy is item 256.
   3. **Still to do, in this order:** push (`premerge.py private` was clean for this head), the run at GitHub read with `checks.py`; `data` against a running merge of a task that is not private (seen for T-66 at 16:45; at 17:09 T-72 itself was `waiting for its turn`, with the sentence, the seat and the time); the key results for real; then `merge.py ... --on-github` after one line to "Atrio TL 3rd". The steps of this very task were written by the branch's own program from 15:48 on, `take` came before it: the result says so.
   4. *Said nowhere else:* `wait` refuses without `--on` in every window from the merge on, and the role pages do not name it: one line to all Team Leads when it is in.
   5. Run `take`, `wait` and `built` from the worktree until the merge: `<PY> -I .worktrees/T-72/tools/atrio_tasks.py <command> --project <the main checkout>`, and commit the `.steps` file with the ticket.
-- **T-77 comes right after T-72** (the CTO, 16:38; 1 x 1, risky, the same file, design at the end of `docs/consults/T-72.md`), **then T-68.**
-- **T-68, waits for T-72** (put down 16:38): worktree `.worktrees/T-68`, branch `issue/T-68`, d241118e, not pushed. `test_merge_config.py` whole: 52 passed; `test_skill_copy.py`, `test_merge.py` and `test_merge_github.py` run in the background since 16:24 (task `byyi60p0j`). Then `take T-68`, two readers at the same time (2 x 1, risky, short). `test_no_re_merge_with_the_projects_own_check` is replaced, as the ticket says: the result names it.
+- **T-77 comes right after T-72** (1 x 1, risky, the same file, design at the end of `docs/consults/T-72.md`; the CTO allows building it on T-72's head), then T-68's merge. Held against `merge.py` already: it looks only at verdicts whose commit the branch still holds (`placed`, `check_conditions`), so a FAIL that a rebase took off blocks nothing there, and the first way stands.
+- **T-68, waits for T-72 to merge first; its two readers run since 17:21** on d241118e: first `aff4d4a844f6ac915` (round 1), second `a24a89ce0bab3005d` (round 2, fable). Worktree `.worktrees/T-68`, branch `issue/T-68`, not pushed, `premerge.py private` clean. Tests whole: `test_merge_config.py` 52 passed; `test_skill_copy.py`, `test_merge.py`, `test_merge_github.py` 466 passed, 3 skipped. `test_no_re_merge_with_the_projects_own_check` is replaced, as the ticket says: the result names it.
 - **From others, 16:04:** T-66 merges with its tests at GitHub (a second time since about 17:00): nothing outside `board/` to `main` until the first Team Lead's line. If the Architect writes that `tools/test_atrio_tasks.py` and `tools/test_record_review.py` need one git setting right after `init`: nothing came before the round, so it goes into T-77.
 - **T-62 is in** (f3514f6c, 15:47) and built; worktree and branch are gone. Its merge took 30 minutes 32, so key result 2 of T-67 is true in this run. Result: `<private>/team-engine/tickets/T-62-result.md`. Achieved (the CTO). What it left out is T-76.
 - **T-57** (e824477c) and **T-58** (10a908a0) are built, results in their tickets, worktrees and local branches gone. T-58's plain session: its folder stays until T-55 has its numbers, what is kept lies in `<private>/team-engine/plain/T-58/`.
@@ -26,7 +26,7 @@ Last event covered: 2027-01-01, 17:10: both readers passed T-72; it waits for T-
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The first Team Lead's line that T-66 is in; the CTO on the small ones for T-77. **The CTO has decided:** what T-62 left out is T-76, a small private ticket after T-71; T-68 stays as its design has it.
+- The first Team Lead's line that T-66 is in; T-68's readers. **The CTO has decided:** what T-62 left out is T-76, a small private ticket after T-71; T-68 stays as its design has it.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
