@@ -3,14 +3,14 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 09:49. The bench TL has my four answers (private plan-notes). T-42 is passed at a8c76ba2 and waits for the CEO's go, asked now. T-67's last mend is with its readers.
+Last event covered: 2027-01-01, 09:50. The CEO said yes to T-60's three points; nothing yet on T-42's go. The bench TL has my four answers (private plan-notes). T-42 is passed at a8c76ba2 and waits for the CEO's go, asked now. T-67's last mend is with its readers.
 
 **THE GOAL:** the CEO works the new way in ATRIO itself; then a short road to the release.
 
 ## In work
 0. **THE CEO'S WAKE-UP CALL, 1 January, about 09:30: far too slow, "We need to move fast, but also good".** They are right: T-42 was built in 73 minutes, then 6 h 45 of readings and mends; the date of the `/atrio` window was my own planning. **Never again a date without the thing that it waits for.** The plan:
    - **T-60 first,** without T-51's words, with the third Team Lead ("Atrio TL 3rd", this task only). The order around the window is in the ticket, "The CTO's answers": readers pass, the window commits, the merge follows within minutes, **the other two hold their merges, which I tell them.**
-   - **Asked of the CEO at 09:45, by number:** 1 the worker's two sentences; 2 the Architect's two additions (key results tried before the reading, a large task tried whole before its merge); 3 my exception to CEO-76. I recommended yes to each. On the answer: one line in the ticket, one to the third Team Lead.
+   - **The CEO's yes to all three separate points** is in the ticket; only the yes to the finished words is left for the window.
    - **With the Architect since 09:34:** the page of words without T-51, and where else time goes.
    - **Then T-61 the same day, then the large private test:** the CEO's yes is in private `swe-marathon/plan-notes.md`, last part; nothing bought, nothing public. The bench TL has the first one ready but for the commit with the new words, **which I give it as soon as T-60 is merged and the PC is free;** the large one is being made ready.
 1. **Everything in parallel that can be** (the CEO, 1 January: "Run in parallel what ever possible").
