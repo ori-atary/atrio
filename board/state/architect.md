@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**1. Five pages lie changed and NOT committed in the main checkout:** `docs/architect-findings.md` (A25), `docs/trust.md`, `docs/merge-tool.md`, `docs/INDEX.md`, `docs/consults/T-38.md`. All checked with `doccheck.py`. Commit and push them as soon as T-70's merge has ended and no other runs (an empty `.git/atrio-merge.lock`): the CTO keeps that gap free. A background command of mine waits for it and ends by itself. Then T-70's docs (4, below).
+**1. T-70 is in (`f13572b9`, 00:38), and its docs are the step in work, nothing of them written yet:** the places under 4, and `docs/status-record.md` and a line for `docs/trust.md`; both reviews name them and propose words (`board/reviews/issue-T-70-1616cb2e-*.md`). Two parts run side by side on each machine. A25, T-38's answer and the other pages are pushed (`8afbb37a`).
 
 **1a. T-84 (private) is next: its design,** one page or less, no hurry, needed before T-53. Ticket `tickets/T-84.md`, my notes beside it, `T-84-notes.md`. Nothing of its subject into a public file, this one too.
 
