@@ -4,11 +4,12 @@ id: CEO-86
 rev: 1
 short: a check before each push
 type: decision
-state: open
+state: answered
 request: none
 blocks: no
 private: no
 asked: 2027-01-01 20:53
+closed: 2027-01-01 21:07
 ---
 # May a small program check each push to `main`, and stop it when it holds more than notes (item 264)?
 
@@ -27,3 +28,6 @@ The lasting guard, one task.
 
 ## Goes on without it
 All other work, and T-78.
+
+## Answer
+Choice: A, Yes. Before each push to `main` the program looks at what really goes out. Notes and docs pass, code is stopped. The merge tool and your own `/atrio` windows get a way through.
