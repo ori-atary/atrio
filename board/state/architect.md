@@ -3,13 +3,13 @@
 Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-01.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
-**0. T-42 is merged** (`501e6701`), and what I owed after it and after T-67 is on `main` (`2f559350`): `docs/architecture.md`, `docs/trust.md`. T-50 and T-57 are in too. **The list `risky`** changes in the CEO's window: I advised to keep `tools/signing/sign_turns.py` (firm: `check_parts.py` ends programs with it) and the gauge (advice). If it changes, look whether a page names the old list.
+**0. T-42 is merged** (`501e6701`), T-50 and T-57 too; the docs I owed for them are on `main`. **The list `risky`** changes in the CEO's window: I advised to keep `tools/signing/sign_turns.py` (firm: `check_parts.py` ends programs with it) and the gauge (advice). If it changes, look whether a page names the old list.
 
 **1. T-60 goes first** (the CTO), built by "Atrio TL 3rd"; both readers pass it. **The page for the CEO's window,** `docs/consults/T-51-T-52-words.md`, is final and pushed (`3d693709`): without T-51, with four proposals of mine on the CEO's yes, the fifth not now. Its words are changed in private `architect-scripts/words_51_52.py` (`check`, `page`, `apply`), never on the page; what stands before "### The standard, its opening" is written by hand. T-51's words and the fifth wait beside it, in the two `words_51_52_with_*` files. If a word changes, tell "Atrio TL 3rd" directly.
 
 **2. T-66, `/atrio` by the CEO's two questions** (is ATRIO here, is it up to date): the design is agreed, `docs/consults/T-66.md`; next after T-42, with T-63 in it if T-38 is on `main` by then. **I read the finished page before the CEO is asked,** in plain words: the CEO could not explain T-41. After it, a line in `docs/consults/T-41.md`: the first three lines of `drift` are replaced.
 
-**3. Three Team Leads work now.** Beside T-60: T-58, T-62, T-38, T-64. T-38 is the program alone, T-63 its question in `/atrio`; T-64 is the program for the plain session, out of T-51, and waits for one plain session that has really run. **T-58** mends the note in `docs/notes/project-copy.md` itself (`695afb3c`, looked at, true). The same commit changes `docs/manual.md`, which needs the CEO's go: I told "Atrio TL 2nd" to leave those lines to T-54 or have the CTO ask. Look at its merge for it. One whole run, one merge, one plain session at a time.
+**3. Three Team Leads work now.** Beside T-60: T-58, T-62, T-38, T-64. T-38 is the program alone, T-63 its question in `/atrio`; T-64 is the program for the plain session, out of T-51, and waits for one plain session that has really run. **T-58** is being merged; the manual's sentence went to T-54. One whole run, one merge, one plain session at a time.
 
 **4. Private tasks:** T-50 is merged (`f7cbf728`); T-62 has its design (`tickets/T-62-design.md`): **hold it against T-50 as it went in.** T-65 (find 229) has its design (`tickets/find-229-design.md`), after T-42. Nothing of their subject into a public file. The bench's ATRIO is pinned.
 
@@ -21,7 +21,6 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file for its header). Only the second one's merges count.
 - The trials for T-38 and T-42, private `architect-scripts/`: `bring_trial.py`, `bring_back.py`, `fetch_trial.py` (needs the network); `gauge_swap.py` again before each release.
 - Conventions 1, 2, 3, 6 and 9 of `docs/architecture.md` stand in `docs/trust.md` too. They leave the first page once the CEO has gone through the second.
-- `docs/seat-files.md` says that no `/atrio-tl second` has run. A second and a third one run since 2027-01-01: mend it, after a look at their seat files.
 - Item 185 (no old context is loaded again): consult `atrio-20261222-22-6`, section 16; when its pieces are on `main`, `docs/architecture.md` and the cache's rows in `docs/harness-facts.md`.
 - The records on a branch `board`: `docs/consults/atrio-20261222-22-4.md`, then rule 6 of `docs/architecture.md` and `docs/merge-tool.md`. The log of decisions (item 183): `-22-5`.
 - When PR 11 merges: convention 11's "Held by". When PR 14 has: its line in `docs/INDEX.md`.
