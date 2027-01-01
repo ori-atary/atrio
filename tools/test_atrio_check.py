@@ -283,7 +283,8 @@ def test_a_header_that_cannot_be_read_is_named_and_never_called_clean(project, c
     assert line(run(project, capsys)[1], what).endswith("absent")
     page.write_bytes(data)
     code, out = run(project, capsys)
-    assert code == 1 and line(out, what).startswith("FAIL") and "commands/a/x.md" in line(out, what), out
+    assert code == 1 and line(out, what).startswith("FAIL"), out
+    assert "commands/a/x.md cannot be read: save it as UTF-8, with plain `---` lines" in line(out, what), out
 
 
 def test_a_folder_that_holds_itself_by_a_link_ends(project, capsys):
@@ -331,6 +332,54 @@ def test_a_page_that_is_no_agent_or_has_a_plain_name_of_its_own_is_no_second_rea
     put(project, ".claude/agents/theirs/q.md", text)
     code, out = run(project, capsys)
     assert code == 0 and line(out, "a second page for an agent").endswith("absent"), out
+
+
+OURS = {"atrio-reviewer": {}}
+
+
+@pytest.mark.parametrize("header", [
+    "name: other\n? name\n: atrio-reviewer\n", "name: other\n!!str name: atrio-reviewer\n",
+    "name: other\n&k name: atrio-reviewer\n", 'name: other\n"n\\u0061me": atrio-reviewer\n',
+    "name: other\nx: &a {name: atrio-reviewer}\n<<: *a\n", "name: atrio-reviewer\n  too\n", "name: *a\n"])
+def test_a_header_that_is_not_plain_at_its_left_edge_is_named(project, header):
+    put(project, ".claude/agents/theirs/q.md", "---\n%s---\nbody\n" % header)
+    faults, _without = ck.agent_faults(str(project), OURS)
+    assert len(faults) == 1 and faults[0].startswith(".claude/agents/theirs/q.md: its name cannot be read"), faults
+
+
+EVERY_KEY = ("name description tools disallowedTools model permissionMode maxTurns skills mcpServers hooks memory "
+             "background effort isolation color initialPrompt autoCompactWindow").split()
+HEALTHY = {
+    "folded": "name: other\ndescription: >\n  One line, and\n  name: atrio-reviewer\n\n  one more\nmodel: x\n",
+    "kept lines": "name: other\ndescription: |-\n  One line\n\n    name: atrio-reviewer\n",
+    "a list": "name: other\ntools:\n  - Read\n  - Grep\n",
+    "a list at the edge": "tools:\n- Read\n- Grep\nname: other\n",
+    "comments": "# ours\nname: other  # a name\n\n  # indented\ndescription: x\n", "quoted keys": "\"name\": 'other'\n",
+    "every key": "".join("%s: other\n" % key for key in EVERY_KEY),
+    "a name inside": "name: other\nmcpServers:\n  - name: atrio-reviewer\n    x: {name: atrio-reviewer}\n",
+    "no agent": "description: give the name: of it\nfull-name: x\nmore:\n  name: atrio-reviewer\n",
+}
+
+
+@pytest.mark.parametrize("end", ["\n", "\r\n"])
+@pytest.mark.parametrize("kind", list(HEALTHY))
+def test_a_healthy_page_keeps_passing(project, kind, end):
+    page = project / ".claude" / "agents" / "theirs" / "q.md"
+    page.parent.mkdir()
+    page.write_bytes(("---\n%s---\nname: atrio-reviewer\n" % HEALTHY[kind]).replace("\n", end).encode())
+    assert ck.agent_faults(str(project), OURS) == ([], [])
+    assert ck.agent_faults(str(project), {"other": {}}) == ([], ["other"] if kind == "no agent" else [])
+
+
+def test_each_agents_page_of_this_repository_and_its_templates_passes(project):
+    root = TOOLS.parent
+    pages = sorted((root / ".claude" / "agents").glob("*.md"))
+    templates = sorted((root / "skills" / "atrio" / "templates" / "roles").glob("*.md"))
+    assert len(pages) >= 5 and len(templates) >= 5
+    for n, page in enumerate(pages + templates):
+        text = re.sub(r"\{\{\w+\}\}", "x%d" % n, page.read_text(encoding="utf-8"))
+        put(project, ".claude/agents/all/%d.md" % n, text)
+    assert ck.agent_faults(str(project), {}) == ([], [])
 
 
 @pytest.mark.parametrize("more", [(), ("--before-arming",)])

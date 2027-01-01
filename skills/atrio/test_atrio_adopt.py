@@ -2063,6 +2063,14 @@ def test_two_pages_for_one_agent_are_in_the_way_and_none_is_not(bare):
     assert not arm_stops(bare) and "3. " not in in_the_way(own(bare))
 
 
+@pytest.mark.parametrize("config", ["[1]", '"x"', "7", "true", '{"sub_agents": [1]}', '{"sub_agents": null}', "{"])
+def test_own_goes_on_where_the_config_is_no_object_or_names_no_agents(bare, config):
+    put(bare, ".claude/atrio.json", config)
+    put(bare, ".claude/agents/x.md", HOOKED)
+    found = in_the_way(own(bare))
+    assert "2. .claude/atrio.json: " in found and "3. a hook in .claude/agents/x.md" in found
+
+
 def test_a_command_with_a_roles_header_and_hook_is_in_the_way(bare):
     """Only a role's skill is the place for the guard's own hook."""
     hook = ad._unit("atrio_check").role_hooks(COPY + "atrio_guard.py", "x-tl")
