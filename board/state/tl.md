@@ -3,19 +3,19 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 22:45 by the clock. Seat generation 6.
+Last event covered: 2027-01-01, 22:54 by the clock. Seat generation 6.
 
 ## In work
 - **T-65, private, in work:** worktree `.worktrees/T-65`, branch `issue/T-65`, head dfe7284e (base c97b51f4), **never pushed**, nothing of it in a public line. Ticket, design, what was seen and the mends: `<private>/team-engine/tickets/` (T-65, find-229, the two readings). Both readers said FAIL at fb7269c8 (recorded); all is mended in one round, 114 picked tests green. **Next, in this order:**
-  1. **Both readers check the mends at dfe7284e since 22:45:** the first a9dc145634c36e68e, the second a42fe3a8744de7128. Their answers by `tools/record_review.py`; their readings go into that folder, with the new head in the name. Every new test was seen red at 0882c61e. `.worktrees/T-65-red` is mine and throwaway.
-  2. Both passed, the second's run of `skills/atrio` over, and it can end before 01:30 (start by 00:45): a line to the second and third, then the private merge with the whole suite (`--local-branch`). Else after 05:00.
+  1. **The first reader (a9dc145634c36e68e) said FAIL at dfe7284e, recorded:** one must-fix that my mend broke, so the first failed round; should-fix 6 is of the kind of its old finding 1. **So nothing is mended before the CTO's answer.** The second (a42fe3a8744de7128) still checks the same head. When it has answered: record it, hold both side by side, and ask the CTO once by a file in the private folder. My proposal: one rule at the root, a page's header is read only if each line at its left edge is a plain `key:`, and every other is named; that ends 6 and 7 together; and the one line for 5 with its test. `.worktrees/T-65-red` is mine and throwaway.
+  2. Both passed (the PC is free since 22:48), and it can end before 01:30 (start by 00:45): a line to the second and third, then the private merge with the whole suite (`--local-branch`). Else after 05:00.
 - **T-59 is built and at `wait`:** `.worktrees/T-59`, branch `issue/T-59`, head b5fbabf8, private check clean, NOT pushed, no test run yet. **Next:** GitHub is taken by T-70's trials, so ask the third when its two runs fit in; push 37cce201 (the tests alone, must be red at GitHub), then the head (must be green); the live proof on this PC (`<scratch>/t59-live/RUN.md`), after T-65; one `atrio-reviewer`; the fixed head to the CTO, who prepares the CEO's go for `SKILL.md`.
 - The older worktrees in `git worktree list` belong to the old work below. After T-65: T-59, T-51, by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **Who merges:** T-68 is in (22:37, 525b0f0c), pushes are free. T-70's second trial runs at GitHub since 22:39, a third follows, then its merge (the third). T-65's merge falls together with none of them: a line before it, not before 23:15.
-- **New since T-72:** `wait T-n "<what for>" --on <ceo, cto, architect, thing, a seat or T-n>`; `take`, `wait` and `built` also write the ticket's `.steps` file beside it: commit both.
+- `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
 - **This PC is quiet from 01:35 to about 05:00 on 2 January (T-81; the CTO):** no test, build or merge on it; reading, writing and GitHub go on. Until 01:30 it belongs to tests, readers and merges. **After 05:00 the plain sessions of T-42, then T-58,** one right after the other, nothing else testing beside them, with `tools/atrio_plain.py`; its `check` says "ended" too early, so look by hand whether a command of the session still runs (item 267). They come before the PC's restart.
 - **No whole test run of mine on this PC** but for a private merge: the whole suite runs at GitHub.
-- **For the CEO to delete** (a safety check refused me): at the root of the work drive `atrio-live`, `atrio-pairs` and, after T-65, `atrio-t65`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1` and `reader-2`. T-42 is built and accepted.
+- **For the CEO to delete** (a safety check refused me): at the root of the work drive `atrio-live`, `atrio-pairs` and, after T-65, `atrio-t65`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1` and `reader-2`.
 - **One at a time on this machine:** merges, live tests, whole runs; **one line before each to both other Team Leads.**
 - **The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`): my version of T-38 is kept as the readers passed it, its head in the ticket. Each result begins with what was built and why, for the CEO to retell.
 - **No usage credits:** at the plan's limit stop at a commit and tell the CTO (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
