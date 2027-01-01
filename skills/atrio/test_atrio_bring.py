@@ -1196,7 +1196,8 @@ def test_back_keeps_what_it_writes_over_or_removes(tmp_path):
     git(root, "rm", "-q", "--cached", ".claude/skills/harbor-tl/SKILL.md")
     commit(root, "no longer held")
     put(root, ".claude/skills/harbor-tl/SKILL.md", "our later words\n")
-    taken_back(root)
+    text = taken_back(root)
+    assert "aside      %s: " % LOCAL in text and "aside      .claude/skills/harbor-tl/SKILL.md: " in text
     later = {p.relative_to(p.parents[[q.name for q in p.parents].index("later") - 1]).as_posix(): p.read_bytes()
              for p in moves().glob("*/later/**/*") if p.is_file()}
     assert later[LOCAL] == now.encode()
@@ -1466,10 +1467,13 @@ def test_where_git_itself_calls_a_half_written_file_changed_the_way_out_ends(tmp
     ready(root)
     broken_off(monkeypatch, moved_in, root)
     half(root, bring.open_move(str(root))["new"], CRLF_IN_GIT)
-    with pytest.raises(ad.Stop, match="commit"):  # git's own words, or ours
+    try:  # git's clock counts in seconds: a file written in the second of its index is compared anew
         (moved_in if first == "in" else taken_back)(root)
-    commit(root, "the line ends, as git wants them")
-    taken_back(root)
+    except ad.Stop as stopped:
+        assert "commit" in str(stopped)  # git's own words, or ours
+        commit(root, "the line ends, as git wants them")
+    if bring.open_move(str(root)):
+        taken_back(root)
     assert folded(root) == before and gauges(root) == old
 
 
@@ -1549,8 +1553,8 @@ def test_asking_git_leaves_the_projects_index_and_no_scratch_behind(tmp_path, mo
     state = bring.open_move(str(root))
     index = (root / ".git/index").read_bytes()
     both = state["old"], state["new"]
-    old, new = bring._differs(state, both, HALF)
-    assert "docs/trust.md" not in old and "docs/trust.md" in new
+    (old, new), own = bring._judge(state, both, HALF)
+    assert "docs/trust.md" not in old and "docs/trust.md" in new and not own
     assert (root / ".git/index").read_bytes() == index and scratches(root) == 0
     real = bring._git
 
@@ -1561,10 +1565,10 @@ def test_asking_git_leaves_the_projects_index_and_no_scratch_behind(tmp_path, mo
     with monkeypatch.context() as patch:
         patch.setattr(bring, "_git", failing)
         with pytest.raises(ad.Stop, match="diff-files"):
-            bring._differs(state, both, HALF)
+            bring._judge(state, both, HALF)
     assert scratches(root) == 0
     git(root, "worktree", "add", "-q", "--detach", "--no-checkout", str(Path(state["folder"]) / "judge"))  # one left
-    assert bring._differs(state, both, HALF) == [old, new] and scratches(root) == 0
+    assert bring._judge(state, both, HALF) == ([old, new], own) and scratches(root) == 0
 
 
 def test_on_the_first_run_nothing_is_repaired_before_the_merge(tmp_path, monkeypatch):
@@ -1766,3 +1770,150 @@ def test_a_path_that_git_holds_as_a_link_is_put_right_after_a_broken_off_in(tmp_
     assert is_clean(root)
     taken_back(root)
     assert tree(root) == before and is_clean(root)
+
+
+# ------------------------------------------------------------------- git's index, and what git could not write again
+
+def as_git_writes(tmp_path, root, source, rels):
+    """A merge that broke off: git wrote these files of `source` and did not note them."""
+    there = tmp_path / "as-git-writes-it"
+    git(root, "worktree", "add", "-q", "--detach", str(there), source)
+    for rel in rels:
+        shutil.copyfile(str(there / rel), str(root / rel))
+    git(root, "worktree", "remove", "--force", str(there))
+
+
+@pytest.mark.parametrize("way", ["in", "in, then back", "back from a broken-off in", "back"])
+def test_pages_with_other_line_ends_than_git_writes_are_put_right(tmp_path, monkeypatch, way):
+    """git goes by the size that it noted: a page put right behind its back would count as changed for good."""
+    root = make(tmp_path, "board-branch")  # every page lies there with LF
+    git(root, "config", "core.autocrlf", "true")
+    before = folded(root)[0]
+    ready(root)
+    if way == "back":
+        moved_in(root)
+        for rel in ("docs/trust.md", ".claude/settings.json"):
+            put(root, rel, read(root, rel).replace("\r\n", "\n"))
+        git(root, "add", "-u")
+    assert is_clean(root)
+    broken_off(monkeypatch, taken_back if way == "back" else moved_in, root)
+    source = bring.open_move(str(root))["undo" if way == "back" else "new"]
+    as_git_writes(tmp_path, root, source, ("docs/trust.md", ".gitignore"))
+    if way.startswith("in"):
+        moved_in(root)
+        assert is_clean(root) and gauges(root) == (0, 8)
+    if way != "in":
+        taken_back(root)
+        assert folded(root)[0] == before and is_clean(root)
+
+
+HIDDEN = "hidden: 1\n"
+
+
+def filtered_project(tmp_path):
+    """A clean filter takes a line out of a page before git holds it, and `git status` is clean."""
+    root = make(tmp_path, "board-branch")
+    git(root, "config", "filter.strip.clean", "sed -e /hidden/d")
+    put(root, ".gitattributes", "docs/trust.md filter=strip\n")
+    put(root, "docs/trust.md", read(root, "docs/trust.md") + HIDDEN)
+    commit(root, "a filter")
+    assert is_clean(root) and "hidden" not in git(root, "show", "HEAD:docs/trust.md")
+    return root
+
+
+def nothing_lost(root, text, *words):
+    """Each of `words` stands in the page or in a file that was kept and named."""
+    page = read(root, "docs/trust.md")
+    kept = [Path(line.split(" it lies in ")[1]).read_text(encoding="utf-8") for line in text.split("\n")
+            if line.startswith("kept ") and " docs/trust.md: " in line]
+    for word in words:
+        assert word in page or any(word in piece for piece in kept)
+    assert word not in text
+    return kept
+
+
+def test_what_a_filter_hides_from_git_is_kept_before_a_plain_merge(tmp_path):
+    root = filtered_project(tmp_path)
+    ready(root)
+    assert nothing_lost(root, moved_in(root), HIDDEN)
+    later = read(root, "docs/trust.md") + "hidden: 2\n"
+    put(root, "docs/trust.md", later)
+    git(root, "add", "-u")
+    text = taken_back(root)
+    assert is_clean(root) and nothing_lost(root, text, "hidden: 2\n")
+    named = [line for line in text.split("\n") if line.startswith("aside ")]  # of `in` and of `back`, each once
+    assert len(named) == 2 and all(" docs/trust.md: " in line for line in named)
+    assert ["hidden: %d" % at in Path(line.split(" lies in ")[1]).read_text(encoding="utf-8")
+            for at, line in enumerate(named, 1)] == [True, True]
+
+
+def test_back_names_nothing_aside_where_it_put_all_back(tmp_path):
+    root = prepared(tmp_path, "ignored")
+    moved_in(root)
+    assert "aside " not in taken_back(root)
+
+
+@pytest.mark.parametrize("way", ["in", "back from a broken-off in", "back"])
+@pytest.mark.parametrize("touched", ["same size", "other size", "half written"])
+def test_what_a_filter_hides_from_git_is_kept_where_a_merge_broke_off(tmp_path, monkeypatch, way, touched):
+    root = filtered_project(tmp_path)
+    ready(root)
+    if way == "back":
+        moved_in(root)
+    broken_off(monkeypatch, taken_back if way == "back" else moved_in, root)
+    source = bring.open_move(str(root))["undo" if way == "back" else "new"]
+    as_git_writes(tmp_path, root, source, (".gitignore",) + (("docs/trust.md",) if touched == "half written" else ()))
+    page = read(root, "docs/trust.md").replace(HIDDEN, "")
+    word = "hidden: 3\n" if touched == "same size" else "hidden: 4444\n"
+    put(root, "docs/trust.md", page + word)
+    text = (moved_in if way == "in" else taken_back)(root)
+    nothing_lost(root, text, word)
+    assert is_clean(root)
+
+
+def test_the_projects_own_checkout_hook_does_not_run_in_a_repair(tmp_path, monkeypatch):
+    root, before, new = broken_in(tmp_path, monkeypatch)
+    half(root, new, HALF)
+    put(root, ".git/hooks/post-checkout", "#!/bin/sh\necho ran > hook-ran\nexit 1\n")
+    os.chmod(str(root / ".git/hooks/post-checkout"), 0o755)
+    taken_back(root)
+    assert tree(root) == before
+
+
+def test_in_stops_where_the_local_settings_are_a_link(tmp_path, monkeypatch):
+    root = prepared(tmp_path, "board-branch")
+    if os.name == "nt":  # a link to a file needs a right there that the machine may not give
+        real = bring._behind_a_link
+        monkeypatch.setattr(bring, "_behind_a_link", lambda project, rel: rel == LOCAL or real(project, rel))
+    else:
+        shutil.move(str(root / LOCAL), str(tmp_path / "shared.json"))
+        os.symlink(str(tmp_path / "shared.json"), str(root / LOCAL))
+    stops_unchanged(root, "a link that git does not hold .*settings.local.json")
+
+
+def test_only_new_files_half_written_leaves_the_rest_of_the_project_alone(tmp_path, monkeypatch):
+    """git's command with an empty list of paths would write over the whole project."""
+    root, _before, new = broken_in(tmp_path, monkeypatch)
+    half(root, new, ("docs/gauge.md",))
+    put(root, "src/app.py", "print('an hour of work')\n")
+    moved_in(root)
+    assert read(root, "src/app.py") == "print('an hour of work')\n" and gauges(root) == (0, 8)
+
+
+@pytest.mark.parametrize("broken", [False, True])
+def test_a_project_with_a_part_checked_out_moves_and_comes_back(tmp_path, monkeypatch, broken):
+    root = make(tmp_path, "board-branch")
+    git(root, "sparse-checkout", "set", "--cone", ".claude", "src")
+    assert not (root / "docs/trust.md").exists()
+    start(root, "board-branch")
+    git(bring.open_move(str(root))["copy"], "sparse-checkout", "disable")
+    work(root, "board-branch")
+    answer(root)
+    if broken:
+        broken_off(monkeypatch, moved_in, root)
+        half(root, bring.open_move(str(root))["new"], (".claude/commands/ship.md",))
+    moved_in(root)
+    assert gauges(root) == (0, 8) and is_clean(root)
+    old = bring.open_move(str(root))["old"]
+    taken_back(root)
+    assert git(root, "rev-parse", "HEAD^{tree}") == git(root, "rev-parse", old + "^{tree}") and is_clean(root)

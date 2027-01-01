@@ -75,8 +75,9 @@ It is built and checked in a git working copy of its own, beside your project; y
 **The way back** is one command in a terminal, before first use and after. Under `.claude/` the old state wins. A new
 board that was used stays whole, and so does a new page of docs that was changed. A `BOARD.md` at your root that was
 used stays as it is too, and is named. Where a later change to another file and the old state cannot be joined, it
-stops and changes nothing. What came under `.claude/` after the move stays and is named. After a push the way back is a
-new commit too.
+stops and changes nothing. What came under `.claude/` after the move stays and is named. Where a file held something
+that git does not hold, such as a line that a clean filter takes out, that text is kept in the move's folder: the way
+back does not put it back by itself, it names each one with its place. After a push the way back is a new commit too.
 
 **What it does not do:** it judges none of your rules, converts no old board, and sees no gauge in your own user
 settings, which act in every project.
