@@ -162,14 +162,15 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`T-43`](consults/T-43.md) | a tapped "ship it" counts as the CEO's final word | a design for the CTO, 2026-12-26; built with T-29's program, switched on since 2026-12-30 |
 | [`T-51`](consults/T-51.md) | a plain session builds each risky task beside the team: who starts it, what it gets to see, who compares, what T-55 gets from it | a design for the CTO, 2026-12-31; its trial is T-42 |
 | [`T-52`](consults/T-52.md) | risky work gets faster: both readers at once, preparing while the design is written, the CEO hears first, a start without work of its own; which of three finds come along | a design for the CTO, 2026-12-31; nothing built |
-| [`T-51-T-52-words`](consults/T-51-T-52-words.md) | the new words of both tasks, of T-60 (one job stays whole) and of CEO-76 (when a round has failed), and the lines of T-59 for the reader and the worker, old beside new, for the CEO's window | a draft, 2026-12-31; not in force |
-| [`T-58`](consults/T-58.md) | the programs find a CEO's page at the project's root: only the meeting's program is wrong | a design for the CTO, 2026-12-31; nothing built |
-| [`T-60`](consults/T-60.md) | a job that one session can build stays one task: when it is cut all the same, one round of mends, nothing changed after a reader has passed it, all questions first | a design for the CTO, 2026-12-31; nothing built |
+| [`T-51-T-52-words`](consults/T-51-T-52-words.md) | the new words of both tasks, of T-60 (one job stays whole) and of CEO-76 (when a round has failed), and the lines of T-59 for the reader and the worker, old beside new, for the CEO's window | 2026-12-31; all of it in force since 2027-01-01 (`6d0e6e81`), the templates since `05ff0755` |
+| [`T-58`](consults/T-58.md) | the programs find a CEO's page at the project's root: only the meeting's program is wrong | a design for the CTO, 2026-12-31; built and on `main` (`10a908a0`) |
+| [`T-60`](consults/T-60.md) | a job that one session can build stays one task: when it is cut all the same, one round of mends, nothing changed after a reader has passed it, all questions first | a design for the CTO, 2026-12-31; in force (`6d0e6e81`) and on `main` (`05ff0755`) |
 | [`T-66`](consults/T-66.md) | `/atrio` goes by the CEO's two questions: is ATRIO here, is it up to date; the program writes the first answer in plain sentences | a design for the CTO, 2027-01-01; nothing built |
 | [`T-67`](consults/T-67.md) | a merge runs its tests in parts side by side on this machine, and the parts are held against the whole | a design for the CTO, 2027-01-01; built (`f6986684`) |
 | [`T-68`](consults/T-68.md) | a merge in a project with its own test command goes on when only the board moved | a design for the CTO, 2027-01-01, accepted; nothing built |
 | [`T-69`](consults/T-69.md) | the tests of the joined code run beside the readers: how, and why not now | a design for the CTO, 2027-01-01, with the advice not to build it; dropped by the CTO the same day, T-70 takes its place |
 | [`T-70`](consults/T-70.md) | the public check ends sooner: all three systems only for what goes onto `main`, Linux alone for every other push | a design for the CTO, 2027-01-01; nothing built |
+| [`T-72`](consults/T-72.md) | one command hands out all that is recorded about a task, and the step it is in: the form of the data, number 1, for the task window in VS Code | a design for the CTO, 2027-01-01, accepted; nothing built |
 
 ## What is not here
 
