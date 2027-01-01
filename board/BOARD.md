@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2027-01-01 09:23 local.
+Refreshed: 2027-01-01 10:26 local.
 
 ## Decisions waiting
 
@@ -9,7 +9,7 @@ Everything that needs the CEO (`2026-12-23-request-one-list-of-everything-that-n
 
 - CEO-53 r1 (no request): A private question: see the CTO's window. So what: private.
 
-Answered on 2027-01-01: your own first try begins with `/atrio` in your project, the one from GitHub comes just before the release (`2027-01-01-answer-should-your-own-experience-start-with-a-typing-atrio-in-your.md`); CEO-77 and CEO-78 (private, `asks/`); `/atrio` goes by your decision tree, right after T-42 (`2027-01-01-answer-shall-atrio-be-built-around-your-decision-tree-right-after-t.md`, T-66).
+Answered on 2027-01-01: your go for T-42's two pages (`2027-01-01-go-t-42-the-two-pages.md`); four of five proposals against waiting (`2027-01-01-yes-four-of-five-against-waiting.md`); your own first try begins with `/atrio` in your project, the one from GitHub comes just before the release (`2027-01-01-answer-should-your-own-experience-start-with-a-typing-atrio-in-your.md`); CEO-77 and CEO-78 (private, `asks/`); `/atrio` goes by your decision tree, right after T-42 (`2027-01-01-answer-shall-atrio-be-built-around-your-decision-tree-right-after-t.md`, T-66).
 
 Answered on 2026-12-31: CEO-76, A (`asks/CEO-76.md`); your go for T-41's page (`2026-12-31-go-t-41-the-atrio-page.md`); the final word on "One job stays whole" (`2026-12-31-directive-one-job-stays-whole.md`); CEO-74, B (`asks/CEO-74.md`); CEO-75, A (`asks/CEO-75.md`); T-59, yes (`2026-12-31-answer-shall-every-setup-ask-what-the-organisation-demands-with-no.md`).
 

@@ -3,7 +3,7 @@
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository
 gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-01, 10:25. T-67 is on `main` and accepted but for one proof; T-42's merge runs, its live try found no fault; both readers read T-60 since 10:07.
+Last event covered: 2027-01-01, 10:26. T-67 is on `main` and accepted but for one proof; T-42's merge runs, its live try found no fault; both readers read T-60 since 10:07.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -27,7 +27,7 @@ Last event covered: 2027-01-01, 10:25. T-67 is on `main` and accepted but for on
 
 ## Waiting for
 - **The CEO:** whether T-18 and T-49 are what they meant; one setting of their account (private notes); CEO-53 (private; never open the file). **Nothing is prepared in their two projects** (T-53, their words of 1 January): they go the way a stranger goes, first by typing `/atrio` in the project, and from GitHub on just before the release (T-56), on a day of their own, after T-66 and the words of T-51 and T-52 are in (T-53). The private sheet's third question falls away.
-- **One helper of mine** (running): use and progress compared. The other has answered: private `night-brief-2027-01-01/move-tonight.md` (not tonight). **Seen by me:** the skills link of this PC still leads to release v2.6, so `/atrio` typed in another project is the old one; it must be moved on before T-53 (`docs/releases.md`, "This machine"), it reaches every project here, and nobody has planned it: a task with the CEO's yes.
+- *My helpers have all answered:* private `night-brief-2027-01-01/`, `use-compared.md`, `move-tonight.md` (not tonight), `risky-count.md`. The evening page is mine to write from them. For its first part: 316 of our 345 commits on `main` since 30 December touch no code or test. **Seen by me:** the skills link of this PC still leads to release v2.6, so `/atrio` typed in another project is the old one; it must be moved on before T-53 (`docs/releases.md`, "This machine"), it reaches every project here, and nobody has planned it: a task with the CEO's yes.
 - **The Architect:** the next look at the whole after ten more merges (last one at d12ab6f0).
 - **The other project's CTO:** a line on step 1 of the two savings, a measurement after three working days.
 
