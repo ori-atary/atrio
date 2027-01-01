@@ -271,7 +271,7 @@ def main(argv=None, *, url=ad.UPSTREAM, skill=ad.HERE):
     except Stop as stop:
         code, why = stop.args
         if code == NOT_REACHED:
-            why = "ATRIO's releases could not be reached, so %s stays as it is: %s" % (here[1:], why)
+            why = "The releases of ATRIO could not be reached, so %s stays as it is: %s" % (here[1:], why)
         print("%s%s." % (why[0].upper(), why[1:].rstrip(".")))
         return code
     return DONE
