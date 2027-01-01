@@ -3,14 +3,14 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 17:02: T-72's second reader passed the mends, the first still reads; T-68 waits for it, its tests run. Seat generation 1.
+Last event covered: 2027-01-01, 17:10: both readers passed T-72; it waits for T-66's merge. T-68 waits for it, its tests run. Seat generation 1.
 
 ## In work
-- **T-72, in work, at its second look:** head **c035a71e**, not pushed (T-66's merge runs; push when it is in). Both readers failed 86763300 (four and three must-fixes, one of them the same), both answers are recorded. **The second reader passed c035a71e (PASS-WITH-MINORS, recorded, 22e2a820) and is not asked again.** The first, `af55e0a618c30733b` (round 1), checks the mends since 16:46: record its answer (`tools/record_review.py <id>`). Does it pass: change nothing more. Does it fail: mend, and only it checks that. Worktree `.worktrees/T-72`, branch `issue/T-72`.
+- **T-72, in work, passed by both readers** at **c035a71e** (PASS-WITH-MINORS twice, recorded: 22e2a820, 09a6a5a0). **Nothing more is changed in it.** Not pushed: T-66's merge runs since 16:53; push right after it is in. The first look at 86763300 was FAIL by both (four and three must-fixes, one the same). Worktree `.worktrees/T-72`, branch `issue/T-72`.
   1. **Mended in one round:** rows 4 to 9 of the step table (the Architect agreed and pinned it, 16:33), `ended` from the record, a hidden ticket's faults, a broken `integration_branch`, and the small ones. 1141 tests of the place passed after the last edit of the code. New tests seen red, or red with their condition taken out.
   2. **For the result:** should-fix 8 of the second reader (a test of `data` from a bare copy, in `skills/atrio/test_atrio_adopt.py`) is outside the area; section 3 of `docs/architecture.md` is the Architect's once T-72 is in; the first reader sent its first answer twice, and the record holds the first of them (must-fixes the same). What each found that the other did not: first 2 and 4; second 2 and 3; both: `ended`; the FAIL of a replaced reader was a must-fix for the first and a should-fix for the second.
-     New from the second reader's pass, for the result and the CTO's list, nothing to mend after a pass: 11 (a FAIL whose head is gone from the branch stays), 12 (two lines without a test: `late = max(passed...)`, `rstrip("./")`), 13 (`integration_branch: issue/T-1` is taken as the main line). T-77 is the same file: ask the CTO whether they go into it.
-  3. **Still to do, in this order:** push (`premerge.py private` was clean for this head), the run at GitHub read with `checks.py`; `data` against a running merge of a task that is not private (seen for T-66 at 16:45); the key results for real; then `merge.py ... --on-github` after one line to "Atrio TL 3rd". The steps of this very task were written by the branch's own program from 15:48 on, `take` came before it: the result says so.
+     New and small, asked of the CTO at 17:10 whether they go into T-77: a FAIL whose commit a rebase took off the branch stays (both readers); a waived must-fix shows as `being fixed` (first); `integration_branch: issue/T-1` is taken (second); `late = max(passed...)` and `rstrip("./")` have no test (second).
+  3. **Still to do, in this order:** push (`premerge.py private` was clean for this head), the run at GitHub read with `checks.py`; `data` against a running merge of a task that is not private (seen for T-66 at 16:45; at 17:09 T-72 itself was `waiting for its turn`, with the sentence, the seat and the time); the key results for real; then `merge.py ... --on-github` after one line to "Atrio TL 3rd". The steps of this very task were written by the branch's own program from 15:48 on, `take` came before it: the result says so.
   4. *Said nowhere else:* `wait` refuses without `--on` in every window from the merge on, and the role pages do not name it: one line to all Team Leads when it is in.
   5. Run `take`, `wait` and `built` from the worktree until the merge: `<PY> -I .worktrees/T-72/tools/atrio_tasks.py <command> --project <the main checkout>`, and commit the `.steps` file with the ticket.
 - **T-77 comes right after T-72** (the CTO, 16:38; 1 x 1, risky, the same file, design at the end of `docs/consults/T-72.md`), **then T-68.**
@@ -26,7 +26,7 @@ Last event covered: 2027-01-01, 17:02: T-72's second reader passed the mends, th
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- T-72's readers, on the mends. **The CTO has decided:** what T-62 left out is T-76, a small private ticket after T-71; T-68 stays as its design has it.
+- The first Team Lead's line that T-66 is in; the CTO on the small ones for T-77. **The CTO has decided:** what T-62 left out is T-76, a small private ticket after T-71; T-68 stays as its design has it.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
