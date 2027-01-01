@@ -253,6 +253,10 @@ reviewed, since a fold changes the head.
   one thing carried over a board move is the required check's result, on the CEO's decision
   (`board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 3), which relaxes "all tests green on the
   joined code" for main-only paths and for nothing else.
+  That decision asks that every check that reads a main-only path runs again on the new base. For the built-in suite this
+  holds. For a project's own check it does not, by the CEO's later answer
+  (`board/decisions/2027-01-01-yes-a-projects-own-tests-run-once-when-only-the-board-moved.md`): its tests that read the
+  board do not run again, and the merge commit says so.
 
 ## The suite in parts
 
