@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-01, 18:25: T-72 merges since 18:09; T-77 is passed and merges after T-64 and T-75; T-38 is prepared meanwhile. No agent runs. Seat generation 1.
+Last event covered: 2027-01-01, 18:59: T-72 did NOT go in (one test red on macOS at GitHub); T-64 merges since 18:54; T-77 is passed and merges after T-64 and T-75. No agent runs. Seat generation 1.
 
 ## In work
 - **T-77, in work, passed by both readers; nothing more is changed in it** (1 x 1, risky, TE-4): head **0ff34980**, worktree `.worktrees/T-77`, branch `issue/T-77`, cut from T-72's head c035a71e, not pushed (push after T-72 and T-64 are in, or when GitHub is free), `premerge.py private` clean. Design: the last part of `docs/consults/T-72.md` on `main`, and the Architect's rule in the ticket's last paragraph.
@@ -12,8 +12,9 @@ Last event covered: 2027-01-01, 18:25: T-72 merges since 18:09; T-77 is passed a
   3. **Seen on the real board:** T-66 and T-72 `going in`, T-64 `waiting for its turn`, T-70 `waiting` (it was `being read` from a thanked reader before the mend).
   4. **Readings:** both said FAIL at 618015e3 and passed 0ff34980 with minors, all four recorded. First look, found by both: a second rule for `stopped`. Second only: a thanked reader, no harmless neighbour of the refusal, two lines of the page. Left, found by both, for the CTO's list: no test holds that `at_work` looks only at the branch the reader was told (a trial branch beside it, and a word after the record). That is item 261. The Architect's rule holds for every task: the CTO's word is the ticket's last paragraph.
   5. **Then:** push the branch when T-72 is in, its whole suite green at GitHub first, and its merge after T-64 and T-75 (the CTO, 18:24). Afterwards one line to the Team Lead of the VS Code extension ("Atrio-vscode-tl team lead"): the order of the rows, and `waiting` stands beside every step (definition of done).
-- **T-72 merges since 18:09** (background task `bzx4dubaf`, `--on-github`, head **c035a71e**, pushed). From 18:28 nobody pushes to `main` until my line; no docs before it either, board only. All roles know it.
-  1. **When it is in:** one line to all four ("Atrio TL 1st", "Atrio TL 3rd", "Atrio ARCHITECT", "ATRIO CTO"), with the new `--on` of `wait`; T-64 goes next, then T-75. Then T-77 down with `wait ... --on tl`, `take T-72`, the result, `built T-72 --went 2x2` or as it was, worktree and branch away. Did the merge fail: read why, never assume.
+- **T-72, passed by both readers, is NOT in:** the merge that began at 18:09 ended at 18:53 with exit 2, `main` unchanged. Head **c035a71e**, pushed, unchanged. The run: actions/runs/53163766469, candidate 81b71ba7.
+  0. **Why:** one test on macOS, `test_a_step_answers_no_commit_from_before_it`: `asked` compares all files of the made-up repository, `.git` too, before and after a look, and something differed. The same head alone was green everywhere. It fits T-70's cause (git's background maintenance after a commit, mended by 1616cb2e on `issue/T-70`), but the public note is cut off before the file's name. The whole report needs a sign-in; the merge tool's read token was not used for it, the CTO is asked (18:58). Proposed: the same head again right after T-64. Red again at the same place: T-72's own, one mend and its reader. `<scratch>/annot.py <job id>` shows a job's public notes.
+  1. **The next try:** read the ticket, `tools/merge.py issue/T-72 <full head> --brief T-72 --on-github` from the main checkout in the background; one line to all four roles ("Atrio TL 1st", "Atrio TL 3rd", "Atrio ARCHITECT", "ATRIO CTO") with the time from which nobody pushes, 20 minutes after the start. Is it in: one line to all four with the new `--on` of `wait`, and the minute to "ATRIO bench team leader". Then T-77 down with `wait ... --on tl-third`, `take T-72`, the result, `built T-72 --went 2x2` or as it was, worktree and branch away.
   2. **For the result:** both said FAIL at 86763300 (four and three must-fixes), all mended in one round. Found by both: `ended` from the record. First only: the FAIL of a replaced reader (a should-fix for the second), a second branch, a hidden ticket's words among the faults. Second only: a broken `integration_branch`, a rule of `began_after` without a test. 1141 tests of the place passed after the last edit of the code. Live: T-72 `being read` with two readers, `waiting for its turn` at 17:09 with sentence, seat and time, T-66 `going in`. `take` came before the program, the steps from 15:48 on are its own. Left: a test of `data` from a bare copy (item 256), section 3 of `docs/architecture.md` (the Architect). The first reader sent its first answer twice; the record holds the first, with the same must-fixes.
   3. *Said nowhere else:* `wait` refuses without `--on` in every window from the merge on, and the role pages do not name it: one line to all Team Leads when it is in.
 - **Until T-72 is in,** run `take`, `wait` and `built` with `<PY> -I .worktrees/T-77/tools/atrio_tasks.py <command> --project <the main checkout>`, and commit the `.steps` file with the ticket.
@@ -30,7 +31,7 @@ Last event covered: 2027-01-01, 18:25: T-72 merges since 18:09; T-77 is passed a
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- T-72's merge; CEO-82 for T-68.
+- T-64's merge, then the CTO's word on T-72; CEO-82 for T-68.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
