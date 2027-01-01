@@ -1,7 +1,7 @@
 # ATRIO in a project that already has its own roles
 
-For the CEO of a project that works with its own roles: a CTO or orchestrator, an architect, a team lead, perhaps under
-other names, with its own board and its own hooks.
+For the CEO of a project that works with its own roles, such as a CTO or orchestrator, an architect and a team lead,
+with its own board and its own hooks.
 
 **`/atrio` brings such a project over to 2.10, on your word.** It tells you where the project stands, shows what in it
 is your own and what would stop a move, and writes nothing before you say yes. A project on old ATRIO words or a mix is
@@ -74,7 +74,8 @@ It is built and checked in a git working copy of its own, beside your project; y
    Where a file holds neither what was there nor what the move writes, or git's lock file is left, it stops and names
    it, and you clear it yourself. Nothing is pushed.
 
-**The way back** is one command in a terminal, before first use and after. Under `.claude/` the old state wins. A new
+**The way back** is one command in a terminal, before first use and after. Under `.claude/` the old state wins; a page
+there that you changed after the move is named, with the commit that still holds your text. A new
 board that was used stays whole, and so does a new page of docs that was changed. A `BOARD.md` at your root that was
 used stays as it is too, and is named. Where a later change to another file and the old state cannot be joined, it
 stops and changes nothing. What came under `.claude/` after the move stays and is named. Where a file held something

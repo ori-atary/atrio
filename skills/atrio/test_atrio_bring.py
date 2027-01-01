@@ -473,6 +473,9 @@ def test_back_after_use_keeps_the_new_board_and_the_later_work(tmp_path):
     assert read(root, "docs/trust.md") == TRUST.replace("five", "five, later")  # both changes of one page
     assert not (root / "docs/gauge.md").exists() and not (root / ".claude/atrio").exists()
     assert "journal" in text and "docs/glossary.md" in text
+    gone = [line for line in text.splitlines() if line.startswith("goes ")]
+    assert len(gone) == 1 and CTO in gone[0] and moved in gone[0]
+    assert "- a later line" in git(root, "show", "%s:%s" % (moved, CTO))  # where the line says it is
     assert git(root, "rev-parse", "HEAD~1") == moved  # one commit that undoes, nothing rewritten
     assert gauges(root) == (2, 0)
 
@@ -525,9 +528,54 @@ def test_back_wants_the_branch_of_the_move(tmp_path):
     root = prepared(tmp_path, "board-branch")
     moved_in(root)
     git(root, "checkout", "-q", "-b", "other")
-    with pytest.raises(ad.Stop, match="does not stand on main"):
+    with pytest.raises(ad.Stop, match="does not stand on main") as stop:
         taken_back(root)
     assert gauges(root) == (0, 8)
+    assert 'git -C "%s" checkout main`' % root in str(stop.value)
+
+
+def test_back_says_the_way_out_where_the_branch_of_the_move_was_deleted(tmp_path):
+    root = prepared(tmp_path, "ignored")
+    moved_in(root)
+    git(root, "checkout", "-q", "main")
+    git(root, "merge", "-q", "--no-ff", "-m", "the pull request", "work")
+    git(root, "branch", "-q", "-D", "work")
+    with pytest.raises(ad.Stop, match="does not stand on work") as stop:
+        taken_back(root)
+    assert 'git -C "%s" checkout -b work`' % root in str(stop.value)
+    git(root, "checkout", "-q", "-b", "work")
+    taken_back(root)
+    assert gauges(root) == (2, 0) and "Our own lead" in read(root, CTO)
+
+
+def test_back_takes_back_a_move_that_was_squashed_into_another_commit(tmp_path):
+    root = prepared(tmp_path, "ignored")
+    moved_in(root)
+    git(root, "checkout", "-q", "main")
+    git(root, "merge", "-q", "--squash", "work")
+    git(root, "commit", "-q", "-m", "the pull request, squashed")
+    git(root, "branch", "-q", "-D", "work")
+    git(root, "checkout", "-q", "-b", "work")
+    taken_back(root)
+    assert gauges(root) == (2, 0) and "Our own lead" in read(root, CTO)
+    assert not (root / ".claude/atrio").exists() and is_clean(root)
+
+
+def test_the_lines_that_remove_the_working_copy_run_from_any_folder(tmp_path):
+    root = prepared(tmp_path, "board-branch")
+    copy = bring.open_move(str(root))["copy"]
+    with_project = 'git -C "%s" ' % root
+    lines = (with_project + 'worktree remove %s"' + copy.replace("%", "%%") + '", then ' + with_project
+             + "branch %s atrio-move")
+    assert lines % ("", "-d") in moved_in(root)
+    taken_back(root)
+    with pytest.raises(ad.Stop) as stop:
+        start(root, "board-branch")
+    assert lines % ("", "-D") in str(stop.value)
+    git(root, "worktree", "remove", "--force", copy)
+    git(root, "branch", "-D", "atrio-move")
+    start(root, "board-branch")
+    assert lines % ("--force ", "-D") in taken_back(root)
 
 
 def test_back_wants_a_clean_checkout(tmp_path):
@@ -888,11 +936,16 @@ def test_start_stops_while_a_move_is_open(tmp_path):
 def test_compiled_files_of_atrios_programs_that_git_holds_are_named_first(tmp_path):
     root = make(tmp_path, "board-branch")
     put(root, "tools/__pycache__/atrio_paths.cpython-314.pyc", "x")
+    put(root, "tools/__pycache__/merge.cpython-314.pyc", "x")
     put(root, "tools/__pycache__/theirs.cpython-314.pyc", "x")
+    put(root, "boot/__pycache__/atrio_startload.cpython-314.pyc", "x")
+    put(root, "src/__pycache__/merge.cpython-314.pyc", "x")  # alone: as likely a program of the project's own
     commit(root, "compiled files")
     text = start(root, "board-branch")
     first = text.splitlines()[0]
     assert "atrio_paths.cpython-314.pyc" in first and "theirs" not in text
+    assert "tools/__pycache__/merge" in first and "boot/__pycache__/atrio_startload" in first
+    assert "src/__pycache__" not in text
 
 
 def test_the_commands_from_the_command_line(tmp_path, capsys, monkeypatch):
@@ -1514,6 +1567,52 @@ def test_a_stop_in_the_middle_says_so(tmp_path, monkeypatch, capsys, state, said
     assert bring.main(["back", "--project", str(root)]) == 1
     text = capsys.readouterr().out
     assert "STOP  a reason" in text and ("NOTE" in text) == bool(said) and (said or "") in text
+
+
+@pytest.mark.parametrize("fault", [PermissionError(13, "held open"), ValueError("a value")], ids=["file", "program"])
+@pytest.mark.parametrize("state, noted", [("open", False), ("moving", True)])
+def test_every_kind_of_stop_in_the_middle_says_so(tmp_path, monkeypatch, capsys, fault, state, noted):
+    root = prepared(tmp_path, "board-branch")
+    bring.save(dict(bring.open_move(str(root)), state=state))
+
+    def failing(_project):
+        raise fault
+    monkeypatch.setattr(bring, "bring_in", failing)
+    assert bring.main(["in", "--project", str(root)]) == 1
+    text = capsys.readouterr().out
+    assert "STOP" in text and ("NOTE  the move is begun" in text) == noted and "a value" not in text
+
+
+def test_a_record_that_cannot_be_read_is_no_stop_that_changed_nothing(tmp_path, capsys):
+    root = prepared(tmp_path, "board-branch")
+    put(bring.open_move(str(root))["folder"], "move.json", "{")
+    assert bring.main(["in", "--project", str(root)]) == 1
+    assert "NOTE  the record of a move cannot be read" in capsys.readouterr().out
+
+
+def test_a_way_back_that_stops_while_it_makes_room_says_so_and_finishes(tmp_path, monkeypatch, capsys):
+    root = prepared(tmp_path, "board-branch")
+    before = tree(root)
+    moved_in(root)
+    for rel in (CTO, ".claude/skills/harbor-tl/SKILL.md"):  # out of git, and ignored: each lies where `back` writes
+        git(root, "rm", "-q", "--cached", rel)
+    put(root, ".git/info/exclude", ".claude/skills/harbor-*/\n")
+    commit(root, "the role pages are ours alone")
+    real, removed = os.remove, []
+
+    def held_open(path, *args, **kwargs):
+        if str(path).endswith("SKILL.md"):
+            if removed:
+                raise PermissionError(13, "held open", str(path))
+            removed.append(path)
+        return real(path, *args, **kwargs)
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "remove", held_open)
+        assert bring.main(["back", "--project", str(root)]) == 1
+    text = capsys.readouterr().out
+    assert removed and "STOP" in text and "NOTE  the way back is begun" in text, text
+    assert bring.main(["back", "--project", str(root)]) == 0
+    assert tree(root)[0][CTO] == before[0][CTO] and gauges(root) == (2, 0)
 
 
 @pytest.mark.parametrize("then", ["in", "back"])

@@ -20,7 +20,10 @@ This program does what must not go wrong; the window sorts with the CEO what no 
   back   gives the old state again, before use and after: the local settings, one commit that undoes the move, the
          saved files, and our seat files go. Under `.claude/` the old state wins; a board that was used stays whole,
          and so does a new page of docs that was changed, or a `BOARD.md` at the root that was used. It names each
-         text that it kept aside and did not put back, such as what a clean filter hides from git.
+         file whose later change goes, and each text that it kept aside and did not put back, such as what a clean
+         filter hides from git.
+
+A `STOP` line with no `NOTE` under it changed nothing in the project.
 
 Broken off, `in` or `back` finishes when the same line is run again, also where git stopped in the middle of writing: a
 path that holds what the move writes or what was there is put right first. A path that holds anything else stops the
@@ -59,7 +62,8 @@ TRACKABLE = (".claude/settings.json", ".claude/atrio.json", ".claude/roleopt.jso
 PROGRAMS = (".py", ".sh", ".ps1", ".js", ".cjs", ".mjs", ".ts", ".bat", ".cmd")
 SETTINGS = (".claude/settings.json", LOCAL, ".claude/atrio.json", ".claude/roleopt.json")
 # the programs of ATRIO that a project may have compiled, from before they stopped doing so
-COMPILED = tuple(name[:-3] for name in ad.UNIT if name != "merge.py") + ("roleopt_gauge", "atrio_adopt", "atrio_bring")
+COMPILED = tuple(name[:-3] for name in ad.UNIT if name != "merge.py") + (
+    "roleopt_gauge", "atrio_adopt", "atrio_bring", "atrio_startload")
 UNDO_MESSAGE = "Take back the move to ATRIO 2.10"
 
 
@@ -259,6 +263,12 @@ def _hook_hash(hook):
     return hashlib.sha256(json.dumps(hook["whole"], sort_keys=True).encode("utf-8")).hexdigest()
 
 
+def _without_copy(project, copy, force="", branch="-d"):
+    """The two commands that take the working copy away, from any folder."""
+    here = 'git -C "%s"' % project
+    return '%s worktree remove %s"%s", then %s branch %s %s' % (here, force, copy, here, branch, MOVE_BRANCH)
+
+
 def _sorted_pages(project):
     """{page: the lines with `hooks:`, None where it cannot be read} of every page that needs an answer."""
     pages = {}
@@ -303,14 +313,18 @@ def _to_save(project):
 
 
 def _compiled(project):
-    """The compiled files of ATRIO's programs that git holds: each holds a path of the machine it was made on."""
-    found = []
+    """The compiled files of ATRIO's programs that git holds: each holds a path of the machine it was made on. A
+    `merge` is ATRIO's only beside another of them: a project may well have a program of that name."""
+    found, merges = [], []
     for rel in sorted(_tracked(project)):
-        parts = rel.split("/")
-        if "__pycache__" in parts and rel.endswith(".pyc") and (
-                parts[-1].split(".")[0] in COMPILED or rel.startswith(".claude/atrio/")):
-            found.append(rel)
-    return found
+        folder, _, name = rel.rpartition("/")
+        if "__pycache__" in folder.split("/") and name.endswith(".pyc"):
+            if name.split(".")[0] in COMPILED or rel.startswith(".claude/atrio/"):
+                found.append(rel)
+            elif name.split(".")[0] == "merge":
+                merges.append(rel)
+    beside = {rel.rpartition("/")[0] for rel in found}
+    return sorted(found + [rel for rel in merges if rel.rpartition("/")[0] in beside])
 
 
 def _entry_line(entry):
@@ -348,8 +362,8 @@ def start(project, branch, out=print):
         raise Stop("the checkout is not clean: %s; commit or remove these first" % ", ".join(dirty))
     copy = "%s-%s" % (project, MOVE_BRANCH)
     if os.path.lexists(copy) or _holds(project, "rev-parse", "--verify", "-q", "refs/heads/" + MOVE_BRANCH):
-        raise Stop("the folder %s or the branch %s is there already, from an earlier move: look at it, then remove it "
-                   "with `git worktree remove` and `git branch -D %s`" % (copy, MOVE_BRANCH, MOVE_BRANCH))
+        raise Stop("the folder %s or the branch %s is there already, from an earlier move: look at it, then remove "
+                   "what is there: %s" % (copy, MOVE_BRANCH, _without_copy(project, copy, branch="-D")))
     unread = ad._hooks_unread(project)[0]
     if unread:
         raise Stop("the hooks of %s cannot be read, so none of them could be asked for" % ", ".join(unread))
@@ -401,6 +415,18 @@ def _in_a_session(command, project):
     raise Stop("`%s` does not run inside a session: a session with half of the new state would refuse its own calls. "
                "Close every window of this project, then type this in a terminal%s:\n  %s"
                % (command, " (in PowerShell with `& ` before it)" if os.name == "nt" else "", line))
+
+
+def _on_its_branch(project, state):
+    branch, here = state["branch"], 'git -C "%s" checkout' % project
+    if _line(project, "rev-parse", "--abbrev-ref", "HEAD") == branch:
+        return
+    if _holds(project, "rev-parse", "--verify", "-q", "refs/heads/" + branch):
+        way = "`%s %s`" % (here, branch)
+    else:
+        way = ("that branch is gone. Stand on the commit that it ended with, or on one that took its work in, make it "
+               "anew with `%s -b %s`" % (here, branch))
+    raise Stop("the project does not stand on %s: %s, then run the same line again" % (branch, way))
 
 
 def _gone(entry):
@@ -868,8 +894,7 @@ def bring_in(project, out=print):
         return
     if state["state"] == "backing":
         raise Stop("the way back is under way: `back` finishes it")
-    if _line(project, "rev-parse", "--abbrev-ref", "HEAD") != state["branch"]:
-        raise Stop("the project does not stand on %s" % state["branch"])
+    _on_its_branch(project, state)
     broken_off = state["state"] == "moving"
     if state["state"] == "open":
         head, new = _checked(state)
@@ -910,8 +935,7 @@ def bring_in(project, out=print):
     if os.path.isfile(copy_local):
         os.remove(copy_local)  # the same secrets need not lie twice
     out("in         the project is on 2.10, as one commit; nothing is pushed")
-    out("the working copy is not needed now: git worktree remove \"%s\", then git branch -d %s" % (state["copy"],
-                                                                                              MOVE_BRANCH))
+    out("the working copy is not needed now: %s" % _without_copy(project, state["copy"]))
 
 
 # ------------------------------------------------------------------------------------------------------------- back
@@ -933,18 +957,30 @@ def _joined(state, base, ours, theirs):
     return theirs[0], _git(project, "hash-object", "-w", "--stdin", data=done.stdout).decode("ascii").strip()
 
 
+def _holds_the_move(state, head):
+    """Is the move in `head`: as its commit, or, where a pull request was squashed, as what it wrote?"""
+    project = state["project"]
+    if _holds(project, "merge-base", "--is-ancestor", state["new"], head):
+        return True
+    old, new, now = (_tree(project, c) for c in (state["old"], state["new"], head))
+    return any(rel in new and now.get(rel) == new[rel] for rel in _changed(old, new))
+
+
 def _undo_plan(state, head):
-    """({path: its entry after the undo, None for gone}, the paths that stay as they are now)."""
+    """({path: its entry after the undo, None for gone}, the paths that stay as they are now, the paths under
+    `.claude/` whose later change goes)."""
     project = state["project"]
     old, new, now = (_tree(project, c) for c in (state["old"], state["new"], head))
     values = json.loads(_git(project, "show", state["new"] + ":" + ad.VALUES_FILE).decode("utf-8-sig"))
     board = ad._paths().records_place({"records": {"path": values["board"]}})[1] + "/"
     used = any(new.get(rel) != now.get(rel) for rel in set(new) | set(now) if rel.startswith(board))
-    plan, kept, stuck = {}, [board] if used else [], []
+    plan, kept, lost, stuck = {}, [board] if used else [], [], []
     for rel in sorted(rel for rel in set(old) | set(new) if old.get(rel) != new.get(rel)):
         was, made, here = old.get(rel), new.get(rel), now.get(rel)
         if ".claude" in rel.split("/"):
-            want = was  # the old state wins; a later change stays in git's history
+            want = was  # the old state wins; a later change stays in git's history, and is named
+            if here not in (None, made, was):
+                lost.append(rel)
         elif was is None:
             if used and rel.startswith(board):
                 continue
@@ -965,7 +1001,7 @@ def _undo_plan(state, head):
     if stuck:
         raise Stop("changed since the move in a way that git cannot join with the old state: %s; nothing was changed. "
                    "Put these back as the move made them, commit, and run `back` again" % ", ".join(stuck))
-    return plan, kept
+    return plan, kept, lost
 
 
 def _undo_commit(state, head, plan):
@@ -1061,11 +1097,9 @@ def back(project, out=print):
         state["state"] = "closed"
         save(state)
         out("closed     the move was never in; no file of the project was changed")
-        out("the working copy stays: git worktree remove --force \"%s\", then git branch -D %s" % (state["copy"],
-                                                                                              MOVE_BRANCH))
+        out("the working copy stays: %s" % _without_copy(project, state["copy"], "--force ", "-D"))
         return
-    if _line(project, "rev-parse", "--abbrev-ref", "HEAD") != state["branch"]:
-        raise Stop("the project does not stand on %s" % state["branch"])
+    _on_its_branch(project, state)
     _lock(project)
     now = _line(project, "rev-parse", "HEAD")
     if state["state"] == "moving" and now in (state["old"], state["new"]):
@@ -1083,11 +1117,11 @@ def back(project, out=print):
     head = _line(project, "rev-parse", "HEAD")
     undone = state.get("undo") and _holds(project, "merge-base", "--is-ancestor", state["undo"], head)
     before = after = head
-    if not undone and _holds(project, "merge-base", "--is-ancestor", state["new"], head):
-        plan, kept = _undo_plan(state, head)
+    if not undone and _holds_the_move(state, head):
+        plan, kept, lost = _undo_plan(state, head)
         if plan:
             after = _undo_commit(state, head, plan)
-        state.update({"from": head, "undo": after, "kept": kept})
+        state.update({"from": head, "undo": after, "kept": kept, "lost": lost})
         _no_links(project, _changed(_tree(project, head), _tree(project, after)), _tree(project, head))
     out("No program can see whether another window of this project is open: close each one.")
     if after != before:
@@ -1096,6 +1130,9 @@ def back(project, out=print):
         # git writes over an ignored file without a word: it is kept, then it makes room. Before the
         # record says that the way back began: a run broken off here finds nothing that it does not know
         for rel in _in_the_way(project, _tree(project, after), _tracked(project)):
+            if not state.get("room"):
+                state["room"] = True  # from here on a stop has changed the project
+                save(state)
             data = _read(_at(project, rel))
             if saved.get(rel) != _sha(data):
                 _keep_aside(state, rel, data)
@@ -1111,6 +1148,9 @@ def back(project, out=print):
     out("back       the old state is there again; nothing is pushed")
     for rel in state["kept"]:
         out("stays      %s: it was used or changed after the move" % rel)
+    for rel in state.get("lost", []):
+        out("goes       %s: it was changed after the move, and the old state wins; that text is in git, at %s" % (
+            rel, state["from"]))
     before_move = set(state["had"]) | set(_tree(project, state["old"]))
     for rel in sorted(set(_under_claude(project)) - before_move):
         out("stays      %s: it came after the move" % rel)
@@ -1122,14 +1162,15 @@ def back(project, out=print):
 # --------------------------------------------------------------------------------------------------------- command
 
 def _stands(project):
-    """What a stop leaves, where it came in the middle of a move."""
+    """What a stop leaves, where it came in the middle of a move. Without this line a stop changed nothing."""
     try:
-        state = open_move(project)
-    except Stop:  # the record cannot be read: that was the stop
-        return None
+        state = open_move(project) or {}
+        step = "backing" if state.get("room") else state.get("state")
+    except Exception:  # that was the stop
+        return "the record of a move cannot be read: whether this project stands between two states is not known"
     return {"moving": "the move is begun and not finished: the project may stand between its old state and the new one",
             "backing": "the way back is begun and not finished: the project may stand between the new state and its old "
-                       "one"}.get(state and state["state"])
+                       "one"}.get(step)
 
 
 def main(argv):
@@ -1157,9 +1198,6 @@ def main(argv):
         return 0
     except Stop as stop:
         print("STOP  %s" % stop)
-        note = _stands(project)
-        if note:
-            print("NOTE  %s" % note)
     except OSError as exc:  # names a file, never its contents
         print("STOP  %s. The same command finishes what was begun" % exc)
     except Exception as exc:  # its message could quote a value of a file, so only its kind is shown
@@ -1168,6 +1206,9 @@ def main(argv):
             line = line.tb_next
         print("STOP  the program failed (%s, line %d). `back` gives the old state" % (type(exc).__name__,
                                                                                       line.tb_lineno))
+    note = _stands(project)
+    if note:
+        print("NOTE  %s" % note)
     return 1
 
 
