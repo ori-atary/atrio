@@ -12,6 +12,7 @@ adopted it yet, and its real use is on Windows 11.
 | know what is proven, on which system, and what is not | [`docs/facts.md`](facts.md) |
 | install it, or see where each part stands | [`docs/adopting.md`](adopting.md) |
 | bring it into a project that already has its own roles or board | [`docs/adopting-existing-roles.md`](adopting-existing-roles.md) |
+| know what it must learn about your project, and where each answer stands | [`docs/what-atrio-needs-to-know.md`](what-atrio-needs-to-know.md) |
 | know why it exists | [`docs/vision.md`](vision.md) |
 | read the rules themselves | [`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md) |
 | see what changed in a release | [`skills/atrio/RELEASE.md`](../skills/atrio/RELEASE.md) |

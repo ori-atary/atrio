@@ -439,6 +439,7 @@ docs/                        the architecture docs, kept by the Architect
   adopting.md                this page
   status-record.md           how each part was built and tried: the history behind this page's status
   adopting-existing-roles.md for a project that already runs its own roles: what /atrio tells it, and what would stop a move
+  what-atrio-needs-to-know.md  each thing ATRIO must know about a project, and where it stands there
   harness-facts.md           the Claude Code behaviours the standard rests on, with sources
   seat-files.md              the seat file: format, claim, lock, limits
   gauge-failures.md          the gauge: where its capacity comes from, and how a failure shows

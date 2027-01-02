@@ -56,6 +56,7 @@ a record names (§0 to §15) is one of the standard before 2.10.
 | [`docs/README.md`](README.md) | the door for a visitor: which page to read for what |
 | [`adopting.md`](adopting.md) | install, one line on where each part stands, the test count, what the guards have been seen to hold, the repository's layout. Its history is in [`status-record.md`](status-record.md) |
 | [`adopting-existing-roles.md`](adopting-existing-roles.md) | for the CEO of a project that already runs its own roles: what `/atrio` tells about it, what would stand in the way of a move to 2.10, how the move goes, and the way back |
+| [`what-atrio-needs-to-know.md`](what-atrio-needs-to-know.md) | for a project's CEO: each thing that ATRIO must know about the project and the organisation around it, why, where it stands, who keeps it true and who reads it when; with one made-up example |
 | [`atrio-guard.md`](atrio-guard.md) | the guards: each rule and its strength, the named limits, the lock-out roads, the live-test record |
 | [`merge-tool.md`](merge-tool.md) | the merge tool: its conditions, every refusal, the record formats, what its real runs showed, and the three config keys that give it an adopting project's shape |
 | [`diagrams/`](diagrams) | the README's three diagrams as images, light and dark, with their sources and a render script. **The CEO's:** no role moves, renames or edits a file there ([`board/decisions/2026-12-14-ceo-duet-merges.md`](../board/decisions/2026-12-14-ceo-duet-merges.md)) |
