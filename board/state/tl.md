@@ -6,7 +6,7 @@ This file is public: name a file outside the repository by a placeholder, never 
 Last event covered: 2027-01-02, 08:50 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
 
 ## In work
-- **T-63 is mine and waits** (`/atrio` asks whether to fetch the newest release; risky). Read, NOT built: no worktree, no branch. Eleven questions with my proposals stand in the ticket, "Questions before building" (a086d752). **The CTO has answered all: as proposed, with additions ("Answers" in the ticket, 08:48; both further files stand in `area`).** The Architect's word on points 1, 2 and 5 is still missing, and it binds. **When it is there and VS Code is restarted:** `take T-63`; a worktree; the tests first; `skills/atrio/SKILL.md` is written by a fresh `atrio-worker`, never by me; then the Architect reads the page, two readers (the second as `fable`), the CEO's go through the CTO, the live proof (point 11) after the third lean run, the merge.
+- **T-63 is mine and waits** (`/atrio` asks whether to fetch the newest release; risky). Read, NOT built: no worktree, no branch. Eleven questions with my proposals stand in the ticket, "Questions before building" (a086d752). **The CTO has answered all: as proposed, with additions ("Answers" in the ticket, 08:48; both further files stand in `area`).** **The Architect's design is there** (`docs/consults/T-38.md`, last part, 628a7d9c): it binds, and differs from my proposals in points 1, 2, 4 and 5. **When VS Code is restarted:** `take T-63`; a worktree; the tests first; `skills/atrio/SKILL.md` is written by a fresh `atrio-worker`, never by me; then the Architect reads the page, two readers (the second as `fable`), the CEO's go through the CTO, the live proof (point 11) after the third lean run, the merge.
 - **The CTO's order for me:** T-63, then T-85, then what is left of T-52. T-51 is blocked by T-79 and T-83.
 - **The day, 2 January (the CTO):** the CEO restarts VS Code between 09:00 and 09:30. Start NO agent before it; ten minutes before, a notice comes: everything committed then. From about 09:45 the third lean run: this PC is quiet for up to 3.5 hours, no test, live try or trial here; reading, writing and tests at GitHub go on. After it, only on the CTO's line, the plain sessions of T-42, then T-58.
 - The older worktrees in `git worktree list` belong to the old work below; `.worktrees/T-79` and `T-83` are the 2nd's. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
@@ -25,7 +25,7 @@ Last event covered: 2027-01-02, 08:50 by the clock. Seat generation 6. Nothing o
 - Old work, each needs a ticket and the CTO's word first: `<private>/team-engine/larger-a-answer-2.md`; short piece 73; PR 11, 13, 14, 16; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
 
 ## Waiting for
-- T-63: the Architect's word on points 1, 2 and 5.
+- The restart of VS Code, before T-63 is built.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
