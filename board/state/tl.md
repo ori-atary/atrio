@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 14:59 by the clock. Seat generation 6. No test of mine on this PC; one helper of mine reads (below).
+Last event covered: 2027-01-02, 15:00 by the clock. Seat generation 6. No test of mine on this PC; no agent of mine runs.
 
 ## In work
 - **T-63 is in work, risky** (`/atrio` asks whether to fetch the newest release). Worktree `.worktrees/T-63`, branch `issue/T-63`, pushed at a293c33d (14:33). The page, its tests, `RELEASE.md` and `docs/adopting.md` are written; the nine new tests were seen red at dba50efb; the Architect has read the page and all four of their points are in (ticket). The run at GitHub is green at a293c33d. **Now:** both readers said FAIL there (first a4b0ca7a57ca0f6ad, second a84ad9ab04198229b as `fable`; recorded): a page that became untrue, and rules without a test. The one round of mends is in and pushed: head 5743ecef, its run at GitHub is on. **Then:** green, each reader gets the new head and its own findings only, recorded; after the lean run the live proof (ticket, point 11, and the design's two cases more); the CEO's go through the CTO with the sentences for the screen word for word; the merge.
-- **The CTO's order for me:** T-63, and beside it what is left of T-52: its words are in force, so only the proof from real tasks and stale lines (`docs/INDEX.md`, "nothing built"). `take` refuses it while T-63 is in work: take it when T-63 waits for the lean run. The helper ab2ddba8d9409c6cf gathers the proof. T-85 is with the 2nd since 14:37. T-51 is blocked by T-83.
+- **The CTO's order for me:** T-63, and beside it what is left of T-52: its words are in force, so only the proof from real tasks and stale lines (`docs/INDEX.md`, "nothing built"). `take` refuses it while T-63 is in work: take it when T-63 waits for the lean run. The proof is gathered: `<scratch>/t52-proof.md`, still to be checked by me. T-85 is with the 2nd since 14:37. T-51 is blocked by T-83.
 - **2 January (the CTO, 14:20):** the third lean run began at about 14:25 and lasts up to 3.5 hours: NO test, trial or live call on this PC until the CTO's line; GitHub is free. T-79 is in (ba86138a, 14:36), pushes to `main` are free: a merge now outlives up to ten pushes of the board alone. T-63's live proof and the plain sessions come after the lean run, on the CTO's line.
 - The older worktrees in `git worktree list` belong to the old work below; `.worktrees/T-79` and `T-83` are the 2nd's. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70:** a push runs on Linux alone, on all three systems only with `[all systems]` in the last commit's message.
@@ -45,7 +45,7 @@ Last event covered: 2027-01-02, 14:59 by the clock. Seat generation 6. No test o
 ## Lessons
 - **Never `git pull` in the main checkout.** Only `git fetch origin main`, `git merge --ff-only origin/main`, and `git log -1` before a push.
 - A limit of a program stands once, in its head, and each form named there has a test. (T-64)
-- A reader's small finding can hide a large one: the message about a deleted branch led to a `back` that did nothing after a squashed pull request (T-42). When a message sends someone somewhere, go there and try it.
+- A small finding can hide a large one. When a message sends someone somewhere, go there and try it (T-42).
 - No command of a worker or reader takes longer than about four minutes. Tests in parts, at most four side by side, or I run the long one. Mends go to a fresh, narrow agent; the reader who checks its own findings is the exception, and one that checks again and again gets compacted: then its answer does not count (T-42).
 - A file of the CEO's (`ceo_gated`) is written by a worker on the branch, never by me or a script of mine (T-41).
 - No shell command here may start or merely name the Claude program without need, nor run the interpreter with `-`: the guard refuses the whole call, a brief in a here-document too: write a brief with the Write tool. Never the same end by another command.
@@ -58,7 +58,8 @@ Last event covered: 2027-01-02, 14:59 by the clock. Seat generation 6. No test o
 - A merge commit on a branch is refused by the merge tool: never merge `main` into it.
 - A new skip in a test needs its line in `tools/test_known_skips.py`. A test that commits gives git a name of its own (T-41).
 - Before blaming another file for a red name check, ask its own function which line it is: it was my own test (T-63).
-- Ask the program for the reason it has; never work the same state out a second time beside it (T-66).
+- Ask the program for the reason it has; never work the same state out beside it (T-66).
+- "Keep the PC quiet" in a brief is not enough: say that a shell loop over a log is load too. One of a helper's ran ten minutes into the timed test (T-52; the CTO knows).
 - What Claude Code writes into its log is seen only live: the made-up logs knew one form of a refusal, and the real one had two (T-64). A new check on a log gets one short live run before its readers.
 - A list of cases in a text leaves one out (T-59, three times). Say the rule for all.
 - An instruction to judge ("where you cannot tell") held in three sessions of four; sentences given word for word held in every one. What must hold gets fixed words (T-59).
