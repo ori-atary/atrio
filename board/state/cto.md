@@ -2,7 +2,7 @@
 
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-02, 14:39. **The summary "The timeline by workstreams" was shown whole at about 14:33 and waits for the CEO's `ship it` or `do it`.** **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** **CEO-88 and CEO-89 wait,** neither holds anything up.
+Last event covered: 2027-01-02, 15:34. **The summary "The timeline by workstreams" was shown whole at about 14:33 and waits for the CEO's `ship it` or `do it`.** **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** **CEO-88, CEO-89 and CEO-90 wait;** only T-63's merge waits for one of them, CEO-90.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -10,7 +10,7 @@ Last event covered: 2027-01-02, 14:39. **The summary "The timeline by workstream
 0. **The CEO's wake-up call, 1 January: "We need to move fast, but also good".** A date names what it waits for. A delay within the hour.
 1. **"Start lean" runs: T-81.** Runs 1 and 2: key result 2 yes, key result 1 missed; the CEO has both pages (private `pages/2027-01-02-the-lean-run.html`, `-the-second-lean-run.html`). **Run 3, the last, runs since 14:20:55** on my word; its `ship it` came at 14:49:25, so the time goal falls at 16:35:13, less any waits for the CEO; latest end about 17:31, or 17:46; nobody steps in, also not for the limit on large outputs that its CTO set: the blind reader judges it. At its end from the bench Team Lead: the time (goal 105.8 minutes), the blind reader at once, its result page; then I make the CEO's private page. **No test and no VS Code on this PC for any seat until my line that it has ended;** the larger other project's CTO holds its large test runs until the same line (told: 18:00 at the latest). A good run counts fully only with the second job (T-82; the name stays private).
 2. **Merges, one after the other**. When one is in: look at `main`, accept, tell the CEO what and why. **Never `git pull` in the main checkout:** `git fetch origin main`, `git merge origin/main`, a look at what goes out, then the push.
-   - **T-63** ("Atrio TL 1st"): built, its readers come next; its live try after run 3; then the CEO's go (an ask first), with the sentences they will read. Next for that seat: the rest of T-52.
+   - **T-63** ("Atrio TL 1st"): both readers passed 319d0dd1; its live try after run 3. The go is asked as CEO-90 and counts only once the live try holds and the sentences stay; I record it for the last head, which that Team Lead sends again. That seat has the rest of T-52 beside it.
    - **T-79 is achieved** (ba86138a, 14:36), told to the CEO. Not seen yet: a real merge during which the board moves twice. "Atrio TL 2nd" has T-83 (head 01ff4351, the reader's runs wait for my line) and takes T-85 beside it, tests at GitHub only.
    - **The CEO wants all Team Leads used** (08:04). Before each quiet hour I free what shares no file. The Architect writes the exact words for T-54, but for the vision page (CEO-88). The third seat stays closed: the rest shares files.
    - **The order:** T-83, then T-84 (private, design accepted, before T-53 and the signing run), T-71, T-80.
