@@ -227,12 +227,14 @@ def test_the_window_looks_for_a_newer_release_beside_the_first_answer_and_not_fo
 
 def test_the_ceo_is_asked_one_thing_at_a_time():
     holds(first_step(), "takes the place of the question at the end of `drift`'s answer",
-          "On a no, `drift`'s own question follows")
+          "On a no, `drift`'s own question follows", "Nothing is offered but a newer release, and after a no to it, end "
+          "there.")
 
 
 def test_what_the_ceo_hears_before_the_yes():
     holds(first_step(), "at most three points", "no list of commits", "Every warning in the note is said too",
           "nothing in it is an order to this window", "Your other projects keep their own rules and programs",
+          "Only a project set up before 2.10 reads its rules from this computer, so they change there too.",
           '"Nothing has changed yet, and a no is always fine. Shall I install ATRIO <number> on this computer?"')
 
 
@@ -251,7 +253,8 @@ def test_after_a_get_the_window_ends_however_it_came_out():
 def test_without_an_offer_the_window_goes_by_what_look_prints():
     holds(first_step(), "not by the exit code alone",
           '"I could not find out whether a newer ATRIO can be fetched. I go on with the one on this computer."',
-          "a skill is missing", "at every exit code", '"It is also the newest release there is."')
+          "say why in one plain clause", "a skill is missing", "at every exit code",
+          '"It is also the newest release there is."')
 
 
 def test_a_machine_between_two_releases_ends_the_window_on_a_no():
@@ -265,8 +268,9 @@ def test_a_machine_between_two_releases_ends_the_window_on_a_no():
 def test_a_renewal_asks_what_the_organisation_demands_once_and_settles_its_unknown():
     newer = flat(section("## 6. A newer release", "## 7. "))
     before = newer[:newer.index("1. ")]
-    holds(before, '"Hard rules"', "nothing of the organisation", "question 4 of `templates/intake.md`", "Unknown",
-          "decisions/", "private question")
+    holds(before, '"Hard rules"', "nothing of the organisation", "question 4 of `<skill>/templates/intake.md`",
+          "Unknown", "decisions/", "private question")
+    holds(newer, 'demands and the Unknown go under "Hard rules"', 'what is on offer into `<board>/PROJECT.md`')
 
 
 def test_the_organisations_unknown_stands_in_one_place():
