@@ -1,31 +1,32 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 15:34.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 15:42.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 Nothing of mine runs. **Now:** no test on this PC until the CTO's line (third lean run, up to 3 h 30).
 
-**1. T-54, the pages for 2.10.** *Step 1 is done:* `docs/adopting.md` (`7dfd14ec`) and `docs/facts.md` (`0602405a`), the warning for a project on 2.8 first. T-63 adds the row on fetching. *Step 2 is drafted,* `docs/consults/T-54-words.md` (`a58dac4f`): the README, the manual, the plugin's README, and the two drawings as sources (not drawn: their script needs the network). No page is changed by it, and no fresh reader has read it. *The new page is in:* `docs/what-atrio-needs-to-know.md` (`698f15e8`); GitHub's check of all three is green. **Open, each on its cause:** T-71, T-63, T-53, T-55, the CEO's window with item 253, signing; `docs/vision.md` waits for CEO-88. The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85.
+**1. T-54, the pages for 2.10.** *Step 1 is done:* `docs/adopting.md` (`7dfd14ec`) and `docs/facts.md` (`0602405a`), the warning for a project on 2.8 first. T-63 adds the row on fetching. *Step 2 is drafted,* `docs/consults/T-54-words.md` (`a58dac4f`): the README, the manual, the plugin's README, and the two drawings as sources (not drawn: their script needs the network). No page is changed by it yet. *The new page is in:* `docs/what-atrio-needs-to-know.md` (`698f15e8`); GitHub's check of all three is green. **Open, each on its cause:** T-71, T-63, T-53, T-55, the CEO's window with item 253, signing; `docs/vision.md` waits for CEO-88. The CTO's answers: the end of `board/tasks/TE-1/T-54.md`.
 
-**1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
+**1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design.
 
-**1b. T-63 has my word** (`docs/consults/T-38.md`, last part, `628a7d9c`): the first Team Lead has taken it up. its page is read by me and passed by both readers. **After its merge, not before:** `docs/architecture.md`, the row on `atrio_fetch.py`: built, and the sentences of `look` are part of the interface; `docs/INDEX.md`, rows T-18 and T-38; judge a line for `docs/trust.md`, part 1: "A test on a page holds a rule's condition, not its sentence alone."
+**1b. T-63 has my word** (`docs/consults/T-38.md`, last part, `628a7d9c`); both readers passed its page. **After its merge, not before:** `docs/architecture.md`, the row on `atrio_fetch.py`: built, and the sentences of `look` are part of the interface; `docs/INDEX.md`, rows T-18 and T-38; judge a line for `docs/trust.md`, part 1: "A test on a page holds a rule's condition, not its sentence alone."
 
 **2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): **lean-3, the words for run 3, is done and with the CTO** (08:18). Private `swe-marathon/lean-3/` beside `team-engine/`, made from `lean-2/` by `architect-scripts/lean3_make.py` (argument: the folder `swe-marathon`); the words stand in that script.
 - *Final only on the CTO's word:* after a serious fault in run 2 they tell me its kind, and one step comes back (the table in lean-2's README).
-- **I open no result of a run and no finding of its readers, on purpose.** lean-1 and lean-2 are not changed any more. Are the results good, the finished words for the CEO's second yes are mine too.
+- **I open no result of a run and no finding of its readers, on purpose.** lean-1 and lean-2 are not changed any more. If the results are good, I write the words for the CEO's second yes.
 
-**3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 and the `.steps` file (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`, once it is on `main`). **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
+**3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 and the `.steps` file (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`) and T-51's seven (`--with-t51`), each once its program is on `main`; the page opens with what T-51 changes in the directive of 31 December. **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
 **4. Merges to come, and what I owe after each:**
 - **T-83:** the row on `.steps` in `docs/architecture.md`, section 3, names the status page as a reader too.
+- **T-51** (after T-84; my answers: the end of `docs/consults/T-51.md`): rule 2 of `docs/architecture.md` says twelve programs, and its row on `tools/`.
 - **T-71, the smallest tasks with one reader:** the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
 **5. Private tasks:** T-80 has its design (`tickets/T-80-design.md`, the trial beside it); T-78 and T-79 are in; merged shortly before the CEO's window. T-65 has its design. Nothing of their subject into a public file.
 
 **6. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. My fifth proposal: private `architect-scripts/words_51_52_with_*`.
 
-**The next look at the whole** counts from `b0c51075` (T-65); in since then: T-70, T-78, T-38, T-59, T-79. Due after ten, and before the release. The last one: A25; the flow followed there was one task from `take` to `built`. Then also T-71's first merges.
+**The next look at the whole** counts from `b0c51075` (T-65); in since then: T-70, T-78, T-38, T-59, T-79. Due after ten, and before the release. The last one: A25; its flow: one task from `take` to `built`. Then also T-71's first merges.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file).
