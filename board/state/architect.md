@@ -5,7 +5,7 @@ Written only by the Architect, anew at each hand-over. Public: name a file outsi
 ## In work
 No agent and no command of mine runs.
 
-**1. T-54, the pages for 2.10, NOW: step 2 of `docs/consults/T-54.md`,** the exact words, place by place on one page (`docs/consults/T-54-words.md`, not begun), for README, manual and the plugin's README; "nobody passes their own change" comes first. `docs/vision.md` waits for CEO-88 (shorter or mended). The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85. Once T-59 is in, step 1: `docs/adopting.md` and `docs/facts.md` by part 4, first the warning for a project on 2.8.
+**1. T-54, the pages for 2.10, NOW: step 2 of `docs/consults/T-54.md`,** the exact words, place by place on one page (`docs/consults/T-54-words.md`): the README is drafted (`8cdd3391`), next the manual (part 4 first), then the plugin's README and the two drawings; "nobody passes their own change" comes first. `docs/vision.md` waits for CEO-88 (shorter or mended). The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85. Once T-59 is in, step 1: `docs/adopting.md` and `docs/facts.md` by part 4, first the warning for a project on 2.8.
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
 
