@@ -970,7 +970,7 @@ def queue(board, seat, found):
     out += rows("Waits", [t for t in working if _waiting(t) is not None],
                 lambda t: "%s | waits for: %s | %s%s" % (
                     _seat_of(t) or "no seat named", _waiting(t), _on_whom(t),
-                    " | over: %s, so `take %s` can take it up" % (_over(board, t), t.tid) if _over(board, t) else ""))
+                    " | over: %s; if that was all, `take %s`" % (_over(board, t), t.tid) if _over(board, t) else ""))
     out += rows("Built, not yet accepted", [t for t in board.tickets if t.state == "built"],
                 lambda t: "went %s" % t.head["went"] if "went" in t.head else "no size written down")
     ahead = [(tid, t) for tid, t in _in_order(board) if t is None or t.state not in DONE + ("in work",)]

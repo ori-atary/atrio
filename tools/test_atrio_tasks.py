@@ -1167,10 +1167,10 @@ def test_two_tasks_that_wait_with_one_file_are_each_taken_up_again(desk, capsys,
     desk.put("TE-1/T-2.md", working("T-2", "tl-docs", waits='"a key"', area="[docs/]"))
     desk.put("TE-1/T-3.md", full("T-3", area="[docs/page.md]"))
     done(desk, capsys, "take", "T-1")
-    done(desk, capsys, "wait", "T-1", "the rest", "--on", "cto")
     refused(desk, capsys, "its docs/page.md belongs to T-2, in work at tl-docs", "take", "T-3")
     monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "B")
-    done(desk, capsys, "take", "T-2")
+    done(desk, capsys, "take", "T-2")  # the other one is in work by now and does not wait
+    assert "warning: T-1 (tl) and T-2 (tl-docs) are both in work" in done(desk, capsys, "check")
 
 
 @pytest.mark.parametrize("change, named", [({}, True), ({"waits": '"x"'}, False), ({"seat": "tl"}, False),
@@ -1348,7 +1348,9 @@ def test_a_wait_for_a_task_that_is_done_is_over(desk, capsys, state, over):
     desk.put("TE-1/T-2.md", full("T-2", state=state, **({"seat": "tl-docs"} if state == "in work" else {})))
     row = next(line for line in done(desk, capsys, "queue").splitlines() if line.startswith("  T-1 |"))
     assert ("over" in row) == over, row
-    assert row.endswith(" | over: T-2 is %s, so `take T-1` can take it up" % state) == over, row
+    assert row.endswith(" | over: T-2 is %s; if that was all, `take T-1`" % state) == over, row
+    if over:
+        done(desk, capsys, "take", "T-1")
 
 
 @pytest.mark.parametrize("words", ["", " ", "a\nb", "<what for>", "a\x1bb", "a\ud800"])
@@ -2095,12 +2097,13 @@ def test_the_data_say_that_a_wait_is_over(field, capsys):
 
 
 def test_a_reader_counts_only_for_the_branch_they_were_told(field, capsys):
-    """A commit on another branch of the task, newer than the reader's last sign, does not end their reading."""
-    field.at(5, "src/a.py")
+    """What they were told is read, so a word after their answer begins no reading, whatever another branch holds."""
+    head = field.at(5, "src/a.py")
     field.git("branch", "issue/T-1-trial")
-    field.reader(6, last=8)
-    field.at(9, "src/b.py", branch="issue/T-1-trial")
-    assert step_of(field, capsys)[:2] == ("being read", clock(6))
+    field.at(7, "src/b.py", branch="issue/T-1-trial")
+    where = field.review(head, "PASS", 9)
+    field.reader(6, 11, last=12)
+    assert step_of(field, capsys) == ("read", clock(9), where)
 
 
 @pytest.mark.parametrize("timed", [True, False])

@@ -222,7 +222,8 @@ run `queue` and `next`. `take`, `wait` and `built T-3` need a window that holds 
    text begins with the word `stopped`, `take` also wants `--go`, and writes those words into the ticket as `go:`.
    `wait` on a task that waits already puts the new text in place of the old one, with its own time; a stop it does not
    replace. Where the task waits `--on` another one that is built, achieved, missed or dropped by its ticket, `queue`
-   says that the wait is over; the task is still put down until `take`.
+   says that the wait is over; the task is still put down until `take`. Not so for a private task, whose `--on` is
+   written down nowhere.
 4. **End.** `built T-3` sets the state and writes how large the work really was as `went:`. It does not look at the
    definition of done; that is the Team Lead's to tick off. `built TE-1` refuses while the epic has a fault, or while a
    task in its list or folder is not done.
