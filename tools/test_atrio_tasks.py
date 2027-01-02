@@ -1162,6 +1162,28 @@ def test_a_file_of_another_seats_task(desk, capsys, ours, theirs, shared, waits)
         done(desk, capsys, "take", "T-2")
 
 
+def test_two_tasks_that_wait_with_one_file_are_each_taken_up_again(desk, capsys, monkeypatch):
+    desk.put("TE-1/T-1.md", working("T-1", waits='"an answer"', area="[docs/page.md]"))
+    desk.put("TE-1/T-2.md", working("T-2", "tl-docs", waits='"a key"', area="[docs/]"))
+    desk.put("TE-1/T-3.md", full("T-3", area="[docs/page.md]"))
+    done(desk, capsys, "take", "T-1")
+    done(desk, capsys, "wait", "T-1", "the rest", "--on", "cto")
+    refused(desk, capsys, "its docs/page.md belongs to T-2, in work at tl-docs", "take", "T-3")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "B")
+    done(desk, capsys, "take", "T-2")
+
+
+@pytest.mark.parametrize("change, named", [({}, True), ({"waits": '"x"'}, False), ({"seat": "tl"}, False),
+                                           ({"area": "[docs/other.md]"}, False), ({"state": "built"}, False)],
+                         ids=["both", "one waits", "one seat", "other files", "one is built"])
+def test_check_warns_of_two_tasks_in_work_with_one_file(desk, capsys, change, named):
+    desk.put("TE-1/T-1.md", working("T-1", area="[docs/page.md]"))
+    desk.put("TE-1/T-2.md", full("T-2", **{"state": "in work", "seat": "tl-docs", "area": "[docs/]", **change}))
+    out = done(desk, capsys, "check")
+    assert out.count("warning: ") == named and "no fault" in out, out
+    assert ("warning: T-1 (tl) and T-2 (tl-docs) are both in work with docs/page.md" in out) == named, out
+
+
 def test_files_of_a_task_not_in_work_or_of_the_same_seat_are_free(desk, capsys):
     desk.put("TE-1/T-1.md", working("T-1", waits='"x"', area="[tools/]"))
     desk.put("TE-1/T-3.md", full("T-3", state="built", seat="tl-docs", area="[tools/]"))
@@ -1269,7 +1291,6 @@ def test_a_broken_seat_file_refuses_a_window_whose_seat_is_not_known(desk, capsy
 def test_wait_frees_the_seat_and_two_is_the_most(desk, capsys):
     done(desk, capsys, "take", "T-1")
     done(desk, capsys, "wait", "T-1", "an answer", "--on", "architect")
-    refused(desk, capsys, "T-1 waits for: an answer; take it up first", "wait", "T-1", "something else")
     refused(desk, capsys, "T-1 waits for: an answer; take it up first", "built", "T-1", "--went", "1x1")
     out = done(desk, capsys, "next")
     assert out.startswith("T-2: Task 2\n") and "T-1: in work at tl, waits for: an answer" in out
@@ -1295,6 +1316,39 @@ def test_wait_and_built_are_for_this_seats_task_in_work(desk, capsys):
     desk.put("single/T-1.md", working("T-1", helps="none"))
     refused(desk, capsys, "T-1 cannot be read for certain", "wait", "T-1", "x")
     refused(desk, capsys, "TE-1 is no task in work", "wait", "TE-1", "x")
+
+
+def test_a_new_sentence_takes_the_place_of_the_old_one(desk, capsys, monkeypatch):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    desk.put("TE-1/T-2.md", working("T-2", waits='"a key"'))  # two wait already: this one is no third
+    times = iter("2026-01-02T10:0%d:00Z" % n for n in (1, 2))
+    monkeypatch.setattr(at, "_now", lambda: next(times))
+    done(desk, capsys, "wait", "T-1", "an answer", "--on", "architect")
+    out = done(desk, capsys, "wait", "T-1", "the paint", "--on", "thing")
+    assert "T-1 waits for: the paint" in out and "before, it waited for: an answer" in out, out
+    assert text_of(desk, "T-1").count("waits:") == 1 and 'waits: "the paint"' in text_of(desk, "T-1")
+    assert [(row["for"], row["on"]) for row in steps_of(desk)] == [("an answer", "architect"), ("the paint", "thing")]
+    assert "waits for: the paint | on: thing, since 2026-01-02T10:02:00Z\n" in done(desk, capsys, "queue")
+
+
+def test_a_stop_is_not_talked_away_by_a_new_sentence(desk, capsys):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    done(desk, capsys, "wait", "T-1", "an answer", "--on", "cto")
+    done(desk, capsys, "wait", "T-1", "stopped by the CEO: not now", "--on", "ceo")
+    for words in ("an answer", "stopped by the CTO: a fault"):
+        refused(desk, capsys, "T-1 waits for: stopped by the CEO: not now", "wait", "T-1", words, "--on", "cto")
+    refused(desk, capsys, "a stopped task needs --go", "take", "T-1")
+
+
+@pytest.mark.parametrize("state, over", [("in work", False), ("planned", False), ("built", True), ("achieved", True),
+                                         ("missed", True), ("dropped", True)])
+def test_a_wait_for_a_task_that_is_done_is_over(desk, capsys, state, over):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    done(desk, capsys, "wait", "T-1", "its merge", "--on", "T-2")
+    desk.put("TE-1/T-2.md", full("T-2", state=state, **({"seat": "tl-docs"} if state == "in work" else {})))
+    row = next(line for line in done(desk, capsys, "queue").splitlines() if line.startswith("  T-1 |"))
+    assert ("over" in row) == over, row
+    assert row.endswith(" | over: T-2 is %s, so `take T-1` can take it up" % state) == over, row
 
 
 @pytest.mark.parametrize("words", ["", " ", "a\nb", "<what for>", "a\x1bb", "a\ud800"])
@@ -2024,6 +2078,22 @@ def test_a_waiting_task_is_being_read_while_its_reader_works(field, capsys):
     field.review(head, "PASS", 9)
     line = about(field, capsys)
     assert line["step"]["value"] == {"step": "waiting", "since": clock(7)} and line["waiting"] == waits
+
+
+def test_the_data_say_that_a_wait_is_over(field, capsys):
+    waits = waits_for(field, "the merge of T-2", 7, on="T-2")
+    assert about(field, capsys)["waiting"] == waits
+    field.put("TE-1/T-2.md", full("T-2", "Sweep the floor", state="built"))
+    assert about(field, capsys)["waiting"] == dict(waits, value=dict(waits["value"], over="T-2 is built"))
+
+
+def test_a_reader_counts_only_for_the_branch_they_were_told(field, capsys):
+    """A commit on another branch of the task, newer than the reader's last sign, does not end their reading."""
+    field.at(5, "src/a.py")
+    field.git("branch", "issue/T-1-trial")
+    field.reader(6, last=8)
+    field.at(9, "src/b.py", branch="issue/T-1-trial")
+    assert step_of(field, capsys)[:2] == ("being read", clock(6))
 
 
 @pytest.mark.parametrize("timed", [True, False])

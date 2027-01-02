@@ -155,6 +155,9 @@ def test_a_ticket_and_a_meeting_from_the_copy_use_the_projects_own_board(project
     assert all(after[name] == before[name] for name in before)
     checked = program("atrio_tasks.py", "check")
     assert checked.stdout.splitlines()[-1].startswith("1 tickets, "), checked.stdout + checked.stderr
+    told = program("atrio_tasks.py", "data")  # it also needs the merge tool and the readers' program beside it
+    assert told.returncode == 0, told.stdout + told.stderr
+    assert [(t["tid"], t["title"]) for t in json.loads(told.stdout)["tasks"]] == [("T-1", "Paint the door")]
     opened = program("atrio_meeting.py", "open", str(project), "--folder", str(tmp_path / "meeting"))
     assert opened.returncode == 0, opened.stderr
     assert "`%s/BOARD.md`" % board in (tmp_path / "meeting" / "CLAUDE.md").read_text(encoding="utf-8")
