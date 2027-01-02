@@ -241,7 +241,7 @@ def test_what_the_ceo_hears_before_the_yes():
 def test_when_the_newest_release_is_not_offered():
     text = first_step()
     part = text[text.index("It is not asked"):]
-    holds(part[:900], "an old ATRIO", "missing or damaged", "broke off", "can't say yet", "ATRIO's own repository",
+    holds(part[:900], "an old ATRIO", "missing or damaged", "broke off", "can't say yet", "in ATRIO's own repository",
           "behind the command", "`move.json`", "`open`, `moving` or `backing`")
 
 
