@@ -75,7 +75,9 @@ a sub-agent of your own Claude Code session to study your project, which counts 
 reviewed work, and `/atrio:atrio` pushes the commits of its own window, at the setup and at any later run, and any
 earlier unpushed commits the page lists, to your project's own remote, where it has one, on your yes. Where your
 session has a tool to publish pages, `/atrio:roadmap-page` also publishes the roadmap there
-as a private page and gives you the link. No ATRIO script imports a network library or contacts any other address.
+as a private page and gives you the link. No ATRIO script imports a network library or contacts any other address,
+but for one: `atrio_fetch.py` asks GitHub for a newer ATRIO release. That is for an ATRIO that `install.py` installed; in
+this plugin it stops before it asks, because the plugin's own update renews it.
 
 **What the guards are not.** They stop drift and accidents. They are not a security boundary: roles share one OS user
 and one Git credential.

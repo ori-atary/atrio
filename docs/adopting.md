@@ -158,7 +158,34 @@ for a link the installer made while the clone or the config folder was reached u
 
 - **Upgrade the machine:** `git pull --tags` in the clone, then the installer again. The new release goes beside the old
   one and the links move. A `git pull` alone changes nothing on the machine.
-- **Go back:** `<python> install.py --release <older tag>`.
+- **Or without the clone,** once the machine has a release newer than `v2.8`. The program
+  [`atrio_fetch.py`](../skills/atrio/atrio_fetch.py) comes with it:
+
+  ```text
+  <python> -I "$HOME/.claude/skills/atrio/atrio_fetch.py" look
+  <python> -I "$HOME/.claude/skills/atrio/atrio_fetch.py" get <tag> <commit>
+  ```
+
+  1. `look` names the newest release, shows what is new in it since yours and says what a yes does to your other
+     projects. It fetches only the list of releases and the text of that note, and changes nothing on the machine.
+  2. You read it and choose. To stay, do nothing.
+  3. To take it, run the second line as `look` printed it. It fetches exactly the release whose note you read, runs that
+     release's own installer and says how to go back. If the release was changed in between, it stops.
+  4. Close your windows, open a new one and type `/atrio` there.
+
+  It works with git and never asks for a sign-in. Without a network it says so, and your release stays. If it was broken
+  off while it installed, both commands say that the machine stands between two releases, and print two lines: one
+  finishes the change, the other goes back. If a single command of ATRIO is missing, they print the line that brings it
+  back. All these lines need the network. Is a folder `<tag>.partial` left in `atrio-releases`, the installer names it and
+  stops: remove that folder first. If `/atrio` itself is missing, use the line that was printed, or do the steps of
+  [Install](#install) once more. Where ATRIO runs from a checkout or as a plugin it changes nothing, and says what renews
+  it there. It trusts what a first install trusts: whoever can push a release to this repository on GitHub.
+  No release carries it yet. Its tests use a made-up repository. On Windows it was also tried with GitHub and a scratch
+  config folder, where the program had been put into `v2.7.2` by hand: it fetched `v2.8` over it and went back, each time
+  by the line it had printed.
+- **Go back:** `<python> install.py --release <older tag>` in the clone, or the line that `get` printed at its end. A
+  release up to `v2.8` has no `atrio_fetch.py`. Forward again from there goes by the line that `get` printed then, which
+  starts the program in the newer release's own folder, or by the clone.
 - **Upgrade a project:** a separate choice. Run `/atrio` in it (`main`'s text does it for a project that it set up
   itself); a project never moves because the machine did
   ([`docs/releases.md`](releases.md#how-an-upgrade-goes), "How an upgrade goes").
@@ -329,6 +356,8 @@ skills/                      what a release delivers: install.py links every ski
                              the profile, which the step `roles` fills; and the intake and the decision record's
                              form, which the /atrio window reads and the board step never copies
       roles/                 this repository's role pages and agents with gaps, which the step `roles` fills
+    atrio_fetch.py           names the newest release and what is new in it, and installs exactly that one on a yes
+    test_atrio_fetch.py      its tests, with a made-up repository and no network
     atrio_startload.py       measures what a session loads before its first word; /atrio runs it
     standard_version.py      says which words the standard holds; for the tests, and for /atrio's first lines
     test_atrio_templates.py  ties each template to the standard's wording; tests the board step
@@ -370,8 +399,8 @@ tools/                       the repository's own tools
   build_plugin.py            builds the plugins from plugins/ and skills/, or checks their sources
   test_build_plugin.py       its tests
   plugin_check.py            installs the built plugins in scratch folders and runs their setup steps (public check)
-  check_parts.py             cuts the suite into parts, for the public check and for a merge here, and holds the parts
-                             against the whole
+  check_parts.py             cuts the suite into parts, for the public check and for a merge on this computer, and holds
+                             the tests that ran against all there are
   test_check_parts.py        its tests, and those that hold the workflow's jobs to it
   test_docs_release_true.py  holds facts.md and this page to the newest release's number
   signing/                   the signing run's harness: the fixture builder and capped runner, the workload and

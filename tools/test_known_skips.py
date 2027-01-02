@@ -70,6 +70,7 @@ def skips_of_the_suite():
 KNOWN = [
     ('conftest.py', 'pytest_collection_modifyitems', 'skip', ''),
     ('skills/atrio/test_atrio_adopt.py', 'test_profile_renders_as_install_py_does', 'skip', "not (repo / 'install.py').is_file()"),
+    ('skills/atrio/test_atrio_fetch.py', 'test_the_links_counted_are_the_ones_the_installer_counts', 'skip', "except OSError and kind == 'relative target'"),
     ('skills/atrio/test_atrio_startload.py', '_repository', 'skip', "shutil.which('git') is None"),
     ('skills/atrio/test_atrio_startload.py', 'test_the_memory_folder_is_found_by_its_exact_name_only', 'skip', "os.path.isdir(world.home / '.claude' / 'projects' / sl.project_folder_name(str(world.project)))"),
     ('skills/atrio/test_atrio_startload.py', 'test_with_no_repository_a_file_under_the_root_is_proposed_but_not_claude_local_md', 'skip', 'sl._repository_at_or_above(str(world.project))'),
