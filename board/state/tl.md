@@ -3,13 +3,13 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 15:00 by the clock. Seat generation 6. No test of mine on this PC; no agent of mine runs.
+Last event covered: 2027-01-02, 15:01 by the clock. Seat generation 6. No test of mine on this PC; no agent of mine runs.
 
 ## In work
-- **T-63 is in work, risky** (`/atrio` asks whether to fetch the newest release). Worktree `.worktrees/T-63`, branch `issue/T-63`, pushed at a293c33d (14:33). The page, its tests, `RELEASE.md` and `docs/adopting.md` are written; the nine new tests were seen red at dba50efb; the Architect has read the page and all four of their points are in (ticket). The run at GitHub is green at a293c33d. **Now:** both readers said FAIL there (first a4b0ca7a57ca0f6ad, second a84ad9ab04198229b as `fable`; recorded): a page that became untrue, and rules without a test. The one round of mends is in and pushed: head 5743ecef, its run at GitHub is on. **Then:** green, each reader gets the new head and its own findings only, recorded; after the lean run the live proof (ticket, point 11, and the design's two cases more); the CEO's go through the CTO with the sentences for the screen word for word; the merge.
+- **T-63 is in work, risky** (`/atrio` asks whether to fetch the newest release). Worktree `.worktrees/T-63`, branch `issue/T-63`, pushed at 5743ecef. Page, tests and docs are written, the Architect's four points are in, both readers said FAIL at a293c33d (first a4b0ca7a57ca0f6ad; second a84ad9ab04198229b, `fable`; records in `board/reviews/`), and the one round of mends is in. **Now:** its run at GitHub (Linux) since 14:58, a wait of mine wakes me. **Then:** green: each reader, by its id, gets the new head, "git diff a293c33d..5743ecef" and its own findings only, by reading only; each verdict recorded, committed, pushed; `wait T-63 --on cto` for the lean run's end, and `take T-52`. After the lean run the live proof (ticket, point 11, and the design's two cases more); its row in `docs/adopting.md` ("not been seen live") is then out of date: mended with T-52, not after a PASS; the CEO's go through the CTO with the sentences for the screen word for word; the merge. **For the CTO's list and the Architect:** `docs/architecture.md` line 239 and `docs/INDEX.md`, T-18 and T-38, still say that T-63 is not built; the second reader's line for `docs/trust.md`.
 - **The CTO's order for me:** T-63, and beside it what is left of T-52: its words are in force, so only the proof from real tasks and stale lines (`docs/INDEX.md`, "nothing built"). `take` refuses it while T-63 is in work: take it when T-63 waits for the lean run. The proof is gathered: `<scratch>/t52-proof.md`, still to be checked by me. T-85 is with the 2nd since 14:37. T-51 is blocked by T-83.
-- **2 January (the CTO, 14:20):** the third lean run began at about 14:25 and lasts up to 3.5 hours: NO test, trial or live call on this PC until the CTO's line; GitHub is free. T-79 is in (ba86138a, 14:36), pushes to `main` are free: a merge now outlives up to ten pushes of the board alone. T-63's live proof and the plain sessions come after the lean run, on the CTO's line.
-- The older worktrees in `git worktree list` belong to the old work below; `.worktrees/T-79` and `T-83` are the 2nd's. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
+- **2 January (the CTO, 14:20):** the third lean run began at about 14:25 and lasts up to 3.5 hours: NO test, trial or live call on this PC until the CTO's line; GitHub is free. A merge now outlives up to ten pushes of the board alone (T-79). T-63's live proof and the plain sessions come after it.
+- The older worktrees in `git worktree list` belong to the old work below; the 2nd's are its own. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70:** a push runs on Linux alone, on all three systems only with `[all systems]` in the last commit's message.
 - `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
 - **The plain sessions** of T-42, then T-58: one right after the other, nothing else testing beside them, with `tools/atrio_plain.py`; its `check` says "ended" too early, so look by hand whether a command of the session still runs (item 267).
@@ -44,7 +44,7 @@ Last event covered: 2027-01-02, 15:00 by the clock. Seat generation 6. No test o
 
 ## Lessons
 - **Never `git pull` in the main checkout.** Only `git fetch origin main`, `git merge --ff-only origin/main`, and `git log -1` before a push.
-- A limit of a program stands once, in its head, and each form named there has a test. (T-64)
+- A limit of a program stands once, in its head, and each form named there has a test (T-64).
 - A small finding can hide a large one. When a message sends someone somewhere, go there and try it (T-42).
 - No command of a worker or reader takes longer than about four minutes. Tests in parts, at most four side by side, or I run the long one. Mends go to a fresh, narrow agent; the reader who checks its own findings is the exception, and one that checks again and again gets compacted: then its answer does not count (T-42).
 - A file of the CEO's (`ceo_gated`) is written by a worker on the branch, never by me or a script of mine (T-41).
@@ -54,9 +54,8 @@ Last event covered: 2027-01-02, 15:00 by the clock. Seat generation 6. No test o
 - A worker's own list of what it did not build is where the holes are. Of two readers' findings on one head make one commit.
 - Tell a reader in the brief: begin with the header itself, no code fence, no machine path; a folder of its own.
 - Before each merge: look at the branch's own public check, and run the repository-wide tests here (`tools/rename/test_name_check.py` too) (T-66).
-- Before a merge at GitHub ends, ask all four others to hold their pushes to main: four pushes in a row kept a green T-66 out.
 - A merge commit on a branch is refused by the merge tool: never merge `main` into it.
-- A new skip in a test needs its line in `tools/test_known_skips.py`. A test that commits gives git a name of its own (T-41).
+- A new skip in a test needs its line in `tools/test_known_skips.py`.
 - Before blaming another file for a red name check, ask its own function which line it is: it was my own test (T-63).
 - Ask the program for the reason it has; never work the same state out beside it (T-66).
 - "Keep the PC quiet" in a brief is not enough: say that a shell loop over a log is load too. One of a helper's ran ten minutes into the timed test (T-52; the CTO knows).
