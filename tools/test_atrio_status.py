@@ -345,6 +345,18 @@ def test_with_nothing_in_work_the_page_says_why_the_next_task_cannot_be_taken(wo
         assert got == []
 
 
+@pytest.mark.parametrize("state, private, said", [
+    ("built", "no", "the merge of T-2; over: T-2 is built"), ("in work", "no", "the merge of T-2"),
+    ("built", "yes", "held privately")])
+def test_a_wait_for_a_task_that_is_done_is_shown_as_over(world, state, private, said):
+    seat = {"seat": "tl", "area": "[docs/a.md]"}
+    world.ticket(task("T-1", "A", state="in work", private=private, waits='"the merge of T-2"', **seat))
+    world.ticket(task("T-2", "B", state=state, **seat))
+    world.put("board/tasks/TE-1/T-1.steps", json.dumps(
+        {"at": "2026-04-14T08:00:00Z", "what": "waits", "for": "the merge of T-2", "on": "T-2"}) + "\n")
+    assert texts(world.status()["today"]["stuck"])[0] == "T-1: A, waits for: " + said
+
+
 @pytest.mark.parametrize("board, said", [
     (None, "what is blocked by hand: there is no BOARD.md"),
     ("# Board\n", 'what is blocked by hand: board/BOARD.md has no part "Blocked"'),

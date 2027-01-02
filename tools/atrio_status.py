@@ -331,7 +331,9 @@ def stuck(project, board, found, waiting):
     for ticket in board.tickets:
         what = None if ticket.epic or _unreadable(ticket) or ticket.state != "in work" else tasks._waiting(ticket)
         if what is not None:
-            items.append("%s, waits for: %s" % (_named(ticket), "held privately" if ticket.private else what))
+            over = None if ticket.private else tasks._over(board, ticket)
+            items.append("%s, waits for: %s%s" % (_named(ticket), "held privately" if ticket.private else what,
+                                                  "; over: " + over if over else ""))
     paused = tasks._paused(board.folder)
     if paused is not None:
         items.append("The queue is paused: %s" % paused)
