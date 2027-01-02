@@ -2070,7 +2070,8 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
     new tree and push, naming both bases. When the board alone moves again after that, the marked tests keep their
     result and everything else is done again (the CEO's answer CEO-85), unless the base they ran on is gone from the
     branch's history: they take about a minute, and a board that is written all day would otherwise keep the change
-    out. Any other move returns exit 3, and so does a push that was refused though the base did not move. A refusal on the new base (a verdict withdrawn, say) is a refusal (exit 2).
+    out. Any other move returns exit 3, and so does a push that was refused though the base did not move. A refusal on the
+    new base (a verdict withdrawn, say) is a refusal (exit 2).
     With a project's own required check no test runs again: the marked tests are a pytest marker of the built-in
     suite, and the merge message says so."""
     base, onto = tested.settings.integration, tested.base  # onto: the base of the push that was refused last
