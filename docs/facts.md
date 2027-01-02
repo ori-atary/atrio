@@ -55,7 +55,8 @@ ATRIO is an operating standard ([`skills/atrio/STANDARD.md`](../skills/atrio/STA
     below it.
   - **Sources:** [`docs/gauge.md`](gauge.md); [`docs/gauge-failures.md`](gauge-failures.md#the-lines-by-the-rule), "The lines, by the rule"; consult
     [`atrio-20261218-3`](consults/atrio-20261218-3.md). The numbers are this repository's measurements on one model, not a claim about another.
-- **Git.** On Windows, Git for Windows: the hooks run in its Git Bash.
+- **Git.** On Windows, Git for Windows: the hooks run in its Git Bash. After v2.8, on `main` since 2027-01-02 (`f9332bf6`),
+  the merge tool needs git 2.29 or later ([`docs/merge-tool.md`](merge-tool.md)).
 - **Python 3.13 or later.** The tools use the standard library only and are tested on Python 3.14. Many systems
   ship an older Python; the installer checks and stops with a plain message if yours is too old.
 - **A Git repository** you want to run ATRIO in.
