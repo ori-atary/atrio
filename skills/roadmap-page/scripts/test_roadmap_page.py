@@ -379,6 +379,34 @@ def test_a_plan_may_leave_spend_out():
     assert not err_of(plan)
 
 
+# ---- the records that the words name ----
+
+WORDS = [SKILL / "SKILL.md"] + sorted((SKILL / "references").glob("*.md")) + EXAMPLES
+
+
+@pytest.mark.parametrize("path", WORDS, ids=lambda p: p.name)
+def test_no_word_sends_the_cto_to_a_record_that_a_project_of_2_10_lacks(path):
+    gone = re.findall(r"(?i)\b(?:briefs?|grants?|written plans?|sized in the plan)\b", path.read_text(encoding="utf-8"))
+    assert gone == []
+
+
+def test_each_record_on_the_board_that_the_page_names_is_made_by_a_set_up():
+    sys.path.insert(0, str(SKILL.parent / "atrio"))
+    import atrio_adopt
+    made = [where for _, at, where, _ in atrio_adopt.TEMPLATES if at == "board"] + list(atrio_adopt.BOARD_FOLDERS)
+    named = re.findall(r"`<board>/([^`]+)`", (SKILL / "SKILL.md").read_text(encoding="utf-8"))
+    assert {"tasks/BACKLOG.md", "PROJECT.md", "decisions/"} <= set(named)
+    for path in named:
+        plain = path.split("<")[0].rstrip("/")  # tasks/<epic>/ is made by the first ticket, in a folder of the set-up
+        assert any(one == plain or one.startswith(plain + "/") or plain.startswith(one + "/") for one in made), path
+
+
+def test_an_amount_is_asked_for_only_where_the_project_keeps_a_budget():
+    for path in (SKILL / "SKILL.md", SKILL / "references" / "data.md"):
+        text = " ".join(path.read_text(encoding="utf-8").split())
+        assert "only where the project keeps a budget" in text.lower(), path.name
+
+
 # ---- the command line ----
 
 def test_check_command_line_exit_codes(tmp_path, capsys):
