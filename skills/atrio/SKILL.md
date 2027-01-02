@@ -143,14 +143,15 @@ every other key, and ask the CEO to close this window and type `/atrio` again in
    lines, with what it did not read, and a guess table in the shape of `<skill>/templates/intake.md`, each row marked
    `stated`, `inferred` or `absent`.
 3. **The intake,** in this window, by `<skill>/templates/intake.md`: the questions, their words and recommended
-   answers. Their answers fill the project file and the trust page.
-   - **Order:** Purpose and users; What "working" means; What is off-limits; What comes first; Testable; Mergeable;
-     Trustworthy; Risky.
+   answers. Their answers fill the project file, the trust page and "Hard rules" of the profile.
+   - **Order:** Purpose and users; What "working" means; What is off-limits; What the organisation demands; What comes
+     first; Testable; Mergeable; Trustworthy; Risky.
    - **Rhythm:** where an answer changes the next question, ask one question and wait; where it does not, ask up to
      three together; never all at once. Each question says how many remain.
    - **What is asked:** a field the study marks `stated` is not asked: it shows on the page for the CEO to strike. An
-     `inferred` field is asked with the guess as the recommended answer, and an `absent` one is asked.
-   - **Budgets,** in questions, for the four about the project; a team adds 2. The four of the trust page come after
+     `inferred` field is asked with the guess as the recommended answer, and an `absent` one is asked. One question is
+     always asked, also where `stated`: What the organisation demands.
+   - **Budgets,** in questions, for the five about the project; a team adds 2. The four of the trust page come after
      them and are not counted:
 
      | Case | Budget |
@@ -172,6 +173,7 @@ Draft the answers as they will be written, and the values of `roles.json` (secti
 page, and write nothing but what it names. It holds:
 - the project's root, as git resolves it, and the start load's total and any proposal;
 - the drafts, and the values, with who decides what (STANDARD section 4);
+- where the project is public, that no internal rule goes into its files, only the place where it stands;
 - **every file,** below, without the lines that do not apply. For each file that is there and will change, each line it
   will change, as it is and as it will be;
 - the branch and the push: with a remote, that the setup's commit is pushed, and every commit the remote does not have
@@ -243,7 +245,8 @@ Record `git status --porcelain --ignored --untracked-files=all` first. Run each 
 4. `"<PY>" -I "<skill>/atrio_adopt.py" roles`
 5. `"<PY>" -I "<skill>/atrio_adopt.py" board`
 6. **Fill in** what the programs cannot know, as the page showed it: `<board>/PROJECT.md` and `docs/trust.md` from the
-   answers, each Unknown a line under "Open"; each "not written yet" of `.claude/atrio/PROFILE.md` from the study; a
+   answers, each Unknown a line under "Open"; each "not written yet" of `.claude/atrio/PROFILE.md` from the study,
+   and under "Hard rules" also what the CEO answered on the organisation's demands, its Unknown too; a
    root `BOARD.md`'s headings. `docs/architecture.md` stays the Architect's. Under `.claude/` write only the merge
    tool's allowed text (printable ASCII, tabs, line ends, `§`, `…`, `≠`, `→`), and any other sign in words: one stops
    every merge.
@@ -265,7 +268,8 @@ Tell the CEO, in four parts: **installed and verified** (only beside something y
 **The record:** `.claude/atrio_record_<date>.md`, committed like the rest: what the CEO asked, in their words; each
 question and answer; what was written; what is left undone. It is all that remains of this window. It holds only the
 merge tool's allowed text (printable ASCII, tabs, line ends, `§`, `…`, `≠`, `→`): write any other sign of the CEO's
-words in words, since one stops every merge.
+words in words, since one stops every merge. In a public project it holds of an organisation's rule only the place
+where it stands.
 
 **Then** give the CEO the three launch lines of `LOCAL.md` with `/<name>-cto`, `/<name>-architect` and `/<name>-tl`,
 all in one permission mode, and say: talk to your CTO. Tell them to close this window: its authority ends there.
