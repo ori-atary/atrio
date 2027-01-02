@@ -90,9 +90,9 @@ is never asked two things at once.
 
   It is not asked, and nothing is said of the newer release, for an old ATRIO, with or without roles of its own beside
   it; where a piece is missing or damaged, a setup broke off or you can't say yet how the project stands; in ATRIO's own
-  repository; where the CEO typed something behind the command; and while a move of this project is open: a `move.json`
-  under `atrio/moves/` in the config folder names the project, with the state `open`, `moving` or `backing`, or with
-  `room`. Once something is put right, run `drift` again: the question may come then.
+  repository; where the CEO typed something behind the command; and while a move of this project is not finished: a
+  `move.json` under `atrio/moves/` in the config folder names the project. It is finished only with the state `closed`,
+  or with `in` and no `room`. Once something is put right, run `drift` again: the question may come then.
 - **On a yes to a line of `look`,** run it exactly as `look` printed it, and give the call 10 minutes. Then, however it
   came out: say its last lines, then "Please close this window, open a new one and type /atrio there." Do nothing else
   in this window.
