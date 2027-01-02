@@ -110,7 +110,7 @@ tests passed there, and nothing live. **Untested:** neither.
 | The context gauge and the hand-over in place | verified; `v2.7.2`'s newer gauge is not signed here | verified: one signed run of `v2.7.2`'s gauge and one of `main`'s newer one, no window | tests only | tests only |
 | The merge tool | verified | untested | tests only | tests only |
 | Messages between role windows | verified | no windows; three headless roles messaged each other, in a container | untested | untested |
-| `/atrio` | trials only: one audit, in this repository, and one setup drill in a scratch project | trials only: setups of a practice project, in a container, with no person (below) | tests only: its scripts, no model | tests only: its scripts, no model |
+| `/atrio` | trials only: one audit, in this repository, and setups in scratch and made-up projects (below) | trials only: setups of a practice project, in a container, with no person (below) | tests only: its scripts, no model | tests only: its scripts, no model |
 | Role windows in the VS Code panel | verified, one check open | untested | untested | untested |
 
 - **Windows 11** means Windows 11 with Git for Windows. It is the only system ATRIO is used on today.
@@ -129,7 +129,12 @@ tests passed there, and nothing live. **Untested:** neither.
 - **`/atrio` in a container, in WSL 2:** on 2026-12-22 it set up a practice project there: headless, with prepared
   answers in place of a person. A setup can end with the guard not armed
   ([`docs/status-record.md`](status-record.md#added-since), "Added since").
-- **The same gauge on Windows 11 is not signed:** two signing runs on 2026-12-22 did not pass every check (14 of
+- **The next version's `/atrio`, on Windows 11:** on 2026-12-30 an earlier state of `main`'s text set up a made-up project, with no
+  person at the window. Its three roles started there, each one's test write was refused, and its Team Lead built a first task,
+  had it read and merged it ([ticket T-18](../board/tasks/TE-1/T-18.md)). Since then its first answer and its questions have
+  been seen in other made-up projects. Not seen: a person at the window, a hand-over there, a newer release brought into a
+  project, another system. No release holds this text yet.
+- **`v2.7.2`'s gauge on Windows 11 is not signed:** two signing runs on 2026-12-22 did not pass every check (14 of
   15, then 13 of 15). So `v2.7.2` is signed on Linux only. `v2.7.1` stands on `v2.7`'s signature on Windows 11.
 - **Linux:** since 2026-12-20 the suite runs there in the public check, on a clean Ubuntu runner
   ([`.github/workflows/check.yml`](../.github/workflows/check.yml)). An outside review in December 2026 also installed a release there and ran the
@@ -163,6 +168,9 @@ Evidence: [`docs/adopting.md`](adopting.md#status), "Status"; [`docs/status-reco
 - **No real project has been set up by `/atrio` yet.** It has run in this repository (an audit) and in scratch and
   practice projects (setups). A setup can end with the guard not armed, because arming
   asks for a yes of its own; it was seen on 2026-12-22. Read the guard's line in its report ([`docs/status-record.md`](status-record.md#added-since), "Added since").
+- **A project on `v2.8` cannot go to the next release, 2.10, yet.** Nothing moves it, and its role pages do not fit the
+  standard of 2.10. So 2.10 is not to be installed on a machine where a project runs on `v2.8`
+  ([`docs/adopting.md`](adopting.md#upgrade-go-back-remove), "Upgrade, go back, remove").
 - **No real project has adopted the guards and the merge tool yet.** `/atrio` copies them into a project and
   switches them on only after a check passes; this was shown in a scratch project on 2026-12-14. Until a project
   has been through that, every limit on its roles is a rule the roles follow, not a mechanism. A project that
@@ -199,5 +207,6 @@ Evidence: [`docs/adopting.md`](adopting.md#status), "Status"; [`docs/status-reco
 
 2026-12-22, after v2.8's tag (`cbc69bd`). The whole page was read that day at `5d3e75f`, the commit tagged `v2.7.2`;
 for v2.8, "Version", "Install", the test count and the public check were changed, and
-later that day what this page says of `/atrio`. Kept by the Architect of this
+later that day what this page says of `/atrio`. On 2027-01-02 that was brought up to date
+again, with the warning for a project on `v2.8`. Kept by the Architect of this
 repository.
