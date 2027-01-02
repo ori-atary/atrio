@@ -1,15 +1,13 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:19.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:44.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
 
-**1. T-54, the pages for 2.10, NOW: step 2 of `docs/consults/T-54.md`,** the exact words, place by place on one page (`docs/consults/T-54-words.md`): the README is drafted (`8cdd3391`), next the manual (part 4 first), then the plugin's README and the two drawings; "nobody passes their own change" comes first. `docs/vision.md` waits for CEO-88 (shorter or mended). The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85. Once T-59 is in, step 1: `docs/adopting.md` and `docs/facts.md` by part 4, first the warning for a project on 2.8.
+**1. T-54, the pages for 2.10.** *Step 1 is done:* `docs/adopting.md` (`7dfd14ec`) and `docs/facts.md` (`0602405a`), the warning for a project on 2.8 first. The row on fetching a release waits for T-63. *Step 2 is drafted,* `docs/consults/T-54-words.md` (`a58dac4f`): the README, the manual, the plugin's README, the two drawings as sources (not drawn: their script needs the network), and the new page "What ATRIO needs to know". No page is changed by it, and no fresh reader has read it. **Next:** that new page goes into `docs/`, with a line in `docs/README.md` and one in `docs/INDEX.md`; nothing holds it up any more. **Then the marked gaps:** T-71, T-63, T-53, T-55, the CEO's window with item 253, signing; `docs/vision.md` waits for CEO-88. The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85.
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
-
-**1b. T-59** is read and fits; its merge is next.
 
 **2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): **lean-3, the words for run 3, is done and with the CTO** (08:18). One change only: the summary shown for the final word holds no open question; beside it, what the building needs for the CEO's wish goes into the running ticket. Private `swe-marathon/lean-3/` beside `team-engine/`, made from `lean-2/` by `architect-scripts/lean3_make.py` (argument: the folder `swe-marathon`); the words stand in that script.
 - *Final only on the CTO's word:* after a serious fault in run 2 they tell me its kind, and one step comes back (the table in lean-2's README).
@@ -25,7 +23,7 @@ No agent and no command of mine runs.
 
 **6. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. My fifth proposal: private `architect-scripts/words_51_52_with_*`.
 
-**The next look at the whole** counts from `b0c51075` (T-65); in since then: T-70, T-78, T-38. Due after ten, and before the release. The last one: A25; the flow followed there was one task from `take` to `built`. At the next one look at T-71's first merges one by one.
+**The next look at the whole** counts from `b0c51075` (T-65); in since then: T-70, T-78, T-38, T-59. Due after ten, and before the release. The last one: A25; the flow followed there was one task from `take` to `built`. At the next one look at T-71's first merges one by one.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file).
