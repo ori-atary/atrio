@@ -1,31 +1,30 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 05:20.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 05:44.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
 
-**1. T-70's docs are done** but for `docs/adopting.md` (under 4): that page waits until T-59 and T-38 are in.
+**1. The docs after T-70, T-78 and T-38 are done** (`c294e1d1`, `89faa620`) but for `docs/adopting.md` (under 4), which T-59 has open. The manual changes only on the CEO's go: its words for the release stand at the end of `docs/consults/T-38.md` (for T-54).
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
 
-**1b. T-38 is answered** (an install that breaks off is finished; the links are the sign, by the installer's own rule since 01:07). It has its last round. T-59 was read up to `2e3cd767`: it fits. Both have passed their readers and wait for their merge. A25's points are T-83 and items 263, 271, 272.
+**1b. T-59** was read up to `2e3cd767`: it fits; its merge is next. A25's points are T-83 and items 263, 271, 272.
 
 **2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): the words for run 2 are final since 05:03 and not changed any more: private `swe-marathon/lean-2/` beside `team-engine/`, its `README.md` with what changed after run 1, what speaks against it, the trial and the hashes. Run 1's: `lean-1/`. **I open no result of a run and no finding of its readers, on purpose:** whoever writes the words must not know which faults the job had; after a serious fault I ask only for its kind. Words are made by `architect-scripts/lean2_make.py` and tried by `lean_trial.py`. Are the results good, the finished words for the CEO's second yes are mine too.
 
 **3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 and the `.steps` file (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`, once it is on `main`). **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
 **4. Merges to come, and what I owe after each:**
-- **`docs/adopting.md`, once T-59 and T-38 are in:** the row "The public check" and the list of files say three systems at each push (since T-70: `docs/architecture.md`, rule 12); "no live session" near lines 11 and 243 is untrue (made-up projects, T-18, T-41, T-66); its list of files lacks `atrio_plain.py`, `git_template/`, `task-data.md`.
-- **T-78 is in** (`f9332bf6`, the first merge after T-70 in the count): with the lines above, `docs/adopting.md` names the lowest version of git; the task did not do it.
+- **`docs/adopting.md`, once T-59 is in:** git 2.29 or later for the merge tool (item 283); the row "The public check" and the list of files say three systems at each push (since T-70: `docs/architecture.md`, rule 12); "no live session" near lines 11 and 243 is untrue (made-up projects, T-18, T-41, T-66); its list of files lacks `atrio_plain.py`, `git_template/`, `task-data.md`.
 - **T-79** (item 259, my way is its design): the row on a moved base in `docs/architecture.md`, section 5, says "the tests that read the board run again"; then it is once only.
 - **T-71, the smallest tasks with one reader:** the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
 **5. Private tasks:** T-80 has its design (`tickets/T-80-design.md`, the trial beside it); after T-78 and T-79, merged shortly before the CEO's window. T-65 has its design. Nothing of their subject into a public file.
 
-**6. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. My fifth proposal waits in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-63 stays a task of its own while T-38 is not on `main`.
+**6. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. My fifth proposal waits in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-63 can come now: T-38 is on `main`.
 
-**The next look at the whole** counts from `b0c51075` (T-65); T-70 is the first after it. Due after ten, and before the release. The last one: A25; the flow followed there was one task from `take` to `built`. At the next one look at T-71's first merges one by one.
+**The next look at the whole** counts from `b0c51075` (T-65); in since then: T-70, T-78, T-38. Due after ten, and before the release. The last one: A25; the flow followed there was one task from `take` to `built`. At the next one look at T-71's first merges one by one.
 
 **Later, each on its cause:**
 - The made-up project again after T-42: private `architect-scripts/fresh_project.py`, then `first_merge_py.py` (argument 1 the project, 2 a real review file).
@@ -58,11 +57,12 @@ All in `board/decisions/` where no other place is named.
 
 ## Known and written nowhere
 - **My check scripts,** private `architect-scripts/`: `doccheck.py` on each path before a commit of docs, `linkcheck.py` on a page with links; `t39_rule.py` and `t39_bs.py` try a guard rule on all commands that really ran. The page tests: `test_atrio_templates.py`, `test_role_templates.py`, `test_docs_release_true.py`, `test_manual_numbers.py`.
-- **The shell here:** Bash. The profile's interpreter with `-I`, a script path or `-c`, input from the null device, never `-`; pytest without `-I`, with the profile's plugin variable. A command that holds Claude Code's lowercase program name as a word is refused: use the search tool. So is a move or removal in `docs/`, and a commit in one command with `branch -a` or a wildcard.
+- **The shell here:** Bash. The profile's interpreter with `-I`, a script path or `-c`, input from the null device, never `-`; pytest without `-I`, with the profile's plugin variable. A command that holds Claude Code's lowercase program name as a word is refused: use the search tool. So is a move or removal in `docs/`, and a commit in one command with any later `-a`, as in `ls -la`, or a wildcard.
 - **Pages in this checkout have Windows line ends;** a script that adds lines keeps each file's own.
 
 ## Lessons
-- **No `git pull` in the main checkout, ever:** `git fetch origin main`, `git merge origin/main`, and a look at `git log` before the push. A push can carry another role's commit along. So while a merge runs, no docs are committed here either: anyone's push of the board would take them out and end the run.
+- **No `git pull` in the main checkout, ever:** `git fetch origin main`, `git merge origin/main`, and a look at `git log` before the push. A push can carry another role's commit along. So while a merge runs, no docs are committed here either.
+- **While a merge runs I push nothing, the board neither,** and commit nothing that would then wait unpushed: look at the lock before the commit, and for "nobody pushes" from the merging seat. My state file at 05:20 cost T-38's merge a second round and 98 tests here, in a timed run.
 - **A commit of mine that joins `origin/main` is named "Join ...", never "Merge ...":** the public check would run on all three systems for it.
 - **Docs need a gap between two merges:** ask for it beforehand, and have the lines ready as a script tried on the joined tree.
 - **Measure an idea before it becomes a task** (T-69), and replay a rule on old records before it is sent (T-72, T-80).
