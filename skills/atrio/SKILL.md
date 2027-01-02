@@ -71,11 +71,11 @@ is never asked two things at once.
 - **It says that a skill is missing,** at every exit code, **or that this machine stands between two releases:** say so,
   and before any other question offer what it printed: the line that brings the skill back, or the line that finishes
   the change and the line that goes back. After a no to a missing skill, go on. Between two releases there is no release
-  to go on with, since a setup would mix the two. On a no, or where the line fails, this window ends, writes nothing into
-  the project and says: "Nothing in this project was changed. This computer stands between two ATRIO releases, and a
-  setup now would mix them. To go on, open a new window, type /atrio there and let me finish that change first." After a
-  line that failed there, this sentence stands in the place of "Please close this window, open a new one and type /atrio
-  there."
+  to go on with, since a setup would mix the two. On a no, or where the line fails, this window ends and writes nothing
+  into the project. On a no it says: "Nothing in this project was changed. This computer stands between two ATRIO
+  releases, and a setup now would mix them. To go on, open a new window, type /atrio there and let me finish that change
+  first." After a line that failed there and whose last words still say that the machine stands between two releases, it
+  says this too, in the place of "Please close this window, open a new one and type /atrio there."
 - **It names a newer release** (exit 0): the question to fetch it takes the place of the question at the end of
   `drift`'s answer. Right before it:
   - what is new, in at most three points on what changes for the CEO, in their words, and no list of commits. Every
@@ -91,15 +91,16 @@ is never asked two things at once.
   It is not asked, and nothing is said of the newer release, for an old ATRIO, with or without roles of its own beside
   it; where a piece is missing or damaged, a setup broke off or you can't say yet how the project stands; in ATRIO's own
   repository; where the CEO typed something behind the command; and while a move of this project is open: a `move.json`
-  under `atrio/moves/` in the config folder names the project, with the state `open`, `moving` or `backing`. Once
-  something is put right, run `drift` again: the question may come then.
+  under `atrio/moves/` in the config folder names the project, with the state `open`, `moving` or `backing`, or with
+  `room`. Once something is put right, run `drift` again: the question may come then.
 - **On a yes to a line of `look`,** run it exactly as `look` printed it, and give the call 10 minutes. Then, however it
   came out: say its last lines, then "Please close this window, open a new one and type /atrio there." Do nothing else
   in this window.
 - **Without an offer:**
   - not reached, stopped for another reason, or any other fault: "I could not find out whether a newer ATRIO can be
     fetched. I go on with the one on this computer." Where `look` stopped for another reason than the network, also
-    say why in one plain clause, as `look` gives it, in the CEO's words; not for "not reached". Then go on.
+    say why in one plain clause, as `look` gives it, in the CEO's words; not for "not reached". Then go on. Of all this,
+    say nothing where the question would not be asked, or where this window ends with the first answer.
   - nothing to fetch (exit 3): say nothing of it. Only where `look` says that this machine has the newest release and
     `drift` that the project is as new as the machine, add right before the question: "It is also the newest release
     there is."
@@ -325,10 +326,12 @@ drift` says of the project's files, and each section of `<skill>/RELEASE.md` new
 `.claude/atrio/tools/upstream.json`.
 Before the page: where "Hard rules" in `.claude/atrio/PROFILE.md` says nothing of the organisation (no demand, no
 Unknown, no "No organisation restrictions"), ask question 4 of `<skill>/templates/intake.md`, once. Where an Unknown of
-it stands there, look in `<board>/decisions/`, in a public project also at the private questions, whether it is
-answered. What follows goes on the page for the CEO's yes. After the yes, since `roles` keeps the profile as it is,
-write the answer yourself: demands and the Unknown go under "Hard rules", what is on offer into `<board>/PROJECT.md`, as
-section 4, step 6 and question 4 of the intake say. An Unknown that is answered is replaced, not kept beside the answer.
+it stands there, look in `<board>/decisions/`, in a public project also at the private questions
+(`atrio/private/asks/<project>/` in the config folder), whether it is answered. What follows goes on the page for the
+CEO's yes. After the yes, since `roles` keeps the profile as it is, write the answer yourself: demands and the Unknown
+go under "Hard rules", what is on offer into `<board>/PROJECT.md`, as section 4, step 6 and question 4 of the intake
+say; in a public project only the place where a rule stands, never its words. An Unknown that is answered is replaced,
+not kept beside the answer.
 Make a page as in section 3 that also names each line of the CEO's own that would go: in the role and agent pages
 (section 8), and in the standard. A standard that is the project's own (`drift` says since when) stays where the release
 changed no word of the rules. Where it changed one, or where `drift` says `FAIL` because nobody ran `keep` after a
@@ -337,8 +340,9 @@ standard. The project's version stays in git: put the change into the new text a
 nobody ran `keep`, the other way out is to commit the change and run `keep`. Then, on
 their yes:
 1. `"<PY>" -I "<skill>/atrio_adopt.py" copy --replace`, then `roles --replace` and `board` of the same program.
-   `roles` keeps the hook lines, the part "This project" and the profile, renews each agent whole, and never changes a
-   settings file: it names the keys that differ, and each is changed by hand only on the CEO's word.
+   `roles` keeps the hook lines, the part "This project" and the profile, renews each agent whole but for its hook
+   lines, and never changes a settings file: it names the keys that differ, and each is changed by hand only on the
+   CEO's word.
 2. Where the guard is armed, `"$ATRIO_PY" -I .claude/atrio/tools/atrio_check.py` must exit 0. A hook line that fails is
    reported, never rewritten.
 3. Commit and push as section 4, step 9, and write the record.
