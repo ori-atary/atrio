@@ -3,20 +3,17 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 05:19 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
+Last event covered: 2027-01-02, 08:50 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
 
 ## In work
-- **T-59 is in work, risky** (`board/decisions/asks/CEO-87.md`; the ticket's last lines, the CTO 05:14). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 1019030a2bfb048a5de840c94115d39c42249910, clean. The live try at 1aeee0bd held in four of five cases (<work drive>/atrio-t59/out/SEEN-2.md); in case d the session guessed "not public". Mended by a fixed sentence in question 4; the second reader (a80103061efece9f6) passed 1019030a. **Next, in this order:**
-  1. When the 2nd writes that T-78 is in: commit and push the record (`board/reviews/issue-T-59-1019030a-a8010306.md`), then push the branch; the public check must be green on all three systems.
-  2. **After lean run 2 (about 08:30, the CTO's line):** the live try of this one point at 1019030a, three made-up projects whose remote is a folder: a bare "yes" twice, "it is private" once. Each must show the fixed sentence and no guess; a bare "yes" gives "This project may be public" at the head of Hard rules. Calls as in `<scratch>/t59-live2/RUN.md`.
-  3. One fails: merge NOTHING, tell the CTO. All hold and green: merge with `--on-github` without the CTO's word; a line to the 2nd before and after, and to the CTO the minutes from start to `main` (T-70). T-38 goes ahead of it. The go covers `skills/atrio/SKILL.md` at 02ebbe5c, which is unchanged.
-  4. Into the result: the accepted limit (a spoken answer written into a public file by hand), what each reader alone found, that SKILL.md's section 4, step 6 is in T-63, the reader's should-fixes (item 280; two commits with a subject only), and that the setup puts the gauge's copy into the user's ATRIO folder.
-- The older worktrees in `git worktree list` belong to the old work below. After T-59: T-51, by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
+- **No task in work.** T-59 is in `main` (d8c1da90, 08:43) and built; its result is in the ticket, worktree and branch are away.
+- **Next:** the plain sessions of T-42, then T-58, on the CTO's line that the PC is free for them (asked at 08:50). Then T-51.
+- The older worktrees in `git worktree list` belong to the old work below. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70** (`main` f13572b9): a branch that has the new `main` runs on Linux alone at a push, all three systems only with `[all systems]` in the last commit's message; older branches, T-59 too, run in full.
 - `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
-- **This PC is quiet for lean run 2 from about 05:20 for up to 3.5 hours (the CTO):** no test, build or live call of mine on it. **Only after the CTO's line** the plain sessions of T-42, then T-58, one right after the other, nothing else testing beside them, with `tools/atrio_plain.py`; its `check` says "ended" too early, so look by hand whether a command of the session still runs (item 267).
+- **The PC is free since about 08:12 (the CTO).** After T-59 the plain sessions of T-42, then T-58, one right after the other, nothing else testing beside them: ask the CTO first, since T-79's readers and the blind reader of the lean run test here now. With `tools/atrio_plain.py`; its `check` says "ended" too early, so look by hand whether a command of the session still runs (item 267).
 - **No whole test run of mine on this PC** but for a private merge: the whole suite runs at GitHub.
-- **For the CEO to delete** (a safety check refused me): at the root of the work drive `atrio-live`, `atrio-pairs`, `atrio-t65` and, after T-59, `atrio-t59`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1` and `reader-2`.
+- **For the CEO to delete** (a safety check refused me): at the root of the work drive `atrio-live`, `atrio-pairs`, `atrio-t65` and `atrio-t59`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1` and `reader-2`.
 - **One at a time on this machine:** merges, live tests, whole runs; **one line before each to both other Team Leads.**
 - **The road to 2.10:** `board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`. Each result begins with what was built and why, for the CEO to retell.
 - **No usage credits:** at the plan's limit stop at a commit and tell the CTO (`board/decisions/2026-12-30-no-usage-credits-and-the-order-after-t-18.md`).
