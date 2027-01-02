@@ -60,8 +60,8 @@ Never "up to date": of that, say only what "The newest release" below allows. Th
   `own` lists. A role can have another name: one that acts as a CTO, orchestrator, architect or team lead; or
   `.claude/roleopt.json`; or a context gauge of its own in a settings file. With one of these and no
   `.claude/atrio/roles.json`, the project has roles already, and this command does not move them. Say that instead:
-  it has a team of its own, who is in it, and that bringing such a team over is not built yet. Nothing is offered.
-  Nothing is written.
+  it has a team of its own, who is in it, and that bringing such a team over is not built yet. Nothing is offered but a
+  newer release. Nothing is written.
 - **A team of its own, or ways of working,** and `own` lists something under "what stands in the way of a move": one
   sentence, how many things must be put right first. What they are comes after the CEO's yes.
 - **A newer release is out:** the question to fetch it, as follows.
@@ -73,7 +73,9 @@ is never asked two things at once.
   the change and the line that goes back. After a no to a missing skill, go on. Between two releases there is no release
   to go on with, since a setup would mix the two. On a no, or where the line fails, this window ends, writes nothing into
   the project and says: "Nothing in this project was changed. This computer stands between two ATRIO releases, and a
-  setup now would mix them. To go on, type /atrio again and let me finish that change first."
+  setup now would mix them. To go on, open a new window, type /atrio there and let me finish that change first." After a
+  line that failed there, this sentence stands in the place of "Please close this window, open a new one and type /atrio
+  there."
 - **It names a newer release** (exit 0): the question to fetch it takes the place of the question at the end of
   `drift`'s answer. Right before it:
   - what is new, in at most three points on what changes for the CEO, in their words, and no list of commits. Every
@@ -94,8 +96,8 @@ is never asked two things at once.
   came out: say its last lines, then "Please close this window, open a new one and type /atrio there." Do nothing else
   in this window.
 - **Without an offer:**
-  - not reached, stopped for another reason, or any other fault: "I could not look whether a newer ATRIO is out. I go on
-    with the one on this computer." Then go on.
+  - not reached, stopped for another reason, or any other fault: "I could not find out whether a newer ATRIO can be
+    fetched. I go on with the one on this computer." Then go on.
   - nothing to fetch (exit 3): say nothing of it. Only where `look` says that this machine has the newest release and
     `drift` that the project is as new as the machine, add right before the question: "It is also the newest release
     there is."
