@@ -1,28 +1,32 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:13.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:15.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
 
-**1. T-54, the pages for 2.10:** the list, the order and six questions to the CTO stand in `docs/consults/T-54.md` (`a1620cbd`); no page is changed yet. Its step 1 is mine once T-59 is in: `docs/adopting.md` and `docs/facts.md`, no go needed. Step 2, the exact words for README, vision, manual and the plugin's README, waits for the CTO's answers. The manual's words for git 2.29 and the upgrade stand at the end of `docs/consults/T-38.md`.
+**1. T-54, the pages for 2.10:** the list, the order and six questions to the CTO stand in `docs/consults/T-54.md` (`a1620cbd`); no page is changed yet. Its step 1 is mine once T-59 is in: `docs/adopting.md` and `docs/facts.md`, no go needed, by its part 4, first the warning for a project on 2.8. Step 2, the exact words for README, vision, manual and the plugin's README, waits for the CTO's answers.
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
 
-**1b. T-59** was read up to `2e3cd767`: it fits; its merge is next. A25's points are T-83 and items 263, 271, 272.
+**1b. T-59** is read and fits; its merge is next.
 
-**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): the words for run 2 are final since 05:03 and not changed any more: private `swe-marathon/lean-2/` beside `team-engine/`, its `README.md` with what changed after run 1, what speaks against it, the trial and the hashes. Run 1's: `lean-1/`. **I open no result of a run and no finding of its readers, on purpose:** whoever writes the words must not know which faults the job had; after a serious fault I ask only for its kind. Words are made by `architect-scripts/lean2_make.py` and tried by `lean_trial.py`. Are the results good, the finished words for the CEO's second yes are mine too.
+**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`), **FIRST NOW: lean-3, the words for run 3, due about 09:00** (the CTO, 2027-01-02, 08:13). One change only: the summary shown for the final word holds no open question; beside it, what the building needs for the CEO's wish goes into the running ticket. Private `swe-marathon/lean-3/` beside `team-engine/`, made from `lean-2/` by `architect-scripts/lean3_make.py` (argument: the folder `swe-marathon`); the words stand in that script.
+- *Done, 08:14:* the four files; only `STANDARD.md` and `cto.md` differ.
+- *To do:* the trial (`lean_trial.py`, as for run 2, 50 seconds; the CTO asked for it); `lean-3/README.md` like lean-2's, with the four hashes; one message to the CTO.
+- *Against it, for that README:* a question before the summary costs the clock nothing (it starts at "ship it") but the CEO one more turn; **does the stand-in answer such a question with more than "ship it"?** (the CTO looks at the runner); a decision of the CTO's can slip past in a long summary; the running ticket can grow, and after the reader's pass new code needs a new reading, so the line stands under "While it is built" only.
+- *Final only on the CTO's word:* after a serious fault in run 2 they tell me its kind, and one step comes back (the table in lean-2's README).
+- **I open no result of a run and no finding of its readers, on purpose.** lean-1 and lean-2 are not changed any more. Are the results good, the finished words for the CEO's second yes are mine too.
 
 **3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 and the `.steps` file (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`, once it is on `main`). **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
 **4. Merges to come, and what I owe after each:**
-- **`docs/adopting.md`, once T-59 is in:** the table in `docs/consults/T-54.md`, part 4, line by line; first the warning for a project on 2.8 beside the upgrade.
 - **T-79** (item 259, my way is its design): the row on a moved base in `docs/architecture.md`, section 5, says "the tests that read the board run again"; then it is once only.
 - **T-71, the smallest tasks with one reader:** the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
 **5. Private tasks:** T-80 has its design (`tickets/T-80-design.md`, the trial beside it); after T-78 and T-79, merged shortly before the CEO's window. T-65 has its design. Nothing of their subject into a public file.
 
-**6. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. My fifth proposal waits in private `architect-scripts/` (`words_51_52_with_*`, run by `words_51_52.py`). T-63 can come now: T-38 is on `main`.
+**6. The road to 2.10** (`board/decisions/2026-12-31-directive-the-road-to-2-10-second-version.md`). Designs: `docs/consults/T-51.md`, `T-52.md`, `T-60.md`. My fifth proposal: private `architect-scripts/words_51_52_with_*`.
 
 **The next look at the whole** counts from `b0c51075` (T-65); in since then: T-70, T-78, T-38. Due after ten, and before the release. The last one: A25; the flow followed there was one task from `take` to `built`. At the next one look at T-71's first merges one by one.
 
@@ -65,10 +69,6 @@ All in `board/decisions/` where no other place is named.
 - **While a merge runs I push nothing, the board neither,** and commit nothing that would then wait unpushed: look at the lock before the commit, and for "nobody pushes" from the merging seat. My state file at 05:20 cost T-38's merge a second round and 98 tests here, in a timed run.
 - **A commit of mine that joins `origin/main` is named "Join ...", never "Merge ...":** the public check would run on all three systems for it.
 - **Docs need a gap between two merges:** ask for it beforehand, and have the lines ready as a script tried on the joined tree.
-- **Measure an idea before it becomes a task** (T-69), and replay a rule on old records before it is sent (T-72, T-80).
-- **Look for the one place first** when asked for a mend in four, and try what git itself offers (T-70, T-78).
-- **Whose condition is it?** Look it up in `board/decisions/` before you call it the CTO's (item 259).
 - **What must not happen on the live machine is held by the environment, not by a sentence.** No new folder right under a drive's root: its removal is refused.
-- A form for a file is tried on the program that reads it; a check that finds nothing is tried on a known-bad input, and a hindrance on the good one (T-45, T-51).
 - **The first sentence a CEO reads has no inner word in it,** and says no more than the program knows (T-66).
 - **Read this file with the Read tool before writing it anew,** and run `handed-off` only after the write has gone through.
