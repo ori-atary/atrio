@@ -3,12 +3,12 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 14:34 by the clock. Seat generation 6. No test and no agent of mine runs on this PC.
+Last event covered: 2027-01-02, 14:41 by the clock. Seat generation 6. No test and no agent of mine runs on this PC.
 
 ## In work
 - **T-63 is in work, risky** (`/atrio` asks whether to fetch the newest release). Worktree `.worktrees/T-63`, branch `issue/T-63`, pushed at a293c33d (14:33). The page, its tests, `RELEASE.md` and `docs/adopting.md` are written; the nine new tests were seen red at dba50efb; the Architect has read the page and all four of their points are in (ticket). **Now:** the run at GitHub. **Then:** two fresh readers at once, by reading only, brief `<scratch>/t63-readers.md`, the second as `fable`; each verdict recorded, one round of mends by a fresh worker; after the lean run the live proof (ticket, point 11, and two cases more in the design: a machine between two releases with a no, a project with an open move); the CEO's go through the CTO with the sentences for the screen word for word; the merge.
-- **The CTO's order for me:** T-63, then T-85, then what is left of T-52. T-51 is blocked by T-79 and T-83.
-- **2 January (the CTO, 14:20):** the restart came at about 14:17. The third lean run starts within minutes and lasts up to 3.5 hours: NO test, trial or live call on this PC until the CTO's line; GitHub is free. T-79 merges since 14:20: push nothing to `main` until the 2nd says that it is in. T-63's live proof and the plain sessions come after the lean run, on the CTO's line.
+- **The CTO's order for me:** T-63, then what is left of T-52. T-85 is with the 2nd since 14:37. T-51 is blocked by T-83.
+- **2 January (the CTO, 14:20):** the restart came at about 14:17. The third lean run starts within minutes and lasts up to 3.5 hours: NO test, trial or live call on this PC until the CTO's line; GitHub is free. T-79 is in (ba86138a, 14:36), pushes to `main` are free: a merge now outlives up to ten pushes of the board alone. T-63's live proof and the plain sessions come after the lean run, on the CTO's line.
 - The older worktrees in `git worktree list` belong to the old work below; `.worktrees/T-79` and `T-83` are the 2nd's. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70:** a push runs on Linux alone, on all three systems only with `[all systems]` in the last commit's message.
 - `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
@@ -25,7 +25,7 @@ Last event covered: 2027-01-02, 14:34 by the clock. Seat generation 6. No test a
 - Old work, each needs a ticket and the CTO's word first: `<private>/team-engine/larger-a-answer-2.md`; short piece 73; PR 11, 13, 14, 16; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
 
 ## Waiting for
-- The 2nd: T-79 is in. The CTO: the lean run has ended.
+- GitHub: the run at a293c33d. The CTO: the lean run has ended.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
