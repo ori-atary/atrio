@@ -1,11 +1,11 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:44.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:46.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
 
-**1. T-54, the pages for 2.10.** *Step 1 is done:* `docs/adopting.md` (`7dfd14ec`) and `docs/facts.md` (`0602405a`), the warning for a project on 2.8 first. The row on fetching a release waits for T-63. *Step 2 is drafted,* `docs/consults/T-54-words.md` (`a58dac4f`): the README, the manual, the plugin's README, the two drawings as sources (not drawn: their script needs the network), and the new page "What ATRIO needs to know". No page is changed by it, and no fresh reader has read it. **Next:** that new page goes into `docs/`, with a line in `docs/README.md` and one in `docs/INDEX.md`; nothing holds it up any more. **Then the marked gaps:** T-71, T-63, T-53, T-55, the CEO's window with item 253, signing; `docs/vision.md` waits for CEO-88. The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85.
+**1. T-54, the pages for 2.10.** *Step 1 is done:* `docs/adopting.md` (`7dfd14ec`) and `docs/facts.md` (`0602405a`), the warning for a project on 2.8 first. The row on fetching a release waits for T-63. *Step 2 is drafted,* `docs/consults/T-54-words.md` (`a58dac4f`): the README, the manual, the plugin's README, and the two drawings as sources (not drawn: their script needs the network). No page is changed by it, and no fresh reader has read it. *The new page is in:* `docs/what-atrio-needs-to-know.md` (`698f15e8`); its push is the one that GitHub checks for all three docs commits: look at that run. **Next, each when its cause is there, the marked gaps:** T-71, T-63, T-53, T-55, the CEO's window with item 253, signing; `docs/vision.md` waits for CEO-88. The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85.
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
 
@@ -60,7 +60,7 @@ All in `board/decisions/` where no other place is named.
 - **Pages in this checkout have Windows line ends;** a script that adds lines keeps each file's own.
 
 ## Lessons
-- **No `git pull` in the main checkout, ever:** `git fetch origin main`, `git merge origin/main`, and a look at `git log` before the push. A push can carry another role's commit along. So while a merge runs, no docs are committed here either.
+- **No `git pull` in the main checkout, ever:** `git fetch origin main`, `git merge origin/main`, and a look at `git log` before the push. A push can carry another role's commit along. So while a merge runs, no docs are committed here either, and after one not before the word to push: at 08:44 two of mine went out with another seat's push, unchecked.
 - **While a merge runs I push nothing, the board neither,** and commit nothing that would then wait unpushed: look at the lock before the commit, and for "nobody pushes" from the merging seat. My state file at 05:20 cost T-38's merge a second round and 98 tests here, in a timed run.
 - **A commit of mine that joins `origin/main` is named "Join ...", never "Merge ...":** the public check would run on all three systems for it.
 - **Docs need a gap between two merges:** ask for it beforehand, and have the lines ready as a script tried on the joined tree.
