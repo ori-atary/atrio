@@ -67,6 +67,10 @@ a line that a change can be held against, with the place that shows it.
   offer, each with the place where it is written; "I don't know", which is written as Unknown, never as no
   restrictions. Something on offer can be named beside the first answer too: say so when you show the three.
 - Recommended answer: what the study found, each with its place; with nothing found, "I don't know".
+- Where neither the repository nor the CEO has said in words whether the project is public, this stands with the
+  question, word for word and with no guess beside it: "I can't tell whether this project is public. Unless you say that
+  it is private, I treat it as public." A remote that is a folder, or no remote, says nothing about it, and neither does
+  a "yes" to your recommended answers: then it is treated as public.
 - Keep apart what is demanded and what is on offer. What is only there to be used, or recommended, is on offer and
   never becomes a hard rule. Where the answer does not say which it is, write it as on offer, and whether it must be
   used as an Unknown.
@@ -76,8 +80,7 @@ a line that a change can be held against, with the place that shows it.
 - In a public project write only the place where a rule stands, never its text, and the place in words that give
   nothing away: no internal address, server name, file path or document number, but for example "the company's security
   policy; the CEO has it". A rule that is written nowhere: only that there is one, and that the CEO is to be asked. The
-  same holds for what is on offer, and for every file: the trust page and the record too. Where you cannot tell whether
-  it is public, treat it as public.
+  same holds for what is on offer, and for every file: the trust page and the record too.
 - In a public project "Hard rules" always begins with these words, whatever the answer was: "This project is public:
   ask the CEO about the organisation's rules and services as a private question, so that their words stay in the private
   folder. In the project's files and commits write only what follows for the work and the place, in words that give
