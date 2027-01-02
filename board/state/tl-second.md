@@ -3,30 +3,29 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 08:57: both readers of T-79 say PASS and both records are on `main`; ready for the restart. T-59 is in `main` since 08:43. No agent and no merge of mine runs. Seat generation 2.
+Last event covered: 2027-01-02, 14:42: booted after the restart of VS Code (14:17). T-79 is in `main` and built. The third lean run is on: no test, trial or live call on this PC until the CTO's line; GitHub is free. Seat generation 2.
 
 ## In work
-- **T-83, in work** (2 x 1, not risky, one reader): branch `issue/T-83`, worktree `.worktrees/T-83`, head **78f45dc094524abda8be6e29855ac275db6ab0a3**, pushed 08:43. `<private>/T-38/watch.sh <full head>` waits for the whole check.
-  1. Seen: the tests alone (dbb2ba5b) red at GitHub, nine, each for the expected reason; the change 4dff2002 green on three systems at 08:35. By breaking the code: "a stop counts as over", find 256 and find 261 (in `at_work`) each turned its test red. The new program read the real board without a fault.
-  2. **The reader** `a577597cd7833cb93` (order `<private>/T-83/order83.md`) gave findings from reading only, no verdict, so nothing is recorded. Two must-fixes, both mended in 6ad9419e: the test for find 261 held the twin line in `_step`; the queue's words promised too much. Should-fix 3 (`docs/tasks.md`: not for a private task) is mended too.
-  3. **The status page** (78f45dc0, the CTO's yes of 08:41): it says too that a wait is over, by `tasks._over`; its test was seen red, all 64 of the page are green. The CTO writes both files into `area` and the answer into the ticket once T-59 is in; leave the header to them.
-  4. **Next:** the check green, then the same reader gets the new head and does its runs (list in its answer), after the restart; during the lean run reading only. Then record, and merge after T-79.
-  5. For the result: one line of `test_wait_frees_the_seat_and_two_is_the_most` went, because the ticket asks for the new behaviour. Assumed by me: "is in by now" is read from the other task's ticket, not from git, so between its merge and its `built` the wait does not show as over; the page says so. A stop is never replaced by `wait`, also not by another stop. The row "stuck" of `docs/status.md` does not name the new words.
-- **T-79, read and passed, to be merged first after the restart** (1 x 1, risky, two readers): branch `issue/T-79`, worktree `.worktrees/T-79`, head **21457b2886893493ff762214de4dbb731958d6b9**, the whole public check green on three systems at 07:14. Change nothing more in it.
-  1. **The readers:** first `a0401d0c729e5ea38`, second `aa05f811c1f40d121` (fable), both PASS at that head, no must-fix: `board/reviews/issue-T-79-21457b28-a0401d0c.md` and `-aa05f811.md`. What each did not check stands there and goes into the result.
-  3. **My own trial is done** (08:16), in a copy of 21457b28: the conditions not asked again, the comparison left out, the ancestor not asked, each after the marked tests ran. Each turned its own test red, for the right reason; unchanged, all three are green.
-  4. **Merge after the restart:** put T-83 down with `wait`, `take T-79`, read the ticket for a stop, then `tools/merge.py issue/T-79 <head> --brief T-79 --repo <main checkout> --on-github`. Start and end of its local part in one line to "ATRIO bench TL agent", start and end to the CTO and both other Team Leads.
-  5. For the result: four tests seen red at cdfed37a at GitHub; two old tests changed from three rebuilds to ten, as the ticket asks; a project with its own check gets ten tries too, since the loop is shared; `pytest.ini` came into `area` for a comment; `docs/architecture.md`, the row "One merge run at a time per checkout", still tells the old rule (the Architect's). *Both readers:* the comments with the old rule. *The first alone:* the `Base:` line said too much after a second move; no test held the exact comparison on a later try. *The second alone:* a history rewritten between two tries.
+- **T-83, waits for a free PC** (2 x 1, not risky, one reader): branch `issue/T-83`, worktree `.worktrees/T-83`, head **01ff43519a24f245980319942dfca9c27bc6bfb2**, pushed 14:37; GitHub checks it.
+  1. Seen: the tests alone (dbb2ba5b) red at GitHub, nine, each for the expected reason; 78f45dc0 green on three systems at 09:00. By breaking the code: "a stop counts as over", find 256 and find 261 (in `at_work`) each turned its test red. The new program read the real board without a fault.
+  2. **The reader** `a577597cd7833cb93` has read up to 78f45dc0, no verdict yet, nothing recorded. Its first four findings are gone. Two new should-fixes, mended in 01ff4351: the status page says "T-2 is built by now" and not "over"; `docs/status.md` names the records (that page came into `area`). **Not tried here:** the test of the status page after that last mend; GitHub runs it.
+  3. **Next, on the CTO's line:** the check of 01ff4351 green, then the same reader reads `78f45dc0..01ff4351`, does its runs (list in its second answer, order `<private>/T-83/order83_2.md` and the rules of `order83.md`) and gives its verdict. Record it, `take T-83`, merge.
+  4. For the result: one line of `test_wait_frees_the_seat_and_two_is_the_most` went, because the ticket asks for the new behaviour. Assumed by me: "is in by now" is read from the other task's ticket, not from git, so between its merge and its `built` the wait does not show as over; the page says so. A stop is never replaced by `wait`, also not by another stop. Two rows in `docs/architecture.md` are the Architect's (the CTO knows): "One merge run at a time per checkout", and the readers of `.steps`.
+- **T-85, in work** (1 x 1, not risky, one reader): branch `issue/T-85`, worktree `.worktrees/T-85`.
+  1. The tests alone, d745dde2, are pushed; GitHub has to show them red: the words test for `SKILL.md`, `data.md`, `progress.md` and `timeline-hours.json`, the records on the board, the budget.
+  2. The new words, fea001a6, are committed and not pushed. Push them once red is seen. One test will be red then, as expected: `test_the_old_examples_draw_as_before`, because the example's words changed. Its comment says: look at the page in a browser, then put the new number in. That needs the PC.
+  3. **Still to do on a free PC:** that number, the walk through a made-up project of 2.10 (key result 2), the tests of the place. Then the reader, and **the CEO's go for `skills/roadmap-page/SKILL.md`** for the finished text, through the CTO.
+  4. For the result: a project from before 2.10 finds no word on its old records there any more.
 - **T-38 and T-78 are achieved** (the CTO). Kept for T-55: the branch `issue/T-38` (it holds 681aaa4b) and the plain session's version in `<private>/team-engine/plain/T-38/`.
 
 ## Rules of the day
-- **VS Code is restarted between about 09:00 and 09:30** (the CTO): that ends this window and every agent. No new agent from 09:00 until booted again.
-- **Lean run 3 starts about 09:45:** the PC is quiet then, reading only, no tests here; a merge with `--on-github` may run.
+- **The third lean run, since about 14:20, up to 3 h 30** (the CTO): no test, trial or live call on this PC until the CTO's line. Reading, git, small edits and GitHub are free. That holds for the name check before a push too, which is a test.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to both other Team Leads before each. Their branches, worktrees and agents I leave alone.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- GitHub's check of T-83's head: at 08:56 all done was green, three Windows parts still ran. Ask `<private>/T-38/checks.py <full head>` after the restart.
+- The CTO's line that the PC is free.
+- GitHub: T-83 at 01ff4351, T-85's tests red at d745dde2. `<private>/T-38/watch.sh <full head>` waits for each; `checks.py <full head>` beside it asks once.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
