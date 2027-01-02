@@ -7,7 +7,7 @@ Nothing of mine runs. **Now:** no test on this PC until the CTO's line (third le
 
 **1. T-54, the pages for 2.10.** *Step 1 is done:* `docs/adopting.md` (`7dfd14ec`) and `docs/facts.md` (`0602405a`), the warning for a project on 2.8 first. T-63 adds the row on fetching. *Step 2 is drafted,* `docs/consults/T-54-words.md` (`a58dac4f`): the README, the manual, the plugin's README, and the two drawings as sources (not drawn: their script needs the network). No page is changed by it yet. *The new page is in:* `docs/what-atrio-needs-to-know.md` (`698f15e8`); GitHub's check of all three is green. **Open, each on its cause:** T-71, T-63, T-53, T-55, the CEO's window with item 253, signing; `docs/vision.md` waits for CEO-88. The CTO's answers: the end of `board/tasks/TE-1/T-54.md`.
 
-**1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design.
+**1a. T-84 (private) has its design,** `tickets/T-84-design.md`; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines: the design, and when, `T-84-questions.md`.
 
 **1b. T-63 has my word** (`docs/consults/T-38.md`, last part, `628a7d9c`); both readers passed its page. **After its merge, not before:** `docs/architecture.md`, the row on `atrio_fetch.py`: built, and the sentences of `look` are part of the interface; `docs/INDEX.md`, rows T-18 and T-38; judge a line for `docs/trust.md`, part 1: "A test on a page holds a rule's condition, not its sentence alone."
 
