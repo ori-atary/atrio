@@ -46,6 +46,7 @@ def waiver(head, finding, reader=None, owner="CTO", brief=BRIEF):
 class World:
     """A made-up project. `write` puts records on origin at once; `review` and `waive` keep theirs for the next merge,
     which puts them there in one commit."""
+    branch = BRANCH
 
     def __init__(self, fx, write):
         self.fx, self.write, self.kept = fx, write, {}
@@ -63,7 +64,7 @@ class World:
 
     def merge(self, head, brief=BRIEF, **kw):
         self.put_kept()
-        return mt.merge(str(self.fx.main), BRANCH, head, brief, **kw)
+        return mt.merge(str(self.fx.main), self.branch, head, brief, **kw)
 
     def merges(self, head, **kw):
         assert self.merge(head, **kw) == mt.EXIT_OK
@@ -919,6 +920,132 @@ def test_the_line_record_review_writes_is_the_reader_this_tool_reads():
     assert mt.read_reader(mt.parse_front_matter(answer)) is None
     for spelling in ("agent-" + A, "agent-agent-" + A, "AGENT-Agent-" + A.upper()):
         assert mt.read_reader(mt.parse_front_matter(verdict("a" * 40, spelling))) == A
+
+
+# ------------------------------------------------------------------------------------- the smallest task (T-71)
+
+TICKET = "board/tasks/TE-1/T-9.md"
+ENOUGH = "One reader is enough only for"
+
+
+def ticket(**change):
+    fields = dict(kind="task", tid="T-9", state="in work", size="1 x 1", risky="no")
+    fields.update(change)
+    return front(**{key: value for key, value in fields.items() if value is not None})
+
+
+@pytest.fixture
+def small(world):
+    """A branch of T-9 that touches the list, its ticket on origin, and one reader's pass, to be put there."""
+    def make(branch="issue/T-9", text=ticket(), **more):
+        world.branch = branch
+        world.head = world.fx.branch(branch, CORE)
+        if text is not None:
+            world.write({TICKET: text})
+        world.review("a", world.head, **{**dict(reader=A, brief="T-9", branch=branch), **more})
+        return world
+    return make
+
+
+@pytest.mark.parametrize("branch", ["issue/T-9", "issue/T-9-r2"])
+def test_the_smallest_task_merges_on_one_pass_and_the_message_names_its_ticket(small, branch):
+    world = small(branch)
+    assert world.merges(world.head, brief="T-9") == ["Verdict: board/reviews/a.md", "Record: " + TICKET]
+
+
+@pytest.mark.parametrize("change, word", [
+    (dict(size="2 x 1"), "`size: 1 x 1`"), (dict(size="1 x 2"), "`size: 1 x 1`"), (dict(size=None), "`size: 1 x 1`"),
+    (dict(risky="yes"), "`risky: no`"), (dict(risky=None), "`risky: no`"), (dict(state="built"), "`state: in work`"),
+    (dict(kind="epic"), "`kind: task`"), (dict(tid="T-8"), "`tid: T-9`")])
+def test_a_ticket_that_says_anything_else_asks_for_two_and_names_the_line(small, change, word):
+    world = small(text=ticket(**change))
+    said = world.refused(world.head, "a second reader at " + world.head, ENOUGH, "%s does not say %s" % (TICKET, word),
+                         brief="T-9")
+    assert "2 x 1" not in said and "risky: yes" not in said  # a header's value is never shown
+
+
+def test_without_exactly_one_readable_ticket_two_readers_are_asked_for(small):
+    world = small(text=None)
+    world.refused(world.head, ENOUGH, "no ticket T-9.md", brief="T-9")
+    world.write({"board/tasks/TE-1/T-99.md": ticket()})
+    world.refused(world.head, ENOUGH, "no ticket T-9.md", brief="T-9")
+    world.write({TICKET: ticket() + "x", "board/tasks/single/T-9.md": ticket()})
+    world.refused(world.head, ENOUGH, TICKET, "board/tasks/single/T-9.md", "more than one ticket", brief="T-9")
+    git(world.fx.main, "rm", "-q", "board/tasks/single/T-9.md")
+    world.write({TICKET: "---\nkind: task\n\nsize: 1 x 1\n---\n"})
+    world.refused(world.head, ENOUGH, "the header of %s cannot be read" % TICKET, brief="T-9")
+
+
+@pytest.mark.parametrize("branch, more, word", [
+    ("issue/change", {}, "issue/change names no task"), ("issue/T-9x", {}, "issue/T-9x names no task"),
+    ("issue/T-8", {}, "its verdict is for brief T-9, and the branch for T-8"),
+    ("issue/T-9", dict(reader=None), "its verdict names no reader")])
+def test_one_pass_is_enough_only_for_the_task_of_the_branch(small, branch, more, word):
+    world = small(branch, **more)
+    world.refused(world.head, ENOUGH, word, brief="T-9")
+
+
+def test_a_waived_fail_is_no_pass_for_the_smallest_task(small):
+    world = small(result="FAIL", must_fix=[1])
+    world.write({"board/decisions/w.md": front(kind="waiver", brief="T-9", branch="issue/T-9", head=world.head,
+                                               finding=1, owner="CTO", reason="a test")})
+    world.refused(world.head, ENOUGH, "its one reader failed it", brief="T-9")
+
+
+@pytest.mark.parametrize("fail", [
+    dict(branch="issue/T-9-r2", reader=B), dict(reader=B), dict(reader=B, brief="brief-2"), dict(reader=None),
+    dict(branch="issue/old", reader=B), dict(reader=B, stage=1)],
+    ids=["second branch", "gone by a rebase", "another brief", "no reader", "the brief alone", "stage 1"])
+def test_a_fail_of_anybody_else_under_the_tasks_number_asks_for_two(small, fail):
+    world = small()
+    world.review("late", "f" * 40, **{**dict(result="FAIL", must_fix=[1], brief="T-9", branch="issue/T-9"), **fail})
+    world.refused(world.head, ENOUGH, "board/reviews/late.md", brief="T-9")
+
+
+def test_a_fail_that_its_reader_passed_before_the_last_head_still_asks_for_two(small):
+    world = small()
+    world.review("b", world.head, B, "FAIL", [1], brief="T-9", branch="issue/T-9")
+    world.put_kept()
+    git(world.fx.main, "rm", "-q", "board/reviews/a.md")
+    mend = world.fx.commit({"tools/core/a.py": "X = 2\n"})
+    world.review("b2", mend, B, brief="T-9", branch="issue/T-9")
+    last = world.fx.commit({"tools/core/a.py": "X = 3\n"})
+    world.review("a2", last, A, brief="T-9", branch="issue/T-9")
+    world.refused(last, ENOUGH, "board/reviews/b.md", brief="T-9")
+
+
+def test_the_passing_readers_own_earlier_fail_and_one_of_another_task_do_not_ask_for_two(small):
+    world = small()
+    world.review("own", "f" * 40, A, "FAIL", [1], brief="T-9", branch="issue/T-9")
+    world.review("other", "f" * 40, B, "FAIL", [1], brief="T-99", branch="issue/T-99")
+    assert world.merges(world.head, brief="T-9") == ["Verdict: board/reviews/a.md", "Record: " + TICKET]
+
+
+def test_two_readers_carry_the_smallest_task_as_any_other(small):
+    world = small()
+    world.review("b", world.head, B, brief="T-9", branch="issue/T-9")
+    assert world.merges(world.head, brief="T-9") == ["Verdict: board/reviews/a.md", "Record: board/reviews/b.md"]
+
+
+def test_a_ticket_called_risky_during_the_run_is_seen(small, monkeypatch):
+    world = small()
+
+    def check(*_args):
+        world.write({TICKET: ticket(risky="yes")})
+        return "1 passed in 0.01s"
+    monkeypatch.setattr(mt, "run_required_check", check)
+    with pytest.raises(mt.Refusal) as caught:
+        world.merge(world.head, brief="T-9")
+    assert "the base moved on the board only" in str(caught.value) and "`risky: no`" in str(caught.value)
+
+
+def test_where_the_records_have_a_branch_of_their_own_no_ticket_is_read(project):
+    world = project(records={"branch": tc.RECORDS_BRANCH, "path": "board"})
+    world.write, world.branch = tc.Records(world.fx).write, "issue/T-9"
+    head = world.fx.branch("issue/T-9", CORE)
+    world.write({TICKET: ticket()})
+    world.review("a", head, A, brief="T-9", branch="issue/T-9")
+    world.refused(head, ENOUGH, "a branch of their own", brief="T-9")
 
 
 # ------------------------------------------------------------------------------------- a move during the run

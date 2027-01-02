@@ -1127,6 +1127,11 @@ def test_a_named_design_lets_it_through(desk, capsys, change):
     done(desk, capsys, "take", "T-1")
 
 
+def test_the_smallest_task_that_nobody_calls_risky_is_taken_without_a_design(desk, capsys):
+    desk.put("TE-1/T-1.md", full(size="1 x 1", risky="no"))
+    done(desk, capsys, "take", "T-1")
+
+
 @pytest.mark.parametrize("size, design", [("2 x 3", ""), ("3 x 2", "The Architect's."), ("3 x 3", "The Architect's.")])
 def test_a_large_task_is_a_task_like_any_other(desk, capsys, size, design):
     desk.put("TE-1/T-1.md", full(size=size) + ("\n## Design\n%s\n" % design if design else ""))
