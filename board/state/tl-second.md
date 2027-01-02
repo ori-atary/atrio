@@ -3,15 +3,20 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 07:00: both readers of T-79 have given their findings from reading, no must-fix; all are mended and pushed. No merge of mine. Seat generation 2.
+Last event covered: 2027-01-02, 08:10: T-79 is mended, green and waits for a free PC; T-83 is written, its tests alone are pushed. No agent runs, no background command, no merge of mine. Seat generation 2.
 
 ## In work
-- **T-79, with its readers** (1 x 1, risky; the design stands whole in the ticket): branch `issue/T-79`, worktree `.worktrees/T-79`, head **21457b2886893493ff762214de4dbb731958d6b9**, pushed at 06:58; its whole public check runs (the head before, 0d85f233, was green at 06:45).
-  1. **The readers:** first `a0401d0c729e5ea38`, second `aa05f811c1f40d121` (fable). Orders: `<private>/T-79/start79_1.md`, `start79_2.md`. Both answered from reading only, without a verdict, so nothing is recorded yet. Both found the comments with the old rule. *The first alone:* the message's `Base:` line said too much after a second move; no test held the exact comparison on a later try. *The second alone:* a history rewritten between two tries left a base in the message that is gone. All are mended; `pytest.ini` came into `area`.
-  2. **After the CTO's line that the PC is free, and after T-59's live try:** each reader gets the new head and its own findings, does its runs and gives its verdict, which is recorded. My own trial then: break the check on a withdrawn verdict in a copy, and see `test_a_verdict_withdrawn_after_the_marked_tests_ran_refuses` red; it was green without the change, because it guards what was there.
-  3. T-59 merges first, then T-79.
-  4. For the result: four tests seen red at cdfed37a at GitHub; two old tests changed from three rebuilds to ten, as the ticket asks; a project with its own check gets ten tries too, since the loop is shared; `docs/architecture.md`, the row "One merge run at a time per checkout", still tells the old rule (the Architect's).
-- **Kept for T-55:** the branch `issue/T-38` (it holds 681aaa4b) and the plain session's version in `<private>/team-engine/plain/T-38/`.
+- **T-83, in work** (2 x 1, not risky, one reader): branch `issue/T-83`, worktree `.worktrees/T-83`. The CTO said: build it while T-79 waits.
+  1. dbb2ba5b, the tests alone, is pushed since 08:08; GitHub's small check (Linux) has to show them red. Expected red: two waiting tasks with one file, the warning of `check` (case "both"), a new sentence, a stop not talked away, a wait that is over (the done states), the data. Green already, since they hold what was there: the test in `skills/atrio/test_atrio_adopt.py` (find 256), the reader's branch (find 261), a stop is not over (only in the second commit). Each of these wants to be seen red by breaking the code once the PC is free; for 261 put `self.held(tid)` into `at_work`, or `seen.held(tid)` into `_step`.
+  2. **4dff200201ef47b953d04f57a3bf6b3eee93857e, the change, is committed and not pushed.** No test has run on it. Once red is seen: `premerge.py private`, push, wait until the whole check is green on three systems (its message holds `[all systems]`), then one fresh reader. Until the PC is free the reader reads only, as with T-79 (`<private>/T-79/first.md` is the text for it).
+  3. For the result: one line of `test_wait_frees_the_seat_and_two_is_the_most` went, because the ticket asks for the new behaviour (`wait` on a waiting task). Mine to name as assumed: "is in by now" is read from the other task's ticket (built, achieved, missed, dropped), not from git, so between its merge and its `built` the wait does not show as over; the page says so. A stop is never replaced by `wait`, also not by another stop. The status page does not say "over" (not in the ticket).
+- **T-79, waits for a free PC** (1 x 1, risky, two readers): branch `issue/T-79`, worktree `.worktrees/T-79`, head **21457b2886893493ff762214de4dbb731958d6b9**, the whole public check green on three systems at 07:14.
+  1. **The readers:** first `a0401d0c729e5ea38`, second `aa05f811c1f40d121` (fable). Both gave findings from reading only, no must-fix, no verdict, so nothing is recorded; all is mended.
+  2. **On the CTO's line that the PC is free** (about 08:40), after T-59's live try: put T-83 down with `wait`, `take T-79`, send each reader its text, `<private>/T-79/runs79_1.md` and `runs79_2.md`. They run their tests and give the verdict; record each at once with `tools/record_review.py`.
+  3. My own trial then, in a copy: break the check on a withdrawn verdict and see `test_a_verdict_withdrawn_after_the_marked_tests_ran_refuses` red. The same for the two tests that came with the mends (the comparison on a later try; the base gone from `main`): they were not seen red yet.
+  4. It merges after T-59: `tools/merge.py issue/T-79 <head> --brief T-79 --repo <main checkout> --on-github`.
+  5. For the result: four tests seen red at cdfed37a at GitHub; two old tests changed from three rebuilds to ten, as the ticket asks; a project with its own check gets ten tries too, since the loop is shared; `pytest.ini` came into `area` for a comment; `docs/architecture.md`, the row "One merge run at a time per checkout", still tells the old rule (the Architect's). *Both readers:* the comments with the old rule. *The first alone:* the `Base:` line said too much after a second move; no test held the exact comparison on a later try. *The second alone:* a history rewritten between two tries.
+- **T-38 and T-78 are achieved** (the CTO). Kept for T-55: the branch `issue/T-38` (it holds 681aaa4b) and the plain session's version in `<private>/team-engine/plain/T-38/`.
 
 ## Rules of the day
 - **Quiet on this PC from about 05:20 on 2 January for up to 3 h 30 min** (the CTO, lean run 2 of T-81): no test, no build, no live call. Runs at GitHub, reading and writing go on. A merge with `--on-github` may go on, one after the other, because its local part is short; start and end of that part go to "ATRIO bench TL agent" in one line.
@@ -20,7 +25,9 @@ Last event covered: 2027-01-02, 07:00: both readers of T-79 have given their fin
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The CTO's line that the PC is free, about 08:40, before any test of T-79 here. Until then GitHub runs them.
+- The CTO's line that the PC is free, about 08:40. Until then no test, no trial, no made-up repository here, by me or by a reader.
+- GitHub's check of dbb2ba5b (T-83's tests, red): `<private>/T-38/checks.py <head>`.
+- The first Team Lead's lines about T-59: its live try, and when its merge starts and ends.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
