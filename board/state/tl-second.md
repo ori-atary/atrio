@@ -3,30 +3,30 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 08:10: T-79 is mended, green and waits for a free PC; T-83 is written, its tests alone are pushed. No agent runs, no background command, no merge of mine. Seat generation 2.
+Last event covered: 2027-01-02, 08:18: the PC is free (the CTO). The first reader of T-79 runs its tests, my own trial of T-79 is done, and a background command waits for the check of T-83's tests. No merge of mine. Seat generation 2.
 
 ## In work
 - **T-83, in work** (2 x 1, not risky, one reader): branch `issue/T-83`, worktree `.worktrees/T-83`. The CTO said: build it while T-79 waits.
   1. dbb2ba5b, the tests alone, is pushed since 08:08; GitHub's small check (Linux) has to show them red. Expected red: two waiting tasks with one file, the warning of `check` (case "both"), a new sentence, a stop not talked away, a wait that is over (the done states), the data. Green already, since they hold what was there: the test in `skills/atrio/test_atrio_adopt.py` (find 256), the reader's branch (find 261), a stop is not over (only in the second commit). Each of these wants to be seen red by breaking the code once the PC is free; for 261 put `self.held(tid)` into `at_work`, or `seen.held(tid)` into `_step`.
-  2. **4dff200201ef47b953d04f57a3bf6b3eee93857e, the change, is committed and not pushed.** No test has run on it. Once red is seen: `premerge.py private`, push, wait until the whole check is green on three systems (its message holds `[all systems]`), then one fresh reader. Until the PC is free the reader reads only, as with T-79 (`<private>/T-79/first.md` is the text for it).
+  2. **4dff200201ef47b953d04f57a3bf6b3eee93857e, the change, is committed and not pushed.** No test has run on it. Once red is seen: `premerge.py private`, push, wait until the whole check is green on three systems (its message holds `[all systems]`), then one fresh reader.
   3. For the result: one line of `test_wait_frees_the_seat_and_two_is_the_most` went, because the ticket asks for the new behaviour (`wait` on a waiting task). Mine to name as assumed: "is in by now" is read from the other task's ticket (built, achieved, missed, dropped), not from git, so between its merge and its `built` the wait does not show as over; the page says so. A stop is never replaced by `wait`, also not by another stop. The status page does not say "over" (not in the ticket).
 - **T-79, waits for a free PC** (1 x 1, risky, two readers): branch `issue/T-79`, worktree `.worktrees/T-79`, head **21457b2886893493ff762214de4dbb731958d6b9**, the whole public check green on three systems at 07:14.
   1. **The readers:** first `a0401d0c729e5ea38`, second `aa05f811c1f40d121` (fable). Both gave findings from reading only, no must-fix, no verdict, so nothing is recorded; all is mended.
-  2. **On the CTO's line that the PC is free** (about 08:40), after T-59's live try: put T-83 down with `wait`, `take T-79`, send each reader its text, `<private>/T-79/runs79_1.md` and `runs79_2.md`. They run their tests and give the verdict; record each at once with `tools/record_review.py`.
-  3. My own trial then, in a copy: break the check on a withdrawn verdict and see `test_a_verdict_withdrawn_after_the_marked_tests_ran_refuses` red. The same for the two tests that came with the mends (the comparison on a later try; the base gone from `main`): they were not seen red yet.
-  4. It merges after T-59: `tools/merge.py issue/T-79 <head> --brief T-79 --repo <main checkout> --on-github`.
+  2. **The runs, one reader after the other** (the CTO; only the tests of the place, four parts at most, since a reader of the lean run uses up to 4 CPUs). The first has its text since 08:13. When its verdict is there: record it with `tools/record_review.py`, commit, push; then send the second `<private>/T-79/runs79_2.md`.
+  3. **My own trial is done** (08:16), in a copy of 21457b28: the conditions not asked again, the comparison left out, the ancestor not asked, each after the marked tests ran. Each turned its own test red, for the right reason; unchanged, all three are green.
+  4. When both have passed: put T-83 down with `wait`, `take T-79`, and merge. If T-59 is not merging by then, one line to "Atrio TL 1st" and go first: `tools/merge.py issue/T-79 <head> --brief T-79 --repo <main checkout> --on-github`.
   5. For the result: four tests seen red at cdfed37a at GitHub; two old tests changed from three rebuilds to ten, as the ticket asks; a project with its own check gets ten tries too, since the loop is shared; `pytest.ini` came into `area` for a comment; `docs/architecture.md`, the row "One merge run at a time per checkout", still tells the old rule (the Architect's). *Both readers:* the comments with the old rule. *The first alone:* the `Base:` line said too much after a second move; no test held the exact comparison on a later try. *The second alone:* a history rewritten between two tries.
 - **T-38 and T-78 are achieved** (the CTO). Kept for T-55: the branch `issue/T-38` (it holds 681aaa4b) and the plain session's version in `<private>/team-engine/plain/T-38/`.
 
 ## Rules of the day
-- **Quiet on this PC from about 05:20 on 2 January for up to 3 h 30 min** (the CTO, lean run 2 of T-81): no test, no build, no live call. Runs at GitHub, reading and writing go on. A merge with `--on-github` may go on, one after the other, because its local part is short; start and end of that part go to "ATRIO bench TL agent" in one line.
+- **The PC is free since 08:12** (the CTO): only the tests of the changed place run here, one reader's run after the other's; the whole suite stays at GitHub.
 - **While a merge of any seat runs, nobody pushes** (the CTO). T-59's merge is next; the first Team Lead says when it starts and ends.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to both other Team Leads before each. Their branches, worktrees and agents I leave alone.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The CTO's line that the PC is free, about 08:40. Until then no test, no trial, no made-up repository here, by me or by a reader.
-- GitHub's check of dbb2ba5b (T-83's tests, red): `<private>/T-38/checks.py <head>`.
+- The first reader of T-79, then the second.
+- GitHub's check of dbb2ba5b (T-83's tests, red): `<private>/T-38/watch.sh <full head>` waits for the end and names what is red.
 - The first Team Lead's lines about T-59: its live try, and when its merge starts and ends.
 
 ## Decided, and where
