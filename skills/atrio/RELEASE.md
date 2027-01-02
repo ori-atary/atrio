@@ -26,6 +26,9 @@ first, and one command takes the move back. No real project has made this move y
 **What you can do with it already:**
 - `/atrio` first says in plain sentences whether ATRIO is in the project and as new as the one on this machine, or what
   is there in its place, and offers the one next step. Nothing changes before your yes.
+- Is a newer release out than the one on this machine, `/atrio` names it, says what is new in it, and asks whether to
+  fetch it. A no is always fine, and so is no network: it goes on with the release that is there. A project on 2.8 is
+  not asked, because it stays on 2.8 for now.
 - A change that you make to a project's standard is recorded as the project's own (`keep`). A later release does not
   take it away unseen.
 

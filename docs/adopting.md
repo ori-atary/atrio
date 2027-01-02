@@ -170,8 +170,9 @@ yours is on `v2.8`, do not install 2.10 on that machine.
 
 - **Upgrade the machine:** `git pull --tags` in the clone, then the installer again. The new release goes beside the old
   one and the links move. A `git pull` alone changes nothing on the machine.
-- **Or without the clone,** once the machine has a release newer than `v2.8`. The program
-  [`atrio_fetch.py`](../skills/atrio/atrio_fetch.py) comes with it:
+- **Or without the clone,** once the machine has a release newer than `v2.8`. `/atrio` then looks by itself and asks
+  you before it fetches one; in a project on 2.8 it does not ask. By hand it goes with the program
+  [`atrio_fetch.py`](../skills/atrio/atrio_fetch.py), which comes with that release:
 
   ```text
   <python> -I "$HOME/.claude/skills/atrio/atrio_fetch.py" look
@@ -289,6 +290,7 @@ Two words this page uses:
 | The guards and the merge tool in another project | Built; `/atrio` copies and arms them in scratch and practice projects. A project that has a PreToolUse hook of its own cannot be armed yet, and `/atrio` says so before it writes. |
 | `/roadmap-page`: a CTO's roadmap page for its CEO | Built and tested. It makes one page that opens with no network. |
 | The installer ([`install.py`](../install.py), [`install.ps1`](../install.ps1)) | Works on Windows 11. On Linux and macOS its tests pass. |
+| Fetching the newest release ([`skills/atrio/atrio_fetch.py`](../skills/atrio/atrio_fetch.py)) | On `main` since 2027-01-02, and no release carries it yet. Tried on Windows with GitHub and a scratch config folder: it fetched `v2.8` over an older release and went back. The question in `/atrio` that uses it has not been seen live. |
 | Releases ([`docs/releases.md`](releases.md), [`skills/atrio/RELEASE.md`](../skills/atrio/RELEASE.md)) | Six are out, from `v2.6` on 2026-12-15 to `v2.8` on 2026-12-22. |
 | The merge tool ([`tools/merge.py`](../tools/merge.py)) | The only road into `main` for code here since 2026-12-12. |
 | Task tickets ([`tools/atrio_tasks.py`](../tools/atrio_tasks.py)) | On `main`, in use here since 2026-12-25 ([`docs/tasks.md`](tasks.md)). `main`'s `/atrio` copies it into a project; no release delivers it. |
