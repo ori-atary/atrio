@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 15:45: T-71's tests were red without the change, and the change is pushed. T-83 is green at GitHub. The third lean run is on since about 14:20: no test, trial or live call on this PC until the CTO's line. No agent and no merge of mine runs. Seat generation 2.
+Last event covered: 2027-01-02, 15:36: T-71's tests were red without the change, and the change is pushed. T-83 is green at GitHub. The third lean run is on since about 14:20: no test, trial or live call on this PC until the CTO's line. No agent and no merge of mine runs. Seat generation 2.
 
 ## In work
 - **T-83, waits for a free PC** (2 x 1, not risky, one reader): branch `issue/T-83`, worktree `.worktrees/T-83`, head **01ff43519a24f245980319942dfca9c27bc6bfb2**, the whole check green on three systems (read 15:20).
@@ -17,13 +17,13 @@ Last event covered: 2027-01-02, 15:45: T-71's tests were red without the change,
   3. For the result: a project from before 2.10 finds no word on its old records there any more.
 - **T-71, in work** (2 x 1, risky, two readers; design and all answers in the ticket): branch `issue/T-71`, worktree `.worktrees/T-71`.
   1. Seen at GitHub: the tests alone (af49600d) red, 26, as many as need the change; GitHub named 23 of them, since it shows ten for each machine at most. Green already: two readers carry it as any other; `take` without a design in `tools/test_atrio_tasks.py` (it pins what was there).
-  2. **The change, fc9557f3dd5fce85b14ba21032c26c3dc818b5ff, is pushed since 15:36;** a background command waits for the whole check on three systems and names what is red. No test of it has run on this PC. `smallest_ticket` in `tools/merge.py` is asked only where `second_reader` refuses; the page is `docs/merge-tool.md`, "A risky change".
+  2. **The change, fc9557f3dd5fce85b14ba21032c26c3dc818b5ff, is pushed since 15:35;** a background command waits for the whole check on three systems and names what is red. No test of it has run on this PC. `smallest_ticket` in `tools/merge.py` is asked only where `second_reader` refuses; the page is `docs/merge-tool.md`, "A risky change".
   3. **Then, on a free PC:** break each condition of `smallest_ticket` once and see its own test red; the two readers together, the second on `fable`.
-  4. The words for the CEO's next `/atrio` window are the Architect's draft, `<private>/team-engine/architect-scripts/words_next.md`. Checked against the change: five of seven fit, two lack the condition on anybody else's FAIL; sent to the Architect at 15:45, who changes the file.
+  4. The words for the CEO's next `/atrio` window are the Architect's draft, `<private>/team-engine/architect-scripts/words_next.md`. Checked against the change: five of seven fit, two lack the condition on anybody else's FAIL; sent to the Architect at 15:36, who changes the file.
   5. For the result: which refusals name a value of the ticket: none, only the line that is missing (`docs/trust.md`, part 2).
 - **T-38 and T-78 are achieved** (the CTO). Kept for T-55: the branch `issue/T-38` (it holds 681aaa4b) and the plain session's version in `<private>/team-engine/plain/T-38/`.
 
-- **The very next step, after the compaction** (the CTO, 15:40): the readers begin by reading only, one `atrio-reviewer` each, told nothing but its order's path.
+- **The very next step, after the compaction** (the CTO, 15:36): the readers begin by reading only, one `atrio-reviewer` each, told nothing but its order's path.
   1. T-85's one reader: `<private>/T-85/order85.md`, at once.
   2. T-71's two, together, once GitHub is green at fc9557f3: `<private>/T-71/order71_1.md`, and `order71_2.md` on `fable`. Is the head another by then, put the new one into both orders.
   3. All three orders point to `<private>/rules_reading_only.md`. Their runs follow after the CTO's line, in the order T-83 (and its merge), T-85, T-71.
