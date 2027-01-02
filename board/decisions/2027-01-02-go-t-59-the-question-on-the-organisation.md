@@ -17,3 +17,5 @@ paths: [skills/atrio/SKILL.md]
 **It holds under one condition, which the CEO was told with the question:** the live try shows that `/atrio` works as the page says. If it does not, this go is not used, and the CEO is asked anew.
 
 It is the only file of the CEO's that the branch changes. This go is for this file at this head only, and no word on a release.
+
+*Added 2027-01-02, 05:14, by the CTO:* the live try of 05:13 did not hold in one of five cases (whether a project is public was guessed). **The go is not used for that state.** The fault is mended in `skills/atrio/templates/intake.md`, within the CEO's "implement the smallest coherent changes ... and verify the resulting behaviour"; the CEO's file stays as it is. The go counts only once the live try has shown the mended text to hold. The CEO is told so today.
