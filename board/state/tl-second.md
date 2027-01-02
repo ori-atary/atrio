@@ -3,19 +3,24 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 14:43: booted after the restart of VS Code (14:17). T-79 is in `main` and built. The third lean run is on: no test, trial or live call on this PC until the CTO's line; GitHub is free. Seat generation 2.
+Last event covered: 2027-01-02, 15:25: T-71 is written and committed, its tests alone are pushed. T-83 is green at GitHub. The third lean run is on since about 14:20: no test, trial or live call on this PC until the CTO's line. No agent and no merge of mine runs. Seat generation 2.
 
 ## In work
-- **T-83, waits for a free PC** (2 x 1, not risky, one reader): branch `issue/T-83`, worktree `.worktrees/T-83`, head **01ff43519a24f245980319942dfca9c27bc6bfb2**, pushed 14:37; GitHub checks it.
-  1. Seen: the tests alone (dbb2ba5b) red at GitHub, nine, each for the expected reason; 78f45dc0 green on three systems at 09:00. By breaking the code: "a stop counts as over", find 256 and find 261 (in `at_work`) each turned its test red. The new program read the real board without a fault.
-  2. **The reader** `a577597cd7833cb93` has read up to 78f45dc0, no verdict yet, nothing recorded. Its first four findings are gone. Two new should-fixes, mended in 01ff4351: the status page says "T-2 is built by now" and not "over"; `docs/status.md` names the records (that page came into `area`). **Not tried here:** the test of the status page after that last mend; GitHub runs it.
-  3. **Next, on the CTO's line:** the check of 01ff4351 green, then the same reader reads `78f45dc0..01ff4351`, does its runs (list in its second answer, order `<private>/T-83/order83_2.md` and the rules of `order83.md`) and gives its verdict. Record it, `take T-83`, merge.
-  4. For the result: one line of `test_wait_frees_the_seat_and_two_is_the_most` went, because the ticket asks for the new behaviour. Assumed by me: "is in by now" is read from the other task's ticket, not from git, so between its merge and its `built` the wait does not show as over; the page says so. A stop is never replaced by `wait`, also not by another stop. The Architect has corrected both rows in `docs/architecture.md` (909e109b): the merge after a move of the board, and who reads `.steps`.
-- **T-85, in work** (1 x 1, not risky, one reader): branch `issue/T-85`, worktree `.worktrees/T-85`.
-  1. The tests alone, d745dde2, are pushed; GitHub has to show them red: the words test for `SKILL.md`, `data.md`, `progress.md` and `timeline-hours.json`, the records on the board, the budget.
-  2. The new words, fea001a6, are committed and not pushed. Push them once red is seen. One test will be red then, as expected: `test_the_old_examples_draw_as_before`, because the example's words changed. Its comment says: look at the page in a browser, then put the new number in. That needs the PC.
-  3. **Still to do on a free PC:** that number, the walk through a made-up project of 2.10 (key result 2), the tests of the place. Then the reader, and **the CEO's go for `skills/roadmap-page/SKILL.md`** for the finished text, through the CTO.
-  4. For the result: a project from before 2.10 finds no word on its old records there any more.
+- **T-83, waits for a free PC** (2 x 1, not risky, one reader): branch `issue/T-83`, worktree `.worktrees/T-83`, head **01ff43519a24f245980319942dfca9c27bc6bfb2**, the whole check green on three systems (read 15:20).
+  1. Seen: the tests alone (dbb2ba5b) red at GitHub, nine, each for the expected reason. By breaking the code: "a stop counts as over", find 256 and find 261 (in `at_work`) each turned its test red. The new program read the real board without a fault.
+  2. **The reader** `a577597cd7833cb93` has read up to 78f45dc0, no verdict yet, nothing recorded. Its first four findings are gone; two new should-fixes are mended in 01ff4351 (the status page says "T-2 is built by now" and not "over"; `docs/status.md`, now in `area`, names the records).
+  3. **Next, on the CTO's line:** the same reader reads `78f45dc0..01ff4351`, does its runs (list in its second answer; order `<private>/T-83/order83_2.md`, rules in `order83.md`) and gives its verdict. Record it, `take T-83`, merge. It goes in before T-71: both change `tools/test_atrio_tasks.py` and `docs/tasks.md`.
+  4. For the result: one line of `test_wait_frees_the_seat_and_two_is_the_most` went, because the ticket asks for the new behaviour. Assumed by me: "is in by now" is read from the other task's ticket, not from git, so between its merge and its `built` the wait does not show as over; the page says so. A stop is never replaced by `wait`, also not by another stop. The Architect has corrected both rows in `docs/architecture.md` (909e109b).
+- **T-85, waits for a free PC** (1 x 1, not risky, one reader): branch `issue/T-85`, worktree `.worktrees/T-85`, head **fea001a6a5c20f0b306cccae5a69bf6e539019fa**, pushed.
+  1. Seen at GitHub: the tests alone (d745dde2) red, six, each for its own reason; with the new words one is red, as expected: `test_the_old_examples_draw_as_before`. The new number of `timeline-hours.json` there is `d064a9203fb21a30fb32`; the other three are unchanged.
+  2. **Still to do on a free PC:** look at that example's page in a browser, then put the number into `DRAWN_BEFORE`; walk through a made-up project of 2.10 (key result 2); the tests of the place. Then the reader, then **the CEO's go for `skills/roadmap-page/SKILL.md`** for the finished text, through the CTO (told 14:41).
+  3. For the result: a project from before 2.10 finds no word on its old records there any more.
+- **T-71, in work** (2 x 1, risky, two readers; design and all answers in the ticket): branch `issue/T-71`, worktree `.worktrees/T-71`.
+  1. The tests alone, af49600d, are pushed 15:23; a background command waits for GitHub and names the red ones. Red expected: most of the part "the smallest task (T-71)" in `tools/test_merge_two_readers.py`. Green already: two readers carry it as any other; `take` without a design in `tools/test_atrio_tasks.py` (it pins what was there).
+  2. **The change, fc9557f3, is committed and not pushed. No test has run on it.** `smallest_ticket` in `tools/merge.py` is asked only where `second_reader` refuses; the page is `docs/merge-tool.md`, "A risky change". Once red is seen: `premerge.py private`, push (its message holds `[all systems]`), whole check green.
+  3. **Then, on a free PC:** break each condition of `smallest_ticket` once and see its own test red; the two readers together, the second on `fable`.
+  4. Open in the definition of done: the words for the standard and the role pages have to lie ready for the CEO's next `/atrio` window (the design, "The words": `words_next.md`, the Architect's; I have not found that file in the private folder). What such a task has that a lone session has not stands in the design.
+  5. For the result: which refusals name a value of the ticket: none, only the line that is missing (`docs/trust.md`, part 2).
 - **T-38 and T-78 are achieved** (the CTO). Kept for T-55: the branch `issue/T-38` (it holds 681aaa4b) and the plain session's version in `<private>/team-engine/plain/T-38/`.
 
 ## Rules of the day
@@ -24,8 +29,8 @@ Last event covered: 2027-01-02, 14:43: booted after the restart of VS Code (14:1
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The CTO's line that the PC is free.
-- GitHub: T-83 at 01ff4351, T-85's tests red at d745dde2. `<private>/T-38/watch.sh <full head>` waits for each; `checks.py <full head>` beside it asks once.
+- The CTO's line that the PC is free. T-83's reader first, then T-85, then T-71.
+- GitHub's answer on T-71's tests alone.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
@@ -39,6 +44,7 @@ Last event covered: 2027-01-02, 14:43: booted after the restart of VS Code (14:1
 - The plain session and the blind comparison: `<private>/team-engine/plain/T-42/start.md` with `T-58/start.md`. For T-58 5 minutes of building and 20 of comparing.
 - `atrio_plain.py check` says "ended" at the first `result` line, also while a command of the session still runs in the background. It has ended when its process has.
 - Docker is installed here, and its engine was not running on 1 January.
+- GitHub answers 60 questions an hour without a login, for all windows of this PC together; `watch.sh` asks 40 an hour. So one watcher at a time, started some minutes after the push. The login belongs to the merge tool alone.
 
 ## Lessons
 - **Before the readers start, and again before a merge is asked for, the public check of that very head has ended green.** A head was called ready while its check still ran, and it was red for a skip missing in `tools/test_known_skips.py` (T-38). A new skip in a test needs its line there.
