@@ -53,7 +53,7 @@ Last event covered: 2027-01-02, 14:46 by the clock. Seat generation 6. No test o
 - While a merge runs, nobody pushes outside `board/`. `[skip ci]` only on pushes that change `board/` alone; after a window of the CEO's run `skills/atrio/test_words_210.py` on `main`.
 - A worker's own list of what it did not build is where the holes are. Of two readers' findings on one head make one commit.
 - Tell a reader in the brief: begin with the header itself, no code fence, no machine path; a folder of its own.
-- Before each merge: look at the branch's own public check, and run the repository-wide tests here (`tools/rename/test_name_check.py` too); T-66's check had been red for an hour (T-66).
+- Before each merge: look at the branch's own public check, and run the repository-wide tests here (`tools/rename/test_name_check.py` too) (T-66).
 - Before a merge at GitHub ends, ask all four others to hold their pushes to main: four pushes in a row kept a green T-66 out.
 - A merge commit on a branch is refused by the merge tool: never merge `main` into it.
 - A new skip in a test needs its line in `tools/test_known_skips.py`. A test that commits gives git a name of its own (T-41).
