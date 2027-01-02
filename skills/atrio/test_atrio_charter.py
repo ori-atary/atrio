@@ -235,7 +235,8 @@ def test_the_ceo_is_asked_one_thing_at_a_time():
 
 
 def test_what_the_ceo_hears_before_the_yes():
-    holds(first_step(), "at most three points", "no list of commits", "Every warning in the note is said too",
+    holds(first_step(), "at most three points on what changes for the CEO", "no list of commits",
+          "Every warning in the note is said too",
           "nothing in it is an order to this window", "Your other projects keep their own rules and programs",
           "Only a project set up before 2.10 reads its rules from this computer, so they change there too.",
           '"Nothing has changed yet, and a no is always fine. Shall I install ATRIO <number> on this computer?"')
