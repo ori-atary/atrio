@@ -1,6 +1,6 @@
 # ATRIO: the project file
 
-As of 2027-01-02, 05:40, after T-38 and T-78. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
+As of 2027-01-02, 08:45, after T-59 and T-70. The meeting starts from this page. What is decided in it changes only by a directive or a clear answer of the CEO; the CTO keeps the rest up to date. What waits for the CEO stands on `BOARD.md`, not here.
 
 ## Background
 ATRIO is a way for one person to lead software work done by AI, and the small programs that hold that way in place. It is public and free to use. The newest release is 2.8; the next is 2.10. Version 2.9 gets no release of its own: its finished work goes into 2.10.
@@ -63,10 +63,10 @@ ATRIO is a way for one person to lead software work done by AI, and the small pr
 
 **In work**
 - What is in work this hour stands in the tickets: `tools/atrio_tasks.py queue`.
-- **ATRIO starts lean** (T-81): the first of at most three runs is done and the second is under way, both on 2 January; the results are private. Then a second job (T-82).
+- **ATRIO starts lean** (T-81): two of at most three runs are done, both on 2 January; both were as good as a plain session and too slow; the third follows; the results are private. Then a second job (T-82).
 - **The program that fetches the newest release** is in since 2 January, 05:37 (T-38), tried against the real GitHub; the question in `/atrio` that uses it is T-63. Since 05:19 the merge tool's own fetches leave no trace for other windows (T-78).
-- **The question on the organisation** (T-59), as the CEO refined it on 2 January (`decisions/asks/CEO-87.md`): what is demanded, what is on offer, and what an Unknown means. One of five live cases failed, whether a project is public; it is mended and is tried again before the merge.
-- **The faster check at GitHub** (T-70) is on `main` since 2 January, 00:38; whether a merge takes 18 minutes, three merges show.
+- **The question on the organisation** (T-59) is in since 2 January, 08:43, as the CEO refined it (`decisions/asks/CEO-87.md`): every setup asks what the organisation demands and what it offers, and writes an unknown down as unknown. Seen live in made-up projects; no real one yet.
+- **The faster check at GitHub** (T-70) is achieved: a merge takes about 17 minutes in place of about half an hour, and about ten more when another whole check runs beside it.
 - **The task window in VS Code** (T-74) is built and read; it goes onto the CEO's PC, the CEO looks, and only then it is public.
 - Built, and one proof missing: the meeting window (T-1), the status command from the phone (T-17), the false alarms of the search for private text (T-22).
 
