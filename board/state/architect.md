@@ -1,6 +1,6 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 14:40.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 15:34.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 Nothing of mine runs. **Now:** no test on this PC until the CTO's line (third lean run, up to 3 h 30).
@@ -9,9 +9,9 @@ Nothing of mine runs. **Now:** no test on this PC until the CTO's line (third le
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
 
-**1b. T-63 has my word** (`docs/consults/T-38.md`, last part, `628a7d9c`): the first Team Lead has taken it up. I read its page at `b152af84`: yes, after two changes (sent to the first Team Lead); taken as they stand, I need not read it again.
+**1b. T-63 has my word** (`docs/consults/T-38.md`, last part, `628a7d9c`): the first Team Lead has taken it up. its page is read by me and passed by both readers. **After its merge, not before:** `docs/architecture.md`, the row on `atrio_fetch.py`: built, and the sentences of `look` are part of the interface; `docs/INDEX.md`, rows T-18 and T-38; judge a line for `docs/trust.md`, part 1: "A test on a page holds a rule's condition, not its sentence alone."
 
-**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): **lean-3, the words for run 3, is done and with the CTO** (08:18). One change only: the summary shown for the final word holds no open question; beside it, what the building needs for the CEO's wish goes into the running ticket. Private `swe-marathon/lean-3/` beside `team-engine/`, made from `lean-2/` by `architect-scripts/lean3_make.py` (argument: the folder `swe-marathon`); the words stand in that script.
+**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): **lean-3, the words for run 3, is done and with the CTO** (08:18). Private `swe-marathon/lean-3/` beside `team-engine/`, made from `lean-2/` by `architect-scripts/lean3_make.py` (argument: the folder `swe-marathon`); the words stand in that script.
 - *Final only on the CTO's word:* after a serious fault in run 2 they tell me its kind, and one step comes back (the table in lean-2's README).
 - **I open no result of a run and no finding of its readers, on purpose.** lean-1 and lean-2 are not changed any more. Are the results good, the finished words for the CEO's second yes are mine too.
 
