@@ -3,12 +3,14 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 05:40: T-78 and T-38 are on `main` and built; T-79 is taken. No agent runs, no background command, no merge of mine. Seat generation 2.
+Last event covered: 2027-01-02, 05:45: T-38 and T-78 are achieved (the CTO; finds 283 to 286). T-79 is written and not tested yet. No agent runs, no merge of mine. Seat generation 2.
 
 ## In work
-- **T-79, just taken** (1 x 1, risky, two readers): `remerge` in `tools/merge.py`, its copy under `skills/atrio/tools/`, `tools/test_merge.py`, `docs/merge-tool.md`. The design stands whole in the ticket. Branch `issue/T-79`, worktree `.worktrees/T-79`. While the PC is quiet: read and write, run no test here.
-- **Built, for the CTO to accept:** T-78 (f9332bf6) and T-38 (6666e868); the results stand in their tickets.
-- **To clean up:** the worktree `.worktrees/T-38`, once no shell of this window stands in it. The branch `issue/T-38` stays until T-55 has its numbers (it holds 681aaa4b), and so does the plain session's version in `<private>/team-engine/plain/T-38/`.
+- **T-79, written, not one test run yet** (1 x 1, risky, two readers; the design stands whole in the ticket): branch `issue/T-79`, worktree `.worktrees/T-79`.
+  1. cdfed37a, the tests alone, is pushed: GitHub's small check (Linux) has to show them red. Expected red: the three new tests, `test_a_push_refused_after_a_board_only_move_...` and `test_the_base_that_keeps_moving_..._ten_rebuilds`. A background command waits for it; else `<private>/T-38/checks.py <head>`.
+  2. a9b2506f, the change (`remerge`, its copy, `docs/merge-tool.md`), is committed here and **not pushed**. Once red is seen: private check, push with `[all systems]` in the last commit's message, wait until the whole check is green on all three systems, then both readers together (the second on `fable`).
+  3. For the result: two old tests changed from three rebuilds to ten, as the ticket asks; a project with its own check gets ten tries too, since the loop is shared; `docs/architecture.md`, line 297, still tells the old rule (the Architect's).
+- **Kept for T-55:** the branch `issue/T-38` (it holds 681aaa4b) and the plain session's version in `<private>/team-engine/plain/T-38/`.
 
 ## Rules of the day
 - **Quiet on this PC from about 05:20 on 2 January for up to 3 h 30 min** (the CTO, lean run 2 of T-81): no test, no build, no live call. Runs at GitHub, reading and writing go on. A merge with `--on-github` may go on, one after the other, because its local part is short; start and end of that part go to "ATRIO bench TL agent" in one line.
@@ -17,7 +19,7 @@ Last event covered: 2027-01-02, 05:40: T-78 and T-38 are on `main` and built; T-
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- The end of lean run 2 (the CTO or the bench Team Lead says it), before any test of T-79 here.
+- The CTO's line that the PC is free, about 08:40, before any test of T-79 here. Until then GitHub runs them.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
