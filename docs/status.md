@@ -25,7 +25,7 @@ In the CTO's window the CEO types `/atrio-status`: the CTO runs both and answers
 | what is still missing | the tasks that are not built, folded; the open boxes under the epic's `## Definition of done`; the date |
 | **Today:** finished | the tickets' states now against those in the last commit before the period that changed a ticket |
 | in work | the tickets in work, whose they are, and the newest commit on a branch `issue/<number>...` or of the ticket |
-| stuck, and why | `waits:` in a ticket; a paused queue; when nothing is in work, why the next task cannot be taken; each decision with `blocks: yes`; and "Blocked" in `BOARD.md` |
+| stuck, and why | `waits:` in a ticket, and where it waits for another task that is done, the last `waits` in its `.steps` and the state of that other ticket; a paused queue; when nothing is in work, why the next task cannot be taken; each decision with `blocks: yes`; and "Blocked" in `BOARD.md` |
 | **What needs you** | the open decisions, one file each, those that block work first |
 
 - **The period** is the last 24 hours, or since the last status if that is longer ago. For a time before the first
