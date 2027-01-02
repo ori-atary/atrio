@@ -1939,18 +1939,23 @@ def test_the_records_on_the_new_base_merge_when_they_still_hold(fx, monkeypatch,
     assert "Verdict: board/reviews/v.md" in message and "Record: board/decisions/go.md" in message
 
 
-def test_a_result_that_differs_in_more_than_the_board_is_not_pushed(fx, monkeypatch, capsys):
+def sneak_into_build(monkeypatch, nth):
+    """The n-th merge that the tool builds holds one more file than the branch and the board's move explain."""
     real, calls = mt.build, []
 
     def sneaky(repo, base, branch, head, brief, scratch, *rest):
         built = real(repo, base, branch, head, brief, scratch, *rest)
         calls.append(base)
-        if len(calls) == 2:  # the rebuild on the new base: one more file than the board's move explains
+        if len(calls) == nth:
             Fixture.put(scratch.path, "docs/sneak.md", "sneaked\n")
             git(scratch.path, "add", "docs/sneak.md")
             built = built._replace(tree=git(scratch.path, "write-tree"))
         return built
     monkeypatch.setattr(mt, "build", sneaky)
+
+
+def test_a_result_that_differs_in_more_than_the_board_is_not_pushed(fx, monkeypatch, capsys):
+    sneak_into_build(monkeypatch, 2)
     run, _head, seen = moving_merge(fx, monkeypatch, lambda f: f.records({"board/state/tl.md": "moved\n"}))
     not_merged_again(run(), fx, seen, capsys, "differs from the tested one", "docs/sneak.md")
 
@@ -2026,7 +2031,8 @@ def test_a_board_that_moves_four_times_lets_the_change_in_and_its_tests_run_once
     assert git(fx.remote, "show", merged + ":board/state/tl.md") == "move 4"
     message = git(fx.remote, "log", "-1", "--format=%B", merged)
     assert "Base: %s (moved on the board only, 4 commit(s)" % bases[3] in message, message
-    assert "Marked tests on the base %s: 2 passed in 0.01s (only the board moved after it" % bases[0] in message, message
+    assert "; every check but the required one and the marked tests ran again on it)" in message, message
+    assert ("Marked tests on the base %s: 2 passed in 0.01s (only the board moved after it)" % bases[0]) in message
     assert "on the new base" not in message, message
 
 
@@ -2037,6 +2043,27 @@ def test_code_that_comes_after_the_marked_tests_ran_still_ends_the_run(fx, monke
     out = capsys.readouterr().out
     assert "not merged again on the new base" in out and "'tools/race.py' is code" in out, out
     assert len(bases) == 3 and marked == [bases[0]] and fx.origin_main() == bases[2] and fx.worktrees() == 1
+
+
+def test_a_result_that_differs_after_the_marked_tests_ran_is_not_pushed(fx, monkeypatch, capsys):
+    sneak_into_build(monkeypatch, 3)
+    run, _head, bases, marked = moves_before_each_push(fx, monkeypatch, board_moves(2))
+    assert run() == mt.EXIT_PUSH_REJECTED
+    out = capsys.readouterr().out
+    assert "differs from the tested one" in out and "docs/sneak.md" in out, out
+    assert len(bases) == 2 and marked == [bases[0]] and fx.origin_main() == bases[1] and fx.worktrees() == 1
+
+
+def test_the_marked_tests_run_again_when_their_base_is_gone_from_main(fx, monkeypatch, capsys):
+    # both moves come from clones, so that the main checkout can still be advanced; the second replaces the first
+    run, head, bases, marked = moves_before_each_push(
+        fx, monkeypatch, [lambda f: entry_on_main(f, "100644", "board/state/tl.md"), rewrite_main])
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    merged = fx.origin_main()
+    assert git(fx.remote, "rev-list", "--parents", "-n1", merged).split()[1:] == [bases[1], head]
+    assert marked == bases and bases[0] != bases[1]
+    message = git(fx.remote, "log", "-1", "--format=%B", merged)
+    assert "Marked tests on the new base: 2 passed" in message and bases[0] not in message, message
 
 
 def test_a_verdict_withdrawn_after_the_marked_tests_ran_refuses(fx, monkeypatch):

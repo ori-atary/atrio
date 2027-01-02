@@ -894,8 +894,8 @@ carries on only when all of this holds:
 4. The new result differs from the tested one exactly as the new base differs from the tested base, entry for
    entry, with modes and object ids.
 5. The tests marked `real_checkout` pass on the new tree and leave it unchanged (below). They run on the first new base
-   only: when the board alone moves again, their result stands. With a project's own check no test runs again ("A
-   re-merge with a project's own check").
+   only: when the board alone moves again, their result stands. Is that base gone from `main`, because its history was
+   rewritten, they run again. With a project's own check no test runs again ("A re-merge with a project's own check").
 
 Then it pushes the new merge commit, which names both bases. If that push is rejected too, it starts again from the
 fetch, always against the base the suite ran on: at most ten rebuilds in one run, then exit 3. Points 1 to 4 are done
@@ -909,11 +909,11 @@ on the new base. So a docs push during a run still costs the run.
 command is refused again: the reason lies on origin. The usual one is a branch that takes pull requests only, and the
 message names the way out ("A branch that takes pull requests only").
 
-**The marked tests.** The suite's result is carried over a board move only for tests that cannot see a board
+**The marked tests.** The suite's result is carried over the first board move only for tests that cannot see a board
 file. A test that lists or walks this repository's own checkout can, so it carries the pytest marker
-`real_checkout` (registered in `pytest.ini`, with the rule), and the tool runs the marked tests again on the new
-tree: 27 tests when the rule merged, 46 s at the first real re-merge. A project that marks none passes this step. A test in
-`tools/test_merge.py` keeps the known ones marked.
+`real_checkout` (registered in `pytest.ini`, with the rule), and the tool runs the marked tests again on the first
+new base: 27 tests when the rule merged, 46 s at the first real re-merge. A project that marks none passes this
+step. A test in `tools/test_merge.py` keeps the known ones marked.
 
 A named limit: the marker is a convention. A test that reads a board file and does not carry it is not run again
 after a board move, and the next full run is the first to see what the move did to it. Whoever writes a test that
@@ -963,9 +963,9 @@ under another brief from the last head on; and after two passes at the last head
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
 own first parent: `Tested base:` (the base the required check ran on), `Base:` (the new base, with the number of
 board commits between the two) and `Marked tests on the new base:` with those tests' literal result line. When the board
-moved again after they ran, that line begins `Marked tests on the base <commit>:` and says so. With a project's own
-check it is the sentence that the tests that read the board did not run again. The records it names are the ones read on
-the new base.
+moved again after they ran, that line begins `Marked tests on the base <commit>:`, and `Base:`
+says that they did not run again on the new one. With a project's own check it is the sentence that the tests that read
+the board did not run again. The records it names are the ones read on the new base.
 
 Where a project keeps its records on another branch, the commit also carries `Records: origin/<branch> at <commit>`:
 the commit of the records branch the verdict was last read at, since the merge's own parents no longer say it.
