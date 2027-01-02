@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 15:35 by the clock. Seat generation 6. No test of mine on this PC; no agent of mine runs.
+Last event covered: 2027-01-02, 15:38 by the clock. Seat generation 6. No test of mine on this PC; no agent of mine runs.
 
 ## In work
 - **T-63 WAITS** (risky; `/atrio` asks whether to fetch the newest release) for the end of the third lean run. Worktree `.worktrees/T-63`, branch `issue/T-63` at 319d0dd1, pushed, green at GitHub on Linux. Both readers pass that head (first a4b0ca7a57ca0f6ad, second a84ad9ab04198229b as `fable`; recorded); one failed round. **Nothing more is changed on it.** The sentences for the screen stand in the ticket. **On the CTO's line that the PC is free:** `take T-63`; the live proof (ticket, point 11, and the design's two cases more); the CEO's go is asked (CEO-90, with sentences 1 to 3): it counts once the live proof holds and they are unchanged; send the CTO the last head then; the merge with `--on-github`. The row in `docs/adopting.md` ("has not been seen live") is out of date after the proof: mend it on the branch, a docs commit may follow a PASS. **After the merge** one line to the Architect, who then mends `docs/architecture.md` and `docs/INDEX.md`.
-- **T-52 is built** (15:35, told to the CTO); nothing of it is left here. Nothing else is in work at this seat. Next: T-63 when the PC is free, or what the CTO names. T-51 is blocked by T-83.
+- **T-52 is accepted as built,** not achieved: the CTO's next three acceptances are awaited. **T-51, not taken** (it shares files with T-63, T-71, T-83): my eleven questions stand in its ticket since 15:38, 1 to 6 for the CTO, 7 to 11 for the Architect. Wait for the answers; take it by name on the CTO's word. **First comes T-63's live proof,** on the CTO's line that the PC is free. What the readers found goes into a ticket only when both have passed (the CTO made it a habit for both Team Leads).
 - **2 January (the CTO, 14:20):** the third lean run began at about 14:25 and lasts up to 3.5 hours: NO test, trial or live call on this PC until the CTO's line; GitHub is free. A merge now outlives up to ten pushes of the board alone (T-79). T-63's live proof and the plain sessions come after it.
 - The older worktrees in `git worktree list` belong to the old work below; the 2nd's are its own. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70:** a push runs on Linux alone, on all three systems only with `[all systems]` in the last commit's message.
