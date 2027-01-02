@@ -253,12 +253,15 @@ reviewed, since a fold changes the head.
   origin takes no push to it.
   When it moved on the board only, the tool merges again on the new base, runs every check but the required one again there
   and pushes that; after any other move the run ends with exit 3 and the next run does the whole check on the new
-  base ("When `main` moves during a run"). Either way no merge is pushed onto a base its checks did not see. The
-  one thing carried over a board move is the required check's result, on the CEO's decision
+  base ("When `main` moves during a run"). Either way no merge is pushed onto a base its checks did not see,
+  with one exception: when the board alone moves again after the tests that read it have run on the first new base, they
+  do not run once more (the CEO's answer CEO-85,
+  `board/decisions/2027-01-01-yes-ceo-85-and-86-and-fewer-technical-questions.md`); every other check does. The
+  other thing carried over a board move is the required check's result, on the CEO's decision
   (`board/decisions/2026-12-12-revision-decisions-and-guard.md`, decision 3), which relaxes "all tests green on the
   joined code" for main-only paths and for nothing else.
   That decision asks that every check that reads a main-only path runs again on the new base. For the built-in suite this
-  holds. For a project's own check it does not, by the CEO's later answer
+  holds for the first move. For a project's own check it does not, by the CEO's later answer
   (`board/decisions/2027-01-01-yes-a-projects-own-tests-run-once-when-only-the-board-moved.md`): its tests that read the
   board do not run again, and the merge commit says so.
 
@@ -817,8 +820,8 @@ refuses if the index tree changed meanwhile. The merge commit is built from exac
 
 The one exception is a board-only re-merge: its commit is built from the tree of the second merge, which the suite
 did not run on. That tree passed every other check itself, differs from the tested tree in the board's move and
-nothing else (compared by object id), and passed the marked tests ("When `main` moves during a run"); with a project's
-own check no test runs again.
+nothing else (compared by object id), and passed the marked tests, or the tree on the first new base did ("When `main`
+moves during a run"); with a project's own check no test runs again.
 
 ## The run lock
 
@@ -890,11 +893,13 @@ carries on only when all of this holds:
    suite ran stops the merge.
 4. The new result differs from the tested one exactly as the new base differs from the tested base, entry for
    entry, with modes and object ids.
-5. The tests marked `real_checkout` pass on the new tree and leave it unchanged (below). With a project's own check no
-   test runs again ("A re-merge with a project's own check").
+5. The tests marked `real_checkout` pass on the new tree and leave it unchanged (below). They run on the first new base
+   only: when the board alone moves again, their result stands. With a project's own check no test runs again ("A
+   re-merge with a project's own check").
 
 Then it pushes the new merge commit, which names both bases. If that push is rejected too, it starts again from the
-fetch, always against the base the suite ran on: at most three rebuilds in one run, then exit 3.
+fetch, always against the base the suite ran on: at most ten rebuilds in one run, then exit 3. Points 1 to 4 are done
+again each time, and the records are read again before each push.
 
 **Anything else: exit 3.** A commit to code, to `docs/**` or to any other path that is not main-only, a rewritten
 history or a base that kept moving. Nothing changed on origin; the same command, run again, does the whole check
@@ -912,7 +917,8 @@ tree: 27 tests when the rule merged, 46 s at the first real re-merge. A project 
 
 A named limit: the marker is a convention. A test that reads a board file and does not carry it is not run again
 after a board move, and the next full run is the first to see what the move did to it. Whoever writes a test that
-lists tracked files or opens a path under `board/` marks it.
+lists tracked files or opens a path under `board/` marks it. Another: after a second board move the marked tests have not
+seen the newest board either, and the next full run is the first to.
 
 ## Re-runs
 
@@ -956,8 +962,10 @@ under another brief from the last head on; and after two passes at the last head
 
 After a board-only re-merge it carries three more lines, so that a reader sees the suite did not run on the commit's
 own first parent: `Tested base:` (the base the required check ran on), `Base:` (the new base, with the number of
-board commits between the two) and `Marked tests on the new base:` with those tests' literal result line, or, with a
-project's own check, the sentence that the tests that read the board did not run again. The records it names are the ones read on the new base.
+board commits between the two) and `Marked tests on the new base:` with those tests' literal result line. When the board
+moved again after they ran, that line begins `Marked tests on the base <commit>:` and says so. With a project's own
+check it is the sentence that the tests that read the board did not run again. The records it names are the ones read on
+the new base.
 
 Where a project keeps its records on another branch, the commit also carries `Records: origin/<branch> at <commit>`:
 the commit of the records branch the verdict was last read at, since the merge's own parents no longer say it.
