@@ -26,7 +26,7 @@ here changes only together with the template, on a branch, and never in a docs-o
 
 | Module | What it is | Its page |
 |---|---|---|
-| `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script, the program that moves a project with roles of its own and takes it back (`atrio_bring.py`), the templates of the board and of the role pages, and the delivered copy of the programs a project gets | `adopting.md`, `adopting-existing-roles.md`, `releases.md` |
+| `skills/atrio/` | the standard, `/atrio`, the release note, the example profile, the adoption script, the program that moves a project with roles of its own and takes it back (`atrio_bring.py`), the program that names the newest release and installs exactly that one on a yes (`atrio_fetch.py`, since T-38, in no release yet; that release's own installer does the work), the templates of the board and of the role pages, and the delivered copy of the programs a project gets | `adopting.md`, `adopting-existing-roles.md`, `releases.md` |
 | `skills/compaction-roleopt/` | the context gauge and the skill that installs it | `gauge-failures.md`, `seat-files.md` |
 | `skills/roadmap-page/` | the roadmap page: a template, a fill script, a check | its own `SKILL.md` |
 | `tools/` | the guard's unit (`atrio_guard.py`, `atrio_paths.py`, `merge.py`, `premerge.py`, `atrio_check.py`; the path module is also the one way the tools run git), the CEO's asks as files (`atrio_asks.py`), the log of decisions (`atrio_log.py`), the meeting window (`atrio_meeting.py`), the spend report (`atrio_spend.py`), the command that records a reader's verdict (`record_review.py`), the task tickets and their queue (`atrio_tasks.py`; all of these travel into a project, rule 2), the program that records the CEO's final word from what the CEO typed (`final_word.py`, which does not travel; in force here from 2026-12-31 on), the CEO's status page (`atrio_status.py`, which does not travel; it draws with the roadmap page's scripts), the program that cuts the suite into parts and judges them (`check_parts.py`: for the public check, and since T-67 for a merge's suite on this computer; it does not travel), the program for the plain session that builds a risky task beside the team (`atrio_plain.py`, which does not travel; it reads the forbidden commands through the guard), the signing run's harness (`signing/`), the rename tools, the cut-over's rehearsal script, their tests and the installer's | `atrio-guard.md`, `path-classes.md`, `merge-tool.md`, `atrio-check.md`, `tasks.md`, `meeting.md`, `status.md` |
@@ -235,7 +235,8 @@ such a task is risky (STANDARD section 2).
 | A project's `.claude/atrio/roles.json`, the values that fill its role pages and settings | the `/atrio` window | `atrio_adopt.py`, its steps `roles` and `board` | the head of `atrio_adopt.py`, `notes/project-copy.md` |
 | A board template's headings, which carry the standard's words | a task's branch, tied by a test | `atrio_adopt.py board`; the cap check reads `BOARD.md` by name | `adopting.md`, `atrio-check.md` |
 | `skills/atrio/RELEASE.md`'s `version:` line; a release folder's marker; a project's `upstream.json`, with the key `own` where the standard is the project's own | a release's branch; the installer; `atrio_adopt.py`, its commands `copy` and `keep` | the installer, `/atrio`; `upstream.json` also the setup check | `releases.md`, `adopting.md` |
-| The installer's command line | - | the README, adopters | `adopting.md`, `releases.md` |
+| The installer's command line, the order in which it moves the links, and the text of its links | - | the README, adopters; `atrio_fetch.py`, which starts the `install.py` of the release it fetched with `--release` and `--config-dir`, and reads from the links whether a change broke off. A change of any of them also reaches each release that already carries the program | `adopting.md`, `releases.md`, `notes/fetch.md` |
+| `atrio_fetch.py`'s commands (`look`, `get <tag> <commit>`) and its exit codes 0 to 4 | - | the CEO in a terminal; `/atrio` once T-63 is built | `adopting.md`, "Upgrade, go back, remove"; the head of `atrio_fetch.py` |
 | A decision for the CEO, `<records>/asks/CEO-<n>.md`: its header, its parts, and the fixed words `brought back:` | `atrio_asks.py`; the CTO, for its text | the log, the status page, the setup check, the VS Code panel | `atrio-check.md` |
 | `atrio/status/<project>.json` in the config folder: when the CEO last read a status, and its link | `atrio_status.py shown` | `atrio_status.py page` | `status.md` |
 | The roadmap page's plan | a CTO; its short form `atrio_status.py` | the fill and check scripts | `skills/roadmap-page/references/data.md` |
@@ -265,6 +266,7 @@ Five rules about them (the fifth is at the end of this list):
 |---|---|---|
 | Python 3.13 or later, standard library only | the gauge, the guard's unit, the installer, the roadmap page's scripts | the start |
 | Git; on Windows, Git for Windows and its `bash` | everything; the hooks run in `bash` | the start |
+| Git 2.29 or later | the merge tool: its fetches leave `FETCH_HEAD` alone (`merge-tool.md`) | T-78 (`f9332bf6`), in no release yet |
 | Claude Code 2.1.340 or later | the harness the standard is written for | `harness-facts.md` |
 | pytest | the tests only | the start |
 
