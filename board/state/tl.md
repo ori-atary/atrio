@@ -3,19 +3,18 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 01:12 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
+Last event covered: 2027-01-02, 05:19 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
 
 ## In work
-- **T-59 is in work, risky** (the CEO's refinement, `board/decisions/asks/CEO-87.md`; the ticket's last parts and its design). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 1aeee0bda42c407b5e10062808370df27601ee3f, clean and pushed. **Both readers passed it, both recorded (01:12); nothing in it is changed any more.** The first is a56cd1817a12a5fc4, the second a80103061efece9f6 (the other model). **Next, in this order:**
-  1. GitHub is green at this head on all three systems (run 53214065881).
-  2. After 05:00, when the bench Team Lead's line says that the PC is free, **first of all** the live try at this head: `<scratch>/t59-live2/RUN.md` (five cases, the prompts, what to look for). A line to both Team Leads before it.
-  3. The CEO's go for `skills/atrio/SKILL.md` is recorded (`board/decisions/2027-01-02-go-t-59-the-question-on-the-organisation.md`), **on one condition: all five cases show that `/atrio` works as the page says.** One does not: merge NOTHING, tell the CTO.
-  4. All five hold and GitHub is green: merge with `--on-github`, without waiting for the CTO. Then the plain sessions of T-42 and T-58.
-  5. Into the result: the accepted limit (a spoken answer written into a public file by hand), what each reader alone found, and that SKILL.md's section 4, step 6 is in T-63.
+- **T-59 is in work, risky** (`board/decisions/asks/CEO-87.md`; the ticket's last lines, the CTO 05:14). Worktree `.worktrees/T-59`, branch `issue/T-59`, head 1019030a2bfb048a5de840c94115d39c42249910, clean. The live try at 1aeee0bd held in four of five cases (<work drive>/atrio-t59/out/SEEN-2.md); in case d the session guessed "not public". Mended by a fixed sentence in question 4; the second reader (a80103061efece9f6) passed 1019030a. **Next, in this order:**
+  1. When the 2nd writes that T-78 is in: commit and push the record (`board/reviews/issue-T-59-1019030a-a8010306.md`), then push the branch; the public check must be green on all three systems.
+  2. **After lean run 2 (about 08:30, the CTO's line):** the live try of this one point at 1019030a, three made-up projects whose remote is a folder: a bare "yes" twice, "it is private" once. Each must show the fixed sentence and no guess; a bare "yes" gives "This project may be public" at the head of Hard rules. Calls as in `<scratch>/t59-live2/RUN.md`.
+  3. One fails: merge NOTHING, tell the CTO. All hold and green: merge with `--on-github` without the CTO's word; a line to the 2nd before and after, and to the CTO the minutes from start to `main` (T-70). T-38 goes ahead of it. The go covers `skills/atrio/SKILL.md` at 02ebbe5c, which is unchanged.
+  4. Into the result: the accepted limit (a spoken answer written into a public file by hand), what each reader alone found, that SKILL.md's section 4, step 6 is in T-63, the reader's should-fixes (item 280; two commits with a subject only), and that the setup puts the gauge's copy into the user's ATRIO folder.
 - The older worktrees in `git worktree list` belong to the old work below. After T-59: T-51, by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70** (`main` f13572b9): a branch that has the new `main` runs on Linux alone at a push, all three systems only with `[all systems]` in the last commit's message; older branches, T-59 too, run in full.
 - `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
-- **This PC is quiet from 01:35 to about 05:00 on 2 January (T-81; the CTO):** no test, build or merge on it; reading, writing and GitHub go on. Until 01:30 it belongs to tests, readers and merges. **After 05:00 (a reminder is set for 05:04) the plain sessions of T-42, then T-58,** one right after the other, nothing else testing beside them, with `tools/atrio_plain.py`; its `check` says "ended" too early, so look by hand whether a command of the session still runs (item 267). They come before the PC's restart.
+- **This PC is quiet for lean run 2 from about 05:20 for up to 3.5 hours (the CTO):** no test, build or live call of mine on it. **Only after the CTO's line** the plain sessions of T-42, then T-58, one right after the other, nothing else testing beside them, with `tools/atrio_plain.py`; its `check` says "ended" too early, so look by hand whether a command of the session still runs (item 267).
 - **No whole test run of mine on this PC** but for a private merge: the whole suite runs at GitHub.
 - **For the CEO to delete** (a safety check refused me): at the root of the work drive `atrio-live`, `atrio-pairs`, `atrio-t65` and, after T-59, `atrio-t59`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1` and `reader-2`.
 - **One at a time on this machine:** merges, live tests, whole runs; **one line before each to both other Team Leads.**
@@ -63,3 +62,4 @@ Last event covered: 2027-01-02, 01:12 by the clock. Seat generation 6. Nothing o
 - Ask the program for the reason it has; never work the same state out a second time beside it (T-66).
 - What Claude Code writes into its log is seen only live: the made-up logs knew one form of a refusal, and the real one had two (T-64). A new check on a log gets one short live run before its readers.
 - A list of places or cases in a text leaves one out: three times in T-59. Say the rule for all.
+- An instruction to judge ("where you cannot tell") held in three sessions of four; sentences given word for word held in every one. What must hold gets fixed words (T-59).
