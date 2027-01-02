@@ -1,7 +1,7 @@
 # Board
 
 The CEO's page (STANDARD, section 1). Kept by the CTO; it cites ids and restates nothing.
-Refreshed: 2027-01-02 05:40 local.
+Refreshed: 2027-01-02 06:47 local.
 
 ## Decisions waiting
 
@@ -45,7 +45,7 @@ Done items are in `board/decisions/` and this file's history.
 | `T-60`, `T-61` | A job that one session can build stays whole, and one private comparison (`2026-12-31-directive-one-job-stays-whole.md`) | T-60 is on `main` since 1 January, 14:35, all tests green on all three systems; the new words hold for every task from now on. Its second key result shows in the next three tasks. T-61, the comparison, is done and missed its key results; you have the private page |
 | `T-81`, `T-82` | ATRIO begins with the fewest steps, on test jobs first (`2027-01-01-directive-start-lean.md`) | The first run is done; you have its private page. The second runs since 2 January, 05:14, with words changed by what the first one showed |
 | `TE-4` | The task window in VS Code | T-73, the right tree, is achieved: it is on your PC since the restart. T-72, which hands out the facts, and T-77, which also shows a task as being read while it waits, are achieved. T-74, the window, is built and read (version 0.11.0); it goes onto your PC after the second lean run, and is public only after you have looked |
-| `T-18`, `T-49`, `T-41`, `T-42`, `T-38` | Other projects get 2.10 (T-32, T-33, T-34, T-36, T-40 and T-44 are achieved) | T-18 is achieved, on `main` since 31 December, 08:49, with your go for the two pages: a new project can take up 2.10. T-49 is achieved: ATRIO's programs leave nothing behind that holds a machine path. T-41 is on `main` since 31 December, 23:53: a project is told where it stands before anything changes; achieved, seen live on 1 January. T-42 is achieved, on `main` since 1 January, 10:55: a project with roles of its own can move, and can go back. Next `/atrio` goes by your decision tree (T-66). Beside it the second Team Lead has T-67, faster merges on your PC, on `main` (one time still to be measured), T-50, T-57 and T-58 are in, T-62 is built; the third builds T-70, a faster merge at GitHub; T-68, T-38, which fetches the newest release (2 January, 05:37), and T-78 are in |
+| `T-18`, `T-49`, `T-41`, `T-42`, `T-38` | Other projects get 2.10 (T-32, T-33, T-34, T-36, T-40 and T-44 are achieved) | T-18 is achieved, on `main` since 31 December, 08:49, with your go for the two pages: a new project can take up 2.10. T-49 is achieved: ATRIO's programs leave nothing behind that holds a machine path. T-41 is on `main` since 31 December, 23:53: a project is told where it stands before anything changes; achieved, seen live on 1 January. T-42 is achieved, on `main` since 1 January, 10:55: a project with roles of its own can move, and can go back. Next `/atrio` goes by your decision tree (T-66). Beside it the second Team Lead has T-67, faster merges on your PC, on `main` (one time still to be measured), T-50, T-57 and T-58 are in, T-62 is built; the third builds T-70, a faster merge at GitHub; T-68, T-38, which fetches the newest release (2 January, 05:37), and T-78 are in; T-79, a merge that outlives many pushes of the board, is built and being read |
 
 Merges go on since 15:20 (`atrio-20261225-1/cto/19`).
 
