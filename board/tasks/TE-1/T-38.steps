@@ -2,3 +2,4 @@
 {"at": "2027-01-01T20:01:15Z", "what": "waits", "seat": "tl-second", "for": "its plain session, and the merge of T-68", "on": "T-68"}
 {"at": "2027-01-01T22:33:53Z", "what": "goes on", "seat": "tl-second"}
 {"at": "2027-01-02T02:49:42Z", "what": "waits", "seat": "tl-second", "for": "the CTO's word on one missing line in the list of known skips", "on": "cto"}
+{"at": "2027-01-02T03:38:20Z", "what": "built", "seat": "tl-second", "went": "3 x 2"}

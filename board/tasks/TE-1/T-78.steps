@@ -1,2 +1,4 @@
 {"at": "2027-01-01T22:30:01Z", "what": "begun", "seat": "tl-second"}
 {"at": "2027-01-01T22:33:52Z", "what": "waits", "seat": "tl-second", "for": "built at 0c84916b: its push waits for the end of T-70's merge, its tests and its reader for a free PC", "on": "thing"}
+{"at": "2027-01-02T03:38:20Z", "what": "goes on", "seat": "tl-second"}
+{"at": "2027-01-02T03:38:20Z", "what": "built", "seat": "tl-second", "went": "1 x 1"}
