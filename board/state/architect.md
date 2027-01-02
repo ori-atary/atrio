@@ -1,6 +1,6 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Handed over in place, 2027-01-02, at about 00:50.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 05:20.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
@@ -9,15 +9,15 @@ No agent and no command of mine runs.
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
 
-**1b. T-38 is answered** (an install that breaks off is finished; the links are the sign, by the installer's own rule since 01:07). It has its last round. T-59 was read up to `2e3cd767`: it fits; one point is with the CTO. Whichever of the two is ready first goes in first. A25's points are T-83 and items 263, 271, 272.
+**1b. T-38 is answered** (an install that breaks off is finished; the links are the sign, by the installer's own rule since 01:07). It has its last round. T-59 was read up to `2e3cd767`: it fits. Both have passed their readers and wait for their merge. A25's points are T-83 and items 263, 271, 272.
 
-**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): the lean words for the test run are written, private `swe-marathon/lean-1/` beside `team-engine/`, with its `README.md`. The CTO has accepted them as final for run 1, on `a0ea0873`; nothing more is needed for it. **I did not open the last run's result, on purpose:** whoever writes the words must not know which faults the job had. No hint at a known fault goes into them. A trial project: `after` the export of `main` with the files on top, run `fresh_project.py` with its `R` set to that export. Are the results good, the finished words for the CEO's second yes are mine too.
+**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): the words for run 2 are final since 05:03 and not changed any more: private `swe-marathon/lean-2/` beside `team-engine/`, its `README.md` with what changed after run 1, what speaks against it, the trial and the hashes. Run 1's: `lean-1/`. **I open no result of a run and no finding of its readers, on purpose:** whoever writes the words must not know which faults the job had; after a serious fault I ask only for its kind. Words are made by `architect-scripts/lean2_make.py` and tried by `lean_trial.py`. Are the results good, the finished words for the CEO's second yes are mine too.
 
 **3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 and the `.steps` file (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`, once it is on `main`). **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
 **4. Merges to come, and what I owe after each:**
 - **`docs/adopting.md`, once T-59 and T-38 are in:** the row "The public check" and the list of files say three systems at each push (since T-70: `docs/architecture.md`, rule 12); "no live session" near lines 11 and 243 is untrue (made-up projects, T-18, T-41, T-66); its list of files lacks `atrio_plain.py`, `git_template/`, `task-data.md`.
-- **T-78** (the merge tool's own fetches leave no trace): `docs/adopting.md` names the lowest version of git, if the task has not done it.
+- **T-78 is in** (`f9332bf6`, the first merge after T-70 in the count): with the lines above, `docs/adopting.md` names the lowest version of git; the task did not do it.
 - **T-79** (item 259, my way is its design): the row on a moved base in `docs/architecture.md`, section 5, says "the tests that read the board run again"; then it is once only.
 - **T-71, the smallest tasks with one reader:** the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
