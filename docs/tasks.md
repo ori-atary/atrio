@@ -160,7 +160,8 @@ folder; a task in no list or in two; a task that needs an epic or one that comes
 other; states that the table below does not allow together; an epic whose objective or key result does not stand word
 for word, as a whole sentence or line, in a file `approved:` names. Of a list that cannot be read it names that fault,
 and not what the list may hold. An unknown field is a note, and so is a file that is no ticket by its name
-(`T-<n>.md`, `TE-<n>.md`): it is not read. `T-<n>.steps` beside its ticket is known; without one it is a note.
+(`T-<n>.md`, `TE-<n>.md`): it is not read. `T-<n>.steps` beside its ticket is known; without one it is a note. A
+warning names two tasks in work at two seats with the same file while neither waits. Notes and warnings are no faults.
 
 | A ticket's state | An epic in it: its tasks may be | A task in it: what it needs may be |
 |---|---|---|
@@ -207,7 +208,8 @@ run `queue` and `next`. `take`, `wait` and `built T-3` need a window that holds 
      judge);
    - its epic is over, or the epic's tasks cannot be read;
    - the seat has a task in work that does not wait;
-   - a path in its `area` is, holds or lies in one of a task in work at another seat;
+   - a path in its `area` is, holds or lies in one of a task in work at another seat. This is not asked of a task that
+     waits, whose files stay its own;
    - it is not in work and has a line `seat:` or `waits:`, which only the program writes;
    - any task is in doubt: two tickets with one number, a header that leaves open whether the task is in work, or a
      task in work with a fault in its header or without a readable `seat:` or `area:`. Then nothing can be taken
@@ -218,6 +220,9 @@ run `queue` and `next`. `take`, `wait` and `built T-3` need a window that holds 
    and keeps its files, and the seat may take another. Two waiting tasks for one seat are the most. `take` by the same
    seat takes it up again, by the rules above, and removes the line; until then it cannot be set to built. If the
    text begins with the word `stopped`, `take` also wants `--go`, and writes those words into the ticket as `go:`.
+   `wait` on a task that waits already puts the new text in place of the old one, with its own time; a stop it does not
+   replace. Where the task waits `--on` another one that is built, achieved, missed or dropped by its ticket, `queue`
+   says that the wait is over; the task is still put down until `take`.
 4. **End.** `built T-3` sets the state and writes how large the work really was as `went:`. It does not look at the
    definition of done; that is the Team Lead's to tick off. `built TE-1` refuses while the epic has a fault, or while a
    task in its list or folder is not done.

@@ -51,7 +51,9 @@ ticket or a review says comes as it stands.
   `"readers": [{"reader": "a88700ff", "began": "...", "last_sign": "..."}]`.
 - `waiting.value`: `{"for": "<one sentence>", "on": "cto", "since": <time or null>}`. `on` is `ceo`, `cto`, `architect`, a
   seat, a task, `thing` (the computer, a login, a service), or `null` when nobody recorded it. For a planned task it names
-  the tasks it needs.
+  the tasks it needs. `"over": "T-68 is built"` stands there only where a task that was put down, and not stopped, waits
+  `on` one that is built, achieved, missed or dropped by its ticket. Between that one's merge and its `built` it is not
+  there yet.
 - `readers_not_placed`: readers since the oldest task in work was begun whose first message names no branch or two, and
   who have no record. 0 also when it is not recorded since when to look.
 - `faults`: what `check` finds, in its words, what could not be looked at, and each review that does not count because of

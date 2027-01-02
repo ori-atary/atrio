@@ -2080,6 +2080,13 @@ def test_a_waiting_task_is_being_read_while_its_reader_works(field, capsys):
     assert line["step"]["value"] == {"step": "waiting", "since": clock(7)} and line["waiting"] == waits
 
 
+def test_a_stop_is_not_over_when_the_other_task_is_done(desk, capsys):
+    desk.put("TE-1/T-1.md", working("T-1"))
+    done(desk, capsys, "wait", "T-1", "stopped by the CTO: T-2 first", "--on", "T-2")
+    desk.put("TE-1/T-2.md", full("T-2", state="built"))
+    assert "over: " not in done(desk, capsys, "queue")
+
+
 def test_the_data_say_that_a_wait_is_over(field, capsys):
     waits = waits_for(field, "the merge of T-2", 7, on="T-2")
     assert about(field, capsys)["waiting"] == waits

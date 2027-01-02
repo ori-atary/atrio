@@ -7,7 +7,8 @@
     atrio_tasks.py queue                                  the next ten tasks, what blocks each, what is in work
     atrio_tasks.py next [TE-n]                            the next task that can be taken, and why not one before it
     atrio_tasks.py take T-n [--named] [--go "<words>"]    a Team Lead takes a task, or takes a waiting one up again
-    atrio_tasks.py wait T-n "<what for>" --on WHOM        puts it down until somebody else has moved it on
+    atrio_tasks.py wait T-n "<what for>" --on WHOM        puts it down until somebody else has moved it on; once more:
+                                                          a new sentence in place of the old one
     atrio_tasks.py built T-n --went 2x2 | built TE-n      it is built; an epic only by the CTO
     atrio_tasks.py pause "<reason>" [--ceo "<words>"]     the switch: PAUSED.md in the tickets' folder
     atrio_tasks.py go                                     the queue is open again (CTO only)
@@ -661,6 +662,14 @@ def faults(board, project):
     for group in _circles(board):
         if len(group) > 1:
             add(group[0], "needs", "a circle: %s wait for each other" % ", ".join(group))
+    # no fault: every role runs `check` before a push, and only these two seats can settle it
+    working = [t for t in board.tickets if not t.epic and t.state == "in work" and _seat_of(t) and _waiting(t) is None]
+    for at, one in enumerate(working):
+        for two in working[at + 1:]:
+            path = _seat_of(one) != _seat_of(two) and _shared(_area(one)[0] or [], _area(two)[0] or [])
+            if path:
+                notes.append("warning: %s (%s) and %s (%s) are both in work with %s, and neither waits: settle who "
+                             "goes first" % (one.tid, _seat_of(one), two.tid, _seat_of(two), path))
     return out, notes
 
 
@@ -908,7 +917,7 @@ def _blocks(board, ticket, seat, found):
     if ticket.state != "in work":
         out += ["it is %s and has a line `%s:`, which only `take` and `wait` write: take the line out"
                 % (ticket.state, key) for key in ("seat", "waits") if key in ticket.head]
-    for other in board.tickets:
+    for other in board.tickets if ticket.state != "in work" else ():  # the files of a task that waits stay its own
         if not other.epic and other is not ticket and other.state == "in work" and _seat_of(other) != seat:
             path = _shared(_area(ticket)[0] or [], _area(other)[0] or [])
             if path:
@@ -959,7 +968,9 @@ def queue(board, seat, found):
 
     out += rows("In work", [t for t in working if _waiting(t) is None], lambda t: _seat_of(t) or "no seat named")
     out += rows("Waits", [t for t in working if _waiting(t) is not None],
-                lambda t: "%s | waits for: %s | %s" % (_seat_of(t) or "no seat named", _waiting(t), _on_whom(t)))
+                lambda t: "%s | waits for: %s | %s%s" % (
+                    _seat_of(t) or "no seat named", _waiting(t), _on_whom(t),
+                    " | over: %s, so `take %s` can take it up" % (_over(board, t), t.tid) if _over(board, t) else ""))
     out += rows("Built, not yet accepted", [t for t in board.tickets if t.state == "built"],
                 lambda t: "went %s" % t.head["went"] if "went" in t.head else "no size written down")
     ahead = [(tid, t) for tid, t in _in_order(board) if t is None or t.state not in DONE + ("in work",)]
@@ -1056,15 +1067,15 @@ def _one(board, tid):
     return ticket
 
 
-def _of_seat(board, tid, seat):
-    """The task `tid`, in work at this seat and not waiting, or Stop."""
+def _of_seat(board, tid, seat, waiting=False):
+    """The task `tid`, in work at this seat, or Stop; one that waits only where `waiting` allows it."""
     ticket = _one(board, tid)
     if [t.tid for t in board.tickets].count(tid) > 1 or ticket.broken or ticket.faults:
         raise Stop("%s cannot be read for certain: run check" % tid)
     if ticket.epic or ticket.state != "in work" or _seat_of(ticket) != seat:
         raise Stop("%s is no task in work at this seat (%s): its state is %s, its seat %s" % (
             tid, seat, ticket.state or "not said", ticket.head.get("seat") or "not said"))
-    if _waiting(ticket) is not None:
+    if _waiting(ticket) is not None and not waiting:
         raise Stop("%s waits for: %s; take it up first with `take`" % (tid, _waiting(ticket)))
     return ticket
 
@@ -1182,15 +1193,21 @@ def wait(place, tid, what, on=None):
     what = _words(what, "what it waits for")
     with _one_run(place.common):
         board = Board(place.folder)
-        ticket = _of_seat(board, tid, seat)
+        ticket = _of_seat(board, tid, seat, waiting=True)
+        before = _waiting(ticket)
+        if before is not None and _STOPPED.match(before):  # a new sentence would take the stop away without a go
+            raise Stop('%s waits for: %s; a stop stays as it is written until `take %s --go "<who said go on, and '
+                       'their words>"`' % (tid, before, tid))
         on = _whom(board, tid, on, what)
         waiting = _held(board, seat)[1]
-        if len(waiting) >= MAX_WAITING:
+        if before is None and len(waiting) >= MAX_WAITING:
             raise Stop("%s wait at this seat already, and %d is the most" % (
                 " and ".join(t.tid for t in waiting), MAX_WAITING))
         _replace(ticket.path, _with_head(ticket, waits='"%s"' % what))
         written = _add_step(place, ticket, "waits", seat, **{"for": what, "on": on})
-    return ["%s waits for: %s" % (tid, what), "its files stay its own; `take %s` takes it up again" % tid] + written
+    return ["%s waits for: %s" % (tid, what)] + (
+        [] if before is None else ["before, it waited for: %s" % before]) + [
+        "its files stay its own; `take %s` takes it up again" % tid] + written
 
 
 def built(place, tid, went=None):
@@ -1323,6 +1340,13 @@ def _since_when(ticket):
     if last is None or last[1].get("for") != _waiting(ticket):
         return None, None, None
     return last[1].get("on"), last[1]["at"], last[0]
+
+
+def _over(board, ticket):
+    """Why the wait is over, where the task waits for another one that is done by its ticket; else None. A stop is never
+    over by itself."""
+    on = None if _STOPPED.match(_waiting(ticket)) else _since_when(ticket)[0]
+    return "%s is %s" % (on, _state(board, on)) if on and is_task_id(on) and _state(board, on) in DONE else None
 
 
 def _on_whom(ticket):
@@ -1664,7 +1688,8 @@ def _what_for(ticket, seen, step):
     source = "%s/%s" % (seen.base, ticket.where)
     if ticket.state == "in work" and _waiting(ticket) is not None:
         on, since, at = _since_when(ticket)
-        return _fact({"for": _waiting(ticket), "on": on, "since": since}, "%s:%d" % (
+        value, over = {"for": _waiting(ticket), "on": on, "since": since}, _over(seen.board, ticket)
+        return _fact(dict(value, over=over) if over else value, "%s:%d" % (
             (source[:-len(".md")] + STEPS, at) if at else (source, _line_of(ticket, "waits"))))
     if step["recorded"] and step["value"]["step"] == "waiting for its turn":
         tid, seat, _ = seen.merging()
