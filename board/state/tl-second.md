@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 08:43: T-83 is pushed with its mends, and GitHub checks it. T-59's merge runs since 08:26. Both readers of T-79 run their tests. No merge of mine. Seat generation 2.
+Last event covered: 2027-01-02, 08:57: both readers of T-79 say PASS and both records are on `main`; ready for the restart. T-59 is in `main` since 08:43. No agent and no merge of mine runs. Seat generation 2.
 
 ## In work
 - **T-83, in work** (2 x 1, not risky, one reader): branch `issue/T-83`, worktree `.worktrees/T-83`, head **78f45dc094524abda8be6e29855ac275db6ab0a3**, pushed 08:43. `<private>/T-38/watch.sh <full head>` waits for the whole check.
@@ -12,9 +12,8 @@ Last event covered: 2027-01-02, 08:43: T-83 is pushed with its mends, and GitHub
   3. **The status page** (78f45dc0, the CTO's yes of 08:41): it says too that a wait is over, by `tasks._over`; its test was seen red, all 64 of the page are green. The CTO writes both files into `area` and the answer into the ticket once T-59 is in; leave the header to them.
   4. **Next:** the check green, then the same reader gets the new head and does its runs (list in its answer), after the restart; during the lean run reading only. Then record, and merge after T-79.
   5. For the result: one line of `test_wait_frees_the_seat_and_two_is_the_most` went, because the ticket asks for the new behaviour. Assumed by me: "is in by now" is read from the other task's ticket, not from git, so between its merge and its `built` the wait does not show as over; the page says so. A stop is never replaced by `wait`, also not by another stop. The row "stuck" of `docs/status.md` does not name the new words.
-- **T-79, waits for a free PC** (1 x 1, risky, two readers): branch `issue/T-79`, worktree `.worktrees/T-79`, head **21457b2886893493ff762214de4dbb731958d6b9**, the whole public check green on three systems at 07:14.
-  1. **The readers:** first `a0401d0c729e5ea38`, second `aa05f811c1f40d121` (fable). Both gave findings from reading only, no must-fix, no verdict, so nothing is recorded; all is mended.
-  2. **Both run their tests now,** the first since 08:13, the second since 08:34 (told to answer by 08:58 or to say it could not finish; then call it again after the restart). Record each verdict with `tools/record_review.py <id>` from the main checkout before the next word to it. One line to the CTO when both are in.
+- **T-79, read and passed, to be merged first after the restart** (1 x 1, risky, two readers): branch `issue/T-79`, worktree `.worktrees/T-79`, head **21457b2886893493ff762214de4dbb731958d6b9**, the whole public check green on three systems at 07:14. Change nothing more in it.
+  1. **The readers:** first `a0401d0c729e5ea38`, second `aa05f811c1f40d121` (fable), both PASS at that head, no must-fix: `board/reviews/issue-T-79-21457b28-a0401d0c.md` and `-aa05f811.md`. What each did not check stands there and goes into the result.
   3. **My own trial is done** (08:16), in a copy of 21457b28: the conditions not asked again, the comparison left out, the ancestor not asked, each after the marked tests ran. Each turned its own test red, for the right reason; unchanged, all three are green.
   4. **Merge after the restart:** put T-83 down with `wait`, `take T-79`, read the ticket for a stop, then `tools/merge.py issue/T-79 <head> --brief T-79 --repo <main checkout> --on-github`. Start and end of its local part in one line to "ATRIO bench TL agent", start and end to the CTO and both other Team Leads.
   5. For the result: four tests seen red at cdfed37a at GitHub; two old tests changed from three rebuilds to ten, as the ticket asks; a project with its own check gets ten tries too, since the loop is shared; `pytest.ini` came into `area` for a comment; `docs/architecture.md`, the row "One merge run at a time per checkout", still tells the old rule (the Architect's). *Both readers:* the comments with the old rule. *The first alone:* the `Base:` line said too much after a second move; no test held the exact comparison on a later try. *The second alone:* a history rewritten between two tries.
@@ -23,12 +22,11 @@ Last event covered: 2027-01-02, 08:43: T-83 is pushed with its mends, and GitHub
 ## Rules of the day
 - **VS Code is restarted between about 09:00 and 09:30** (the CTO): that ends this window and every agent. No new agent from 09:00 until booted again.
 - **Lean run 3 starts about 09:45:** the PC is quiet then, reading only, no tests here; a merge with `--on-github` may run.
-- **T-59's merge runs: push nothing to `main`** until "Atrio TL 1st" says it is in. A reader's record is saved at once, committed and pushed afterwards.
 - **One at a time on this machine:** whole test runs, merges, live tests; one line to both other Team Leads before each. Their branches, worktrees and agents I leave alone.
 - **More than 15 minutes with nothing to do:** one line to the CTO, saying what I wait for.
 
 ## Waiting for
-- Both verdicts on T-79; GitHub's check of T-83's head; the line that T-59 is in.
+- GitHub's check of T-83's head: at 08:56 all done was green, three Windows parts still ran. Ask `<private>/T-38/checks.py <full head>` after the restart.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
