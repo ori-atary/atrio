@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 15:25: T-71 is written and committed, its tests alone are pushed. T-83 is green at GitHub. The third lean run is on since about 14:20: no test, trial or live call on this PC until the CTO's line. No agent and no merge of mine runs. Seat generation 2.
+Last event covered: 2027-01-02, 15:36: T-71's tests were red without the change, and the change is pushed. T-83 is green at GitHub. The third lean run is on since about 14:20: no test, trial or live call on this PC until the CTO's line. No agent and no merge of mine runs. Seat generation 2.
 
 ## In work
 - **T-83, waits for a free PC** (2 x 1, not risky, one reader): branch `issue/T-83`, worktree `.worktrees/T-83`, head **01ff43519a24f245980319942dfca9c27bc6bfb2**, the whole check green on three systems (read 15:20).
@@ -16,8 +16,8 @@ Last event covered: 2027-01-02, 15:25: T-71 is written and committed, its tests 
   2. **Still to do on a free PC:** look at that example's page in a browser, then put the number into `DRAWN_BEFORE`; walk through a made-up project of 2.10 (key result 2); the tests of the place. Then the reader, then **the CEO's go for `skills/roadmap-page/SKILL.md`** for the finished text, through the CTO (told 14:41).
   3. For the result: a project from before 2.10 finds no word on its old records there any more.
 - **T-71, in work** (2 x 1, risky, two readers; design and all answers in the ticket): branch `issue/T-71`, worktree `.worktrees/T-71`.
-  1. The tests alone, af49600d, are pushed 15:23; a background command waits for GitHub and names the red ones. Red expected: most of the part "the smallest task (T-71)" in `tools/test_merge_two_readers.py`. Green already: two readers carry it as any other; `take` without a design in `tools/test_atrio_tasks.py` (it pins what was there).
-  2. **The change, fc9557f3, is committed and not pushed. No test has run on it.** `smallest_ticket` in `tools/merge.py` is asked only where `second_reader` refuses; the page is `docs/merge-tool.md`, "A risky change". Once red is seen: `premerge.py private`, push (its message holds `[all systems]`), whole check green.
+  1. Seen at GitHub: the tests alone (af49600d) red, 26, as many as need the change; GitHub named 23 of them, since it shows ten for each machine at most. Green already: two readers carry it as any other; `take` without a design in `tools/test_atrio_tasks.py` (it pins what was there).
+  2. **The change, fc9557f3dd5fce85b14ba21032c26c3dc818b5ff, is pushed since 15:36;** a background command waits for the whole check on three systems and names what is red. No test of it has run on this PC. `smallest_ticket` in `tools/merge.py` is asked only where `second_reader` refuses; the page is `docs/merge-tool.md`, "A risky change".
   3. **Then, on a free PC:** break each condition of `smallest_ticket` once and see its own test red; the two readers together, the second on `fable`.
   4. Open in the definition of done: the words for the standard and the role pages have to lie ready for the CEO's next `/atrio` window (the design, "The words": `words_next.md`, the Architect's; I have not found that file in the private folder). What such a task has that a lone session has not stands in the design.
   5. For the result: which refusals name a value of the ticket: none, only the line that is missing (`docs/trust.md`, part 2).
@@ -30,7 +30,7 @@ Last event covered: 2027-01-02, 15:25: T-71 is written and committed, its tests 
 
 ## Waiting for
 - The CTO's line that the PC is free. T-83's reader first, then T-85, then T-71.
-- GitHub's answer on T-71's tests alone.
+- GitHub's whole check of T-71 at fc9557f3.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
