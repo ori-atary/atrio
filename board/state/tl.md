@@ -3,15 +3,16 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 08:46 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
+Last event covered: 2027-01-02, 08:50 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
 
 ## In work
-- **No task in work.** T-59 is in `main` (d8c1da90, 08:43) and built; its result is in the ticket, worktree and branch are away.
-- **Next:** the plain sessions of T-42, then T-58, on the CTO's line that the PC is free for them (asked at 08:46). Then T-51.
-- The older worktrees in `git worktree list` belong to the old work below. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
-- **GitHub since T-70** (`main` f13572b9): a branch that has the new `main` runs on Linux alone at a push, all three systems only with `[all systems]` in the last commit's message; older branches, T-59 too, run in full.
+- **T-63 is mine and waits** (`/atrio` asks whether to fetch the newest release; risky). Read, NOT built: no worktree, no branch. Eleven questions with my proposals stand in the ticket, "Questions before building" (a086d752). Asked at 08:48: the CTO for all, the Architect for points 1, 2 and 5. **When both have answered:** `take T-63`; the area's two files more, if allowed; a worktree; the tests first; `skills/atrio/SKILL.md` is written by a fresh `atrio-worker`, never by me; then the Architect reads the page, two readers (the second as `fable`), the CEO's go through the CTO, the live proof (point 11) after the third lean run, the merge.
+- **The CTO's order for me:** T-63, then T-85, then what is left of T-52. T-51 is blocked by T-79 and T-83.
+- **The day, 2 January (the CTO):** the CEO restarts VS Code between 09:00 and 09:30. Start NO agent before it; ten minutes before, a notice comes: everything committed then. From about 09:45 the third lean run: this PC is quiet for up to 3.5 hours, no test, live try or trial here; reading, writing and tests at GitHub go on. After it, only on the CTO's line, the plain sessions of T-42, then T-58.
+- The older worktrees in `git worktree list` belong to the old work below; `.worktrees/T-79` and `T-83` are the 2nd's. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
+- **GitHub since T-70** (`main` f13572b9): a branch that has the new `main` runs on Linux alone at a push, all three systems only with `[all systems]` in the last commit's message; older branches run in full.
 - `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
-- **The PC is free since about 08:12 (the CTO).** After T-59 the plain sessions of T-42, then T-58, one right after the other, nothing else testing beside them: ask the CTO first, since T-79's readers and the blind reader of the lean run test here now. With `tools/atrio_plain.py`; its `check` says "ended" too early, so look by hand whether a command of the session still runs (item 267).
+- **The plain sessions** of T-42, then T-58: one right after the other, nothing else testing beside them, with `tools/atrio_plain.py`; its `check` says "ended" too early, so look by hand whether a command of the session still runs (item 267).
 - **No whole test run of mine on this PC** but for a private merge: the whole suite runs at GitHub.
 - **For the CEO to delete** (a safety check refused me): at the root of the work drive `atrio-live`, `atrio-pairs`, `atrio-t65` and `atrio-t59`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1` and `reader-2`.
 - **One at a time on this machine:** merges, live tests, whole runs; **one line before each to both other Team Leads.**
@@ -24,6 +25,7 @@ Last event covered: 2027-01-02, 08:46 by the clock. Seat generation 6. Nothing o
 - Old work, each needs a ticket and the CTO's word first: `<private>/team-engine/larger-a-answer-2.md`; short piece 73; PR 11, 13, 14, 16; MergeFast's page; "Left for the backlog" of brief `atrio-20261222-6`; Retro 3bbb7036 only with the CEO's go.
 
 ## Waiting for
+- T-63: the CTO's and the Architect's answers.
 - From the CEO, through the CTO: the go for Retro.
 
 ## Decided, and where
@@ -38,7 +40,7 @@ Last event covered: 2027-01-02, 08:46 by the clock. Seat generation 6. Nothing o
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither names nor numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
 - **Outside the repository, keep and never publish:** `<scratch>/step0` (UNTOUCHED), `<scratch>/atrio-t8-live-20261226` and `-run2`, `atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`.
 - The private-text list and the read token are opened by no worker and no reader. Whether an agent was compacted: `tools/atrio_spend.py compacted <id>`.
-- A live try: `<scratch>/t42_live_prep.py` builds made-up projects and the plugin from a head, `t18_live_read.py` reads a call's stream. The prompt comes from a file by `<`, the working folder has a short path outside the temporary folder, the cap is 1. This machine's installed gauge is v2.8's and answers nothing on `booted`.
+- A live try: `<scratch>/t42_live_prep.py` builds made-up projects and the plugin from a head, `t18_live_read.py` reads a call's stream. The prompt comes from a file by `<`, the working folder has a short path outside the temporary folder, the cap is 1. The newest form of a call, with several projects side by side: `<work drive>/atrio-t59/out/SEEN-2.md` and this session's log of 2 January, 08:13. Each try gets a folder, a state folder and a plugin of its own.
 
 ## Lessons
 - **Never `git pull` in the main checkout.** Only `git fetch origin main`, `git merge --ff-only origin/main`, and `git log -1` before a push.
@@ -48,7 +50,7 @@ Last event covered: 2027-01-02, 08:46 by the clock. Seat generation 6. Nothing o
 - A reader that checks mends again and again gets compacted, and then its answer does not count (T-42).
 - A file of the CEO's (`ceo_gated`) is written by a worker on the branch, never by me or a script of mine (T-41).
 - No shell command here may start or merely name the Claude program without need, nor run the interpreter with `-`: the guard refuses the whole call. Never the same end by another command.
-- Staging and committing each in a command of its own, by full path, nothing else in it; never a write and what rests on it in one batch. Leave a worktree (`cd`) before it is removed.
+- Staging and committing each in a command of its own, by full path, nothing else in it; never a write and what rests on it in one batch. **Look at `git log --stat origin/main..HEAD` first, push in the next command:** on 2 January two docs commits of the Architect's went out with mine, unchecked. And say "found nothing" only after reading the check's own output. Leave a worktree (`cd`) before it is removed.
 - While a merge runs, nobody pushes outside `board/`. `[skip ci]` only on pushes that change `board/` alone; after a window of the CEO's run `skills/atrio/test_words_210.py` on `main`.
 - A worker's own list of what it did not build is where the holes are. Of two readers' findings on one head make one commit. Start the whole run only when no mend is due any more.
 - Tell a reader in the brief: begin with the header itself, no code fence, no machine path; a folder of its own.
