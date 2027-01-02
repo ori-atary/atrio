@@ -14,6 +14,7 @@ HERE = Path(__file__).resolve().parent
 TEMPLATES = HERE / "templates"
 sys.path.insert(0, str(HERE))
 import atrio_adopt as ad  # noqa: E402
+import atrio_fetch as af  # noqa: E402
 
 NAMES = ["Purpose and users", 'What "working" means', "What is off-limits", "What the organisation demands",
          "What comes first", "Testable", "Mergeable", "Trustworthy", "Risky"]
@@ -220,7 +221,8 @@ def holds(text, *words):
 
 def test_the_window_looks_for_a_newer_release_beside_the_first_answer_and_not_for_long():
     text = first_step()
-    holds(text, '"<PY>" -I "<skill>/atrio_fetch.py" look', "60 seconds", "counts as not reached", "Four additions only")
+    holds(text, '"<PY>" -I "<skill>/atrio_fetch.py" look', "60 seconds", "counts as not reached", "Four additions only",
+          'Never "up to date": of that, say only what "The newest release" below allows')
     assert text.index("atrio_fetch.py") < text.index("Say the first answer")
     assert "nothing here looks at the internet" not in text
 
@@ -228,7 +230,8 @@ def test_the_window_looks_for_a_newer_release_beside_the_first_answer_and_not_fo
 def test_the_ceo_is_asked_one_thing_at_a_time():
     holds(first_step(), "takes the place of the question at the end of `drift`'s answer",
           "On a no, `drift`'s own question follows", "Nothing is offered but a newer release, and after a no to it, end "
-          "there.")
+          "there.", "Where the newest release is offered, this waits, and comes with `drift`'s question after a no",
+          "the offer of the newest release comes first", "before any other question offer what it printed")
 
 
 def test_what_the_ceo_hears_before_the_yes():
@@ -242,11 +245,13 @@ def test_when_the_newest_release_is_not_offered():
     text = first_step()
     part = text[text.index("It is not asked"):]
     holds(part[:900], "an old ATRIO", "missing or damaged", "broke off", "can't say yet", "in ATRIO's own repository",
-          "behind the command", "`move.json`", "`open`, `moving` or `backing`")
+          "behind the command", "`move.json`", "`open`, `moving` or `backing`, or with `room`")
+    holds(text, "Once something is put right, run `drift` again: the question may come then")
 
 
 def test_after_a_get_the_window_ends_however_it_came_out():
-    holds(first_step(), "exactly as `look` printed it", "however it came out",
+    holds(first_step(), "exactly as `look` printed it", "give the call 10 minutes", "however it came out",
+          "Do nothing else in this window",
           '"Please close this window, open a new one and type /atrio there."')
 
 
@@ -254,12 +259,22 @@ def test_without_an_offer_the_window_goes_by_what_look_prints():
     holds(first_step(), "not by the exit code alone",
           '"I could not find out whether a newer ATRIO can be fetched. I go on with the one on this computer."',
           "say why in one plain clause", "a skill is missing", "at every exit code",
-          '"It is also the newest release there is."')
+          "After a no to a missing skill, go on", "nothing to fetch (exit 3): say nothing of it",
+          "Only where `look` says that this machine has the newest release and `drift` that the project is as new as the "
+          'machine, add right before the question: "It is also the newest release there is."',
+          "where the question would not be asked, or where this window ends with the first answer")
+
+
+def test_the_page_and_the_program_say_alike_what_a_yes_does_to_the_other_projects():
+    for text in (flat(af.OTHERS), first_step()):
+        holds(text, "Your other projects keep their own rules and programs until you run /atrio in them.",
+              "from the next window on", "at once, in open windows too.", "set up before 2.10 reads its rules from this")
 
 
 def test_a_machine_between_two_releases_ends_the_window_on_a_no():
     """A setup would mix the two: the one exception from going on with the release that is there."""
     holds(first_step(), "stands between two releases", "On a no, or where the line fails",
+          "whose last words still say that",
           'in the place of "Please close this window, open a new one and type /atrio there."',
           '"Nothing in this project was changed. This computer stands between two ATRIO releases, and a setup now would '
           'mix them. To go on, open a new window, type /atrio there and let me finish that change first."')
@@ -268,9 +283,11 @@ def test_a_machine_between_two_releases_ends_the_window_on_a_no():
 def test_a_renewal_asks_what_the_organisation_demands_once_and_settles_its_unknown():
     newer = flat(section("## 6. A newer release", "## 7. "))
     before = newer[:newer.index("1. ")]
-    holds(before, '"Hard rules"', "nothing of the organisation", "question 4 of `<skill>/templates/intake.md`",
+    holds(before, '"Hard rules"', "nothing of the organisation", "question 4 of `<skill>/templates/intake.md`, once",
           "Unknown", "decisions/", "private question")
-    holds(newer, 'demands and the Unknown go under "Hard rules"', 'what is on offer into `<board>/PROJECT.md`')
+    holds(newer, 'demands and the Unknown go under "Hard rules"', 'what is on offer into `<board>/PROJECT.md`',
+          "An Unknown that is answered is replaced", "`atrio/private/asks/<project>/`",
+          "in a public project only the place where a rule stands", "renews each agent whole but for its hook lines")
 
 
 def test_the_organisations_unknown_stands_in_one_place():

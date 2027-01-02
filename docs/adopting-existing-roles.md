@@ -31,7 +31,10 @@ ATRIO here, and is it as new as the one on this machine? Then it offers the one 
 | no | ways of working only: skills, commands, agents, rules, pages of instructions, checks at GitHub | to set ATRIO up; none of them is taken away or replaced |
 | no | nothing | to set ATRIO up |
 
-It says nothing of a newer release on the internet: it knows only the one on this machine.
+It also looks for a newer release on the internet, and asks before it fetches one. It does not ask where an old ATRIO
+is set up, alone or beside something of the project's own, where a piece is missing or damaged, where the state can't be
+said yet, or while the project's move to ATRIO, or its way back, is not finished. An ATRIO that runs from a checkout or as
+a plugin is renewed there, so nothing is offered for it.
 
 A role page is a skill or a command whose name is `cto`, `architect`, `tl`, `team-lead` or `orchestrator`, or ends in
 one of them after a hyphen or an underscore. The program does not find a role under another name. The window therefore
