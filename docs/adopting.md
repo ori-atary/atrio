@@ -6,10 +6,12 @@ How to install ATRIO, what works today and what does not, and where things live 
 This page is the detail behind it. Why ATRIO exists is in [`docs/vision.md`](vision.md).
 
 **What to know before you start.** ATRIO is experimental. Nobody outside its author's own work has adopted it, and
-its real use is on Windows 11. `/atrio` has set up practice projects so far, and no real project yet. Its text on `main`
-was written anew for v2.10 and has run in no live session yet.
+its real use is on Windows 11. `/atrio` has set up practice projects so far, and no real project yet. Its text on `main`,
+written anew for v2.10, has been seen live in made-up projects only, since 2026-12-30.
 
-**As of 2026-12-27,** for release `v2.8`. `main` is ahead of that release: where a line below speaks of `main`, no release
+**If a project of yours runs on `v2.8`,** read [the warning](#upgrade-go-back-remove) before you take the release after it.
+
+**As of 2027-01-02,** for release `v2.8`. `main` is ahead of that release: where a line below speaks of `main`, no release
 holds it yet. How each part was built and tried is in [`docs/status-record.md`](status-record.md).
 
 ## Install
@@ -18,7 +20,7 @@ holds it yet. How each part was built and tried is in [`docs/status-record.md`](
 - **Claude Code** 2.1.340 or later, and a model whose context window lies above the auto-compact setting. That
   setting is at least 293,000 tokens; the reference is 400,000 on a model with a 1,000,000-token window
   ([`docs/facts.md`](facts.md#prerequisites), "Prerequisites").
-- **Git.** On Windows, Git for Windows: the hooks run in its Git Bash.
+- **Git.** On Windows, Git for Windows: the hooks run in its Git Bash. The merge tool on `main` needs git 2.29 or later.
 - **Python 3.13 or later.** The tools use the standard library only and are tested on Python 3.14.
 - **A Git repository** to run ATRIO in.
 
@@ -158,6 +160,14 @@ for a link the installer made while the clone or the config folder was reached u
 
 ### Upgrade, go back, remove
 
+**A project on `v2.8` stays on `v2.8` for now.** Nothing moves it to the next release, 2.10, yet. Its role pages read the
+standard that is installed on the machine, and the one of 2.10 does not fit them or its board. So while a project of
+yours is on `v2.8`, do not install 2.10 on that machine.
+- **If it has happened:** `<python> install.py --release v2.8` in the clone. Then close that project's role windows and
+  open them again.
+- **Going back changes the machine for every project.** One that is on 2.10 by then would run with the older gauge, which
+  does not fit its state files. So of two such projects one has to wait.
+
 - **Upgrade the machine:** `git pull --tags` in the clone, then the installer again. The new release goes beside the old
   one and the links move. A `git pull` alone changes nothing on the machine.
 - **Or without the clone,** once the machine has a release newer than `v2.8`. The program
@@ -189,7 +199,7 @@ for a link the installer made while the clone or the config folder was reached u
   release up to `v2.8` has no `atrio_fetch.py`. Forward again from there goes by the line that `get` printed then, which
   starts the program in the newer release's own folder, or by the clone.
 - **Upgrade a project:** a separate choice. Run `/atrio` in it (`main`'s text does it for a project that it set up
-  itself); a project never moves because the machine did
+  itself, and not for one on `v2.8`: above); a project never moves because the machine did
   ([`docs/releases.md`](releases.md#how-an-upgrade-goes), "How an upgrade goes").
 - **Remove:** `<python> install.py --uninstall`. It removes our links only, and lists what stays: the release folders, the
   profile and its backups, the gauge's state folder, and in each project the hook entries in
@@ -269,7 +279,7 @@ Two words this page uses:
 | Part | Where it stands today |
 |---|---|
 | The standard, v2.10 ([`skills/atrio/STANDARD.md`](../skills/atrio/STANDARD.md)) | In force in this repository and not released. `main`'s `/atrio` copies it into a new project. The newest release holds v2.8, in force since 2026-12-22. |
-| `/atrio`: set up a project's trio | On `main` written anew for v2.10: it sets up a project with no roles, and makes the CEO's change to the rules' own files in one that has them. Its programs were run in made-up projects with no model; no live session has run it. Release `v2.8`'s text worked in trials, and no real project has been set up yet. |
+| `/atrio`: set up a project's trio | On `main` written anew for v2.10: it sets up a project with no roles, and makes the CEO's change to the rules' own files in one that has them. Seen live in made-up projects, on Windows: on 2026-12-30 one setup with an earlier state of this text, from the first question to the new team's first merge; since then its first answer and its questions. Not seen live: a newer release brought into a project, a further Team Lead, a change to the rules' own files. Release `v2.8`'s text worked in trials, and no real project has been set up yet. |
 | Role pages from templates (`atrio_adopt.py roles`) | On `main`: writes the six role pages, the five agents, the two settings files and the project's profile from `.claude/atrio/roles.json`, after `copy`. Built and tested with no model; no release delivers it. |
 | The board `/atrio` writes, and the cap check | Built. On `main` the board step writes the pages of 2.10 from the values of `roles`. No release delivers that yet. |
 | `/compaction-roleopt` and the context gauge | In daily use in this repository's three role windows, which run `main`'s version. The version of `v2.8` is signed on Linux only; on Windows 11 two runs did not pass every check. `main`'s newer version has passed one such run, on Linux with the words of 2.10 switched on ([the record](../board/reviews/signing-words-2.10-linux-20261226-run2.md)); no release stands on it yet. |
@@ -288,8 +298,10 @@ Two words this page uses:
 | Measurement and the spend gate | A token report exists, made for this repository ([`tools/atrio_spend.py`](../tools/atrio_spend.py)). `main`'s `/atrio` copies it too, because the program that records a review needs it. Nothing caps spend. |
 | The signing run's harness ([`tools/signing/`](../tools/signing)) | In use here: it runs and judges the live test that signs a release. No release delivers it. |
 | The plugins ([`plugins/`](../plugins)) | Built, not released. The one for Codex is packaging only: no ATRIO skill has run under Codex. |
-| The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite on Ubuntu, Windows and macOS, in parts side by side, at each push to `main` or an `issue/` branch that changes anything outside [`board/`](../board), and on each pull request. It is evidence, not a gate, except for a merge run with `--on-github`, which waits for it. |
-| A guide for a project with an older trio ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md)) | Written: how `main`'s `/atrio` brings such a project over, and back (`atrio_bring.py`). Tried in made-up projects with no model; no live session has run it, and no release delivers it. |
+| The public check ([`.github/workflows/check.yml`](../.github/workflows/check.yml)) | Runs the test suite, in parts side by side, at each push to `main` or an `issue/` branch that changes anything outside [`board/`](../board), and on each pull request. Since 2027-01-02 it runs on Ubuntu, Windows and macOS for what goes onto `main`, for a pull request and where a push asks for it, and on Ubuntu alone for any other push. It is evidence, not a gate, except for a merge run with `--on-github`, which waits for it. |
+| A guide for a project with an older trio ([`docs/adopting-existing-roles.md`](adopting-existing-roles.md)) | Written: how `main`'s `/atrio` brings such a project over, and back (`atrio_bring.py`). Tried in made-up projects. Seen live there, on 2027-01-01: `/atrio`'s first answer in such a project, and the CTO's first start in one that had been moved. A move from start to end has not been seen live, and no release delivers it. |
+| The record of the CEO's final word ([`tools/final_word.py`](../tools/final_word.py)) | On `main`, for this repository only. Since 2026-12-31 the program for the tasks asks for it here ([`docs/tasks.md`](tasks.md)). |
+| The plain session beside a risky task ([`tools/atrio_plain.py`](../tools/atrio_plain.py)) | On `main`, for this repository only. It gives a session without ATRIO its own copy of the code, and says afterwards whether that session really was plain. |
 
 ### Tests
 
@@ -301,8 +313,9 @@ held 9,333 tests on 2026-12-26, at `24c08254`. The Architect records the count h
 
 ### Enforcement, said plainly
 
-The hard rules I1 to I9 ([`docs/atrio-guard.md`](atrio-guard.md#the-hard-rules), "The hard rules") are meant to be held by the guards. In this
-repository the guards are armed since 2026-12-12. "Armed" means the hooks are in place and the script answers; how
+The standard says in plain words what is held, and how well (section 7). The guard's own page numbers these rules I1 to I9, and a
+refusal names its number ([`docs/atrio-guard.md`](atrio-guard.md#the-hard-rules), "The hard rules"). In this repository
+the guards are armed since 2026-12-12. "Armed" means the hooks are in place and the script answers; how
 far each invariant has been seen to hold differs:
 - **Seen live in this repository's own windows:** a role's Write to a governing path refused, in each of the three
   role windows at boot.
@@ -329,8 +342,9 @@ far each invariant has been seen to hold differs:
 **The Team Lead writes code here,** in a worktree only, since 2026-12-25: this repository's config names its role in
 `worktree_code` ([`docs/atrio-guard.md`](atrio-guard.md)). On `main` the role step sets the same key for a new project.
 
-Shell commands get a drift guard that reads the command's text, never more. I5 rests on the merge tool, the only merge road here since 2026-12-12 ([`docs/merge-tool.md`](merge-tool.md) counts its merges); the
-guard's page calls that a drift guard. I7 is no longer a rule. In another project all of this is in place only once `/atrio`
+Shell commands get a drift guard that reads the command's text, never more. That code comes in only after its reading and
+its tests (I5) rests on the merge tool, the only merge road here since 2026-12-12 ([`docs/merge-tool.md`](merge-tool.md)
+counts its merges); the guard's page calls that a drift guard. In another project all of this is in place only once `/atrio`
 has copied and armed it there, and no real project has been through that yet. And armed guards stop drift and accidents; they are not a security boundary
 (STANDARD section 7).
 
@@ -396,6 +410,8 @@ tools/                       the repository's own tools
   test_atrio_status.py       its tests
   final_word.py              records the CEO's final word from what the CEO typed
   test_final_word.py         its tests
+  atrio_plain.py             the plain session that builds a risky task beside the team: its copy, and whether it was plain
+  test_atrio_plain.py        its tests
   atrio_meeting.py           writes and checks the meeting window's folder, where nothing of the project can be changed
   test_atrio_meeting.py      its tests
   build_plugin.py            builds the plugins from plugins/ and skills/, or checks their sources
@@ -411,6 +427,7 @@ tools/                       the repository's own tools
   rehearsal.py               rehearses the cut-over's mechanical steps in a fixture, and undoes them
   test_rehearsal.py          its tests
   test_install.py            the installer's tests
+  fixtures/, git_template/   for the tests only: a guard's config, and what each made-up repository starts from
 install.py                   the installer: installs a release, links its skills, creates the profile, --uninstall
 install.ps1                  Windows wrapper: takes the interpreter, calls install.py
 docs/                        the architecture docs, kept by the Architect
@@ -433,6 +450,7 @@ docs/                        the architecture docs, kept by the Architect
   status.md                  the CEO's status page
   notes/                     what the next builder must know and cannot see in the code, one page for each area
   tasks.md                   task tickets: the form, the queue, how a task is taken and ended
+  task-data.md               what the task program hands out for other views: the form, and where the times come from
   meeting.md                 the meeting window: how to open it, what it holds and what it cannot hold
   merge-tool.md              the merge tool: its conditions, every refusal, the record formats
   atrio-check.md             the setup check: what each line shows, and what no line claims
@@ -445,10 +463,11 @@ docs/                        the architecture docs, kept by the Architect
   consults/                  the Architect's recorded advice, one file per consult
   proposals/                 plans for a coming release, written outside the role windows
 board/                       the working record of this repository's own trio
-  BACKLOG.md                 the one backlog, ranked by the CTO
+  PROJECT.md                 the project file: what the project is, what is decided, what is open
   BOARD.md                   the CEO's page
-  briefs/                    one file per brief, from the CTO to the Team lead
-  tasks/                     the task tickets, and their order
+  tasks/                     the task tickets, a folder for each epic, and their order (BACKLOG.md there)
+  BACKLOG.md                 the CTO's list of finds, one line each until it becomes a ticket
+  briefs/                    the briefs from before 2.10; no new one is written
   decisions/                 the CEO's recorded decisions
   reviews/                   the reviewers' verdicts, one per branch head
   state/                     each role's state file, rewritten at every hand-over
