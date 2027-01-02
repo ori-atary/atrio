@@ -2,7 +2,7 @@
 
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-02, 08:48. **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** **CEO-88 waits** (the vision page; it holds nothing else up).
+Last event covered: 2027-01-02, 08:50. **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** **CEO-88 waits** (the vision page; it holds nothing else up).
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -10,7 +10,7 @@ Last event covered: 2027-01-02, 08:48. **The CEO said "Ship it" to "Start lean"*
 0. **The CEO's wake-up call, 1 January: "We need to move fast, but also good".** A date names what it waits for. A delay within the hour.
 1. **"Start lean" runs: T-81.** Runs 1 and 2: key result 2 yes, key result 1 missed; the CEO has both pages (private `pages/2027-01-02-the-lean-run.html`, `-the-second-lean-run.html`). **Run 3, the last, is set up and pinned** (`count-zstd-5.md`, words `lean-3/` final). It starts on my separate word to the bench Team Lead, from about 09:45, after its "ready for run 3"; before that I tell every seat and the other project's CTO that the PC is quiet for 3 h 30. A good run counts fully only with the second job (T-82; the name stays private).
 2. **Merges, one after the other**. When one is in: look at `main`, accept, tell the CEO what and why. **Never `git pull` in the main checkout:** `git fetch origin main`, `git merge origin/main`, a look at what goes out, then the push.
-   - **T-59 and T-70 are achieved,** told to the CEO. **T-63** ("Atrio TL 1st"): my eleven answers stand in the ticket, question 1 also needs the Architect's yes there; built after the restart, its live try after run 3; then the CEO's go (an ask first), with the sentences they will read. Next for that seat: T-85, the rest of T-52.
+   - **T-59 and T-70 are achieved,** told to the CEO. **T-63** ("Atrio TL 1st"): my eleven answers stand in the ticket with the Architect's; built after the restart, its live try after run 3; then the CEO's go (an ask first), with the sentences they will read. Next for that seat: T-85, the rest of T-52.
    - **T-38 and T-78 are achieved,** told to the CEO. T-79 ("Atrio TL 2nd", green at 21457b28): both readers' runs and the last trial since 08:13.
    - **08:04, the CEO asked whether all Team Leads are used: they were not.** T-83 is with "Atrio TL 2nd" beside T-79, tests at GitHub. The Architect writes the exact words for T-54 (its ticket holds my answers), but for the vision page (CEO-88). T-85 is new and free. Before each quiet hour I free what shares no file. The third seat stays closed: the rest shares files.
    - **The order:** T-79, then T-83 (its reader runs after the restart), T-84 (private, design accepted, before T-53 and the signing run), T-71, T-80.
