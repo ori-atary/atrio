@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 08:50 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
+Last event covered: 2027-01-02, 08:46 by the clock. Seat generation 6. Nothing of mine runs on this PC, no agent either.
 
 ## In work
 - **No task in work.** T-59 is in `main` (d8c1da90, 08:43) and built; its result is in the ticket, worktree and branch are away.
-- **Next:** the plain sessions of T-42, then T-58, on the CTO's line that the PC is free for them (asked at 08:50). Then T-51.
+- **Next:** the plain sessions of T-42, then T-58, on the CTO's line that the PC is free for them (asked at 08:46). Then T-51.
 - The older worktrees in `git worktree list` belong to the old work below. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
 - **GitHub since T-70** (`main` f13572b9): a branch that has the new `main` runs on Linux alone at a push, all three systems only with `[all systems]` in the last commit's message; older branches, T-59 too, run in full.
 - `take`, `wait` (with `--on <who>`) and `built` also write the ticket's `.steps` file beside it: commit both.
