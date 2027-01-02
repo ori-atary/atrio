@@ -1,20 +1,17 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:15.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:19.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
 
-**1. T-54, the pages for 2.10:** the list, the order and six questions to the CTO stand in `docs/consults/T-54.md` (`a1620cbd`); no page is changed yet. Its step 1 is mine once T-59 is in: `docs/adopting.md` and `docs/facts.md`, no go needed, by its part 4, first the warning for a project on 2.8. Step 2, the exact words for README, vision, manual and the plugin's README, waits for the CTO's answers.
+**1. T-54, the pages for 2.10, NOW: step 2 of `docs/consults/T-54.md`,** the exact words, place by place on one page (`docs/consults/T-54-words.md`, not begun), for README, manual and the plugin's README; "nobody passes their own change" comes first. `docs/vision.md` waits for CEO-88 (shorter or mended). The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85. Once T-59 is in, step 1: `docs/adopting.md` and `docs/facts.md` by part 4, first the warning for a project on 2.8.
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
 
 **1b. T-59** is read and fits; its merge is next.
 
-**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`), **FIRST NOW: lean-3, the words for run 3, due about 09:00** (the CTO, 2027-01-02, 08:13). One change only: the summary shown for the final word holds no open question; beside it, what the building needs for the CEO's wish goes into the running ticket. Private `swe-marathon/lean-3/` beside `team-engine/`, made from `lean-2/` by `architect-scripts/lean3_make.py` (argument: the folder `swe-marathon`); the words stand in that script.
-- *Done, 08:14:* the four files; only `STANDARD.md` and `cto.md` differ.
-- *To do:* the trial (`lean_trial.py`, as for run 2, 50 seconds; the CTO asked for it); `lean-3/README.md` like lean-2's, with the four hashes; one message to the CTO.
-- *Against it, for that README:* a question before the summary costs the clock nothing (it starts at "ship it") but the CEO one more turn; **does the stand-in answer such a question with more than "ship it"?** (the CTO looks at the runner); a decision of the CTO's can slip past in a long summary; the running ticket can grow, and after the reader's pass new code needs a new reading, so the line stands under "While it is built" only.
+**2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): **lean-3, the words for run 3, is done and with the CTO** (08:18). One change only: the summary shown for the final word holds no open question; beside it, what the building needs for the CEO's wish goes into the running ticket. Private `swe-marathon/lean-3/` beside `team-engine/`, made from `lean-2/` by `architect-scripts/lean3_make.py` (argument: the folder `swe-marathon`); the words stand in that script.
 - *Final only on the CTO's word:* after a serious fault in run 2 they tell me its kind, and one step comes back (the table in lean-2's README).
 - **I open no result of a run and no finding of its readers, on purpose.** lean-1 and lean-2 are not changed any more. Are the results good, the finished words for the CEO's second yes are mine too.
 
@@ -42,7 +39,7 @@ No agent and no command of mine runs.
 - In no task yet: `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9; A24, points 4 and 5.
 
 ## Waiting for
-- **The CTO:** the six questions in `docs/consults/T-54.md`; whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`).
+- **The CTO:** whether lean-3 is final; whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`).
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`).
 - **The CEO,** through the CTO: the trust page, part 3; before strangers use ATRIO, whether releases are signed (item 214).
 - **A person:** delete the folder `helper-use-20261223` and my probe folder `atrio-plain-probe` at the root of the second drive.
