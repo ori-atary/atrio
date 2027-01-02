@@ -665,9 +665,18 @@ def test_five_questions_are_about_the_project_on_both_pages():
     assert list(intake_questions_by_name()).index("Testable") == 5
 
 
+def test_where_nobody_said_whether_it_is_public_the_question_says_so_in_fixed_words():
+    """Left to judge it, a session took a project whose remote is a folder as not public, for a bare "yes" to confirm."""
+    text = demands()
+    assert ('Where neither the repository nor the CEO has said in words whether the project is public, this stands with '
+            'the question, word for word and with no guess beside it: "I can\'t tell whether this project is public. '
+            'Unless you say that it is private, I treat it as public."') in text
+    assert "A remote that is a folder, or no remote, says nothing about it" in text
+    assert 'neither does a "yes" to your recommended answers: then it is treated as public' in text
+
+
 def test_a_public_project_gets_the_place_of_a_rule_and_never_its_text():
     assert "In a public project write only the place where a rule stands, never its text" in demands()
-    assert "Where you cannot tell whether it is public, treat it as public." in demands()
     assert "no internal address, server name, file path or document number" in demands()
     assert "A rule that is written nowhere: only that there is one, and that the CEO is to be asked." in demands()
     assert "The same holds for what is on offer, and for every file: the trust page and the record too." in demands()
