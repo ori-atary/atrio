@@ -27,7 +27,8 @@ Last event covered: 2027-01-02, 15:36: T-71's tests were red without the change,
   1. T-85's one reader: `<private>/T-85/order85.md`, at once.
   2. T-71's two, together, once GitHub is green at fc9557f3: `<private>/T-71/order71_1.md`, and `order71_2.md` on `fable`. Is the head another by then, put the new one into both orders.
   3. All three orders point to `<private>/rules_reading_only.md`. Their runs follow after the CTO's line, in the order T-83 (and its merge), T-85, T-71.
-  4. No fourth task at this seat before one of the three is in (the CTO).
+  4. **What T-71's two readers find goes into the ticket, and into this file, only when both have passed** (the CTO): in T-59, T-64 and T-77 one reader saw there what the other had found. Until then it lies in `<private>/T-71/`. Both orders say what not to open.
+  5. No fourth task at this seat before one of the three is in (the CTO).
 
 ## Rules of the day
 - **The third lean run, since about 14:20, up to 3 h 30** (the CTO): no test, trial or live call on this PC until the CTO's line. Reading, git, small edits and GitHub are free. That holds for the name check before a push too, which is a test.
