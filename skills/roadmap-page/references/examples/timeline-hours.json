@@ -14,11 +14,11 @@
   "timeline": {
     "title": "The road",
     "axis": {"mode": "units", "max": 40, "tickEvery": 5, "now": 0, "unitLabel": "Hours of running work from now", "nowLabel": "Now"},
-    "legend": {"scoped": "Granted, sized in the plan", "estimate": "The CTO's own forecast, not granted"},
+    "legend": {"scoped": "Has its ticket", "estimate": "The CTO's own forecast, no ticket yet"},
     "lanes": [
       {"name": "The team builds", "rows": [
-        {"id": "species", "label": "Species list and search", "sub": "Granted, sized in the plan", "kind": "scoped", "start": 0, "length": 8},
-        {"id": "accounts", "label": "Volunteer accounts", "sub": "Granted, sized in the plan", "kind": "scoped", "start": 8, "length": 10},
+        {"id": "species", "label": "Species list and search", "sub": "Has its ticket", "kind": "scoped", "start": 0, "length": 8},
+        {"id": "accounts", "label": "Volunteer accounts", "sub": "Has its ticket", "kind": "scoped", "start": 8, "length": 10},
         {"id": "m-closed", "label": "Closed test opens", "milestone": true, "key": true, "at": 22},
         {"id": "reports", "label": "Season reports", "sub": "Rough forecast", "kind": "estimate", "start": 18, "length": 10},
         {"id": "polish", "label": "Polish and store pages", "sub": "Rough forecast", "kind": "estimate", "start": 28, "length": 10},
@@ -32,7 +32,7 @@
     ]
   },
   "spend": {
-    "title": "Spend against the grant",
+    "title": "Spend against the budget",
     "unit": "tokens",
     "note": "The first two rows are granted: the ceiling is the most that can be spent without asking you again. The last two are the CTO's own forecast and are not granted.",
     "rows": [

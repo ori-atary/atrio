@@ -17,7 +17,7 @@ Nothing is read as HTML, so a quote, `<` or `&` in a text is safe.
 | `todayTitle` | no | Default "Where it stands today". |
 | `built` | no | One green line: what is already done. |
 | `shape` | yes | `timeline` (a road to a goal), `train` (releases of a product in use) or `status` (the page of a status meeting, below). |
-| `spend` | no | Spend against the grant: see below. |
+| `spend` | no | Spend against the budget, only where the project keeps a budget: see below. |
 | `stops` | no | `[{title, sub, see, needs, mark}]`: per stop, what the reader will SEE and what it NEEDS FROM THEM. `mark: true` highlights the stops that matter most. |
 | `stopsTitle` | no | Default "What each stop means for you". |
 | `checklist` | no | `{title, note, items: [..]}`: the steps only the reader can take. |
@@ -41,8 +41,8 @@ A **stage** row: `{id, label, sub, kind, start, end}` in dates mode (both `YYYY-
 
 | kind | Drawn as | Use for |
 |---|---|---|
-| `scoped` | solid accent | work sized in a written plan and covered by a recorded grant |
-| `estimate` | striped | the CTO's own forecast, with no detailed plan or grant behind it |
+| `scoped` | solid accent | an epic or a task that has its ticket on the board |
+| `estimate` | striped | the CTO's own forecast, with no ticket yet |
 | `owner` | solid amber | the reader's own step, at that point |
 | `window` | dashed amber | the reader's step, any time inside the window |
 | `done` | green | finished |
@@ -67,10 +67,12 @@ A **milestone** row: `{id, label, milestone: true, key, at}` where `at` is a dat
 `code` is the short mark beside the stop (a release letter, "Next"); `when` is a date or a word under it;
 `you` is the reader's own step for that station.
 
-## `spend` (spend against the grant)
+## `spend` (spend against the budget)
 
-`{title, unit, note, grantedTitle, forecastTitle, rows}`. `unit` is required: the installation's own unit (tokens
-where its profile says so), named in the words the CEO reads. Amounts are plain numbers; the page writes them as
+Only where the project keeps a budget. Where it keeps none, leave the field out.
+
+`{title, unit, note, grantedTitle, forecastTitle, rows}`. `unit` is required: the unit in which the project keeps its
+budget, named in the words the CEO reads. Amounts are plain numbers; the page writes them as
 `21M`, `350k`. `rows`:
 
 | Field | What it is |

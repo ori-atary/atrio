@@ -1,6 +1,6 @@
 ---
 name: roadmap-page
-description: Build the one-page roadmap an ATRIO CTO shows its CEO, from the project's own records. The road is a timeline of stages (duration in hours of running work read from git, or in dates), a separate lane of the steps only the CEO can take, milestones, what each stop means for the CEO, and spend against the grant in the installation's own unit, with granted work drawn apart from the CTO's own forecast. A project already in use gets a release train instead. The page is one plain HTML file that opens with no network, and may also be published where the project has an artifact host. Use it when the CTO presents status, or when someone asks to "show the road", "visualize the roadmap", "where are we and what is left", or for a release train, in a project that runs ATRIO (it has a CTO role and a board). In any other project, use a general pathway skill instead.
+description: Build the one-page roadmap an ATRIO CTO shows its CEO, from the project's own records. The road is a timeline of stages (duration in hours of running work read from git, or in dates), a separate lane of the steps only the CEO can take, milestones, and what each stop means for the CEO, with work that has its ticket drawn apart from the CTO's own forecast, and spend only where the project keeps a budget. A project already in use gets a release train instead. The page is one plain HTML file that opens with no network, and may also be published where the project has an artifact host. Use it when the CTO presents status, or when someone asks to "show the road", "visualize the roadmap", "where are we and what is left", or for a release train, in a project that runs ATRIO (it has a CTO role and a board). In any other project, use a general pathway skill instead.
 ---
 
 # Roadmap page
@@ -37,28 +37,41 @@ If one project has both a product in use and a launch ahead, make two pages and 
 ## 2. Gather the ground truth first
 
 Read before you write; every claim on the page must trace to a record or a live check.
-- **The project's own records:** the board (the backlog, the briefs, the decisions and grants, the state files), the
-  standard's records, docs, `git log` and tags (what shipped, when), open branches and worktrees (what is in flight).
-  Fetch first, so the heads are current.
-- **Grants and spend:** the CEO's recorded grants give each granted row its amount and ceiling. Spend so far comes from
-  the records that measure it, in the installation's own unit (tokens where the profile says so). Never convert it to
-  another unit.
+- **The board.** `<board>` is the folder that the project's profile names.
+
+  | Record | What the page takes from it |
+  |---|---|
+  | `<board>/PROJECT.md` | what the project is, what is decided, in work, next and open |
+  | `<board>/tasks/BACKLOG.md` | the order of the epics, and of the tasks without one |
+  | `<board>/tasks/<epic>/` | the tickets: what each is to achieve, its size and its state; the epic's ticket holds the order of its tasks. A task without an epic lies in `single/` |
+  | `<board>/decisions/` | the CEO's directives and recorded answers |
+  | `<board>/decisions/asks/` | the questions that wait for the CEO, once there was one |
+  | `<board>/state/` | what each role has in hand |
+
+  `atrio_tasks.py queue`, among the project's ATRIO programs, lists what is in work, what waits and what comes next.
+- **Git and the docs:** `git log` and tags (what shipped, when), open branches and worktrees (what is in flight), the
+  project's docs. Fetch first, so the heads are current.
 - **Decisions:** quote the CEO's recorded choices by their ids where they bind the plan. An open question is a CEO
   step, not a guess.
 - **Live state, read-only:** where "today" depends on the world, check it with read-only commands and say what you
   saw. Never change anything to find out.
-- **What only the CEO can do:** accounts, money, credentials, approvals, the merges and gates the standard reserves
-  for them. These become the "Only you can do" lane, the stops' "needs" column and the checklist.
+- **What only the CEO can do:** accounts, money, credentials, approvals, releases, and what else the standard
+  leaves to them. These become the "Only you can do" lane, the stops' "needs" column and the checklist.
 
 ## 3. Be honest about what is known
 
-- **Granted and forecast are drawn apart.** `kind: "scoped"` is work sized in a written plan and covered by a
-  recorded grant; `estimate` (striped) is the CTO's own forecast, and its `sub` says so. In the spend section the same
-  split is two groups, `granted` and `forecast`. Set the `legend` words to "Granted" and "The CTO's own forecast, not
-  granted" so the page says what it means here.
+- **Work that has its ticket and the CTO's forecast are drawn apart.** `kind: "scoped"` is an epic or a task that has
+  its ticket on the board; `estimate` (striped) is what the CTO expects after that, with no ticket yet, and its `sub`
+  says so. Set the `legend` words to "Has its ticket" and "The CTO's own forecast, no ticket yet" so the page says what
+  it means here.
 - **Hours come from git, and are an estimate.** Read them with `scripts/git_hours.py` and put the run gap and the
-  lead beside the number, in `note`. Plan hours for work not yet done come from the sizes in the written plans, and
-  say so.
+  lead beside the number, in `note`. A ticket's size is no promise of time, so the hours of all work not yet done are
+  the CTO's own figure, with a ticket or without. Take them from how long finished tasks of that size ran (the
+  times stand beside a ticket, in `<number>.steps`), and say so in `note`.
+- **Spend is drawn only where the project keeps a budget:** its profile or a decision of the CEO says so. Where none is
+  kept, leave `spend` out, also when the example you copied has it, and ask nobody for an amount. Where one is kept,
+  the amount and the ceiling of a `granted` row come from the CEO's recorded decision, and the spend so far from the
+  records that measure it, in the project's own unit. Never convert it to another unit.
 - **No invented dates.** Use `dates` only when the records have dates.
 - **`asOf`** is the day you read the records. The page shows it.
 - The one or two moments the CEO cares about most are `key: true` milestones. The `lead` names them with numbers.

@@ -11,8 +11,9 @@ positions are hours, and the axis label says so (`axis.unitLabel`: "Hours of run
   belong to one run, and a run lasts from its first commit, less the lead (default 30 minutes, the time before the
   first commit), to its last. It prints each day's hours and the total. This is an estimate from timestamps. State the
   gap and the lead in the plan's `note`.
-- **Hours still to come** come from the sizes in the written plans. A forecast stage has no written plan, so its hours
-  are the CTO's rough figure and the stage is drawn striped.
+- **Hours still to come** are the CTO's own figure, taken from how long finished tasks of the same size ran: a ticket's
+  size is no promise of time. A forecast stage has no ticket yet, so its figure is rougher and the stage is drawn
+  striped.
 - **The pace** that turns hours into a calendar date is the CTO's to state, with its basis, in `note`. The page never
   converts for you.
 
@@ -23,8 +24,8 @@ the date. A units axis has no calendar, so nothing moves by itself: fill the pag
 
 ## Spend
 
-Spend is drawn in the plan's `spend.unit`, the installation's own unit, with granted work and the CTO's own forecast in
-two groups. See `data.md`. The page does no arithmetic on it and converts nothing.
+Spend is drawn only where the project keeps a budget, in the plan's `spend.unit`, with granted work and the CTO's own
+forecast in two groups. See `data.md`. The page does no arithmetic on it and converts nothing.
 
 ## What the page does and does not do
 
