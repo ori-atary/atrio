@@ -3,13 +3,14 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 05:45: T-38 and T-78 are achieved (the CTO; finds 283 to 286). T-79 is written and not tested yet. No agent runs, no merge of mine. Seat generation 2.
+Last event covered: 2027-01-02, 06:50: T-79 is green on all three systems at 0d85f233, and both its readers read, without running anything. No merge of mine. Seat generation 2.
 
 ## In work
-- **T-79, written, not one test run yet** (1 x 1, risky, two readers; the design stands whole in the ticket): branch `issue/T-79`, worktree `.worktrees/T-79`.
-  1. cdfed37a, the tests alone, is pushed: GitHub's small check (Linux) has to show them red. Expected red: the three new tests, `test_a_push_refused_after_a_board_only_move_...` and `test_the_base_that_keeps_moving_..._ten_rebuilds`. A background command waits for it; else `<private>/T-38/checks.py <head>`.
-  2. a9b2506f, the change (`remerge`, its copy, `docs/merge-tool.md`), is committed here and **not pushed**. Once red is seen: private check, push with `[all systems]` in the last commit's message, wait until the whole check is green on all three systems, then both readers together (the second on `fable`).
-  3. For the result: two old tests changed from three rebuilds to ten, as the ticket asks; a project with its own check gets ten tries too, since the loop is shared; `docs/architecture.md`, line 297, still tells the old rule (the Architect's).
+- **T-79, with its readers** (1 x 1, risky; the design stands whole in the ticket): branch `issue/T-79`, worktree `.worktrees/T-79`, head **0d85f233c4f735805628d5804c4940462ae1b539**, pushed, the whole public check green at 06:45.
+  1. **The readers:** first `a0401d0c729e5ea38`, second `aa05f811c1f40d121` (fable). Orders: `<private>/T-79/start79_1.md`, `start79_2.md`. By the CTO's word they give findings from reading only now, with no verdict; that answer is **not recorded**. Once both have answered: mend all in one round, push with `[all systems]`, wait for the whole check.
+  2. **After the CTO's line that the PC is free, and after T-59's live try:** each reader gets the new head and its own findings, does its runs and gives its verdict, which is recorded. My own trial then: break the check on a withdrawn verdict in a copy, and see `test_a_verdict_withdrawn_after_the_marked_tests_ran_refuses` red; it was green without the change, because it guards what was there.
+  3. T-59 merges first, then T-79.
+  4. For the result: four tests seen red at cdfed37a at GitHub; two old tests changed from three rebuilds to ten, as the ticket asks; a project with its own check gets ten tries too, since the loop is shared; `docs/architecture.md`, the row "One merge run at a time per checkout", still tells the old rule (the Architect's).
 - **Kept for T-55:** the branch `issue/T-38` (it holds 681aaa4b) and the plain session's version in `<private>/team-engine/plain/T-38/`.
 
 ## Rules of the day
