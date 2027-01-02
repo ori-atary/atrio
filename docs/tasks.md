@@ -57,7 +57,7 @@ A header between two `---` lines, its field names in small letters, a title `# T
 | `type` | feature, bug, cleanup, docs, research | epic |
 | `helps` | `TE-1.2` (epic and key result), or `none` outside an epic | |
 | `size` | complexity x extensiveness, each 1 to 3; 6 or 9 is a large task | worked out |
-| `risky` | yes or no | worked out |
+| `risky` | yes or no. With `size: 1 x 1`, `no` also means one reader at a place on the list `risky` ([`merge-tool.md`](merge-tool.md), "A risky change") | worked out |
 | `needs` | `[]` or `[T-1, T-2]`: tasks only, never an epic | |
 | `tasks`, `approved` | | the tasks in order; the decision file or files |
 | `from` | only outside an epic, where the CEO's final word is asked: below | |

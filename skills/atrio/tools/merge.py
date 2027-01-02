@@ -32,7 +32,8 @@ Everything the tool trusts (path classes, verdicts, waivers, the CEO's go) is re
 branch or from a working tree: the config from the integration branch, the records from the branch the config's
 `records` key names. Three config keys set the tool's shape for an adopting project (`integration_branch`,
 `required_check`, `records`; `merge_settings`); with none of them it is this repository's: `main`, the suite,
-`board/`. A fourth, `risky`, lists the paths whose change needs two readers. The standard library only; Python 3.13
+`board/`. A fourth, `risky`, lists the paths whose change needs two readers, but for the smallest task, whose
+ticket on the integration branch is read for it. The standard library only; Python 3.13
 or later (atrio_paths needs it).
 """
 import argparse
@@ -90,6 +91,7 @@ PASSING_FILE = "atrio-merge-passing.json"
 
 _BRANCH = re.compile(r"issue/[A-Za-z0-9][A-Za-z0-9._-]*\Z")
 _BRIEF = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*\Z")
+_TASK_BRANCH = re.compile(r"issue/(T-[1-9][0-9]{0,8})(?:-.*)?\Z")
 _SHA = re.compile(r"[0-9a-f]{40}\Z")
 _READER = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 _FOLD = atrio_paths._FOLD
@@ -1293,12 +1295,64 @@ def second_reader(repo, base_sha, head, path, verdict, records, need, per_commit
     raise Refusal(reason)
 
 
+def smallest_ticket(repo, base_sha, folder, verdict, verdicts):
+    """(the ticket by which one reader's pass is enough at a place on the list `risky`, None), or (None, why it is not):
+    the CEO's yes of 2027-01-01 for a task of 1 x 1 that nobody calls risky. The ticket is read at the base, in the
+    records' `folder` there (None: the records have a branch of their own). `verdict` is the one at the last head.
+    `verdicts` are all on record: a FAIL of anybody else under the task's number, at any commit and in either stage,
+    asks for two whatever came after it, since the task is then no longer the plain case that the yes was for."""
+    lead = "One reader is enough only for a task of 1 x 1 that nobody calls risky, and "
+    if folder is None:
+        return None, lead + "the records have a branch of their own, so no ticket is read"
+
+    def number(branch):
+        match = _TASK_BRANCH.match(branch)
+        return match and match.group(1)
+
+    tid = number(verdict["branch"])
+    if tid is None:
+        return None, lead + "%s names no task" % verdict["branch"]
+    if verdict["brief"] != tid:
+        return None, lead + "its verdict is for brief %s, and the branch for %s" % (verdict["brief"], tid)
+    if not verdict["reader"]:
+        return None, lead + "its verdict names no reader"
+    if verdict["verdict"] == "FAIL":
+        return None, lead + "its one reader failed it: a waiver is no pass"
+    fails = [p for p, v in verdicts if v["verdict"] == "FAIL" and v["reader"] != verdict["reader"]
+             and tid in (v["brief"], number(v["branch"]))]
+    if fails:
+        return None, lead + "another reader, or one whom the record does not name, failed it: %s" % ", ".join(fails)
+    wanted = re.compile(re.escape(folder) + r"/tasks/[^/]+/" + re.escape(tid) + r"\.md\Z")
+    found = []
+    for entry in git(["ls-tree", "-r", "-z", base_sha, "--", folder + "/tasks"], repo).stdout.split(b"\0"):
+        meta, _, name = entry.partition(b"\t")
+        path = name.decode("utf-8", "replace")
+        if wanted.match(path):
+            found.append((path, meta.decode("ascii").split()))
+    if not found:
+        return None, lead + "the integration branch has no ticket %s.md" % tid
+    if len(found) > 1:
+        return None, lead + "%s has more than one ticket: %s" % (tid, ", ".join(show(p) for p, _ in found))
+    path, (mode, _kind, sha) = found[0]
+    try:
+        header = parse_front_matter(read_blobs(repo, [sha])[sha].decode("utf-8")) if mode in _REGULAR_MODES else None
+    except UnicodeError:
+        header = None
+    if header is None:
+        return None, lead + "the header of %s cannot be read" % path
+    for key, value in (("kind", "task"), ("tid", tid), ("state", "in work"), ("size", "1 x 1"), ("risky", "no")):
+        if header.get(key) != value:  # what it says instead is not shown: only the place is
+            return None, lead + "%s does not say `%s: %s`" % (path, key, value)
+    return path, None
+
+
 def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records,
-                     place=(atrio_paths.RECORDS_PATH_DEFAULT, "%s/%s" % (REMOTE, BASE)), risky=None):
+                     place=(atrio_paths.RECORDS_PATH_DEFAULT, "%s/%s" % (REMOTE, BASE)), risky=None, tickets=None):
     """The conditions of a merge, but for the required check, which runs on the merge. `place` is (the records'
     folder, the remote branch they were read from), for the reasons. `risky` is the config's list (risky_patterns):
-    a branch with a commit that touches a name on it needs two readers. Returns (brief, verdict file or None, other
-    record files to name in the merge message)."""
+    a branch with a commit that touches a name on it needs two readers, or a smallest task's ticket in `tickets`, the
+    records' folder on the integration branch (None: they are elsewhere; smallest_ticket). Returns (brief, verdict file
+    or None, other record files to name in the merge message)."""
     # by file name, so that the answer never hangs on the order the records came in
     records = verdicts, waivers, gos = [sorted(kind, key=lambda record: record[0]) for kind in records]
     by_reader = risky is not None
@@ -1316,6 +1370,7 @@ def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, r
     else:
         order = git_text(["rev-list", "--topo-order", "%s..%s" % (base_sha, head)], repo).split()
         since = order[:order.index(last) + 1]
+        on_record = verdicts
         verdicts = placed(verdicts, branch, since)
         records = verdicts, waivers, gos
         found = find_verdicts(verdicts, branch, last, brief, by_reader)
@@ -1342,8 +1397,14 @@ def check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, r
         named += used
         others = [p for p, _ in found[1:]]
         if touched and not others:
-            others, used = second_reader(repo, base_sha, head, verdict_file, verdict, records, need, per_commit,
-                                         touched)
+            try:
+                others, used = second_reader(repo, base_sha, head, verdict_file, verdict, records, need, per_commit,
+                                             touched)
+            except Refusal as refusal:
+                ticket, missing = smallest_ticket(repo, base_sha, tickets, verdict, on_record)
+                if missing:
+                    raise Refusal(*refusal.reasons, missing) from None
+                others, used = [ticket], []
             named += used
         named = [p for p in dict.fromkeys(others + answered + named) if p != verdict_file]
     gated = sorted(n for n, k in classes.items() if k == "ceo_gated")
@@ -1937,7 +1998,8 @@ def build(repo, base_sha, branch, head, brief, scratch, base=BASE):
 
     records, place, records_at = read_records(repo, base_sha, settings, base)
     brief, verdict_file, named = check_conditions(repo, base_sha, head, branch, brief, per_commit, classes, records,
-                                                  place, risky_patterns(config))
+                                                  place, risky_patterns(config),
+                                                  None if settings.records_branch else settings.records_path)
     check_lane_line(repo, records_at or base_sha, settings.records_path, branch, verdict_file, brief, place[1])
 
     # The merge itself, then (in the caller) the required check on its result.

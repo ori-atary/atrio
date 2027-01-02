@@ -561,6 +561,18 @@ malformed list refuses every merge.
   that names another brief or no reader counts as well, and one with no Must-fix to waive needs the pass. A FAIL
   before that commit does not block: that is the way out when a reader is gone, since another one can pass at a later
   commit that B read too.
+- **The smallest task needs one reader,** if nobody calls it risky (the CEO, 2027-01-01). Where no second reader is
+  found, the tool reads the task's ticket on the integration branch, at the commit the merge is built on. One pass at
+  the last head is enough when all of this is true:
+  - the branch is `issue/<TID>` or `issue/<TID>-...`, and the verdict's brief is that `<TID>`;
+  - the verdict names its reader, and is a PASS or PASS-WITH-MINORS: a waived FAIL is not enough here;
+  - no record under the task's number, by its brief or its branch, says FAIL by anybody but that reader, at whatever
+    commit and in whatever stage. Nothing lifts that, neither a later pass nor a waiver: then it takes two;
+  - there is exactly one `<records folder>/tasks/<epic>/<TID>.md`, and its header says `kind: task`, `tid: <TID>`,
+    `state: in work`, `size: 1 x 1` and `risky: no`.
+
+  Otherwise two readers are asked for, and the refusal adds the first thing that is missing for one. Is the ticket
+  right and only not pushed yet, push it and run again.
 - **Two passes at the last head itself are enough:** the two rules on the earlier commit do not apply then.
 - **Several verdicts at one head** are accepted when each names its reader and no two of those that count name the
   same one. At the last head every one of them must pass: a failed one is never outvoted. Condition 1 says which
@@ -573,6 +585,8 @@ malformed list refuses every merge.
 
 **Known limits:**
 - A task that a role calls risky, though the list does not name its files, is unknown to the tool.
+- The tool believes the size in the ticket. Whether it is true, the one reader looks.
+- Where the records have a branch of their own, no ticket is read, and every risky change needs two readers.
 - After a rebase no verdict fits, as with one reader.
 - Where the two readers met at an earlier commit, a FAIL from the last head on is not answered by a later pass under a
   third brief, neither the FAIL's nor the merge's. A pass under one of those two answers it, or the waivers.
@@ -621,7 +635,7 @@ fast-forward the main checkout. A busy lock is not a refusal either: it prints `
 - No stage-2 verdict at the last non-docs head or a later commit; a stage-1 verdict; a verdict for an earlier head;
   without a list `risky`, two verdicts for one head that both count; several verdicts that count together, one of which
   names no reader or failed; the commits that need review do not form one line.
-- **A risky change without its second reader**, a verdict or a waiver that does not say which reader it belongs to
+- **A risky change without its second reader**, where it is no smallest task, a verdict or a waiver that does not say which reader it belongs to
   where that must be known, two verdicts of one reader at one head that both count, or a malformed list `risky` ("A
   risky change: two readers"). The refusal names the risky files, the reader who passed, and the head at which the
   other one is missing.
@@ -954,7 +968,7 @@ not origin`.
 
 Where more than one verdict counted, `Verdict:` names the one at the last head (the first by file name, when several
 stand there), and the other verdicts the merge relied on follow as `Record:`, before the waivers and the go. They
-are no list of every verdict. Where the second reader's pass is at an earlier commit, another reader's answered FAIL
+are no list of every verdict. Where a smallest task went in on one pass, its ticket stands there as a `Record:` too. Where the second reader's pass is at an earlier commit, another reader's answered FAIL
 from there on is among them, with the pass or the waivers that answered it; so is an answered FAIL under another brief
 from the last head on. One there that the same reader's newer verdict under the same brief replaced is not named, since
 only the newest is read there. The last reader's own FAIL after that commit is not named, unless it is an answered one
