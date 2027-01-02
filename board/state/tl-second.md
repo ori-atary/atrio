@@ -31,6 +31,7 @@ Last event covered: 2027-01-02, 15:36: T-71's tests were red without the change,
 ## Waiting for
 - The CTO's line that the PC is free. T-83's reader first, then T-85, then T-71.
 - GitHub's whole check of T-71 at fc9557f3.
+- The CTO's answer on where the words for T-71 lie (`words_next.md`), asked at 15:37. The CTO also has the list of what waits for the free PC.
 
 ## Decided, and where
 - The new words of all roles: 6d0e6e81. For this seat above all: every question at once before the building, both readers at the same time, nothing changed after a PASS, the line to the CTO before the state file.
