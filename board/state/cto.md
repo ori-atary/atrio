@@ -2,7 +2,7 @@
 
 Written only by the CTO, anew at each hand-over; what was is in git. This file is public: a file outside the repository gets a placeholder, never a machine path; nothing of another project's internals, no benchmark figure.
 
-Last event covered: 2027-01-02, 05:40. **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** No decision waits.
+Last event covered: 2027-01-02, 05:44. **The CEO said "Ship it" to "Start lean"** (`2027-01-01-directive-start-lean.md`; T-81, T-82). **I ask the CEO less: how a tool does its work I settle with the Architect and tell in one line.** No decision waits.
 
 **THE GOAL:** ATRIO gets lean in loops of hours: new words, a test against a plain session, mend, again. Then a short road to the release.
 
@@ -12,7 +12,7 @@ Last event covered: 2027-01-02, 05:40. **The CEO said "Ship it" to "Start lean"*
 2. **Merges, one after the other** (the merging seat says from when nobody pushes). When one is in: look at `main`, accept, tell the CEO what and why. **Never `git pull` in the main checkout:** `git fetch origin main`, `git merge origin/main`, a look at what goes out, then the push.
    - **T-70** stays `built` until three merges by GitHub's road have shown its key result 1 (18 minutes; the first took 25): I look at each (item 271). Its window may close, told at 00:50.
    - **T-59** ("Atrio TL 1st"): one of five live cases failed (whether a project is public was guessed), so the go is not used yet. A fixed sentence in `templates/intake.md` mends it; one reader, the public check, then the live try of that point three times after run 2; holds it, it merges without my word (the ticket's last lines). The CEO was told.
-   - **T-38 and T-78 are achieved,** told to the CEO. T-79 is next at "Atrio TL 2nd" (only reading while run 2 is on). T-70: 17 minutes alone, 27 beside another check; T-59's is the third measure, then I judge it.
+   - **T-38 and T-78 are achieved,** told to the CEO. T-79 is written at "Atrio TL 2nd"; its tests wait for the free PC, on my line. T-70: 17 minutes alone, 27 beside another check; T-59's is the third measure, then I judge it.
    - **The order:** T-59, then T-79, T-83, T-84 (private, design accepted, before T-53 and the signing run), T-71, T-80.
 3. **Item 245 is done,** both times; the links lead to the fixed copy at 525b0f0c. In the two sub-projects `/atrio` is not typed: their step is not built. The way back: that copy's `install.py --release v2.6`.
 4. **On this PC, in this order:** lean run 2 (quiet), T-59's live try, the install of VS Code 0.11.0 with a restart that I agree with the CEO, then on my line the plain sessions of T-42 and T-58 ("Atrio TL 1st").
@@ -27,7 +27,7 @@ Last event covered: 2027-01-02, 05:40. **The CEO said "Ship it" to "Start lean"*
 ## Waiting for
 - **The CEO:** CEO-53 is answered, A (private): two steps by their own hand are left, in that order; never open the file; on their word that the first is done I may offer to do the second; one setting of their account (private notes); by hand, when they like, on the work drive: `atrio-live`, `atrio-pairs`, and in `atrio-plain` the folders `try-64`, `probe-64`, `probe-64b`, `reader-1`, `reader-2` (the last three not told yet), and `atrio-t65` at its root; `T-42` and `T-58` stay.
 - **Before T-53:** item 248. Nothing is prepared in their two projects: they type `/atrio` there themselves, on a day of their own.
-- **The Architect:** the look at the whole is done (A25: nothing speaks against the release; its points are T-83 and items 263, 271, 272). Their four pages of docs go out between T-70's merge and T-38's. The next look after ten more merges from b0c51075.
+- **The Architect:** nothing owed. A25: nothing speaks against the release; the next look after ten more merges from b0c51075. Their pages are true after T-38 and T-78 (c294e1d1, 89faa620). **With T-54, one go of the CEO's for all:** `docs/manual.md` (the words at the end of `docs/consults/T-38.md`) and git 2.29 in the README (items 283, 284).
 - **The larger other project's CTO** answered: nothing is broken there, ATRIO not tonight. Their next fix is merged (2 January, 04:24), another is being built; still no `/atrio` there. Their CEO ruling of 24 December waits for a release and for my written word; the directive of 31 December says before the release: the CEO confirms it to them on the day. I prepare nothing there, and told them the same.
 - **The other project's CTO:** step 1 of the two savings, a measurement after three working days.
 
