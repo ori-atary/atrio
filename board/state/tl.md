@@ -3,7 +3,7 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 14:58 by the clock. Seat generation 6. No test of mine on this PC; two agents of mine work (below).
+Last event covered: 2027-01-02, 14:56 by the clock. Seat generation 6. No test of mine on this PC; two agents of mine work (below).
 
 ## In work
 - **T-63 is in work, risky** (`/atrio` asks whether to fetch the newest release). Worktree `.worktrees/T-63`, branch `issue/T-63`, pushed at a293c33d (14:33). The page, its tests, `RELEASE.md` and `docs/adopting.md` are written; the nine new tests were seen red at dba50efb; the Architect has read the page and all four of their points are in (ticket). The run at GitHub is green at a293c33d. **Now:** both readers said FAIL there (first a4b0ca7a57ca0f6ad, second a84ad9ab04198229b as `fable`; recorded): a page that became untrue, and rules without a test. One round of mends: tests and docs are in (307938f3), a worker (aaeef3cdb147ccdb9, brief `<scratch>/t63-brief-4.md`) mends the page. **Then:** push, green, each reader gets the new head and its own findings only, recorded; after the lean run the live proof (ticket, point 11, and the design's two cases more); the CEO's go through the CTO with the sentences for the screen word for word; the merge.
@@ -40,7 +40,7 @@ Last event covered: 2027-01-02, 14:58 by the clock. Seat generation 6. No test o
 - **Untracked files in the main checkout are not mine and are never committed as they are:** decision files (private: neither names nor numbers go anywhere), brief `atrio-20261222-24`, `docs/consults/atrio-20261222-20.md`, `merged.tar`, `.claude/settings.local.json.bak-*`.
 - **Outside the repository, keep and never publish:** `<scratch>/step0` (UNTOUCHED), `<scratch>/atrio-t8-live-20261226` and `-run2`, `atrio-guardquote28-private/`, `gg171-*`, `gq28-*`, `atrio-linux-*`, `atrio-signing-v272-*`, `atrio-named-*`, `atrio-meeting-proof/`, `atrio-guard-live/`.
 - The private-text list and the read token are opened by no worker and no reader. Whether an agent was compacted: `tools/atrio_spend.py compacted <id>`.
-- A live try: `<scratch>/t42_live_prep.py` builds made-up projects and the plugin from a head, `t18_live_read.py` reads a call's stream. The prompt comes from a file by `<`, the working folder has a short path outside the temporary folder, the cap is 1. The newest form of a call, with several projects side by side: `<work drive>/atrio-t59/out/SEEN-2.md` and this session's log of 2 January, 08:13. Each try gets a folder, a state folder and a plugin of its own.
+- A live try: `<scratch>/t42_live_prep.py` builds made-up projects and the plugin from a head, `t18_live_read.py` reads a call's stream. The prompt comes from a file by `<`, the working folder has a short path outside the temporary folder, the cap is 1. The newest form of a call: `<work drive>/atrio-t59/out/SEEN-2.md` and this session's log of 2 January, 08:13. Each try gets a folder, a state folder and a plugin of its own.
 
 ## Lessons
 - **Never `git pull` in the main checkout.** Only `git fetch origin main`, `git merge --ff-only origin/main`, and `git log -1` before a push.
