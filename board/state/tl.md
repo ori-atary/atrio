@@ -3,10 +3,10 @@
 Written only by the Team Lead at seat `tl`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 14:22 by the clock. Seat generation 6. No test and no run of mine on this PC; one worker of mine writes (below).
+Last event covered: 2027-01-02, 14:34 by the clock. Seat generation 6. No test and no agent of mine runs on this PC.
 
 ## In work
-- **T-63 is in work, risky** (`/atrio` asks whether to fetch the newest release). Worktree `.worktrees/T-63`, branch `issue/T-63`, NOT pushed. Done: the tests (dba50efb, not run yet, red by intention). **Now:** a fresh `atrio-worker` writes `skills/atrio/SKILL.md` by `<scratch>/t63-brief.md` and commits it; its id: a8ee3e28b61f6dffa. **Then, by me:** hold its page against the ticket's "Answers" and the design (`docs/consults/T-38.md`, last part); `skills/atrio/RELEASE.md` (what `/atrio` can do, in the part "Next release"), `docs/adopting.md` (a row "Fetching the newest release" in the status table, item 284, and one sentence that `/atrio` asks it); `tools/premerge.py private`; push with `[all systems]`, the tests run at GitHub only. Push the tests' commit alone first, so that they are seen red. Then the Architect reads the page, two readers by reading only (the second as `fable`), the live proof after the lean run (ticket, point 11, and two cases more in the design: a machine between two releases with a no, a project with an open move), the CEO's go through the CTO with the sentences for the screen word for word, the merge.
+- **T-63 is in work, risky** (`/atrio` asks whether to fetch the newest release). Worktree `.worktrees/T-63`, branch `issue/T-63`, pushed at a293c33d (14:33). The page, its tests, `RELEASE.md` and `docs/adopting.md` are written; the nine new tests were seen red at dba50efb; the Architect has read the page and all four of their points are in (ticket). **Now:** the run at GitHub. **Then:** two fresh readers at once, by reading only, brief `<scratch>/t63-readers.md`, the second as `fable`; each verdict recorded, one round of mends by a fresh worker; after the lean run the live proof (ticket, point 11, and two cases more in the design: a machine between two releases with a no, a project with an open move); the CEO's go through the CTO with the sentences for the screen word for word; the merge.
 - **The CTO's order for me:** T-63, then T-85, then what is left of T-52. T-51 is blocked by T-79 and T-83.
 - **2 January (the CTO, 14:20):** the restart came at about 14:17. The third lean run starts within minutes and lasts up to 3.5 hours: NO test, trial or live call on this PC until the CTO's line; GitHub is free. T-79 merges since 14:20: push nothing to `main` until the 2nd says that it is in. T-63's live proof and the plain sessions come after the lean run, on the CTO's line.
 - The older worktrees in `git worktree list` belong to the old work below; `.worktrees/T-79` and `T-83` are the 2nd's. T-51 is taken by name, never by `next` (the last lines of `board/tasks/TE-1/TE-1.md` first).
@@ -57,6 +57,7 @@ Last event covered: 2027-01-02, 14:22 by the clock. Seat generation 6. No test a
 - Before a merge at GitHub ends, ask all four others to hold their pushes to main: four pushes in a row kept a green T-66 out.
 - A merge commit on a branch is refused by the merge tool: never merge `main` into it.
 - A new skip in a test needs its line in `tools/test_known_skips.py`. A test that commits gives git a name of its own (T-41).
+- Before blaming another file for a red name check, ask its own function which line it is: it was my own test (T-63).
 - Ask the program for the reason it has; never work the same state out a second time beside it (T-66).
 - What Claude Code writes into its log is seen only live: the made-up logs knew one form of a refusal, and the real one had two (T-64). A new check on a log gets one short live run before its readers.
 - A list of cases in a text leaves one out (T-59, three times). Say the rule for all.
