@@ -3,11 +3,11 @@
 Written only by the Team Lead at seat `tl-second`, rewritten in place; history is in git.
 This file is public: name a file outside the repository by a placeholder, never a machine path.
 
-Last event covered: 2027-01-02, 06:50: T-79 is green on all three systems at 0d85f233, and both its readers read, without running anything. No merge of mine. Seat generation 2.
+Last event covered: 2027-01-02, 07:00: both readers of T-79 have given their findings from reading, no must-fix; all are mended and pushed. No merge of mine. Seat generation 2.
 
 ## In work
-- **T-79, with its readers** (1 x 1, risky; the design stands whole in the ticket): branch `issue/T-79`, worktree `.worktrees/T-79`, head **0d85f233c4f735805628d5804c4940462ae1b539**, pushed, the whole public check green at 06:45.
-  1. **The readers:** first `a0401d0c729e5ea38`, second `aa05f811c1f40d121` (fable). Orders: `<private>/T-79/start79_1.md`, `start79_2.md`. By the CTO's word they give findings from reading only now, with no verdict; that answer is **not recorded**. Once both have answered: mend all in one round, push with `[all systems]`, wait for the whole check.
+- **T-79, with its readers** (1 x 1, risky; the design stands whole in the ticket): branch `issue/T-79`, worktree `.worktrees/T-79`, head **21457b2886893493ff762214de4dbb731958d6b9**, pushed at 06:58; its whole public check runs (the head before, 0d85f233, was green at 06:45).
+  1. **The readers:** first `a0401d0c729e5ea38`, second `aa05f811c1f40d121` (fable). Orders: `<private>/T-79/start79_1.md`, `start79_2.md`. Both answered from reading only, without a verdict, so nothing is recorded yet. Both found the comments with the old rule. *The first alone:* the message's `Base:` line said too much after a second move; no test held the exact comparison on a later try. *The second alone:* a history rewritten between two tries left a base in the message that is gone. All are mended; `pytest.ini` came into `area`.
   2. **After the CTO's line that the PC is free, and after T-59's live try:** each reader gets the new head and its own findings, does its runs and gives its verdict, which is recorded. My own trial then: break the check on a withdrawn verdict in a copy, and see `test_a_verdict_withdrawn_after_the_marked_tests_ran_refuses` red; it was green without the change, because it guards what was there.
   3. T-59 merges first, then T-79.
   4. For the result: four tests seen red at cdfed37a at GitHub; two old tests changed from three rebuilds to ten, as the ticket asks; a project with its own check gets ten tries too, since the loop is shared; `docs/architecture.md`, the row "One merge run at a time per checkout", still tells the old rule (the Architect's).
