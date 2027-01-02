@@ -246,7 +246,7 @@ def test_when_the_newest_release_is_not_offered():
     text = first_step()
     part = text[text.index("It is not asked"):]
     holds(part[:900], "an old ATRIO", "missing or damaged", "broke off", "can't say yet", "in ATRIO's own repository",
-          "behind the command", "`move.json`", "`open`, `moving` or `backing`, or with `room`")
+          "behind the command", "`move.json`", "finished only with the state `closed`, or with `in` and no `room`")
     holds(text, "Once something is put right, run `drift` again: the question may come then")
 
 
