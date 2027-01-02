@@ -1,11 +1,11 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 05:44.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:13.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
 
-**1. The docs after T-70, T-78 and T-38 are done** (`c294e1d1`, `89faa620`) but for `docs/adopting.md` (under 4), which T-59 has open. The manual changes only on the CEO's go: its words for the release stand at the end of `docs/consults/T-38.md` (for T-54).
+**1. T-54, the pages for 2.10:** the list, the order and six questions to the CTO stand in `docs/consults/T-54.md` (`a1620cbd`); no page is changed yet. Its step 1 is mine once T-59 is in: `docs/adopting.md` and `docs/facts.md`, no go needed. Step 2, the exact words for README, vision, manual and the plugin's README, waits for the CTO's answers. The manual's words for git 2.29 and the upgrade stand at the end of `docs/consults/T-38.md`.
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
 
@@ -16,7 +16,7 @@ No agent and no command of mine runs.
 **3. The words for the CEO's next window:** private `architect-scripts/words_next.py` and its page `words_next.md`: the six points of T-60's readers (item 254), item 253, `--on` of T-72 and the `.steps` file (`--with-t72`; its program is on `main` now), T-71's seven (`--with-t71`, once it is on `main`). **Not yet in the script:** the five steps for T-80, at the end of its private design. Before the window one public page for all, like `docs/consults/T-51-T-52-words.md`.
 
 **4. Merges to come, and what I owe after each:**
-- **`docs/adopting.md`, once T-59 is in:** git 2.29 or later for the merge tool (item 283); the row "The public check" and the list of files say three systems at each push (since T-70: `docs/architecture.md`, rule 12); "no live session" near lines 11 and 243 is untrue (made-up projects, T-18, T-41, T-66); its list of files lacks `atrio_plain.py`, `git_template/`, `task-data.md`.
+- **`docs/adopting.md`, once T-59 is in:** the table in `docs/consults/T-54.md`, part 4, line by line; first the warning for a project on 2.8 beside the upgrade.
 - **T-79** (item 259, my way is its design): the row on a moved base in `docs/architecture.md`, section 5, says "the tests that read the board run again"; then it is once only.
 - **T-71, the smallest tasks with one reader:** the merge tool as a reader of a ticket's header in `docs/architecture.md`, section 3. At each look at the whole, hold `went` against the merges that name a ticket as `Record:`.
 
@@ -38,7 +38,7 @@ No agent and no command of mine runs.
 - In no task yet: `/roadmap-page` speaks of briefs and grants; the guard's messages name I1 to I9; A24, points 4 and 5.
 
 ## Waiting for
-- **The CTO:** whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`).
+- **The CTO:** the six questions in `docs/consults/T-54.md`; whether a failed command that has no post-tool hook matters (`/architect/221`); `scale.md` (`/architect/76`).
 - **The Team Lead:** the word that tests on Windows which use `tools/fixtures/engine_project.py` may run again (`atrio-20261223-1/tl/299`).
 - **The CEO,** through the CTO: the trust page, part 3; before strangers use ATRIO, whether releases are signed (item 214).
 - **A person:** delete the folder `helper-use-20261223` and my probe folder `atrio-plain-probe` at the root of the second drive.
