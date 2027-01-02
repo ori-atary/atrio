@@ -250,15 +250,16 @@ def test_after_a_get_the_window_ends_however_it_came_out():
 
 def test_without_an_offer_the_window_goes_by_what_look_prints():
     holds(first_step(), "not by the exit code alone",
-          '"I could not look whether a newer ATRIO is out. I go on with the one on this computer."',
+          '"I could not find out whether a newer ATRIO can be fetched. I go on with the one on this computer."',
           "a skill is missing", "at every exit code", '"It is also the newest release there is."')
 
 
 def test_a_machine_between_two_releases_ends_the_window_on_a_no():
     """A setup would mix the two: the one exception from going on with the release that is there."""
     holds(first_step(), "stands between two releases", "On a no, or where the line fails",
+          'in the place of "Please close this window, open a new one and type /atrio there."',
           '"Nothing in this project was changed. This computer stands between two ATRIO releases, and a setup now would '
-          'mix them. To go on, type /atrio again and let me finish that change first."')
+          'mix them. To go on, open a new window, type /atrio there and let me finish that change first."')
 
 
 def test_a_renewal_asks_what_the_organisation_demands_once_and_settles_its_unknown():
