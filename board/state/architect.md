@@ -1,15 +1,15 @@
 # Architect state
 
-Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 08:50.** "Private" below is the folder `team-engine/` in the installation's private folder.
+Written only by the Architect, anew at each hand-over. Public: name a file outside the repository by a placeholder, never a machine path. **Brought up to date 2027-01-02, 14:19.** "Private" below is the folder `team-engine/` in the installation's private folder.
 
 ## In work
 No agent and no command of mine runs.
 
-**1. T-54, the pages for 2.10.** *Step 1 is done:* `docs/adopting.md` (`7dfd14ec`) and `docs/facts.md` (`0602405a`), the warning for a project on 2.8 first. T-63 adds the row on fetching. *Step 2 is drafted,* `docs/consults/T-54-words.md` (`a58dac4f`): the README, the manual, the plugin's README, and the two drawings as sources (not drawn: their script needs the network). No page is changed by it, and no fresh reader has read it. *The new page is in:* `docs/what-atrio-needs-to-know.md` (`698f15e8`); GitHub's run on it checks all three docs commits: look at it. **Next, each on its cause, the marked gaps:** T-71, T-63, T-53, T-55, the CEO's window with item 253, signing; `docs/vision.md` waits for CEO-88. The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85.
+**1. T-54, the pages for 2.10.** *Step 1 is done:* `docs/adopting.md` (`7dfd14ec`) and `docs/facts.md` (`0602405a`), the warning for a project on 2.8 first. T-63 adds the row on fetching. *Step 2 is drafted,* `docs/consults/T-54-words.md` (`a58dac4f`): the README, the manual, the plugin's README, and the two drawings as sources (not drawn: their script needs the network). No page is changed by it, and no fresh reader has read it. *The new page is in:* `docs/what-atrio-needs-to-know.md` (`698f15e8`); GitHub's check of all three is green. **Open, each on its cause:** T-71, T-63, T-53, T-55, the CEO's window with item 253, signing; `docs/vision.md` waits for CEO-88. The CTO's six answers: the end of `board/tasks/TE-1/T-54.md`; item 158 is an open limit, `/roadmap-page` is T-85.
 
 **1a. T-84 (private) has its design,** `tickets/T-84-design.md`; accepted by the CTO; it goes before T-53 and the signing run, not beside T-83. After its merge I owe two lines, named in the design. Nothing of its subject into a public file.
 
-**1b. T-63 has my word** (`docs/consults/T-38.md`, last part, `628a7d9c`): built after the restart of VS Code; I read the finished page before the CEO is asked.
+**1b. T-63 has my word** (`docs/consults/T-38.md`, last part, `628a7d9c`): the first Team Lead has taken it up. **Next for me: read the finished page** before the CEO is asked; nothing else waits for me.
 
 **2. T-81, "Start lean"** (`board/decisions/2027-01-01-directive-start-lean.md`): **lean-3, the words for run 3, is done and with the CTO** (08:18). One change only: the summary shown for the final word holds no open question; beside it, what the building needs for the CEO's wish goes into the running ticket. Private `swe-marathon/lean-3/` beside `team-engine/`, made from `lean-2/` by `architect-scripts/lean3_make.py` (argument: the folder `swe-marathon`); the words stand in that script.
 - *Final only on the CTO's word:* after a serious fault in run 2 they tell me its kind, and one step comes back (the table in lean-2's README).
@@ -63,7 +63,7 @@ All in `board/decisions/` where no other place is named.
 
 ## Lessons
 - **No `git pull` in the main checkout, ever:** `git fetch origin main`, `git merge origin/main`, and a look at `git log` before the push. A push can carry another role's commit along. So while a merge runs, no docs are committed here either, and after one not before the word to push: at 08:44 two of mine went out with another seat's push, unchecked.
-- **While a merge runs I push nothing, the board neither,** and commit nothing that would then wait unpushed: look at the lock before the commit, and for "nobody pushes" from the merging seat. My state file at 05:20 cost T-38's merge a second round and 98 tests here, in a timed run.
+- **While a merge runs I push nothing, the board neither,** and commit nothing that would then wait unpushed: look at the lock before the commit, and for "nobody pushes" from the merging seat. My state file once cost T-38's merge a second round.
 - **A commit of mine that joins `origin/main` is named "Join ...", never "Merge ...":** the public check would run on all three systems for it.
 - **Docs need a gap between two merges:** ask for it beforehand, and have the lines ready as a script tried on the joined tree.
 - **What must not happen on the live machine is held by the environment, not by a sentence.** No new folder right under a drive's root: its removal is refused.
