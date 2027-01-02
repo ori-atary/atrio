@@ -8,8 +8,9 @@ conditions of a merge at that exact head (and that the lane's state line in the 
 the verdict it merges on), merges in a scratch worktree, runs the required check on the merge result,
 pushes that exact commit to `origin`'s integration branch with a plain push, then fast-forwards the main checkout.
 When the push is rejected because that branch moved on the board only, it merges again on the new base, runs every
-check but the required one again there, and pushes that (at most three times). The contract, every refusal and the
-record formats are in `docs/merge-tool.md`; this docstring only fixes the exit codes.
+check but the required one again there, and pushes that (at most ten times; the tests that read the board run on the
+first new base only). The contract, every refusal and the record formats are in `docs/merge-tool.md`; this
+docstring only fixes the exit codes.
 With `--local-branch` the branch is this repository's `refs/heads/<branch>` and origin must have no branch of
 that name; the tool pushes the merge commit only, so the branch is never pushed as a branch.
 Before the required check, `premerge.py` beside the tool searches what the branch adds for private text.
@@ -73,9 +74,10 @@ EXIT_OK, EXIT_ERROR, EXIT_REFUSED, EXIT_PUSH_REJECTED, EXIT_NOT_ADVANCED, EXIT_B
 LOCK_FILE = "atrio-merge.lock"
 LOCK_OFFSET = 2 ** 30
 # The board-only re-merge: at most this many rebuilds in one run, then exit 3 as before.
-REMERGE_LIMIT = 3
+REMERGE_LIMIT = 10
 # The tests that list or walk this repository's own checkout carry this pytest marker. A re-merge runs them again on
-# the new tree: the suite's result is carried over only for the tests that cannot see a board path.
+# the first new base only (CEO-85): until then the suite's result is carried over only for the tests that cannot see a
+# board path, and after it theirs is carried over as well.
 CHECKOUT_MARKER = "real_checkout"
 # The tests GitHub's runners skip for want of a signed-in program (conftest.py): `--on-github` runs them here.
 SKIPPED_THERE_MARKER = "needs_claude"
@@ -1729,7 +1731,7 @@ def check_untouched(scratch_path, tree, what):
 
 def merge_message(branch, head, built, result, moved=None, local=False):
     """The merge commit's message. `moved`, for a board-only re-merge: (tested base, new base, commits between them,
-    the line on the tests that read the board)."""
+    the line on the tests that read the board, what did not run again on the new base)."""
     lines = ["Merge %s (brief %s)" % (branch, built.brief), "",
              "Brief: %s" % built.brief, "Branch: %s" % branch, "Head: %s" % head,
              "Verdict: %s" % (built.verdict_file or "none (docs-only branch)")]
@@ -1740,10 +1742,10 @@ def merge_message(branch, head, built, result, moved=None, local=False):
         lines += ["Records: %s/%s at %s" % (REMOTE, built.settings.records_branch, built.records_at)]
     lines += ["Required check: %s" % result]
     if moved:
-        tested, new, count, marked = moved
+        tested, new, count, marked, but = moved
         lines += ["Tested base: %s (the required check ran on the merge onto it)" % tested,
-                  "Base: %s (moved on the board only, %d commit(s) after the tested base; every check but the required "
-                  "one ran again on it)" % (new, count), marked]
+                  "Base: %s (moved on the board only, %d commit(s) after the tested base; every check but %s ran again "
+                  "on it)" % (new, count, but), marked]
     lines += ["Merged by tools/merge.py"]
     return "\n".join(lines) + "\n"
 
@@ -2065,11 +2067,15 @@ def compare_results(repo, tested_base, new_base, tested_tree, new_tree):
 def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
     """After a rejected push: when the base moved on the board only, merge again on the new base, run every check
     but the required one again there (the same `build`), compare the two results exactly, run the marked tests on the
-    new tree and push, naming both bases. Any other move returns exit 3, and so does a push that was refused though the
-    base did not move. A refusal on the new base (a verdict withdrawn, say) is a refusal (exit 2). With a project's
-    own required check no test runs again: the marked tests are a pytest marker of the built-in suite, and the merge
-    message says so."""
+    new tree and push, naming both bases. When the board alone moves again after that, the marked tests keep their
+    result and everything else is done again (the CEO's answer CEO-85), unless the base they ran on is gone from the
+    branch's history: they take about a minute, and a board that is written all day would otherwise keep the change
+    out. Any other move returns exit 3, and so does a push that was refused though the base did not move. A refusal on the
+    new base (a verdict withdrawn, say) is a refusal (exit 2).
+    With a project's own required check no test runs again: the marked tests are a pytest marker of the built-in
+    suite, and the merge message says so."""
     base, onto = tested.settings.integration, tested.base  # onto: the base of the push that was refused last
+    read_on = read = None  # the base the marked tests ran on, and their result line
     for attempt in range(1, REMERGE_LIMIT + 1):
         fetched = git(["fetch", "--quiet", "--no-write-fetch-head", REMOTE,
                        "+refs/heads/%s:%s" % (base, _ref(base))], repo, check=False)
@@ -2102,13 +2108,21 @@ def remerge(repo, branch, head, brief, tested, result, scratch, local=False):
             if why:
                 say("not merged again on the new base: %s. Re-run the same command; it runs the full check." % why)
                 return EXIT_PUSH_REJECTED
+            but = "the required one"
             if tested.settings.check == DEFAULT_CHECK:
-                marked = "Marked tests on the new base: %s" % run_marked_tests(again.path, new_base, base)
-                check_untouched(again.path, rebuilt.tree, "the marked tests")
+                if read_on is None or not is_ancestor(repo, read_on, new_base):
+                    read = run_marked_tests(again.path, new_base, base)
+                    check_untouched(again.path, rebuilt.tree, "the marked tests")
+                    read_on = new_base
+                marked = "Marked tests on the new base: %s" % read
+                if read_on != new_base:
+                    marked = "Marked tests on the base %s: %s (only the board moved after it)" % (read_on, read)
+                    but += " and the marked tests"
             else:
                 marked = "Tests that read the board: not run again (the project's own check has no mark for them)"
             rebuilt = records_before_push(repo, rebuilt, branch, head, brief)
-            message = merge_message(branch, head, rebuilt, result, (tested.base, new_base, count, marked), local)
+            message = merge_message(branch, head, rebuilt, result, (tested.base, new_base, count, marked, but),
+                                    local)
             merged = merge_commit(again.path, rebuilt, new_base, head, message)
             pushed, err = _push(again.path, merged, base)
             if pushed:
