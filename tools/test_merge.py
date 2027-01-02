@@ -1905,7 +1905,7 @@ def test_a_push_refused_after_a_board_only_move_is_not_called_a_moving_base(fx, 
     run, _head, _seen = moving_merge(fx, monkeypatch, move)
     assert run() == mt.EXIT_PUSH_REJECTED
     out = capsys.readouterr().out
-    assert "rebuild 1 of 3" in out and "rebuild 2" not in out and "kept moving" not in out, out
+    assert "rebuild 1 of 10" in out and "rebuild 2" not in out and "kept moving" not in out, out
     assert "did not move" in out and "name another one in integration_branch" in out, out
 
 
@@ -1981,7 +1981,7 @@ def test_the_exact_comparison_sees_modes_and_object_ids(tmp_path):
         assert "differs from the tested one" in mt.compare_results(str(repo), base, new, tested, tree(new, **changes))
 
 
-def test_the_base_that_keeps_moving_on_the_board_stops_after_three_rebuilds(fx, tmp_path):
+def test_the_base_that_keeps_moving_on_the_board_stops_after_ten_rebuilds(fx, tmp_path):
     head = fx.branch("issue/docs", {"docs/new.md": "new\n"})
     race = tmp_path / "racer"
     git(tmp_path, "clone", "-q", str(fx.remote), str(race))
@@ -1992,9 +1992,61 @@ def test_the_base_that_keeps_moving_on_the_board_stops_after_three_rebuilds(fx, 
     hook.chmod(0o755)
     proc = fx.run("issue/docs", head)
     assert proc.returncode == mt.EXIT_PUSH_REJECTED, proc.stdout + proc.stderr
-    assert "rebuild 3 of 3" in proc.stdout and "rebuild 4" not in proc.stdout and "kept moving" in proc.stdout
+    assert "rebuild 10 of 10" in proc.stdout and "rebuild 11" not in proc.stdout and "kept moving" in proc.stdout
     assert git(fx.remote, "log", "-1", "--format=%s", fx.origin_main()) == "race"
     assert fx.worktrees() == 1
+
+
+def moves_before_each_push(fx, monkeypatch, moves, **more):
+    """A run whose n-th push finds origin's main moved by moves[n-1]; the pushes after them find it at rest. Returns
+    (run, head, bases, marked): main after each move, and the bases on which the marked tests (stubbed) ran."""
+    run, head, _seen = moving_merge(fx, monkeypatch, lambda f: None, **more)
+    push, left, bases, marked = mt._push, list(moves), [], []
+
+    def raced(*args):
+        if left:
+            left.pop(0)(fx)
+            bases.append(fx.origin_main())
+        return push(*args)
+    monkeypatch.setattr(mt, "_push", raced)
+    monkeypatch.setattr(mt, "run_marked_tests", lambda path, sha, base: marked.append(sha) or "2 passed in 0.01s")
+    return run, head, bases, marked
+
+
+def board_moves(count):
+    return [lambda f, n=n: f.records({"board/state/tl.md": "move %d\n" % n}) for n in range(1, count + 1)]
+
+
+def test_a_board_that_moves_four_times_lets_the_change_in_and_its_tests_run_once(fx, monkeypatch, capsys):
+    run, head, bases, marked = moves_before_each_push(fx, monkeypatch, board_moves(4))
+    assert run() == mt.EXIT_OK, capsys.readouterr().out
+    merged = fx.origin_main()
+    assert len(bases) == 4 and marked == [bases[0]]
+    assert git(fx.remote, "rev-list", "--parents", "-n1", merged).split()[1:] == [bases[3], head]
+    assert git(fx.remote, "show", merged + ":board/state/tl.md") == "move 4"
+    message = git(fx.remote, "log", "-1", "--format=%B", merged)
+    assert "Base: %s (moved on the board only, 4 commit(s)" % bases[3] in message, message
+    assert "Marked tests on the base %s: 2 passed in 0.01s (only the board moved after it" % bases[0] in message, message
+    assert "on the new base" not in message, message
+
+
+def test_code_that_comes_after_the_marked_tests_ran_still_ends_the_run(fx, monkeypatch, capsys):
+    run, _head, bases, marked = moves_before_each_push(
+        fx, monkeypatch, board_moves(2) + [lambda f: f.records({"tools/race.py": "X = 1\n"})])
+    assert run() == mt.EXIT_PUSH_REJECTED
+    out = capsys.readouterr().out
+    assert "not merged again on the new base" in out and "'tools/race.py' is code" in out, out
+    assert len(bases) == 3 and marked == [bases[0]] and fx.origin_main() == bases[2] and fx.worktrees() == 1
+
+
+def test_a_verdict_withdrawn_after_the_marked_tests_ran_refuses(fx, monkeypatch):
+    run, _head, bases, marked = moves_before_each_push(
+        fx, monkeypatch, board_moves(1) + [lambda f: remove_on_main(f, "board/reviews/v.md")],
+        files={"tools/thing.py": "X = 1\n"}, verdict=True)
+    with pytest.raises(mt.Refusal) as caught:
+        run()
+    assert "no verdict names issue/tree" in " | ".join(caught.value.reasons)
+    assert len(bases) == 2 and marked == [bases[0]] and fx.origin_main() == bases[1] and fx.worktrees() == 1
 
 
 # The tests that list or walk this repository's own checkout (the consult's list, with the binary check of the rename
